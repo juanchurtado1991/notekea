@@ -75,10 +75,7 @@ class TikaDocumentReaderTest {
     fun `a damaged file, a scan without text and a missing file are each told apart`() {
         File(vault, "Broken.pdf").writeBytes(ByteArray(2_000) { it.toByte() })
 
-        DocumentFixtures.pdf(
-            File(vault, "Scan.pdf"),
-            true
-        )
+        DocumentFixtures.pdf(File(vault, "Scan.pdf"), true)
 
         val broken = read("Broken.pdf")
 
@@ -138,9 +135,6 @@ class TikaDocumentReaderTest {
         file.writeText("second, longer\n")
         file.setLastModified(file.lastModified() + 2_000)
 
-        assertEquals(
-            "first\n" to "second, longer\n",
-            before to text("Notes.txt").text
-        )
+        assertEquals("first\n" to "second, longer\n", before to text("Notes.txt").text)
     }
 }

@@ -9,19 +9,13 @@ import kotlin.test.assertEquals
 
 /** What the code finds in the notes, each kind sure of itself, and silent where it could guess wrong. */
 class FindSuggestionsUseCaseTest {
-    private val find = FindSuggestionsUseCase(
-        JetBrainsMarkdownLinkFinder(),
-        JetBrainsMarkdownMentionFinder()
-    )
+    private val find = FindSuggestionsUseCase(JetBrainsMarkdownLinkFinder(), JetBrainsMarkdownMentionFinder())
 
     private fun idsOf(
         texts: Map<String, String>,
         kind: SuggestionKind,
         attachments: List<String> = emptyList()
-    ) = find(
-        look = lookOf(texts, attachments),
-        kinds = setOf(kind)
-    ).map { it.id }
+    ) = find(look = lookOf(texts, attachments), kinds = setOf(kind)).map { it.id }
 
     @Test
     fun `open tasks of last week's daily notes are left behind, not today's, a done one or an older note's`() {
@@ -33,10 +27,7 @@ class FindSuggestionsUseCaseTest {
             "Projects/Plan.md" to "- [ ] Not a daily note\n"
         )
 
-        assertEquals(
-            listOf("tasks|journal/2026-12-03.md"),
-            idsOf(texts, SuggestionKind.TASKS_LEFT)
-        )
+        assertEquals(listOf("tasks|journal/2026-12-03.md"), idsOf(texts, SuggestionKind.TASKS_LEFT))
     }
 
     @Test
@@ -106,10 +97,7 @@ class FindSuggestionsUseCaseTest {
             "Plans.md" to "See [[Ideas]]"
         )
 
-        assertEquals(
-            emptyList(),
-            idsOf(texts, SuggestionKind.BROKEN_LINKS)
-        )
+        assertEquals(emptyList(), idsOf(texts, SuggestionKind.BROKEN_LINKS))
     }
 
     // The suggestions' review: a template's date of today, and dates in code, links and addresses, were coming.
@@ -120,10 +108,7 @@ class FindSuggestionsUseCaseTest {
 
         val texts = mapOf("Home/Note.md" to text)
 
-        assertEquals(
-            emptyList(),
-            idsOf(texts, SuggestionKind.DATES_COMING)
-        )
+        assertEquals(emptyList(), idsOf(texts, SuggestionKind.DATES_COMING))
     }
 
     @Test
@@ -145,10 +130,7 @@ class FindSuggestionsUseCaseTest {
                 }
             }
 
-        assertEquals(
-            listOf("Food/Arepas.md: [Tía Rosa]", "Food/Guiso.md: [Hogao, Tía Rosa]"),
-            found
-        )
+        assertEquals(listOf("Food/Arepas.md: [Tía Rosa]", "Food/Guiso.md: [Hogao, Tía Rosa]"), found)
     }
 
     @Test
@@ -166,10 +148,7 @@ class FindSuggestionsUseCaseTest {
             .map { it as Suggestion.Mentions }
             .map { it.path.value to it.targets.map { target -> target.value }.toSet() }
 
-        assertEquals(
-            listOf("Food/Guiso.md" to setOf("People/T\u00EDa Rosa.md", "Food/Cafe\u0301.md")),
-            named
-        )
+        assertEquals(listOf("Food/Guiso.md" to setOf("People/T\u00EDa Rosa.md", "Food/Cafe\u0301.md")), named)
     }
 
     // Only the English "'s" was taken off a word: a name after a French article or before a Turkish ending was missed.
@@ -239,9 +218,6 @@ class FindSuggestionsUseCaseTest {
             "History/Rome.md" to long
         )
 
-        assertEquals(
-            listOf("cards|Biology/Proteins.md"),
-            idsOf(texts, SuggestionKind.CARDS)
-        )
+        assertEquals(listOf("cards|Biology/Proteins.md"), idsOf(texts, SuggestionKind.CARDS))
     }
 }

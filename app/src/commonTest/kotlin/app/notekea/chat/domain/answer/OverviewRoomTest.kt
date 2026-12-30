@@ -30,10 +30,7 @@ class OverviewRoomTest {
         engine,
         NoteTextCache(FakeNoteContentStore()),
         SuggestionsForChat(
-            FindSuggestionsUseCase(
-                JetBrainsMarkdownLinkFinder(),
-                JetBrainsMarkdownMentionFinder()
-            ),
+            FindSuggestionsUseCase(JetBrainsMarkdownLinkFinder(), JetBrainsMarkdownMentionFinder()),
             FakeVaultSettingsReader(),
             FakeLocalCalendar(),
             Clock.System,
@@ -52,10 +49,7 @@ class OverviewRoomTest {
             listOf(entry("Recipes/Arepas.md"))
         ).toList()
 
-        assertEquals(
-            CONTEXT - PROMPT_TOKENS,
-            engine.options.last().maxTokens
-        )
+        assertEquals(CONTEXT - PROMPT_TOKENS, engine.options.last().maxTokens)
     }
 
     // Case 3.3-10 (2026-12-28): the overview's reply was the one no rule looked at the links of.

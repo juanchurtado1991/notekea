@@ -53,10 +53,7 @@ internal fun SettingsHelpBar(
     onShow: (SettingsPlace) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier.padding(NotekeaDimensions.SpacingL),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingM)
-    ) {
+    Column(modifier.padding(NotekeaDimensions.SpacingL), Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
         Text(
             stringResource(Res.string.settings_help_title),
             style = MaterialTheme.typography.titleMedium,
@@ -113,10 +110,7 @@ private fun Conversation(
     }
 
     NotekeaScrollArea(scrollState, modifier) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(scrollState),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
-        ) {
+        Column(Modifier.fillMaxWidth().verticalScroll(scrollState), Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
             Reply(stringResource(intro))
             state.exchanges.forEach { exchange -> Exchange(exchange, onShow) }
             state.error?.let { Problem(it) }
@@ -126,10 +120,7 @@ private fun Conversation(
 
 @Composable
 private fun Exchange(exchange: SettingsHelpExchange, onShow: (SettingsPlace) -> Unit) {
-    Box(
-        Modifier.fillMaxWidth(),
-        Alignment.CenterEnd
-    ) {
+    Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) {
         NotekeaMutedText(
             exchange.question,
             Modifier
@@ -144,10 +135,7 @@ private fun Exchange(exchange: SettingsHelpExchange, onShow: (SettingsPlace) -> 
 
     exchange.place?.let { place ->
         NotekeaButton(
-            stringResource(
-                resource = Res.string.settings_help_show,
-                stringResource(nameOf(place))
-            ),
+            stringResource(resource = Res.string.settings_help_show, stringResource(nameOf(place))),
             { onShow(place) },
             style = NotekeaButtonStyle.SECONDARY
         )
@@ -177,8 +165,5 @@ private fun Problem(error: SettingsHelpError) {
         SettingsHelpError.ModelFailed -> Res.string.settings_help_failed
     }
 
-    NotekeaMutedText(
-        stringResource(message),
-        style = MaterialTheme.typography.bodyMedium
-    )
+    NotekeaMutedText(stringResource(message), style = MaterialTheme.typography.bodyMedium)
 }

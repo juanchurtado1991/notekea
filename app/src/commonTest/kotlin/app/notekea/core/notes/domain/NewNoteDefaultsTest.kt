@@ -24,10 +24,7 @@ class NewNoteDefaultsTest {
             FakeLocalCalendar(),
             clock,
             FakePropertyPreferencesStore(
-                PropertyPreferences(
-                    setOf(KnownProperty.CREATED, KnownProperty.TAGS),
-                    listOf("inbox", "idea")
-                )
+                PropertyPreferences(setOf(KnownProperty.CREATED, KnownProperty.TAGS), listOf("inbox", "idea"))
             )
         )
 
@@ -44,10 +41,7 @@ class NewNoteDefaultsTest {
     fun `a note that brings its own properties keeps them`() = runTest {
         val clipped = "---\nsource: https://example.com\n---\n# A page\n"
 
-        assertEquals(
-            clipped,
-            defaults.on(clipped)
-        )
+        assertEquals(clipped, defaults.on(clipped))
     }
 
     @Test
@@ -56,19 +50,14 @@ class NewNoteDefaultsTest {
             FakeLocalCalendar(),
             clock,
             FakePropertyPreferencesStore(
-                PropertyPreferences(
-                    setOf(KnownProperty.STATUS, KnownProperty.DUE),
-                    statuses = listOf("Idea", "Draft")
-                )
+                PropertyPreferences(setOf(KnownProperty.STATUS, KnownProperty.DUE), statuses = listOf("Idea", "Draft"))
             )
         )
 
         val none = NewNoteDefaults(
             FakeLocalCalendar(),
             clock,
-            FakePropertyPreferencesStore(
-                PropertyPreferences(emptySet())
-            )
+            FakePropertyPreferencesStore(PropertyPreferences(emptySet()))
         )
 
         assertEquals(
@@ -99,9 +88,6 @@ class NewNoteDefaultsTest {
             )
         )
 
-        assertEquals(
-            "---\nassignee: Juan\nbudget: 0\nreview: 2026-03-05\n---\n# Ideas\n",
-            custom.on("# Ideas\n")
-        )
+        assertEquals("---\nassignee: Juan\nbudget: 0\nreview: 2026-03-05\n---\n# Ideas\n", custom.on("# Ideas\n"))
     }
 }

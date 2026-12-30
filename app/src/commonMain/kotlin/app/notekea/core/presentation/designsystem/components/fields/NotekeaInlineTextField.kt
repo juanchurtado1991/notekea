@@ -90,9 +90,6 @@ private fun InlineFieldFrame(isError: Boolean, field: @Composable () -> Unit) {
                 width = NotekeaDimensions.BorderWidth,
                 color = if (isError) colors.error else colors.primary,
                 shape = MaterialTheme.shapes.extraSmall
-            ).padding(
-                NotekeaDimensions.SpacingXs,
-                FIELD_VERTICAL_PADDING_DP.dp
-            )
+            ).padding(NotekeaDimensions.SpacingXs, FIELD_VERTICAL_PADDING_DP.dp)
     ) { field() }
 }

@@ -36,10 +36,7 @@ internal fun ReportTab(state: ManagerState, actions: ManagerActions) {
                 Modifier.weight(1f)
             ) { Text(if (isCopied) texts.copied else texts.copyReport) }
 
-            OutlinedButton(
-                actions.onOpenReport,
-                Modifier.weight(1f)
-            ) { Text(texts.openReportFolder) }
+            OutlinedButton(actions.onOpenReport, Modifier.weight(1f)) { Text(texts.openReportFolder) }
         }
     }) { Report(state.report) }
 }

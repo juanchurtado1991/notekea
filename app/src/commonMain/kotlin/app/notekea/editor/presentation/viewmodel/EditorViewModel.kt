@@ -175,16 +175,11 @@ class EditorViewModel(
             }
 
             EditorIntent.OnNoteLinkRequest -> {
-                textEdits.requestPicker(
-                    EditorEffect.RequestNoteLink,
-                    PickerPurpose.NOTE_LINK
-                )
+                textEdits.requestPicker(EditorEffect.RequestNoteLink, PickerPurpose.NOTE_LINK)
             }
 
             EditorIntent.OnTagRequest -> {
-                textEdits.requestPicker(
-                    EditorEffect.RequestTag(textEdits.selectedForTag())
-                )
+                textEdits.requestPicker(EditorEffect.RequestTag(textEdits.selectedForTag()))
             }
 
             EditorIntent.OnTemplateRequest -> {
@@ -209,10 +204,7 @@ class EditorViewModel(
 
             EditorIntent.OnFindOpen -> {
                 reduce {
-                    it.copy(
-                        isRevealing = false,
-                        find = it.find ?: FindState()
-                    )
+                    it.copy(isRevealing = false, find = it.find ?: FindState())
                 }
             }
 
@@ -479,10 +471,7 @@ class EditorViewModel(
         val isNothingToSave = body == document.body || state.value.isSaveBlocked
         if (isNothingToSave) return
 
-        saving.write(
-            path,
-            document.copy(body = body)
-        )
+        saving.write(path, document.copy(body = body))
     }
 
     /** After [saveNow], keeps whatever the file still does not hold, never dropping it. */

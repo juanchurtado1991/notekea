@@ -26,12 +26,7 @@ class WelcomeRecentsScreenTest {
 
         val vaults = (1..RECENTS).map { index ->
             WelcomePreviewData.recentVaults.first().let {
-                it.copy(
-                    Vault(
-                        PATH + index,
-                        NAME + index
-                    )
-                )
+                it.copy(Vault(PATH + index, NAME + index))
             }
         }
 

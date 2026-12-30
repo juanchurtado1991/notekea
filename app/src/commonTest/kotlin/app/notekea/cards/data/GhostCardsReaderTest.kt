@@ -15,31 +15,19 @@ class GhostCardsReaderTest {
         val whole = (1..2).joinToString(",") { cardOf(it) }
         val cut = "{\"cards\":[$whole,{\"subject\":\"Lima, on the co"
 
-        assertEquals(
-            listOf("Question 1", "Question 2"),
-            reader.read(cut)?.map { it.question }
-        )
+        assertEquals(listOf("Question 1", "Question 2"), reader.read(cut)?.map { it.question })
     }
 
     @Test
     fun `the lines chosen are read with the note's language`() {
-        assertEquals(
-            ChosenLines(
-                "Español",
-                listOf(3, 7)
-            ),
-            reader.chosen("{\"language\":\" Español\",\"lines\":[3,7]}")
-        )
+        assertEquals(ChosenLines("Español", listOf(3, 7)), reader.chosen("{\"language\":\" Español\",\"lines\":[3,7]}"))
     }
 
     @Test
     fun `the kind of a card is read by the word the model writes, and another word is none`() {
         assertEquals(
             listOf(CardKind.DAY_RECORD, null),
-            listOf(
-                reader.kind("{\"kind\":\"day_record\"}"),
-                reader.kind("{\"kind\":\"a receipt\"}")
-            )
+            listOf(reader.kind("{\"kind\":\"day_record\"}"), reader.kind("{\"kind\":\"a receipt\"}"))
         )
     }
 

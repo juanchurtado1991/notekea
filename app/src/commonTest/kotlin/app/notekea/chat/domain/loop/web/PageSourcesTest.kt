@@ -38,10 +38,7 @@ class PageSourcesTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())
 
-    private val fetch = FetchTool(
-        { Outcome.Success(TEXT) },
-        pagePassagesOf(engine)
-    )
+    private val fetch = FetchTool({ Outcome.Success(TEXT) }, pagePassagesOf(engine))
 
     private val toolsets = Toolsets(
         mapOf(
@@ -145,13 +142,7 @@ class PageSourcesTest {
 
         val unread = ChangeTools.writeNote.run(call, context).forModel
 
-        fetch.run(
-            ToolCall(
-                FetchTool.NAME,
-                mapOf(FetchTool.URL to PAGE)
-            ),
-            context
-        )
+        fetch.run(ToolCall(FetchTool.NAME, mapOf(FetchTool.URL to PAGE)), context)
 
         val read = ChangeTools.writeNote.run(call, context).forModel
 
@@ -176,13 +167,7 @@ class PageSourcesTest {
             null
         )
 
-        fetch.run(
-            ToolCall(
-                FetchTool.NAME,
-                mapOf(FetchTool.URL to read)
-            ),
-            context
-        )
+        fetch.run(ToolCall(FetchTool.NAME, mapOf(FetchTool.URL to read)), context)
 
         val written = listOf(
             "https://es.wikipedia.org/wiki/Túnel_del_Cristo_Redentor",
@@ -201,10 +186,7 @@ class PageSourcesTest {
             ChangeTools.writeNote.run(call, context).forModel
         }
 
-        assertEquals(
-            listOf(true, true, true),
-            written.map { it.startsWith("write_note: added") }
-        )
+        assertEquals(listOf(true, true, true), written.map { it.startsWith("write_note: added") })
     }
 
     // The E2B's research of 2026-12-03: nine failed turns named a page by its title, by a piece of its address or
@@ -240,10 +222,7 @@ class PageSourcesTest {
                 ChangeTools.writeNote.run(call, context).forModel
             }
 
-            assertEquals(
-                listOf(true, true, true, false),
-                written.map { it.startsWith("write_note: added") }
-            )
+            assertEquals(listOf(true, true, true, false), written.map { it.startsWith("write_note: added") })
         }
 
     // The writer as a model writes from its sources: the first source's text, then how its heading cites it.

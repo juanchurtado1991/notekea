@@ -18,10 +18,7 @@ class SmokeDataTest {
 
     @Test
     fun `sample vaults hold the documented note counts`() = runTest(testDispatcher) {
-        val scanner = OkioNoteScanner(
-            FileSystem.SYSTEM,
-            FakeAppDispatchers(testDispatcher)
-        )
+        val scanner = OkioNoteScanner(FileSystem.SYSTEM, FakeAppDispatchers(testDispatcher))
 
         assertEquals(
             COUNTS,

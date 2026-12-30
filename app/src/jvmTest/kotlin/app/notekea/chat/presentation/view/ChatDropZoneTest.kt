@@ -41,25 +41,16 @@ class ChatDropZoneTest {
         isOver = false
         waitForIdle()
 
-        assertEquals(
-            0,
-            onAllNodesWithTextCount("Drop to use it in the chat")
-        )
+        assertEquals(0, onAllNodesWithTextCount("Drop to use it in the chat"))
     }
 
     @Test
     fun `a dropped file flies down to where its card shows, a drag that leaves stays in place`() {
         val moves = listOf(true, false).map { isLanding -> moveOf(isLanding) }
 
-        assertTrue(
-            moves[0] > MIN_FLIGHT_PX,
-            "the dropped file moved ${moves[0]} px down"
-        )
+        assertTrue(moves[0] > MIN_FLIGHT_PX, "the dropped file moved ${moves[0]} px down")
 
-        assertTrue(
-            moves[1] < 1f,
-            "the file of a drag that left moved ${moves[1]} px"
-        )
+        assertTrue(moves[1] < 1f, "the file of a drag that left moved ${moves[1]} px")
     }
 
     // The code review of 2026-12-14: a small file read before the flight ended sent the file back up.
@@ -67,10 +58,7 @@ class ChatDropZoneTest {
     fun `a dropped file read at once still lands`() {
         val moved = moveOf(true, READ_MS)
 
-        assertTrue(
-            moved > MIN_FLIGHT_PX,
-            "the dropped file moved $moved px down"
-        )
+        assertTrue(moved > MIN_FLIGHT_PX, "the dropped file moved $moved px down")
     }
 
     // How far down the file is, part of the way out, after the drag ends dropped or not.
@@ -84,10 +72,7 @@ class ChatDropZoneTest {
             setContent {
                 NotekeaTheme(true) {
                     Box(Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp)) {
-                        ChatDropZone(
-                            isOver,
-                            isLanding && !isRead
-                        )
+                        ChatDropZone(isOver, isLanding && !isRead)
                     }
                 }
             }

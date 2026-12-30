@@ -47,9 +47,7 @@ class SuggestionsViewModel(
     private val days: Flow<CalendarDate>,
     private val dispatchers: AppDispatchers,
     steps: Flow<String>
-) : BaseViewModel<SuggestionsState, SuggestionsIntent, SuggestionsEffect>(
-        SuggestionsState()
-    ) {
+) : BaseViewModel<SuggestionsState, SuggestionsIntent, SuggestionsEffect>(SuggestionsState()) {
     private var preferences = SuggestionPreferences()
     private var marks: SuggestionMarks? = null
     private var found: List<Suggestion> = emptyList()
@@ -188,10 +186,7 @@ class SuggestionsViewModel(
         val shows = found.filter { current.shows(it, today) }
 
         reduce {
-            it.copy(
-                shows,
-                isLoading = !hasLooked
-            )
+            it.copy(shows, isLoading = !hasLooked)
         }
     }
 
@@ -230,12 +225,7 @@ class SuggestionsViewModel(
             }
 
             is Suggestion.Folder -> {
-                emit(
-                    SuggestionsEffect.MoveNote(
-                        suggestion.path,
-                        suggestion.folder
-                    )
-                )
+                emit(SuggestionsEffect.MoveNote(suggestion.path, suggestion.folder))
 
                 done(suggestion)
             }

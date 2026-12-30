@@ -57,10 +57,7 @@ private const val SHOWN_SKIPPED = 5
  * time, duration, skipped notes and Rebuild index; and why the last run stopped, if it did.
  */
 @Composable
-internal fun ColumnScope.SearchIndexDetails(
-    state: SearchIndexState,
-    onIntent: (SearchIndexIntent) -> Unit
-) {
+internal fun ColumnScope.SearchIndexDetails(state: SearchIndexState, onIntent: (SearchIndexIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         Text(
             stringResource(Res.string.search_index_title),
@@ -77,18 +74,13 @@ internal fun ColumnScope.SearchIndexDetails(
 
         val never = stringResource(Res.string.search_index_never)
 
-        Fact(
-            stringResource(Res.string.search_index_last_run),
-            state.lastRun?.let { elapsedTimeText(it) } ?: never
-        )
+        Fact(stringResource(Res.string.search_index_last_run), state.lastRun?.let { elapsedTimeText(it) } ?: never)
 
         state.took?.let {
             Fact(stringResource(Res.string.search_index_took), tookText(it))
         }
 
-        Skipped(
-            state.progress?.skipped.orEmpty()
-        )
+        Skipped(state.progress?.skipped.orEmpty())
 
         Row {
             Spacer(Modifier.weight(1f))
@@ -122,10 +114,7 @@ private fun RunProgress(state: SearchIndexState, progress: IndexProgress) {
             " · " + remainingText(it)
         }.orEmpty()
 
-    NotekeaMutedText(
-        counts + left,
-        maxLines = 1
-    )
+    NotekeaMutedText(counts + left, maxLines = 1)
 }
 
 @Composable
@@ -157,29 +146,20 @@ private fun Skipped(skipped: List<SkippedNote>) {
     )
 
     skipped.take(n = SHOWN_SKIPPED).forEach {
-        NotekeaMutedText(
-            "${it.path.value} — ${skipReasonText(it.reason)}",
-            maxLines = 1
-        )
+        NotekeaMutedText("${it.path.value} — ${skipReasonText(it.reason)}", maxLines = 1)
     }
 
     val more = skipped.size - SHOWN_SKIPPED
 
     if (more > 0) {
-        NotekeaMutedText(
-            pluralStringResource(Res.plurals.search_index_more, more, more),
-            maxLines = 1
-        )
+        NotekeaMutedText(pluralStringResource(Res.plurals.search_index_more, more, more), maxLines = 1)
     }
 }
 
 @Composable
 private fun Fact(label: String, value: String) {
     Row {
-        NotekeaMutedText(
-            label,
-            Modifier.width(FACT_LABEL_DP.dp)
-        )
+        NotekeaMutedText(label, Modifier.width(FACT_LABEL_DP.dp))
 
         Text(
             value,

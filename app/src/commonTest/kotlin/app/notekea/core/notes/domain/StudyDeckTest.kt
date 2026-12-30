@@ -21,10 +21,7 @@ class StudyDeckTest {
             "#flashcardsextra"
         )
 
-        assertEquals(
-            listOf(true, true, true, true, false, false, false, false),
-            texts.map { StudyDeck.isTagged(it) }
-        )
+        assertEquals(listOf(true, true, true, true, false, false, false, false), texts.map { StudyDeck.isTagged(it) })
     }
 
     // The editor holds a note's properties apart: given back their delimiters, they tag a deck as a note's do.
@@ -36,9 +33,6 @@ class StudyDeckTest {
             StudyDeck.isTagged(FrontmatterBlocks.headerOf(properties = it) + "Q::A")
         }
 
-        assertEquals(
-            listOf(true, true, false, false),
-            tagged
-        )
+        assertEquals(listOf(true, true, false, false), tagged)
     }
 }

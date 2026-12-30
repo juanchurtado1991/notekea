@@ -14,10 +14,7 @@ import app.notekea.core.llm.domain.ReplyText
  * the [exchanges] since, written down short, so a later follow-up still knows what the person was after.
  */
 class CompactChatUseCase(private val llmEngine: LlmEngine) {
-    suspend operator fun invoke(
-        exchanges: List<ChatExchange>,
-        summary: String?
-    ): Outcome<String, LlmError> {
+    suspend operator fun invoke(exchanges: List<ChatExchange>, summary: String?): Outcome<String, LlmError> {
         // Only what fits the model: the summary so far and the latest exchanges. A long chat from an earlier session
         // would overflow it, fail, and be tried again after every reply.
         val lines = exchanges.map {
@@ -36,13 +33,7 @@ class CompactChatUseCase(private val llmEngine: LlmEngine) {
         val written = try {
             ReplyText.of(
                 llmEngine,
-                listOf(
-                    ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
-                    ChatMessage(
-                        ChatRole.USER,
-                        conversation.trim()
-                    )
-                ),
+                listOf(ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS), ChatMessage(ChatRole.USER, conversation.trim())),
                 GenerationOptions(MAX_TOKENS, 0f)
             )
         } catch (exception: LlmException) {

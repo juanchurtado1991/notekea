@@ -36,10 +36,7 @@ class DailyNotesTest {
                 "journal/2026-10-26.pdf",
                 "journal/Old/2026-10-26.md"
             ).map {
-                dailyNotes.dateOf(
-                    RelativePath(it),
-                    DailyNoteSettings.DEFAULT
-                )
+                dailyNotes.dateOf(RelativePath(it), DailyNoteSettings.DEFAULT)
             }
         )
     }

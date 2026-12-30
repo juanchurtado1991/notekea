@@ -38,9 +38,6 @@ class VaultTreeBookmarkStoreTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(BookmarkIntent.OnStoreChange)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(path(ROADMAP)),
-            viewModel.state.value.bookmarks.paths
-        )
+        assertEquals(listOf(path(ROADMAP)), viewModel.state.value.bookmarks.paths)
     }
 }

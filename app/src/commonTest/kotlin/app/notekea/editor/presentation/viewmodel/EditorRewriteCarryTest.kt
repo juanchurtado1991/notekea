@@ -23,10 +23,7 @@ class EditorRewriteCarryTest : EditorViewModelTestBase() {
 
             rewrite()
 
-            assertEquals(
-                "# Arepas, mine\n\nSee [[Dinner]].\n",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("# Arepas, mine\n\nSee [[Dinner]].\n", viewModel.buffer.text.toString())
 
             autosave()
 
@@ -52,10 +49,7 @@ class EditorRewriteCarryTest : EditorViewModelTestBase() {
             runCurrent()
             autosave()
 
-            assertEquals(
-                "$HEADER# Arepas, mine\n\nSee [[Dinner]].\n",
-                store.texts[AREPAS]
-            )
+            assertEquals("$HEADER# Arepas, mine\n\nSee [[Dinner]].\n", store.texts[AREPAS])
         }
 
     @Test

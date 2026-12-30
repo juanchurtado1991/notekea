@@ -86,10 +86,7 @@ class ChatProbeTest : ViewModelTestBase() {
         viewModel.onIntent(ChatIntent.OnClearHistory)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(true, 0f),
-            listOf(after < before, viewModel.state.value.contextUsage)
-        )
+        assertEquals(listOf(true, 0f), listOf(after < before, viewModel.state.value.contextUsage))
     }
 
     // The developer's goal of 2026-11-11: the chat compacts itself after a while, as a new session.
@@ -114,10 +111,7 @@ class ChatProbeTest : ViewModelTestBase() {
 
             ask(viewModel, "and now?")
 
-            assertEquals(
-                listOf(before + 1, before + 1),
-                listOf(afterIdle, summaries())
-            )
+            assertEquals(listOf(before + 1, before + 1), listOf(afterIdle, summaries()))
         }
 
     // The chat probe of 2026-11-11: "going back to the start: how much flour was it?" after ten turns had lost it.
@@ -129,17 +123,11 @@ class ChatProbeTest : ViewModelTestBase() {
             ask(viewModel, it)
         }
 
-        ask(
-            viewModel,
-            "going back to the start: how much flour was it?"
-        )
+        ask(viewModel, "going back to the start: how much flour was it?")
 
         val talk = engine.generated.last { it.first().text.startsWith("You are") }
 
-        assertEquals(
-            true,
-            talk.any { it.text == "how much flour do the arepas take?" }
-        )
+        assertEquals(true, talk.any { it.text == "how much flour do the arepas take?" })
     }
 
     // The Auto-Test on the real app, 2026-11-11: with a long chat from an earlier session, the ring stayed on
@@ -166,10 +154,7 @@ class ChatProbeTest : ViewModelTestBase() {
 
             val state = viewModel.state.value
 
-            assertEquals(
-                listOf(false, true),
-                listOf(state.isCompacting, state.contextUsage < 1f)
-            )
+            assertEquals(listOf(false, true), listOf(state.isCompacting, state.contextUsage < 1f))
         }
 
     // The comparison with Claude, 2026-11-11: "What did I change today?" was answered "I cannot access your computer".
@@ -183,15 +168,7 @@ class ChatProbeTest : ViewModelTestBase() {
         val viewModel = started()
 
         viewModel.onIntent(
-            ChatIntent.OnNotesChange(
-                listOf(
-                    entry("Books/Dune.md"),
-                    entry(
-                        "Recipes/Old.md",
-                        -THREE_DAYS
-                    )
-                )
-            )
+            ChatIntent.OnNotesChange(listOf(entry("Books/Dune.md"), entry("Recipes/Old.md", -THREE_DAYS)))
         )
 
         ask(viewModel, "What did I change today?")

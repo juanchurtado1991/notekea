@@ -76,9 +76,7 @@ internal fun SidebarHeader(
             NotekeaIcons.Minimize,
             stringResource(Res.string.tree_minimize),
             { onIntent(VaultTreeIntent.OnSidebarToggle) },
-            shortcutHint = platformConventions.toggleSidebarShortcut.label(
-                platformConventions.operatingSystem
-            )
+            shortcutHint = platformConventions.toggleSidebarShortcut.label(platformConventions.operatingSystem)
         )
     }
 }
@@ -92,9 +90,7 @@ private fun VaultName(
     modifier: Modifier
 ) {
     Box(modifier) {
-        NotekeaTooltip(
-            displayPath(vaultPath, platformConventions)
-        ) {
+        NotekeaTooltip(displayPath(vaultPath, platformConventions)) {
             Text(
                 vaultName,
                 style = MaterialTheme.typography.titleSmall,
@@ -114,9 +110,7 @@ private fun SortButton(sort: TreeSort, onSortChange: (TreeSort) -> Unit) {
         val isByName = choice == TreeSort.NAME
 
         NotekeaMenuItem(
-            stringResource(
-                if (isByName) strings.tree_sort_by_name else strings.tree_sort_by_date
-            ),
+            stringResource(if (isByName) strings.tree_sort_by_name else strings.tree_sort_by_date),
             { onSortChange(choice) },
             isChecked = choice == sort
         )
@@ -126,9 +120,7 @@ private fun SortButton(sort: TreeSort, onSortChange: (TreeSort) -> Unit) {
 
     NotekeaMenuButton(
         if (isByName) NotekeaIcons.SortByName else NotekeaIcons.SortByModified,
-        stringResource(
-            if (isByName) strings.tree_sorted_by_name else strings.tree_sorted_by_date
-        ),
+        stringResource(if (isByName) strings.tree_sorted_by_name else strings.tree_sorted_by_date),
         listOf(choices)
     )
 }

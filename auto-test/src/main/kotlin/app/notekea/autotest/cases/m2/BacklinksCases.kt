@@ -24,10 +24,7 @@ fun SuiteBuilder.backlinksCases() {
 }
 
 private fun SuiteBuilder.linkedMentions() {
-    automated(
-        "2.5-01",
-        "Linked from lists the notes that link to the open one, embeds and headings too"
-    ) {
+    automated("2.5-01", "Linked from lists the notes that link to the open one, embeds and headings too") {
         openVault(SAMPLE, "Recipes")
         openNote(AREPAS, AREPAS_TEXT)
         scrollNoteTo(LINKED_FROM)
@@ -39,10 +36,7 @@ private fun SuiteBuilder.linkedMentions() {
 }
 
 private fun SuiteBuilder.linkUnlinked() {
-    automated(
-        "2.5-02",
-        "Link turns a plain mention into a link, and it moves to Linked from"
-    ) {
+    automated("2.5-02", "Link turns a plain mention into a link, and it moves to Linked from") {
         openVault(SAMPLE, "Recipes")
 
         openNote(AREPAS, AREPAS_TEXT)
@@ -53,10 +47,7 @@ private fun SuiteBuilder.linkUnlinked() {
 
         click("Link")
 
-        expectFile(
-            "$SAMPLE/Guides/Tasks.md",
-            containing = "Buy flour for the [[Arepas|arepas]]"
-        )
+        expectFile("$SAMPLE/Guides/Tasks.md", containing = "Buy flour for the [[Arepas|arepas]]")
 
         scrollNoteTo(LINKED_FROM)
 

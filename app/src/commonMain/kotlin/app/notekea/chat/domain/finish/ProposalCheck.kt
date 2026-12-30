@@ -16,10 +16,7 @@ import app.notekea.core.web.domain.PageProblem
  * A proposal as the card shows it: the changes checked against the vault ([CheckPlanUseCase]) and their text written
  * out ([ComposeNotesUseCase]), the writing [report]ed as it goes; or why it cannot be shown.
  */
-class ProposalCheck(
-    private val checkPlan: CheckPlanUseCase,
-    private val composeNotes: ComposeNotesUseCase
-) {
+class ProposalCheck(private val checkPlan: CheckPlanUseCase, private val composeNotes: ComposeNotesUseCase) {
     /** How the turn ends on [proposal]'s steps: proposed, finished when the notes hold nothing for them, or stopped. */
     suspend fun stepOf(
         proposal: AgentProposal,
@@ -148,10 +145,7 @@ class ProposalCheck(
         val isNotInNotes = composed.isEmpty() && failures.firstOrNull() == ActionProblem.NotInNotes
 
         if (isNotInNotes) {
-            return AgentStep.Finished(
-                "",
-                isWebOffered = vault.pages.isEmpty()
-            )
+            return AgentStep.Finished("", isWebOffered = vault.pages.isEmpty())
         }
 
         if (composed.isEmpty()) {

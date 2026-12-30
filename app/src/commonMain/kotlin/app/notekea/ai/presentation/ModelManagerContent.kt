@@ -63,10 +63,7 @@ fun ModelManagerContent(
         if (isOtherSizes && isFolded) onIntent(ModelManagerIntent.OnOtherSizesToggle)
     }
 
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_ai),
-        modifier
-    ) {
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_ai), modifier) {
         when {
             state.isLoading -> {
                 Checking()
@@ -96,10 +93,7 @@ private fun Checking() {
         val label = stringResource(Res.string.models_checking)
         NotekeaProgressIndicator(label)
 
-        NotekeaMutedText(
-            label,
-            style = MaterialTheme.typography.bodyMedium
-        )
+        NotekeaMutedText(label, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -137,9 +131,7 @@ private fun Models(
         }
 
     featured?.let {
-        NotekeaSpotlight(
-            spotlight?.serialFor(SettingsPlace.AI_MODEL_SIZE)
-        ) {
+        NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.AI_MODEL_SIZE)) {
             ModelCard(
                 it,
                 state,
@@ -150,9 +142,7 @@ private fun Models(
         }
     }
 
-    NotekeaSpotlight(
-        spotlight?.serialFor(SettingsPlace.AI_MODEL_OTHER_SIZES)
-    ) {
+    NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.AI_MODEL_OTHER_SIZES)) {
         ModelFold(
             stringResource(Res.string.models_other_sizes),
             others,
@@ -174,9 +164,7 @@ private fun Models(
         )
     }
 
-    NotekeaSpotlight(
-        spotlight?.serialFor(SettingsPlace.AI_MODEL_FOLDER)
-    ) {
+    NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.AI_MODEL_FOLDER)) {
         NotekeaMutedText(stringResource(resource = Res.string.models_folder, state.folder))
     }
 }
@@ -221,14 +209,8 @@ private fun DeleteDialog(
     val row = state.rowOf(size) ?: return
 
     NotekeaConfirmDialog(
-        stringResource(
-            resource = Res.string.models_delete_title,
-            stringResource(size.nameResource)
-        ),
-        stringResource(
-            resource = Res.string.models_delete_message,
-            formatBytes(state.freedBy(row))
-        ),
+        stringResource(resource = Res.string.models_delete_title, stringResource(size.nameResource)),
+        stringResource(resource = Res.string.models_delete_message, formatBytes(state.freedBy(row))),
         stringResource(Res.string.models_delete),
         stringResource(Res.string.download_cancel),
         { onIntent(ModelManagerIntent.OnDeleteConfirm) },

@@ -70,10 +70,7 @@ val jvmEditorModule = module {
                 root = Path.of(appData, FFMPEG_FOLDER),
                 dispatchers = get()
             ),
-            tool = FfmpegTool.of(
-                system = system,
-                architecture = System.getProperty("os.arch").orEmpty()
-            )
+            tool = FfmpegTool.of(system = system, architecture = System.getProperty("os.arch").orEmpty())
         )
     }
 
@@ -98,9 +95,7 @@ val jvmEditorModule = module {
 
     single<ClipboardReader> {
         val isWayland = get<PlatformConventions>().operatingSystem == OperatingSystem.LINUX &&
-            get<SystemEnvironment>().environmentVariable(
-                name = WaylandClipboardReader.WAYLAND_DISPLAY
-            ) != null
+            get<SystemEnvironment>().environmentVariable(name = WaylandClipboardReader.WAYLAND_DISPLAY) != null
 
         if (isWayland) {
             WaylandClipboardReader(

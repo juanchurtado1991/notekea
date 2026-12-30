@@ -20,10 +20,7 @@ object ColorThemeSchemes {
             }.toMap()
     }
 
-    fun of(
-        theme: ColorTheme,
-        darkTheme: Boolean
-    ): ColorScheme = schemes.getValue(theme to darkTheme)
+    fun of(theme: ColorTheme, darkTheme: Boolean): ColorScheme = schemes.getValue(theme to darkTheme)
 
     private fun build(theme: ColorTheme, darkTheme: Boolean): ColorScheme = if (darkTheme) {
         schemeOf(

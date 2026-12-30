@@ -42,14 +42,8 @@ class ImportVaultUseCaseTest {
         val folder = "${FakeVaultFileSystem.DEFAULT_PARENT}/notes"
 
         assertEquals(
-            listOf<Any?>(
-                folder,
-                listOf(listOf(folder, "https://github.com/ana/notes.git", null))
-            ),
-            listOf<Any?>(
-                (vault as Outcome.Success).value.path,
-                importer.imported
-            )
+            listOf<Any?>(folder, listOf(listOf(folder, "https://github.com/ana/notes.git", null))),
+            listOf<Any?>((vault as Outcome.Success).value.path, importer.imported)
         )
     }
 
@@ -59,10 +53,7 @@ class ImportVaultUseCaseTest {
         val folder = "${FakeVaultFileSystem.DEFAULT_PARENT}/notes"
 
         assertEquals(
-            listOf<Any?>(
-                Outcome.Failure(VaultError.RepositoryRefused),
-                listOf(folder)
-            ),
+            listOf<Any?>(Outcome.Failure(VaultError.RepositoryRefused), listOf(folder)),
             listOf<Any?>(run(), fileSystem.discarded)
         )
     }
@@ -98,10 +89,7 @@ class ImportVaultUseCaseTest {
 
         val thrown = assertFailsWith<IllegalStateException> { run() }
 
-        assertEquals(
-            listOf<Any?>("broken", listOf(folder)),
-            listOf<Any?>(thrown.message, fileSystem.discarded)
-        )
+        assertEquals(listOf<Any?>("broken", listOf(folder)), listOf<Any?>(thrown.message, fileSystem.discarded))
     }
 
     @Test

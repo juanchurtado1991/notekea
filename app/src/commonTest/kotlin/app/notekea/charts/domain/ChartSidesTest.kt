@@ -8,10 +8,7 @@ import kotlin.test.assertEquals
 class ChartSidesTest {
     private val step = box("c1", 0, 0)
     private val decision = box("c2", 400, 0)
-    private val chart = Chart(
-        listOf(step, decision),
-        emptyList()
-    )
+    private val chart = Chart(listOf(step, decision), emptyList())
 
     @Test
     fun `a box's four dots are the middles of its sides`() {
@@ -35,10 +32,7 @@ class ChartSidesTest {
         val own = ChartSides.nodeNear(chart, 100f, 30f, 20f, "c1")
         val side = ChartSides.closestOf(decision, 390f, 30f)
 
-        assertEquals(
-            listOf(decision, null, null, ChartSide.LEFT),
-            listOf(near, far, own, side)
-        )
+        assertEquals(listOf(decision, null, null, ChartSide.LEFT), listOf(near, far, own, side))
     }
 
     @Test
@@ -57,10 +51,7 @@ class ChartSidesTest {
             listOf<Any?>(
                 "bottom",
                 "top",
-                ChartGeometry.Ends(
-                    Point(100f, 70f),
-                    Point(500f, 0f)
-                )
+                ChartGeometry.Ends(Point(100f, 70f), Point(500f, 0f))
             ),
             listOf(
                 edge.fromSide,

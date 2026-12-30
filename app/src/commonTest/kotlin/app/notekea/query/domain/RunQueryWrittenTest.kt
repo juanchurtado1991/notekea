@@ -21,15 +21,9 @@ class RunQueryWrittenTest {
             note("Books/Sapiens.md", NoteProperty("rating", PropertyValue.Number("4")))
         )
 
-        assertEquals(
-            listOf("Dune", "Emma"),
-            namesOf(notes, filter(QueryCondition.IS_EMPTY, "rating", ""))
-        )
+        assertEquals(listOf("Dune", "Emma"), namesOf(notes, filter(QueryCondition.IS_EMPTY, "rating", "")))
 
-        assertEquals(
-            listOf("Sapiens"),
-            namesOf(notes, filter(QueryCondition.IS, "rating", ""))
-        )
+        assertEquals(listOf("Sapiens"), namesOf(notes, filter(QueryCondition.IS, "rating", "")))
     }
 
     @Test
@@ -42,10 +36,7 @@ class RunQueryWrittenTest {
 
         val rows = run(VaultQuery(sort = QuerySort("rating")), notes).rows
 
-        assertEquals(
-            listOf("Gamma", "Beta", "Alpha"),
-            rows.map { it.path.nameWithoutExtension }
-        )
+        assertEquals(listOf("Gamma", "Beta", "Alpha"), rows.map { it.path.nameWithoutExtension })
     }
 
     @Test
@@ -56,20 +47,11 @@ class RunQueryWrittenTest {
             note("Plan.md", text("due", "2026-01-05 notes"))
         )
 
-        assertEquals(
-            listOf("Dune"),
-            namesOf(notes, filter(QueryCondition.BEFORE, "due", "2026-02-01"))
-        )
+        assertEquals(listOf("Dune"), namesOf(notes, filter(QueryCondition.BEFORE, "due", "2026-02-01")))
 
-        assertEquals(
-            listOf("Emma"),
-            namesOf(notes, filter(QueryCondition.AFTER, "due", "2026-02-01T00:00"))
-        )
+        assertEquals(listOf("Emma"), namesOf(notes, filter(QueryCondition.AFTER, "due", "2026-02-01T00:00")))
 
-        assertEquals(
-            listOf("Dune"),
-            namesOf(notes, filter(QueryCondition.IS, "due", "2026-01-05"))
-        )
+        assertEquals(listOf("Dune"), namesOf(notes, filter(QueryCondition.IS, "due", "2026-01-05")))
     }
 
     @Test
@@ -88,15 +70,9 @@ class RunQueryWrittenTest {
 
         val result = run(query, notes)
 
-        assertEquals(
-            listOf("Dune", "Emma"),
-            result.rows.map { it.path.nameWithoutExtension }
-        )
+        assertEquals(listOf("Dune", "Emma"), result.rows.map { it.path.nameWithoutExtension })
 
-        assertEquals(
-            listOf(text("Status", "done"), text("status", "open")),
-            result.rows.map { it.cells.single() }
-        )
+        assertEquals(listOf(text("Status", "done"), text("status", "open")), result.rows.map { it.cells.single() })
 
         assertEquals(emptyList(), result.unknown)
     }
@@ -109,10 +85,7 @@ class RunQueryWrittenTest {
             note("Plan.md")
         )
 
-        assertEquals(
-            listOf("Dune"),
-            namesOf(notes, QueryFilter(QueryCondition.IN_FOLDER, value = "books"))
-        )
+        assertEquals(listOf("Dune"), namesOf(notes, QueryFilter(QueryCondition.IN_FOLDER, value = "books")))
     }
 
     private fun filter(

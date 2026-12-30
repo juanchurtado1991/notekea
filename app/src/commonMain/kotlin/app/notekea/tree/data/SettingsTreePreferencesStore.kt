@@ -19,9 +19,7 @@ class SettingsTreePreferencesStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
 ) : TreePreferencesStore {
-    override suspend fun read(vaultPath: String): TreePreferences = withContext(
-        dispatchers.io
-    ) {
+    override suspend fun read(vaultPath: String): TreePreferences = withContext(dispatchers.io) {
         val expanded = settings
             .getLines(key = expandedKey(vaultPath))
             .map { RelativePath(it) }
@@ -34,26 +32,14 @@ class SettingsTreePreferencesStore(
             expanded.toSet(),
             sort,
             TreePreferences.clampSidebarWidth(
-                settings.getInt(
-                    SIDEBAR_WIDTH_KEY,
-                    TreePreferences.DEFAULT_SIDEBAR_WIDTH_DP
-                )
+                settings.getInt(SIDEBAR_WIDTH_KEY, TreePreferences.DEFAULT_SIDEBAR_WIDTH_DP)
             ),
-            settings.getBoolean(
-                SIDEBAR_COLLAPSED_KEY,
-                false
-            )
+            settings.getBoolean(SIDEBAR_COLLAPSED_KEY, false)
         )
     }
 
-    override suspend fun write(
-        vaultPath: String,
-        preferences: TreePreferences
-    ) = withContext(dispatchers.io) {
-        settings.putLinesOrRemove(
-            expandedKey(vaultPath),
-            preferences.expandedFolders.map { it.value }.sorted()
-        )
+    override suspend fun write(vaultPath: String, preferences: TreePreferences) = withContext(dispatchers.io) {
+        settings.putLinesOrRemove(expandedKey(vaultPath), preferences.expandedFolders.map { it.value }.sorted())
 
         settings.putString(SORT_KEY, preferences.sort.name)
 

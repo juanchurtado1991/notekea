@@ -40,10 +40,7 @@ class ModelSetupTest {
     // 1.24 and 1.64 times slower. A GPU that holds half the model or more takes that share of its layers.
     @Test
     fun `a GPU that holds half the model or more, past what no share makes smaller, takes its share`() {
-        assertEquals(
-            listOf(1f, 2f / 3, 0f, 0f),
-            listOf(4, 3, 2, 1).map { setup(16, it).gpuShare }
-        )
+        assertEquals(listOf(1f, 2f / 3, 0f, 0f), listOf(4, 3, 2, 1).map { setup(16, it).gpuShare })
     }
 
     private fun setup(

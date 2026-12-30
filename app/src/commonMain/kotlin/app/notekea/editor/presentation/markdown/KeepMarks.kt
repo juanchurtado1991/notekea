@@ -53,19 +53,13 @@ internal class KeepMarks(private val shown: () -> ShownText) : InputTransformati
         val (before, after) = edit.deleted.partition { it.last < edit.insertAt }
 
         after.asReversed().forEach {
-            delete(
-                it.first,
-                it.last + 1
-            )
+            delete(it.first, it.last + 1)
         }
 
         replace(edit.insertAt, edit.insertAt, edit.inserted)
 
         before.asReversed().forEach {
-            delete(
-                it.first,
-                it.last + 1
-            )
+            delete(it.first, it.last + 1)
         }
 
         val removed = edit.deleted.sumOf { range ->

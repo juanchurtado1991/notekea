@@ -32,10 +32,7 @@ class ProposeTool(private val isAsked: Boolean = false) : ChatTool {
 
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String = ""
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult = ToolResult(call.text(SUMMARY))
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = ToolResult(call.text(SUMMARY))
 
     companion object {
         const val NAME = "propose"

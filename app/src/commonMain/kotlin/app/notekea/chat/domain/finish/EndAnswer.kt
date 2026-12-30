@@ -26,10 +26,7 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
         if (written.failure != null) return AgentStep.Failed(written.failure)
         val text = AnswerCited.inAnswer(written.text, state.turn.web.pagesRead, state.links)
 
-        val isLacked = isLacked(
-            written.copy(text),
-            state
-        )
+        val isLacked = isLacked(written.copy(text), state)
 
         val pages = TurnSources.pagesOf(text, state.turn.web.pagesRead)
 

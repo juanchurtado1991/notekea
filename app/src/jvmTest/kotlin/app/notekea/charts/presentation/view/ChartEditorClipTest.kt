@@ -51,22 +51,13 @@ class ChartEditorClipTest {
                 .deflate(corner)
         }
 
-        val before = inside(
-            onRoot().captureToImage(),
-            areas
-        )
+        val before = inside(onRoot().captureToImage(), areas)
 
         // Pressed on the empty bottom right corner, the drag pans the chart up and to the left, past its edges.
         canvas.performMouseInput {
-            val start = Offset(
-                width - 10f,
-                height - 10f
-            )
+            val start = Offset(width - 10f, height - 10f)
 
-            val by = Offset(
-                -(width / 2f + 60f),
-                -(height / 2f + 60f)
-            )
+            val by = Offset(-(width / 2f + 60f), -(height / 2f + 60f))
 
             moveTo(start)
             press()
@@ -78,10 +69,7 @@ class ChartEditorClipTest {
 
         waitForIdle()
 
-        val after = inside(
-            onRoot().captureToImage(),
-            areas
-        )
+        val after = inside(onRoot().captureToImage(), areas)
 
         val changed = before.zip(after).count { (was, now) -> was != now }
 
@@ -100,12 +88,7 @@ class ChartEditorClipTest {
             (0 until pixels.width)
                 .filter { x ->
                     areas.any { area ->
-                        area.contains(
-                            Offset(
-                                x + 0.5f,
-                                y + 0.5f
-                            )
-                        )
+                        area.contains(Offset(x + 0.5f, y + 0.5f))
                     }
                 }.map { x -> pixels[x, y].value.hashCode() }
         }

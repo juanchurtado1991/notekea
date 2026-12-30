@@ -8,14 +8,9 @@ import androidx.compose.ui.relocation.BringIntoViewModifierNode
 import app.notekea.editor.presentation.view.EditorPageState.Companion.LEADING_ITEMS
 import kotlin.math.roundToInt
 
-internal class CursorInViewNode(
-    var page: EditorPageState
-) : Modifier.Node(), BringIntoViewModifierNode {
+internal class CursorInViewNode(var page: EditorPageState) : Modifier.Node(), BringIntoViewModifierNode {
     @OptIn(ExperimentalFoundationApi::class)
-    override suspend fun bringIntoView(
-        childCoordinates: LayoutCoordinates,
-        boundsProvider: () -> Rect?
-    ) {
+    override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {
         val list = page.listPlace?.takeIf { it.isAttached } ?: return
         val bounds = boundsProvider()?.takeIf { childCoordinates.isAttached } ?: return
         val corner = list.localPositionOf(childCoordinates, bounds.topLeft)
@@ -37,9 +32,6 @@ internal class CursorInViewNode(
         val item = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index >= LEADING_ITEMS }
             ?: return
 
-        list.requestScrollToItem(
-            item.index,
-            distance.roundToInt() - item.offset
-        )
+        list.requestScrollToItem(item.index, distance.roundToInt() - item.offset)
     }
 }

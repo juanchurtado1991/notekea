@@ -46,9 +46,6 @@ object WorthPrompt {
      */
     fun messages(title: String, text: String, place: String? = null): List<ChatMessage> = listOf(
         ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
-        ChatMessage(
-            ChatRole.USER,
-            "Note \"$title\"${place?.let { ", $it" }.orEmpty()}:\n${text.take(MAX_NOTE_CHARS)}"
-        )
+        ChatMessage(ChatRole.USER, "Note \"$title\"${place?.let { ", $it" }.orEmpty()}:\n${text.take(MAX_NOTE_CHARS)}")
     )
 }

@@ -56,10 +56,7 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
             daemon.stop()
         }
 
-        assertEquals(
-            listOf<Any?>(true, "# Home"),
-            listOf<Any?>(connected is Outcome.Success, imported.read("Home.md"))
-        )
+        assertEquals(listOf<Any?>(true, "# Home"), listOf<Any?>(connected is Outcome.Success, imported.read("Home.md")))
     }
 
     private fun emptyRemote(name: String): File = File(root, name).also {
@@ -349,9 +346,6 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
 
         runBlocking { git.connect(desktop.path, url, null) }
 
-        assertEquals(
-            "# Plan\n\nBuy seeds.\n",
-            desktop.read("Ideas/Plan.md")
-        )
+        assertEquals("# Plan\n\nBuy seeds.\n", desktop.read("Ideas/Plan.md"))
     }
 }

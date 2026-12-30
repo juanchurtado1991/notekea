@@ -48,10 +48,7 @@ fun SuiteBuilder.bookmarkCases() {
 }
 
 private fun SuiteBuilder.starBookmarks() {
-    automated(
-        "1.13-01",
-        "The star bookmarks the note, and a second click removes it"
-    ) {
+    automated("1.13-01", "The star bookmarks the note, and a second click removes it") {
         openPlayground()
         clickInTree(WELCOME)
         clickIcon("Bookmark this note")
@@ -64,10 +61,7 @@ private fun SuiteBuilder.starBookmarks() {
 }
 
 private fun SuiteBuilder.menuBookmarks() {
-    automated(
-        "1.13-02",
-        "Folders, files and the open note are bookmarked in that order"
-    ) {
+    automated("1.13-02", "Folders, files and the open note are bookmarked in that order") {
         bookmarkFour()
         expectBookmarkOrder(listOf(WELCOME, "Recipes", PLATE, "Ideas"))
         rightClickInTree("Recipes")
@@ -77,10 +71,7 @@ private fun SuiteBuilder.menuBookmarks() {
 }
 
 private fun SuiteBuilder.bookmarksOpen() {
-    automated(
-        "1.13-03",
-        "A bookmark opens its file with its folders open, and the header folds the list"
-    ) {
+    automated("1.13-03", "A bookmark opens its file with its folders open, and the header folds the list") {
         bookmarkFour()
         clickIcon("Collapse all folders")
         bookmark(PLATE).clickWhenStill()
@@ -98,10 +89,7 @@ private fun SuiteBuilder.bookmarksOpen() {
 }
 
 private fun SuiteBuilder.bookmarksReorder() {
-    automated(
-        "1.13-04",
-        "Bookmarks are reordered by dragging, per vault, kept after a relaunch"
-    ) {
+    automated("1.13-04", "Bookmarks are reordered by dragging, per vault, kept after a relaunch") {
         bookmarkFour()
 
         val welcomeTop = bookmark(WELCOME).top()
@@ -117,12 +105,7 @@ private fun SuiteBuilder.bookmarksReorder() {
             press()
 
             repeat(DRAG_STEPS) {
-                moveBy(
-                    Offset(
-                        0f,
-                        dy / DRAG_STEPS
-                    )
-                )
+                moveBy(Offset(0f, dy / DRAG_STEPS))
             }
 
             release()
@@ -174,10 +157,7 @@ private fun SuiteBuilder.bookmarksFollow() {
 }
 
 private fun SuiteBuilder.missingBookmark() {
-    automated(
-        "1.13-06",
-        "A bookmark of a deleted note is greyed out and can be removed"
-    ) {
+    automated("1.13-06", "A bookmark of a deleted note is greyed out and can be removed") {
         openPlayground()
         clickInTree("Editor")
         clickInTree("Shared note")
@@ -198,9 +178,7 @@ private fun SuiteBuilder.bookmarksStayOut() {
         val after = snapshot(folders.data.resolve(PLAYGROUND))
 
         if (after != before) {
-            throw CaseFailure(
-                "expected the vault unchanged, ${after - before} changed"
-            )
+            throw CaseFailure("expected the vault unchanged, ${after - before} changed")
         }
     }
 }

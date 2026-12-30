@@ -136,10 +136,7 @@ private fun RowScope.DateHead(group: TaskGroup.OfDate) {
         overflow = TextOverflow.Ellipsis
     )
 
-    NotekeaMutedText(
-        group.rows.size.toString(),
-        maxLines = 1
-    )
+    NotekeaMutedText(group.rows.size.toString(), maxLines = 1)
 }
 
 /** The color that says a task is late or for today; null for any other day. */

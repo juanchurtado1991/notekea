@@ -190,10 +190,7 @@ class GraphViewModel(
         openedFrom = openedFrom?.rebased(from, to)
 
         change {
-            it.copy(
-                center = it.center?.rebased(from, to),
-                selected = it.selected?.rebased(from, to)
-            )
+            it.copy(center = it.center?.rebased(from, to), selected = it.selected?.rebased(from, to))
         }
     }
 
@@ -215,10 +212,7 @@ class GraphViewModel(
 
     private fun selectScope(scope: GraphScope) {
         change {
-            it.copy(
-                scope = scope,
-                center = it.selected ?: it.center
-            )
+            it.copy(scope = scope, center = it.selected ?: it.center)
         }
     }
 
@@ -306,20 +300,14 @@ class GraphViewModel(
         val shown = if (state.value.showsOrphans) graph else graph.withoutOrphans()
 
         val points = withContext(dispatchers.default) {
-            layout.spread(
-                shown,
-                onRound = { coroutineContext.ensureActive() }
-            )
+            layout.spread(shown, onRound = { coroutineContext.ensureActive() })
         }
 
         return dotsOf(graph = shown, points = points, depths = emptyMap()) to shown.edges
     }
 
     /** The notes around [center], on rings; those close in meaning go on a ring outside the last. */
-    private suspend fun aroundOf(
-        graph: NoteGraph,
-        center: RelativePath
-    ): Pair<List<GraphDot>, List<GraphEdge>> {
+    private suspend fun aroundOf(graph: NoteGraph, center: RelativePath): Pair<List<GraphDot>, List<GraphEdge>> {
         val depth = state.value.depth
 
         val depths = graph.depthsFrom(center, depth).toMutableMap()

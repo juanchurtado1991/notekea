@@ -43,10 +43,7 @@ class FinalAnswerTest {
                 )
             }
 
-            assertEquals(
-                listOf("The rent is 950 euros.", "The rent is 950 euros.", SUMMARY),
-                answers.map { it.text }
-            )
+            assertEquals(listOf("The rent is 950 euros.", "The rent is 950 euros.", SUMMARY), answers.map { it.text })
         }
 
     // A note that writes "nothing found" was taken for a search that found nothing: the answer was thrown away.
@@ -61,10 +58,7 @@ class FinalAnswerTest {
             finalAnswer.written(TurnTask("what did the dig find?"), listOf(found), SUMMARY, emptyList(), {}).held
         }
 
-        assertEquals(
-            listOf(null, Held.NOTHING),
-            held
-        )
+        assertEquals(listOf(null, Held.NOTHING), held)
     }
 
     // The first batch's web 3 (2026-12-15): a recipe with its page linked in every line was cut in its third step.
@@ -87,10 +81,7 @@ class FinalAnswerTest {
             answer.text.length == long.length
         }
 
-        assertEquals(
-            listOf(true, false),
-            whole
-        )
+        assertEquals(listOf(true, false), whole)
     }
 
     @Test
@@ -115,10 +106,7 @@ class FinalAnswerTest {
                 {}
             )
 
-            assertEquals(
-                FoundAnswer("", Held.NOTHING),
-                answer
-            )
+            assertEquals(FoundAnswer("", Held.NOTHING), answer)
         }
 
     // Pool 11 (2026-12-16): "does anyone keep a dog?" over many notes that write of none was said to find nothing, and
@@ -243,10 +231,7 @@ class FinalAnswerTest {
                 )
             }
 
-            assertEquals(
-                listOf(FoundAnswer(backed, Held.PART), FoundAnswer("NOT_FOUND", Held.PART)),
-                answers
-            )
+            assertEquals(listOf(FoundAnswer(backed, Held.PART), FoundAnswer("NOT_FOUND", Held.PART)), answers)
         }
 
     // Held-out 11 again (2026-12-16): told of the call left out, the answer written again left it out too.
@@ -283,10 +268,7 @@ class FinalAnswerTest {
                 )
             }
 
-            assertEquals(
-                listOf(backed, some),
-                answers.map { it.text }
-            )
+            assertEquals(listOf(backed, some), answers.map { it.text })
         }
 
     // The review of 2026-12-16: the move's own told of Vendor call and left Kickoff out, which the answer had.
@@ -301,10 +283,7 @@ class FinalAnswerTest {
 
         val answer = finalAnswer.written(
             TurnTask("october's meetings, quick summary"),
-            listOf(
-                foundRead("Kickoff", "The launch."),
-                foundRead("Vendor call", "Quartz.")
-            ),
+            listOf(foundRead("Kickoff", "The launch."), foundRead("Vendor call", "Quartz.")),
             "In Vendor call, quartz.",
             emptyList(),
             {},
@@ -333,10 +312,7 @@ class FinalAnswerTest {
             val answers = listOf(true, false).map { isOfEach ->
                 finalAnswer.written(
                     TurnTask("october's meetings, quick summary"),
-                    listOf(
-                        foundRead("2026-10-21 Kickoff", "The launch."),
-                        foundRead("Vendor call", "Quartz.")
-                    ),
+                    listOf(foundRead("2026-10-21 Kickoff", "The launch."), foundRead("Vendor call", "Quartz.")),
                     "In Kickoff, the launch. In Vendor call, quartz counters.",
                     emptyList(),
                     {},
@@ -345,10 +321,7 @@ class FinalAnswerTest {
                 )
             }
 
-            assertEquals(
-                listOf(all, some),
-                answers.map { it.text }
-            )
+            assertEquals(listOf(all, some), answers.map { it.text })
         }
 
     // A conclusion the found text backs, such as why a change cannot be made, is weighed too (the code review of
@@ -367,10 +340,7 @@ class FinalAnswerTest {
 
         val asked = engine.generated.first().joinToString("\n") { it.text }
 
-        assertEquals(
-            true,
-            "There is no Archive folder" in asked
-        )
+        assertEquals(true, "There is no Archive folder" in asked)
     }
 
     // Suite3 26 (batch 17h, 2026-12-13): the five books read and answered, the answer from them came back NOT_FOUND.
@@ -392,10 +362,7 @@ class FinalAnswerTest {
             )
         }
 
-        assertEquals(
-            listOf("Dune, by Frank Herbert, rated 5.", "NOT_FOUND"),
-            answers.map { it.text }
-        )
+        assertEquals(listOf("Dune, by Frank Herbert, rated 5.", "NOT_FOUND"), answers.map { it.text })
     }
 
     // How much was found goes with the answer: the web is offered under one that lacks something, whatever its words
@@ -449,10 +416,7 @@ class FinalAnswerTest {
             engine.generated.size
         }
 
-        assertEquals(
-            listOf(2, 3),
-            asked
-        )
+        assertEquals(listOf(2, 3), asked)
     }
 
     // The measurement of 2026-12-27: "7050 planned" was concluded, and the final answer added 860 spent, which is wrong.
@@ -477,10 +441,7 @@ class FinalAnswerTest {
 
         val written = List(2) { "Spent 860 of 7050." }
 
-        assertEquals(
-            listOf(List(2) { "Planned: 7050." }, written, written),
-            answers
-        )
+        assertEquals(listOf(List(2) { "Planned: 7050." }, written, written), answers)
     }
 
     // The review of 2026-12-27: a good answer gave way whole to a poorer summary for one figure. Asked for once without

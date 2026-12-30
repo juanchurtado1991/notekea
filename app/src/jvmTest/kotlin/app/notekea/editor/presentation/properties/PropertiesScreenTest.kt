@@ -66,12 +66,7 @@ class PropertiesScreenTest {
         onNodeWithContentDescription("favorite").performClick()
 
         assertEquals(
-            listOf<PropertyIntent>(
-                PropertyIntent.OnValueChange(
-                    "favorite",
-                    PropertyValue.Checkbox(false)
-                )
-            ),
+            listOf<PropertyIntent>(PropertyIntent.OnValueChange("favorite", PropertyValue.Checkbox(false))),
             propertyIntents()
         )
     }
@@ -82,18 +77,10 @@ class PropertiesScreenTest {
 
         onNodeWithText("tags").performClick()
 
-        onAllNodesWithContentDescription(
-            "Remove",
-            useUnmergedTree = true
-        ).onFirst().performClick()
+        onAllNodesWithContentDescription("Remove", useUnmergedTree = true).onFirst().performClick()
 
         assertEquals(
-            listOf<PropertyIntent>(
-                PropertyIntent.OnValueChange(
-                    "tags",
-                    PropertyValue.Items(listOf("venezuelan"))
-                )
-            ),
+            listOf<PropertyIntent>(PropertyIntent.OnValueChange("tags", PropertyValue.Items(listOf("venezuelan")))),
             propertyIntents()
         )
     }
@@ -104,9 +91,7 @@ class PropertiesScreenTest {
 
         onNodeWithText("course").performClick()
 
-        onNode(
-            matcher = hasSetTextAction() and hasText("Tested", true)
-        ).apply {
+        onNode(matcher = hasSetTextAction() and hasText("Tested", true)).apply {
             performClick()
             performTextInput(TYPED)
             performKeyInput { pressKey(Key.Enter) }
@@ -116,10 +101,7 @@ class PropertiesScreenTest {
 
         assertEquals(
             listOf(
-                PropertyIntent.OnValueChange(
-                    "course",
-                    PropertyValue.Text("Tested$TYPED")
-                ),
+                PropertyIntent.OnValueChange("course", PropertyValue.Text("Tested$TYPED")),
                 PropertyIntent.OnRemove("course")
             ),
             propertyIntents()
@@ -153,12 +135,7 @@ class PropertiesScreenTest {
 
         assertEquals(
             listOf<PropertyIntent>(
-                PropertyIntent.OnValueChange(
-                    "cooked",
-                    PropertyValue.Date(
-                        CalendarDate(2026, 10, 14)
-                    )
-                )
+                PropertyIntent.OnValueChange("cooked", PropertyValue.Date(CalendarDate(2026, 10, 14)))
             ),
             propertyIntents()
         )
@@ -171,10 +148,7 @@ class PropertiesScreenTest {
         onNodeWithText("Add property").performClick()
         onNodeWithText("Show source").performClick()
 
-        assertEquals(
-            listOf<PropertyIntent>(PropertyIntent.OnSourceToggle),
-            propertyIntents()
-        )
+        assertEquals(listOf<PropertyIntent>(PropertyIntent.OnSourceToggle), propertyIntents())
     }
 
     @Test

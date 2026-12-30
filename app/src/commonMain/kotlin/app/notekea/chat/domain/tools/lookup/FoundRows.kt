@@ -53,10 +53,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             val nearby = found.nearby?.let { nearbyOf(it) }.orEmpty()
 
             // Given notes to go on with, it did not come back empty-handed.
-            return ToolResult(
-                "${askedOf(step)}: nothing found$query.$nearby",
-                found.nearby?.notes.isNullOrEmpty()
-            )
+            return ToolResult("${askedOf(step)}: nothing found$query.$nearby", found.nearby?.notes.isNullOrEmpty())
         }
 
         // What the range left out, counted: two late tasks alone are not taken for all 18 open.
@@ -66,9 +63,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             ?.let { "\n$it" }
             .orEmpty()
 
-        return ToolResult(
-            "$lead${askedOf(step)}:\n${linesOf(rows)}$outside"
-        )
+        return ToolResult("$lead${askedOf(step)}:\n${linesOf(rows)}$outside")
     }
 
     // Why it found nothing, when its folder or tag chose some notes: "socios con status activo" finds none, as no
@@ -144,10 +139,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
 
     // "(later, due 2027-01-15 (Friday))": the Tasks tab's group and the day the task writes.
     private fun whenOf(row: FoundRow): String {
-        val parts = listOfNotNull(
-            row.due,
-            row.date?.let { "due ${DatePhrases.written(it)}" }
-        )
+        val parts = listOfNotNull(row.due, row.date?.let { "due ${DatePhrases.written(it)}" })
 
         return if (parts.isEmpty()) "" else " (${parts.joinToString()})"
     }

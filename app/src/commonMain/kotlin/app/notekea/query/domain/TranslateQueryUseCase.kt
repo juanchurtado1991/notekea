@@ -13,10 +13,7 @@ import app.notekea.core.notes.domain.nameKeyOf
  * Turns a request in plain words into a vault query: the model only writes the query, which is checked against the
  * [QueryCatalog] before it runs. An unknown property is not guessed: it comes back with the closest ones.
  */
-class TranslateQueryUseCase(
-    private val llmEngine: LlmEngine,
-    private val reader: QueryJsonReader
-) {
+class TranslateQueryUseCase(private val llmEngine: LlmEngine, private val reader: QueryJsonReader) {
     suspend operator fun invoke(
         request: String,
         catalog: QueryCatalog,
@@ -57,10 +54,7 @@ class TranslateQueryUseCase(
                 QueryCondition.IN_FOLDER -> {
                     filter.copy(
                         property = "",
-                        value = folderOf(
-                            filter.value.trim('/'),
-                            catalog.folders
-                        )
+                        value = folderOf(filter.value.trim('/'), catalog.folders)
                             ?: return QueryTranslation.UnknownFolder(
                                 filter.value,
                                 closest(filter.value, catalog.folders)
@@ -77,10 +71,7 @@ class TranslateQueryUseCase(
                     filter.copy(
                         property = names[PropertyKeys.nameOf(filter.property)]?.name
                             ?: filter.property.takeIf { filter.condition == QueryCondition.IS_EMPTY }
-                            ?: return unknown(
-                                filter.property,
-                                catalog.keys.map { it.name }
-                            )
+                            ?: return unknown(filter.property, catalog.keys.map { it.name })
                     )
                 }
             }
@@ -93,10 +84,7 @@ class TranslateQueryUseCase(
         // An order by a property the vault lacks asks which was meant too, rather than leaving the order out.
         val sort = query.sort?.let { sort ->
             val known = names[PropertyKeys.nameOf(sort.property)]
-                ?: return unknown(
-                    sort.property,
-                    catalog.keys.map { it.name }
-                )
+                ?: return unknown(sort.property, catalog.keys.map { it.name })
 
             sort.copy(known.name)
         }
@@ -121,20 +109,14 @@ class TranslateQueryUseCase(
             nameKeyOf(it.substringAfterLast(delimiter = '/')) == nameKeyOf(named)
         }
 
-    private fun unknown(
-        name: String,
-        among: List<String>
-    ): QueryTranslation = QueryTranslation.UnknownProperty(
+    private fun unknown(name: String, among: List<String>): QueryTranslation = QueryTranslation.UnknownProperty(
         name,
         closest(name, among)
     )
 
     private fun closest(name: String, among: List<String>): List<String> = among
         .sortedBy {
-            closeness(
-                it.lowercase(),
-                name.lowercase()
-            )
+            closeness(it.lowercase(), name.lowercase())
         }.take(SUGGESTIONS)
 
     /** How far apart two names are: shared start counts most, then length. */

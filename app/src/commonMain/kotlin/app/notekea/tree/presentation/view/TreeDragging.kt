@@ -53,10 +53,7 @@ internal fun Modifier.treeDrag(
         if (isStillAClick) return
 
         if (!isDragging) {
-            drag.start(
-                row.path,
-                pressedAt + moved.y
-            )
+            drag.start(row.path, pressedAt + moved.y)
         } else {
             drag.y += amount.y
         }
@@ -91,10 +88,7 @@ internal fun Modifier.treeDrag(
                     break
                 }
 
-                move(
-                    change,
-                    change.positionChange()
-                )
+                move(change, change.positionChange())
             }
         } finally {
             drag.end()

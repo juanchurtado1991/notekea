@@ -31,10 +31,7 @@ fun SidePanel(
     modifier: Modifier = Modifier,
     chat: @Composable () -> Unit = {}
 ) {
-    Surface(
-        modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.sidebarSurface
-    ) {
+    Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.sidebarSurface) {
         Column(Modifier.padding(vertical = NotekeaDimensions.SpacingXs)) {
             PanelHeader(platformConventions, onHide)
             chat()
@@ -64,9 +61,7 @@ private fun PanelHeader(platformConventions: PlatformConventions, onHide: () -> 
             NotekeaIcons.Minimize,
             stringResource(Res.string.side_panel_minimize),
             onHide,
-            shortcutHint = platformConventions.toggleSidePanelShortcut.label(
-                platformConventions.operatingSystem
-            ),
+            shortcutHint = platformConventions.toggleSidePanelShortcut.label(platformConventions.operatingSystem),
             takesFocus = false
         )
     }

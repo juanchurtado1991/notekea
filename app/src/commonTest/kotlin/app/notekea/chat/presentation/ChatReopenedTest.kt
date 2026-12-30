@@ -77,9 +77,7 @@ class ChatReopenedTest : ViewModelTestBase() {
 
             assertEquals(
                 listOf(
-                    listOf(
-                        AgentMoveLine("read", "Contract/contract")
-                    ),
+                    listOf(AgentMoveLine("read", "Contract/contract")),
                     ProposalOutcome.CANCELLED,
                     worked
                 ),
@@ -140,9 +138,7 @@ class ChatReopenedTest : ViewModelTestBase() {
                 null
             ).copy(asked = TurnAsked(moved, entries, lines, "the visit"))
 
-            history.kept[VAULT] = ChatHistoryMappers.toDomain(
-                ChatHistoryMappers.toStored(Conversation(listOf(kept)))
-            )
+            history.kept[VAULT] = ChatHistoryMappers.toDomain(ChatHistoryMappers.toStored(Conversation(listOf(kept))))
 
             val viewModel = started()
 

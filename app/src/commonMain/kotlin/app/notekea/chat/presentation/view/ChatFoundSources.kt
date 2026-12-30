@@ -48,20 +48,14 @@ private const val INITIAL_DP = 18
  * ticked, the ones left, none ticked.
  */
 @Composable
-internal fun ChatFoundSources(
-    entry: ChatEntry,
-    onIntent: (ChatIntent) -> Unit
-) {
+internal fun ChatFoundSources(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val sources = entry.foundSources
     val picked = entry.pickedSources
     val omitted = entry.omittedSources
     val isLeft = entry.action != null
 
     NotekeaCard(Modifier.fillMaxWidth()) {
-        Column(
-            Modifier.padding(NotekeaDimensions.SpacingM),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
+        Column(Modifier.padding(NotekeaDimensions.SpacingM), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             Text(
                 if (isLeft) {
                     replyString(Res.string.chat_sources_left)
@@ -93,10 +87,7 @@ internal fun ChatFoundSources(
                 val omittedLine = replyString(Res.string.chat_sources_omitted, omitted)
                 val left = if (omitted > 0) omittedLine else ""
 
-                NotekeaMutedText(
-                    left,
-                    Modifier.weight(1f)
-                )
+                NotekeaMutedText(left, Modifier.weight(1f))
 
                 NotekeaButton(
                     replyString(Res.string.chat_sources_read, picked.size),
@@ -166,10 +157,7 @@ private fun Initial(domain: String) {
     Box(
         Modifier
             .size(size = INITIAL_DP.dp)
-            .background(
-                MaterialTheme.colorScheme.surfaceVariant,
-                MaterialTheme.shapes.extraSmall
-            ),
+            .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.extraSmall),
         Alignment.Center
     ) {
         Text(

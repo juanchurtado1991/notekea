@@ -15,19 +15,13 @@ class VaultTest {
         )
 
         names.forEach { (path, name) ->
-            assertEquals(
-                Vault(path, name),
-                Vault.fromPath(path)
-            )
+            assertEquals(Vault(path, name), Vault.fromPath(path))
         }
     }
 
     @Test
     fun `a root folder is named after its full path`() {
-        assertEquals(
-            ROOT,
-            Vault.fromPath(ROOT).name
-        )
+        assertEquals(ROOT, Vault.fromPath(ROOT).name)
     }
 
     companion object {

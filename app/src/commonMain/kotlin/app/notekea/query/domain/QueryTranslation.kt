@@ -7,16 +7,10 @@ sealed interface QueryTranslation {
     sealed interface Failure : QueryTranslation
 
     /** It names a property the vault does not have; [suggestions] are the closest the vault has. */
-    data class UnknownProperty(
-        val property: String,
-        val suggestions: List<String>
-    ) : Failure
+    data class UnknownProperty(val property: String, val suggestions: List<String>) : Failure
 
     /** It names a folder the vault does not have; [suggestions] are the closest folders. */
-    data class UnknownFolder(
-        val folder: String,
-        val suggestions: List<String>
-    ) : Failure
+    data class UnknownFolder(val folder: String, val suggestions: List<String>) : Failure
 
     /** It names a tag no note has; [suggestions] are the closest tags, and [query] the request read all the same. */
     data class UnknownTag(

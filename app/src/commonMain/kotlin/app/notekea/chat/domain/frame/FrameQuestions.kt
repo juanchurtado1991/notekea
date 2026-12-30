@@ -14,10 +14,7 @@ import app.notekea.core.notes.domain.TextFolder
  * The frame's questions to the model, each a small choice under a grammar: how many things a task means; which note
  * it is about; which several; which name of the memory it says; whether a note meets what it says.
  */
-internal class FrameQuestions(
-    private val llmEngine: LlmEngine,
-    private val modelJson: ModelJson
-) {
+internal class FrameQuestions(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     /**
      * How many things [task] means, its own words for them, and whether the thing is an item inside a note. Another
      * field in this reply moves the ones there are: one more of its words made items of whole notes. What else is

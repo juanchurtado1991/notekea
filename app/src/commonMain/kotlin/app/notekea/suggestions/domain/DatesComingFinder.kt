@@ -50,10 +50,7 @@ internal class DatesComingFinder {
             val isLeftOut = isCode || LineMarks.of(text).isTask
             if (isLeftOut) return@forEachIndexed
 
-            val line = WrittenLine(
-                index + 1,
-                trimmed.take(MOST_WORDS)
-            )
+            val line = WrittenLine(index + 1, trimmed.take(MOST_WORDS))
 
             datesIn(text = MarkdownPatterns.proseOf(text)).forEach { found += line to it }
         }
@@ -88,10 +85,7 @@ internal class DatesComingFinder {
         return date?.takeIf { it.isValid }
     }
 
-    private data class WrittenLine(
-        val number: Int,
-        val words: String
-    )
+    private data class WrittenLine(val number: Int, val words: String)
 
     private companion object {
         const val MONTH_DAYS = 30L

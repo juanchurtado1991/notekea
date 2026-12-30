@@ -27,9 +27,7 @@ class Templates {
             it.isWithin(folder) && it != folder
         }
 
-        return TemplateListing.Found(
-            templates.sortedWith { a, b -> comparator.compare(a.value, b.value) }
-        )
+        return TemplateListing.Found(templates.sortedWith { a, b -> comparator.compare(a.value, b.value) })
     }
 
     /**

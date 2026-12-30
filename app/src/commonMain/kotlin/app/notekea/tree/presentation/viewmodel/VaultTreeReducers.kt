@@ -107,10 +107,7 @@ internal fun reduceSelectionMove(state: VaultTreeState, step: Int): VaultTreeSta
         (current + step).coerceIn(0, state.rows.lastIndex)
     }
 
-    return state.copy(
-        selectedPath = state.rows[next].path,
-        marked = emptySet()
-    )
+    return state.copy(selectedPath = state.rows[next].path, marked = emptySet())
 }
 
 internal fun reduceExpandSelected(state: VaultTreeState): VaultTreeState {
@@ -204,17 +201,12 @@ internal fun reduceFollowedLink(
         val followed = outcome.value
 
         val tree = if (followed.isNew) {
-            state.tree.withNote(
-                placeholderNote(followed.path)
-            )
+            state.tree.withNote(placeholderNote(followed.path))
         } else {
             state.tree
         }
 
-        reduceReveal(
-            state.copy(tree = tree),
-            followed.path
-        )
+        reduceReveal(state.copy(tree = tree), followed.path)
     }
 }
 
@@ -246,14 +238,8 @@ internal fun reduceGone(state: VaultTreeState, path: RelativePath): VaultTreeSta
     )
 }
 
-internal fun reduceLinksUpdated(
-    state: VaultTreeState,
-    result: LinkUpdateResult
-): VaultTreeState = state.copy(
-    notice = TreeNotice.LinksUpdated(
-        result.updated.map { it.nameWithoutExtension }.sorted(),
-        result.skipped.size
-    )
+internal fun reduceLinksUpdated(state: VaultTreeState, result: LinkUpdateResult): VaultTreeState = state.copy(
+    notice = TreeNotice.LinksUpdated(result.updated.map { it.nameWithoutExtension }.sorted(), result.skipped.size)
 )
 
 internal fun unsavedNotice(intent: VaultTreeIntent.OnUnsavedKept): TreeNotice = TreeNotice.UnsavedKept(
@@ -284,7 +270,4 @@ private fun neighborOf(rows: List<TreeRow>, path: RelativePath): RelativePath? {
 }
 
 /** A note just created, shown at once; the watcher replaces it with the real file within moments. */
-private fun placeholderNote(path: RelativePath): NoteEntry = NoteEntry(
-    NoteFile(path, null, null),
-    NoteMetadata.NONE
-)
+private fun placeholderNote(path: RelativePath): NoteEntry = NoteEntry(NoteFile(path, null, null), NoteMetadata.NONE)

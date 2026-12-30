@@ -12,19 +12,13 @@ class OEmbedTest {
             """"thumbnail_url":"https:\/\/i.ytimg.com\/vi\/dQw4w9WgXcQ\/hqdefault.jpg","provider_name":"YouTube"}"""
 
         assertEquals(
-            OEmbed(
-                "Cómo hacer \"arepas\"",
-                "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
-            ),
+            OEmbed("Cómo hacer \"arepas\"", "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"),
             Ghost.deserialize<OEmbed>(json)
         )
     }
 
     @Test
     fun `an answer with neither is read as having none`() {
-        assertEquals(
-            OEmbed(),
-            Ghost.deserialize<OEmbed>("""{"provider_name":"YouTube"}""")
-        )
+        assertEquals(OEmbed(), Ghost.deserialize<OEmbed>("""{"provider_name":"YouTube"}"""))
     }
 }

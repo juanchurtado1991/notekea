@@ -68,10 +68,7 @@ class FrontmatterMergeTest {
                 "---\ntags:\n  group: work\naliases:\n  - Plan\n---\n",
                 "---\naliases: |\n  first\n  second\ntags:\n  - meeting\n---\n"
             ),
-            listOf(
-                merge.merge(nested, template),
-                merge.merge(text, template)
-            )
+            listOf(merge.merge(nested, template), merge.merge(text, template))
         )
     }
 
@@ -80,10 +77,7 @@ class FrontmatterMergeTest {
     fun `a note with a byte order mark and no frontmatter keeps the mark before the template's`() {
         val template = "---\ntags: meeting\n---\n"
 
-        assertEquals(
-            "\uFEFF$template",
-            merge.merge("\uFEFF", template)
-        )
+        assertEquals("\uFEFF$template", merge.merge("\uFEFF", template))
     }
 
     @Test

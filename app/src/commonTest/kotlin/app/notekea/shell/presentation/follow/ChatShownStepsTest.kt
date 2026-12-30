@@ -20,9 +20,6 @@ class ChatShownStepsTest : ViewModelTestBase() {
             showPanel(editors, { sent += it }, {}, named)
         }
 
-        assertEquals(
-            listOf<VaultTreeIntent>(VaultTreeIntent.OnSidebarShow, VaultTreeIntent.OnSidebarShow),
-            sent
-        )
+        assertEquals(listOf<VaultTreeIntent>(VaultTreeIntent.OnSidebarShow, VaultTreeIntent.OnSidebarShow), sent)
     }
 }

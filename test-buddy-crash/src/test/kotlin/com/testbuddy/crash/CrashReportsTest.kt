@@ -30,10 +30,7 @@ class CrashReportsTest {
 
     @Test
     fun `a report says the app, when, where, the last steps and the error`() {
-        val report = record(
-            IllegalStateException("Layout failed"),
-            listOf("10:15:01 Editor: save shortcut")
-        )
+        val report = record(IllegalStateException("Layout failed"), listOf("10:15:01 Editor: save shortcut"))
 
         val lines = report.text.lines()
 
@@ -56,18 +53,12 @@ class CrashReportsTest {
             lines.take(13)
         )
 
-        assertEquals(
-            report.text,
-            Files.readString(folder.resolve("crashes/crash-2026-10-26T10-15-30Z.txt"))
-        )
+        assertEquals(report.text, Files.readString(folder.resolve("crashes/crash-2026-10-26T10-15-30Z.txt")))
     }
 
     @Test
     fun `long lines are cut and no steps say so`() {
-        val report = record(
-            IllegalStateException("x".repeat(1_000)),
-            emptyList()
-        )
+        val report = record(IllegalStateException("x".repeat(1_000)), emptyList())
 
         assertTrue("(none recorded)" in report.text.lines())
 

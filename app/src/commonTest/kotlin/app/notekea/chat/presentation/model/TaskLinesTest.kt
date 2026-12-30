@@ -10,9 +10,6 @@ class TaskLinesTest {
         val read = AgentMoveLine("read", "CV")
         val fetch = AgentMoveLine("fetch", "https://a.sv")
 
-        assertEquals(
-            listOf(read to 3, fetch to 1, read to 1),
-            TaskLines.folded(listOf(read, read, read, fetch, read))
-        )
+        assertEquals(listOf(read to 3, fetch to 1, read to 1), TaskLines.folded(listOf(read, read, read, fetch, read)))
     }
 }

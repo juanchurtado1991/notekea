@@ -37,9 +37,7 @@ class FindRelatedNotesUseCase(
         val chunks = chunkNote(note, text)
 
         if (chunks.isEmpty()) {
-            return Outcome.Success(
-                RelatedNotes(emptyList(), linked)
-            )
+            return Outcome.Success(RelatedNotes(emptyList(), linked))
         }
 
         val title = note.nameWithoutExtension
@@ -68,9 +66,7 @@ class FindRelatedNotesUseCase(
             relatedOf(vaultPath, it, words)
         }
 
-        return Outcome.Success(
-            RelatedNotes(related, linked)
-        )
+        return Outcome.Success(RelatedNotes(related, linked))
     }
 
     /** A note too long to compare is not a failing model. */
@@ -78,9 +74,7 @@ class FindRelatedNotesUseCase(
         error: EmbeddingError,
         linked: List<RelativePath>
     ): Outcome<RelatedNotes, IndexRunError> = if (error is EmbeddingError.TextTooLong) {
-        Outcome.Success(
-            RelatedNotes(emptyList(), linked)
-        )
+        Outcome.Success(RelatedNotes(emptyList(), linked))
     } else {
         Outcome.Failure(IndexRunError.Model)
     }

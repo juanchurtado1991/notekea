@@ -23,13 +23,6 @@ class GhostQueryJsonReaderTest {
     fun `conditions are read whatever their case and spacing`() {
         val json = """{"filters":[{"property":"due","condition":"Is  Empty","value":""}]}"""
 
-        assertEquals(
-            VaultQuery(
-                listOf(
-                    QueryFilter(QueryCondition.IS_EMPTY, "due")
-                )
-            ),
-            reader.read(json)
-        )
+        assertEquals(VaultQuery(listOf(QueryFilter(QueryCondition.IS_EMPTY, "due"))), reader.read(json))
     }
 }

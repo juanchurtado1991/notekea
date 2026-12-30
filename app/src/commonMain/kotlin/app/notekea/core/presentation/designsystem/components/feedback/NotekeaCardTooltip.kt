@@ -20,19 +20,14 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 @Composable
 fun NotekeaCardTooltip(card: @Composable () -> Unit, content: @Composable () -> Unit) {
     TooltipBox(
-        TooltipDefaults.rememberTooltipPositionProvider(
-            TooltipAnchorPosition.Below
-        ),
+        TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
         {
             // In another layer of the window, like NotekeaTooltip's: selection there crashed across layers.
             DisableSelection {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(
-                        NotekeaDimensions.BorderWidth,
-                        MaterialTheme.colorScheme.outlineVariant
-                    ),
+                    border = BorderStroke(NotekeaDimensions.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
                     shadowElevation = NotekeaDimensions.SpacingS
                 ) {
                     Box(Modifier.padding(vertical = NotekeaDimensions.SpacingXs)) {

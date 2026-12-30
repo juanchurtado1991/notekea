@@ -17,9 +17,7 @@ object CreateNotes {
         NewNoteDefaults(
             FakeLocalCalendar(),
             FakeClock(Instant.fromEpochMilliseconds(0)),
-            FakePropertyPreferencesStore(
-                PropertyPreferences(emptySet())
-            )
+            FakePropertyPreferencesStore(PropertyPreferences(emptySet()))
         )
     )
 }

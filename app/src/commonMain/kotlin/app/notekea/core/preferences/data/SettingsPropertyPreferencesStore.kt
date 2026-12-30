@@ -27,10 +27,7 @@ class SettingsPropertyPreferencesStore(
         settings.putLines(TAGS_KEY, preferences.tags)
         settings.putLines(STATUSES_KEY, preferences.statuses)
 
-        settings.putString(
-            DEFAULT_STATUS_KEY,
-            preferences.defaultStatus.orEmpty()
-        )
+        settings.putString(DEFAULT_STATUS_KEY, preferences.defaultStatus.orEmpty())
 
         settings.putBoolean(TAGS_SWITCH_KEY, true)
 
@@ -60,10 +57,7 @@ class SettingsPropertyPreferencesStore(
         }
 
         val starts = linesOf(key = CUSTOM_START_KEY).orEmpty().associate {
-            it.substringBefore(delimiter = VALUE_START) to it.substringAfter(
-                VALUE_START,
-                ""
-            )
+            it.substringBefore(delimiter = VALUE_START) to it.substringAfter(VALUE_START, "")
         }
 
         return PropertyPreferences(

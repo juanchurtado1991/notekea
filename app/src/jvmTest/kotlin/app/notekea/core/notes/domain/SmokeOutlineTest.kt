@@ -38,15 +38,9 @@ class SmokeOutlineTest {
 
         val lineEnd = body.indexOf('\n', steps.offset)
 
-        val typed = body.substring(
-            startIndex = 0,
-            endIndex = lineEnd
-        ) + " today" + body.substring(lineEnd)
+        val typed = body.substring(startIndex = 0, endIndex = lineEnd) + " today" + body.substring(lineEnd)
 
-        assertEquals(
-            "Steps today",
-            finder.headings(text = typed)[STEPS].text
-        )
+        assertEquals("Steps today", finder.headings(text = typed)[STEPS].text)
     }
 
     companion object {

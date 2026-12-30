@@ -29,8 +29,6 @@ class CalloutParser {
         private const val FOLD_GROUP = 2
         private const val TITLE_GROUP = 3
         private const val TYPE_GROUP = 1
-        private val HEADER = Regex(
-            "\\[!(${MarkdownSyntax.CALLOUT_TYPE_PATTERN})]([+-]?)(?:\\s+(.*))?"
-        )
+        private val HEADER = Regex("\\[!(${MarkdownSyntax.CALLOUT_TYPE_PATTERN})]([+-]?)(?:\\s+(.*))?")
     }
 }

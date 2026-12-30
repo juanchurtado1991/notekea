@@ -30,10 +30,7 @@ class WebSourceNotes(
         levels: Int
     ): List<String> = findSection(url, levels, isClipped = true).valueOrNull()?.urls.orEmpty()
 
-    internal suspend fun read(
-        vaultPath: String,
-        path: RelativePath
-    ): String? = noteContentStore.read(vaultPath, path)
+    internal suspend fun read(vaultPath: String, path: RelativePath): String? = noteContentStore.read(vaultPath, path)
 
     /** [text] in place of [latest], as the note was read; false when it changed meanwhile. */
     internal suspend fun replace(

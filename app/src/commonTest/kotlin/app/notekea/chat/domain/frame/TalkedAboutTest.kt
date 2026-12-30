@@ -92,10 +92,7 @@ class TalkedAboutTest {
             )
         }
 
-        assertEquals(
-            List(3) { listOf(deepWork.path) } + listOf(listOf(related.path)),
-            framed
-        )
+        assertEquals(List(3) { listOf(deepWork.path) } + listOf(listOf(related.path)), framed)
     }
 
     @Test
@@ -114,18 +111,12 @@ class TalkedAboutTest {
 
     @Test
     fun `the note the chat is on said to be none of it leaves every note to pick from`() = runTest {
-        assertEquals(
-            listOf(readingList.path),
-            frameOf(FramePrompts.NOT_SAID)
-        )
+        assertEquals(listOf(readingList.path), frameOf(FramePrompts.NOT_SAID))
     }
 
     @Test
     fun `a question is asked of every note, as before, an open note being no that-note to it`() = runTest {
-        assertEquals(
-            listOf(readingList.path),
-            frameOf("N1", false, named = "esa nota")
-        )
+        assertEquals(listOf(readingList.path), frameOf("N1", false, named = "esa nota"))
     }
 
     // The review of 2026-12-26: "what does this note say?" was answered from the notes that write "note".
@@ -146,10 +137,7 @@ class TalkedAboutTest {
 
         assertEquals(
             listOf(deepWork.path) to 1,
-            frameOf(
-                alone = "N1",
-                candidates = listOf(deepWork, namesake)
-            ) to picks.size
+            frameOf(alone = "N1", candidates = listOf(deepWork, namesake)) to picks.size
         )
     }
 
@@ -157,10 +145,7 @@ class TalkedAboutTest {
     fun `every note talked about and none picked is not asked again`() = runTest {
         assertEquals(
             emptyList<RelativePath>() to 1,
-            frameOf(
-                alone = FramePrompts.NOT_SAID,
-                candidates = listOf(deepWork)
-            ) to picks.size
+            frameOf(alone = FramePrompts.NOT_SAID, candidates = listOf(deepWork)) to picks.size
         )
     }
 }

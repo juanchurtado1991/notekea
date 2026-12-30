@@ -27,14 +27,8 @@ object TextNotesPrompt {
         part: String,
         usedTitles: List<String>
     ): List<ChatMessage> = listOf(
-        ChatMessage(
-            ChatRole.SYSTEM,
-            INSTRUCTIONS.replace("%s", usedTitles.ifEmpty { listOf("none") }.joinToString())
-        ),
-        ChatMessage(
-            ChatRole.USER,
-            "Request: ${request.lines().first().take(REQUEST_LINE)}\n\nText:\n$part"
-        )
+        ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS.replace("%s", usedTitles.ifEmpty { listOf("none") }.joinToString())),
+        ChatMessage(ChatRole.USER, "Request: ${request.lines().first().take(REQUEST_LINE)}\n\nText:\n$part")
     )
 
     private const val REQUEST_LINE = 200

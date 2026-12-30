@@ -20,10 +20,7 @@ fun SuiteBuilder.chartCases() {
 }
 
 private fun SuiteBuilder.madeCharts() {
-    automated(
-        "4.10-01",
-        "Charts on the rail invites to a first chart, and a shape clicked is saved"
-    ) {
+    automated("4.10-01", "Charts on the rail invites to a first chart, and a shape clicked is saved") {
         openPlayground()
         clickIcon("Charts")
         expectText("Make your first chart")
@@ -45,10 +42,7 @@ private fun SuiteBuilder.madeCharts() {
 }
 
 private fun SuiteBuilder.chartDelete() {
-    automated(
-        "4.10-05",
-        "Delete on a chart's card says the notes that show it, and moves it to the trash"
-    ) {
+    automated("4.10-05", "Delete on a chart's card says the notes that show it, and moves it to the trash") {
         openPlaygroundNote(FORMATTING, FORMATTING_TEXT)
         clickIcon("More")
         click("Chart")

@@ -22,10 +22,7 @@ class SidebarOverlayScreenTest {
         val narrow = contentWidthAt(TreePreferences.SIDEBAR_OVERLAY_BELOW_DP - 1)
         val wide = contentWidthAt(TreePreferences.SIDEBAR_OVERLAY_BELOW_DP)
 
-        assertEquals(
-            true,
-            narrow > wide
-        )
+        assertEquals(true, narrow > wide)
     }
 
     private fun contentWidthAt(width: Int): Int {

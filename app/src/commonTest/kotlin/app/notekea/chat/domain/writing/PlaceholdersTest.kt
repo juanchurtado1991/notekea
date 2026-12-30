@@ -26,10 +26,7 @@ class PlaceholdersTest {
             "| [[Plan|(Draft)]] | 2 |"
         )
 
-        assertEquals(
-            listOf(true, true, false, false),
-            rows.map { Placeholders.isIn(it, emptyList()) }
-        )
+        assertEquals(listOf(true, true, false, false), rows.map { Placeholders.isIn(it, emptyList()) })
     }
 
     // The tenth review of 2026-12-20: a row behind a quote's, a callout's or an item's marks was read as no row.
@@ -41,9 +38,6 @@ class PlaceholdersTest {
             "- | (Your name) | 2 |"
         )
 
-        assertEquals(
-            listOf(true, true, true),
-            texts.map { Placeholders.isIn(it, emptyList()) }
-        )
+        assertEquals(listOf(true, true, true), texts.map { Placeholders.isIn(it, emptyList()) })
     }
 }

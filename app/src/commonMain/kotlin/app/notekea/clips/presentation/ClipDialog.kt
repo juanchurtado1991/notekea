@@ -99,9 +99,7 @@ fun ClipDialog(state: ClipDialogState, onIntent: (ClipIntent) -> Unit) {
         progressOf(state.step)?.let { NotekeaStatusProgress(it) }
 
         state.progress?.let {
-            NotekeaStatusProgress(
-                stringResource(Res.string.clip_section_progress, it.done + 1, it.total)
-            )
+            NotekeaStatusProgress(stringResource(Res.string.clip_section_progress, it.done + 1, it.total))
         }
 
         state
@@ -132,10 +130,7 @@ fun ClipDialog(state: ClipDialogState, onIntent: (ClipIntent) -> Unit) {
 private fun SectionQuestion(links: SectionLinks, summary: String?, onIntent: (ClipIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         summary?.let {
-            NotekeaMutedText(
-                it,
-                style = MaterialTheme.typography.bodyMedium
-            )
+            NotekeaMutedText(it, style = MaterialTheme.typography.bodyMedium)
         }
 
         Text(

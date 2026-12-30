@@ -53,10 +53,7 @@ class PieceTextTest {
     fun `a note's link with a web address is written as a link to the web`() {
         val link = PieceContent.Link("a", "https://example.com", true)
 
-        assertEquals(
-            "[a](https://example.com)",
-            PieceText.write(link)
-        )
+        assertEquals("[a](https://example.com)", PieceText.write(link))
     }
 
     @Test
@@ -64,15 +61,9 @@ class PieceTextTest {
         val site = "https://example.com"
         val link = PieceContent.Link(site, site, false)
 
-        assertEquals(
-            listOf(link, link),
-            listOf(site, "<$site>").map { PieceText.read(it) }
-        )
+        assertEquals(listOf(link, link), listOf(site, "<$site>").map { PieceText.read(it) })
 
-        assertEquals(
-            "<$site>",
-            PieceText.write(link)
-        )
+        assertEquals("<$site>", PieceText.write(link))
     }
 
     @Test
@@ -80,10 +71,7 @@ class PieceTextTest {
         val written = "[a site](https://example.com \"The first site\")"
         val link = PieceText.read(written)
 
-        assertEquals(
-            written,
-            link?.let { PieceText.write(it) }
-        )
+        assertEquals(written, link?.let { PieceText.write(it) })
     }
 
     @Test
@@ -91,10 +79,7 @@ class PieceTextTest {
         val written = "[[Arepas\\|the arepas]]"
         val link = PieceContent.Link("the arepas", "Arepas", true)
 
-        assertEquals(
-            link to written,
-            PieceText.read(written) to PieceText.write(link, true)
-        )
+        assertEquals(link to written, PieceText.read(written) to PieceText.write(link, true))
     }
 
     @Test
@@ -134,11 +119,6 @@ class PieceTextTest {
 
     @Test
     fun `a backtick run indented past a fence's reach does not lengthen the fence`() {
-        assertEquals(
-            "```\n    ````\nx\n```",
-            PieceText.write(
-                PieceContent.Code("", "    ````\nx")
-            )
-        )
+        assertEquals("```\n    ````\nx\n```", PieceText.write(PieceContent.Code("", "    ````\nx")))
     }
 }

@@ -140,10 +140,7 @@ class MarkdownFormatterTest {
     fun `an empty line gets a checklist item to type over, a written line keeps the cursor on its text`() {
         assertEquals(
             listOf("Intro\n- [ ] To do" to "To do", "- [ ] Buy flour" to ""),
-            listOf(
-                apply("Intro\n", cursor = 6, action = CHECKLIST),
-                apply("Buy flour", cursor = 3, action = CHECKLIST)
-            )
+            listOf(apply("Intro\n", cursor = 6, action = CHECKLIST), apply("Buy flour", cursor = 3, action = CHECKLIST))
         )
     }
 
@@ -294,10 +291,7 @@ class MarkdownFormatterTest {
                 "Intro\n\n![[a.png]]\n\n" to "Intro\n\n![[a.png]]\n\n".length,
                 "| Dish | Photo |\n| --- | --- |\n| Arepas | ![[a.png\\|80]] |" to cell + 14
             ),
-            listOf(
-                embed("Intro", 5, "![[a.png]]"),
-                embed(row, cell, "![[a.png|80]]")
-            )
+            listOf(embed("Intro", 5, "![[a.png]]"), embed(row, cell, "![[a.png|80]]"))
         )
     }
 
@@ -315,10 +309,7 @@ class MarkdownFormatterTest {
     fun `a second file in a table goes in its cell too`() {
         val row = "| A | B |\n| --- | --- |\n| ![[a.png]] |  |"
 
-        assertEquals(
-            row.replace("|  |", "| ![[b.png\\|80]] |"),
-            embed(row, row.length - 2, "![[b.png|80]]").first
-        )
+        assertEquals(row.replace("|  |", "| ![[b.png\\|80]] |"), embed(row, row.length - 2, "![[b.png|80]]").first)
     }
 
     /** The text after embedding [markdown] at [cursor], and where the cursor ends up. */
@@ -364,10 +355,7 @@ class MarkdownFormatterTest {
             edit.replacement
         )
 
-        return result to result.substring(
-            edit.selectionStart,
-            edit.selectionEnd
-        )
+        return result to result.substring(edit.selectionStart, edit.selectionEnd)
     }
 
     companion object {

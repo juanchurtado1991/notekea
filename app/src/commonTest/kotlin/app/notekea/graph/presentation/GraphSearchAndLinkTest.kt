@@ -19,10 +19,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         send(GraphIntent.OnLink(TASKS))
         send(GraphIntent.OnLinkUndo)
 
-        assertEquals(
-            List<GraphEffect>(2) { GraphEffect.NoteRewritten(AREPAS) },
-            effects
-        )
+        assertEquals(List<GraphEffect>(2) { GraphEffect.NoteRewritten(AREPAS) }, effects)
     }
 
     // Review: a quick second click wrote the link twice, and Undo took back one.
@@ -34,10 +31,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         viewModel.onIntent(GraphIntent.OnLink(TASKS))
         send(GraphIntent.OnLink(TASKS))
 
-        assertEquals(
-            "$text\n\n[[Tasks]]\n",
-            store.texts[AREPAS]
-        )
+        assertEquals("$text\n\n[[Tasks]]\n", store.texts[AREPAS])
     }
 
     @Test
@@ -52,19 +46,13 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         send(GraphIntent.OnMatchStep(true))
         val found = viewModel.state.value
 
-        assertEquals(
-            listOf(GraphScope.THIS_NOTE, first, first),
-            listOf(found.scope, found.center, found.selected)
-        )
+        assertEquals(listOf(GraphScope.THIS_NOTE, first, first), listOf(found.scope, found.center, found.selected))
 
         send(GraphIntent.OnMatchStep(false))
         send(GraphIntent.OnSearchClose)
         val state = viewModel.state.value
 
-        assertEquals(
-            Triple(false, "", 2),
-            Triple(state.isSearching, state.query, state.reveals)
-        )
+        assertEquals(Triple(false, "", 2), Triple(state.isSearching, state.query, state.reveals))
 
         assertEquals(emptyList(), state.matches)
     }
@@ -80,10 +68,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
 
         val state = viewModel.state.value
 
-        assertEquals(
-            TASKS to false,
-            state.center to state.needsNote
-        )
+        assertEquals(TASKS to false, state.center to state.needsNote)
     }
 
     // Review: with one match, Enter did nothing once the map had been dragged away.
@@ -111,10 +96,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
 
         send(GraphIntent.OnLink(TASKS))
 
-        assertEquals(
-            "$text\n\n[[Tasks]]\n",
-            store.texts[AREPAS]
-        )
+        assertEquals("$text\n\n[[Tasks]]\n", store.texts[AREPAS])
 
         assertEquals(TASKS, viewModel.state.value.linked)
 
@@ -126,10 +108,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
 
         send(GraphIntent.OnLinkUndo)
 
-        assertEquals(
-            text,
-            store.texts[AREPAS]
-        )
+        assertEquals(text, store.texts[AREPAS])
 
         assertEquals(
             false,
@@ -146,10 +125,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
 
         send(GraphIntent.OnLinkUndo)
 
-        assertEquals(
-            "Edited meanwhile.",
-            store.texts[AREPAS]
-        )
+        assertEquals("Edited meanwhile.", store.texts[AREPAS])
 
         assertEquals(true, viewModel.state.value.linkFailed)
     }

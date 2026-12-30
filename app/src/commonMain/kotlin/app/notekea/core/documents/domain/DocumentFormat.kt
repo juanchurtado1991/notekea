@@ -5,10 +5,7 @@ import app.notekea.core.notes.domain.RelativePath
 /**
  * Read-only documents, by extension: indexed like notes, never edited. [isPaged] documents (PDF) show their real pages.
  */
-enum class DocumentFormat(
-    val extensions: Set<String>,
-    val isPaged: Boolean = false
-) {
+enum class DocumentFormat(val extensions: Set<String>, val isPaged: Boolean = false) {
     PDF(setOf("pdf"), true),
     WORD(setOf("docx", "doc")),
     OPEN_DOCUMENT(setOf("odt")),

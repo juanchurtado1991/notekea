@@ -47,18 +47,12 @@ class RenamesInARowTest : VaultTreeViewModelTestBase() {
 
     @Test
     fun `a folder is renamed, then a note in it`() = runTest(testDispatcher) {
-        assertEquals(
-            "[[G/y]] and [t](G/y.md)",
-            after("[[F/x]] and [t](F/x.md)$MARK", "F" to "G", "G/x.md" to "G/y.md")
-        )
+        assertEquals("[[G/y]] and [t](G/y.md)", after("[[F/x]] and [t](F/x.md)$MARK", "F" to "G", "G/x.md" to "G/y.md"))
     }
 
     @Test
     fun `a note is renamed, then its folder`() = runTest(testDispatcher) {
-        assertEquals(
-            "[[G/y]] and [t](G/y.md)",
-            after("[[F/x]] and [t](F/x.md)$MARK", "F/x.md" to "F/y.md", "F" to "G")
-        )
+        assertEquals("[[G/y]] and [t](G/y.md)", after("[[F/x]] and [t](F/x.md)$MARK", "F/x.md" to "F/y.md", "F" to "G"))
     }
 
     @Test

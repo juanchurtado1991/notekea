@@ -15,10 +15,7 @@ class DocumentAwareContentStore(
     private val notes: NoteContentStore,
     private val documents: DocumentReader
 ) : NoteContentStore {
-    override suspend fun readText(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<String, NotesError> {
+    override suspend fun readText(vaultPath: String, path: RelativePath): Outcome<String, NotesError> {
         if (DocumentFormat.of(path = path) == null) {
             return notes.readText(vaultPath, path)
         }
@@ -29,10 +26,7 @@ class DocumentAwareContentStore(
         }
     }
 
-    override suspend fun read(
-        vaultPath: String,
-        path: RelativePath
-    ): String? = readText(vaultPath, path).valueOrNull()
+    override suspend fun read(vaultPath: String, path: RelativePath): String? = readText(vaultPath, path).valueOrNull()
 
     override suspend fun replace(
         vaultPath: String,

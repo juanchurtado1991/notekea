@@ -47,10 +47,7 @@ class DuckDuckGoSearchTest {
                 ),
                 listOf("https://html.duckduckgo.com/html/?q=tomato+watering&kl=co-es")
             ),
-            listOf(
-                search.search("tomato watering", "CO"),
-                asked
-            )
+            listOf(search.search("tomato watering", "CO"), asked)
         )
     }
 
@@ -65,10 +62,7 @@ class DuckDuckGoSearchTest {
 
         listOf("GB", "au", "EC", "IS").forEach { search.search("kettle", it) }
 
-        assertEquals(
-            listOf("&kl=uk-en", "&kl=au-en", "", ""),
-            asked.map { it.substringAfter("?q=kettle") }
-        )
+        assertEquals(listOf("&kl=uk-en", "&kl=au-en", "", ""), asked.map { it.substringAfter("?q=kettle") })
     }
 
     @Test
@@ -80,14 +74,8 @@ class DuckDuckGoSearchTest {
         }
 
         assertEquals(
-            listOf<Any>(
-                Outcome.Failure(WebSearchProblem.BLOCKED),
-                Outcome.Failure(WebSearchProblem.NOTHING_FOUND)
-            ),
-            listOf(
-                refused.search("x", null),
-                empty.search("x", null)
-            )
+            listOf<Any>(Outcome.Failure(WebSearchProblem.BLOCKED), Outcome.Failure(WebSearchProblem.NOTHING_FOUND)),
+            listOf(refused.search("x", null), empty.search("x", null))
         )
     }
 
@@ -112,10 +100,7 @@ class DuckDuckGoSearchTest {
         }
 
         assertEquals(
-            listOf<Any>(
-                Outcome.Failure(WebSearchProblem.BLOCKED),
-                Outcome.Failure(WebSearchProblem.NOTHING_FOUND)
-            ),
+            listOf<Any>(Outcome.Failure(WebSearchProblem.BLOCKED), Outcome.Failure(WebSearchProblem.NOTHING_FOUND)),
             outcomes
         )
     }

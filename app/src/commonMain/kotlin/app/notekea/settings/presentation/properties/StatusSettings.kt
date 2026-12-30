@@ -42,10 +42,7 @@ private const val NEW_STATUS_WIDTH_DP = 120
  * removes it, and a new one is typed at the end.
  */
 @Composable
-internal fun StatusesGroup(
-    preferences: PropertyPreferences,
-    onIntent: (PropertySettingsIntent) -> Unit
-) {
+internal fun StatusesGroup(preferences: PropertyPreferences, onIntent: (PropertySettingsIntent) -> Unit) {
     NotekeaSettingsGroup(
         header = stringResource(Res.string.settings_properties_statuses),
         footnote = stringResource(Res.string.settings_properties_statuses_hint),
@@ -116,10 +113,7 @@ private fun StatusChip(
 
 /** The status new notes start at, in the Status card; a click picks another. */
 @Composable
-internal fun StartStatusPill(
-    preferences: PropertyPreferences,
-    onIntent: (PropertySettingsIntent) -> Unit
-) {
+internal fun StartStatusPill(preferences: PropertyPreferences, onIntent: (PropertySettingsIntent) -> Unit) {
     val start = preferences.startStatus
 
     val choices = preferences.statuses.map { status ->
@@ -163,10 +157,7 @@ private fun StatusMenuPill(
                 )
             }
 
-            NotekeaStatusPill(
-                status,
-                NotekeaColors.statusAt(index)
-            )
+            NotekeaStatusPill(status, NotekeaColors.statusAt(index))
         }
     }
 }

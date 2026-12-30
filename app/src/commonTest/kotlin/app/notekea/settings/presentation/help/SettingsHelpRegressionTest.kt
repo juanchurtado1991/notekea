@@ -37,10 +37,7 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
             ?.place
         viewModel.onIntent(SettingsHelpIntent.OnClose)
 
-        assertEquals(
-            SettingsPlace.APPEARANCE_MODE to null,
-            shown to viewModel.state.value.spotlight
-        )
+        assertEquals(SettingsPlace.APPEARANCE_MODE to null, shown to viewModel.state.value.spotlight)
     }
 
     @Test

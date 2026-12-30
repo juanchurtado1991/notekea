@@ -72,10 +72,7 @@ private fun SuiteBuilder.findInNote() {
 }
 
 private fun SuiteBuilder.sourceAndBack() {
-    automated(
-        "1.5-10",
-        "Source shows the note as written, and its button draws it again"
-    ) {
+    automated("1.5-10", "Source shows the note as written, and its button draws it again") {
         openPlaygroundNote(READ_MODE, RAW_BOLD)
 
         // A task drawn in a block the cursor is not in is a text of its own; as written it is part of the note's.

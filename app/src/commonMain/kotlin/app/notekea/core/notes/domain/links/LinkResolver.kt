@@ -43,10 +43,7 @@ class LinkResolver(
      * The note [link] opens: [resolve]'s, or for a name several notes share, [closestWiki]'s, so following, backlinks
      * and "Already linked" agree.
      */
-    fun closest(
-        link: NoteLink,
-        source: RelativePath
-    ): RelativePath? = resolve(link, source)?.target
+    fun closest(link: NoteLink, source: RelativePath): RelativePath? = resolve(link, source)?.target
         ?: closestWiki(target = link.target, source = source).takeIf { link.kind == LinkKind.WIKI }
 
     /**
@@ -151,9 +148,7 @@ class LinkResolver(
     private fun fileAt(folder: RelativePath, target: String): RelativePath? {
         val path = resolvedFrom(folder, target) ?: return null
 
-        val note = RelativePath(
-            RelativePath.withoutMarkdownExtension(path.value) + RelativePath.MARKDOWN_EXTENSION
-        )
+        val note = RelativePath(RelativePath.withoutMarkdownExtension(path.value) + RelativePath.MARKDOWN_EXTENSION)
 
         return listOf(path, note)
             .firstNotNullOfOrNull { candidate ->

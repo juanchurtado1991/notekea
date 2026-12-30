@@ -29,15 +29,9 @@ class PagePassagesTest {
     private val pages = pagePassagesOf(engine, embedder, index)
     private val web = TurnWeb()
 
-    private val marathon = ReadPage(
-        "https://a.org/marathon",
-        "$START\n\n## Distances\n\n$FACT"
-    )
+    private val marathon = ReadPage("https://a.org/marathon", "$START\n\n## Distances\n\n$FACT")
 
-    private val bananas = ReadPage(
-        "https://b.org/bananas",
-        "$START\n\n## Food\n\nBananas are rich in potassium."
-    )
+    private val bananas = ReadPage("https://b.org/bananas", "$START\n\n## Food\n\nBananas are rich in potassium.")
 
     // Each part found as the model is told it: where it is, and its last line.
     private suspend fun further(): List<String> = pages
@@ -76,10 +70,7 @@ class PagePassagesTest {
         val beside = further()
         web.shown += short.address
 
-        assertEquals(
-            listOf(listOf("${short.address}: $FACT"), emptyList()),
-            listOf(beside, further())
-        )
+        assertEquals(listOf(listOf("${short.address}: $FACT"), emptyList()), listOf(beside, further()))
     }
 
     @Test
@@ -114,10 +105,7 @@ class PagePassagesTest {
         assertFailsWith<CancellationException> { stopped.keep(marathon, web) }
         web.end()
 
-        assertEquals(
-            emptyMap(),
-            index.notes["notekea:pages"].orEmpty()
-        )
+        assertEquals(emptyMap(), index.notes["notekea:pages"].orEmpty())
     }
 
     // The index as it is when the turn is stopped during a put: the page is in it, and the call throws.
@@ -138,10 +126,7 @@ class PagePassagesTest {
         embedder.failure = EmbeddingError.EngineFailed
         val isKept = pages.keep(marathon, web)
 
-        assertEquals(
-            listOf(false, emptyList<String>()),
-            listOf(isKept, further())
-        )
+        assertEquals(listOf(false, emptyList<String>()), listOf(isKept, further()))
     }
 
     private companion object {

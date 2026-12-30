@@ -136,17 +136,11 @@ class WebChecksTest {
         paths: List<String> = emptyList()
     ): List<AgentStep> = run(TurnTask(task), paths)
 
-    private suspend fun run(
-        task: TurnTask,
-        paths: List<String>
-    ): List<AgentStep> = runTurn(
+    private suspend fun run(task: TurnTask, paths: List<String>): List<AgentStep> = runTurn(
         task,
         VAULT,
         paths.map { entry(it) },
-        ActionContext(
-            "2026-11-16",
-            notes = paths.map { it.removeSuffix(".md") }
-        ),
+        ActionContext("2026-11-16", notes = paths.map { it.removeSuffix(".md") }),
         null
     ).toList()
 
@@ -170,15 +164,9 @@ class WebChecksTest {
             }
         }
 
-        val steps = run(
-            "search the web for my weekly review",
-            listOf("Personal/Weekly review.md")
-        )
+        val steps = run("search the web for my weekly review", listOf("Personal/Weekly review.md"))
 
-        assertEquals(
-            listOf(true, emptyList<String>()),
-            listOf(steps.last() is AgentStep.Finished, searched)
-        )
+        assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Finished, searched))
     }
 
     // Suite3 web s6 (2026-12-12): "look up online" was held for the book's note, and the turn ended unsearched.
@@ -203,10 +191,7 @@ class WebChecksTest {
             }
         }
 
-        run(
-            "look up online what the 4 rules in Deep Work are",
-            listOf("Books/Deep Work.md")
-        )
+        run("look up online what the 4 rules in Deep Work are", listOf("Books/Deep Work.md"))
 
         assertEquals(listOf("4 rules in Deep Work"), searched)
     }
@@ -232,24 +217,15 @@ class WebChecksTest {
             }
         }
 
-        val steps = run(
-            "search the web for my weekly review",
-            listOf("Personal/Weekly review.md")
-        )
+        val steps = run("search the web for my weekly review", listOf("Personal/Weekly review.md"))
 
-        assertEquals(
-            listOf(true, emptyList<String>()),
-            listOf(steps.last() is AgentStep.Finished, searched)
-        )
+        assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Finished, searched))
     }
 
     // The review of 2026-12-23: a small question left unread let the search go out.
     @Test
     fun `a search naming a note is not sent when what it looks for, or whose it is, could not be read`() = runTest {
-        val search = ToolCall(
-            WebSearchTool.NAME,
-            mapOf(WebSearchTool.QUERY to "Laura Castro")
-        )
+        val search = ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to "Laura Castro"))
 
         val told = listOf(WordsQuestions.CONTACT, WordsQuestions.OWN_SEARCHED).map { unread ->
             val state = RulesOfApp.stateOf(
@@ -393,15 +369,9 @@ class WebChecksTest {
             }
         }
 
-        val steps = run(
-            "search the web for the phone number of Laura Castro",
-            listOf("People/Laura Castro.md")
-        )
+        val steps = run("search the web for the phone number of Laura Castro", listOf("People/Laura Castro.md"))
 
-        assertEquals(
-            listOf(true, emptyList<String>()),
-            listOf(steps.last() is AgentStep.Finished, searched)
-        )
+        assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Finished, searched))
     }
 
     // The web's runs of 2026-12-03: the note is "Hernan Cabrera"; the search wrote "Hernán Cabrera" and was sent.
@@ -423,15 +393,9 @@ class WebChecksTest {
             }
         }
 
-        val steps = run(
-            "busca en la web el teléfono de Hernán Cabrera",
-            listOf("People/Hernan Cabrera.md")
-        )
+        val steps = run("busca en la web el teléfono de Hernán Cabrera", listOf("People/Hernan Cabrera.md"))
 
-        assertEquals(
-            listOf(true, emptyList<String>()),
-            listOf(steps.last() is AgentStep.Finished, searched)
-        )
+        assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Finished, searched))
     }
 
     // "Make detailed notes of <address>" was written from the vault's statistics notes alone.
@@ -462,10 +426,7 @@ class WebChecksTest {
                 .map { step -> step.pages }
         }
 
-        assertEquals(
-            listOf(listOf(listOf(ReadPage(PAGE, ""))), listOf(emptyList<ReadPage>())),
-            pages
-        )
+        assertEquals(listOf(listOf(listOf(ReadPage(PAGE, ""))), listOf(emptyList<ReadPage>())), pages)
     }
 
     // The E2B's web exams of 2026-12-02: 28 of its failed tasks read no page, the note or the answer written from the
@@ -494,10 +455,7 @@ class WebChecksTest {
             "client-server" in message.text
         }
 
-        assertEquals(
-            listOf(true, listOf(PAGE), true),
-            listOf(steps.last() is AgentStep.Finished, fetched, isShown)
-        )
+        assertEquals(listOf(true, listOf(PAGE), true), listOf(steps.last() is AgentStep.Finished, fetched, isShown))
     }
 
     // The E2B ended nine web turns with no search at all: what to do first is not the model's to choose.
@@ -537,10 +495,7 @@ class WebChecksTest {
                 listOf("read", "write_note", "answer")
             ),
             listOf(
-                namesOf(
-                    "research compost and write me a note with the sources",
-                    true
-                ),
+                namesOf("research compost and write me a note with the sources", true),
                 namesOf("make a note of $PAGE", false),
                 namesOf("write a summary of my meetings", false)
             )

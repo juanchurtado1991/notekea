@@ -14,8 +14,5 @@ sealed interface TaskGroup {
         val total: Int
     ) : TaskGroup
 
-    data class OfDate(
-        val date: TaskWhen,
-        override val rows: List<TaskRow>
-    ) : TaskGroup
+    data class OfDate(val date: TaskWhen, override val rows: List<TaskRow>) : TaskGroup
 }

@@ -16,10 +16,7 @@ sealed interface ChartsIntent {
     data class OnNotesChange(val notes: Collection<NoteEntry>) : ChartsIntent
 
     /** Whether the Charts list shows, and the charts open in a tab: read only then. */
-    data class OnShownChange(
-        val isListShown: Boolean,
-        val open: Set<RelativePath>
-    ) : ChartsIntent
+    data class OnShownChange(val isListShown: Boolean, val open: Set<RelativePath>) : ChartsIntent
 
     /** New chart: its name is asked first. */
     data object OnCreate : ChartsIntent
@@ -39,10 +36,7 @@ sealed interface ChartsIntent {
     data object OnRenameDismiss : ChartsIntent
 
     /** Duplicate: a copy beside it, named with [suffix] (the localized "copy"). */
-    data class OnDuplicate(
-        val path: RelativePath,
-        val suffix: String
-    ) : ChartsIntent
+    data class OnDuplicate(val path: RelativePath, val suffix: String) : ChartsIntent
 
     /** Show in files: the vault's tree shows the chart's file. */
     data class OnReveal(val path: RelativePath) : ChartsIntent
@@ -58,16 +52,10 @@ sealed interface ChartsIntent {
     data class OnOpen(val path: RelativePath) : ChartsIntent
 
     /** An entry of the vault moved or was renamed: the charts shown at [from], or in that folder, are at [to]. */
-    data class OnMoved(
-        val from: RelativePath,
-        val to: RelativePath
-    ) : ChartsIntent
+    data class OnMoved(val from: RelativePath, val to: RelativePath) : ChartsIntent
 
     /** A place in a note shows the chart at [path], or no longer does. */
-    data class OnEmbedShown(
-        val path: RelativePath,
-        val isShown: Boolean
-    ) : ChartsIntent
+    data class OnEmbedShown(val path: RelativePath, val isShown: Boolean) : ChartsIntent
 
     /** The window or the vault is closing: [done] says whether every change waiting could be written. */
     data class OnFlushRequest(val done: CompletableDeferred<Boolean>) : ChartsIntent
@@ -80,8 +68,5 @@ sealed interface ChartsIntent {
     data class OnDragEnd(val path: RelativePath) : ChartsIntent
 
     /** A change made in the chart at [path]'s editor, saved a moment after. */
-    data class OnEdit(
-        val path: RelativePath,
-        val edit: ChartEdit
-    ) : ChartsIntent
+    data class OnEdit(val path: RelativePath, val edit: ChartEdit) : ChartsIntent
 }

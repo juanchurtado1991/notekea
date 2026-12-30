@@ -24,10 +24,7 @@ class MakeChoicesUseCaseTest {
 
     @Test
     fun `too few wrong answers, a reply that is not JSON, a failure or no model give no choices`() = runTest {
-        val replies = listOf(
-            "{\"wrong\":[\"Quito\",\"Quito.\",\"LIMA\"]}",
-            "Quito, Bogotá, Caracas"
-        ).map { reply ->
+        val replies = listOf("{\"wrong\":[\"Quito\",\"Quito.\",\"LIMA\"]}", "Quito, Bogotá, Caracas").map { reply ->
             engine.reply = { reply }
             makeChoices(card)
         }
@@ -40,10 +37,7 @@ class MakeChoicesUseCaseTest {
         engine.generated.clear()
         val noModel = makeChoices(card)
 
-        assertEquals(
-            listOf<Any?>(null, null, null, null, 0),
-            replies + failed + noModel + engine.generated.size
-        )
+        assertEquals(listOf<Any?>(null, null, null, null, 0), replies + failed + noModel + engine.generated.size)
     }
 
     // "más de 7 años" among three long phrases gave itself away (dogfood 2026-12-08).

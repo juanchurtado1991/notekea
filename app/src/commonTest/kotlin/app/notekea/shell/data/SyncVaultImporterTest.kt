@@ -36,10 +36,7 @@ class SyncVaultImporterTest {
     @Test
     fun `what is no address of a repository is never asked of Git`() = runTest {
         assertEquals(
-            listOf<Any>(
-                Outcome.Failure(VaultError.RepositoryBadAddress),
-                emptyList<String>()
-            ),
+            listOf<Any>(Outcome.Failure(VaultError.RepositoryBadAddress), emptyList<String>()),
             listOf<Any>(import("github.com/ana/notes"), sync.calls)
         )
     }

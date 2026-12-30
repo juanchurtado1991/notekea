@@ -10,9 +10,7 @@ import kotlin.test.assertEquals
 class RobustClipTest {
     private fun fetcher(pages: Map<String, String>) = PageFetcher { url ->
         pages[url]?.let {
-            Outcome.Success(
-                FetchedPage(url, it)
-            )
+            Outcome.Success(FetchedPage(url, it))
         }
             ?: Outcome.Failure(PageProblem.REFUSED)
     }
@@ -70,10 +68,7 @@ class RobustClipTest {
             ).size
         )
 
-        assertEquals(
-            listOf(0, SectionLinks.MAX_PAGES, 1),
-            counts
-        )
+        assertEquals(listOf(0, SectionLinks.MAX_PAGES, 1), counts)
     }
 
     // The developer's decision of 2026-12-02: a short Wikipedia article pasted to clip asked about the 15 it links.
@@ -100,10 +95,7 @@ class RobustClipTest {
             (section as Outcome.Success).value.isOtherSubjects
         }
 
-        assertEquals(
-            listOf(true, false, false, false),
-            others
-        )
+        assertEquals(listOf(true, false, false, false), others)
     }
 
     @Test
@@ -118,9 +110,7 @@ class RobustClipTest {
             )
         )
 
-        val index = ArticleBlocks.cleaned(
-            listOf("- [Rows](https://x.com/rows)\n- [Columns](https://x.com/columns)")
-        )
+        val index = ArticleBlocks.cleaned(listOf("- [Rows](https://x.com/rows)\n- [Columns](https://x.com/columns)"))
 
         assertEquals(
             listOf(
@@ -161,10 +151,7 @@ class RobustClipTest {
 
             val finder = findSectionWith(fetcher(chain + ("https://x.com/guide/" to list)))
 
-            val deep = finder(
-                url = "https://x.com/docs/",
-                depth = SectionLinks.MAX_DEPTH
-            ) as Outcome.Success
+            val deep = finder(url = "https://x.com/docs/", depth = SectionLinks.MAX_DEPTH) as Outcome.Success
 
             val full = finder(
                 url = "https://x.com/docs/",

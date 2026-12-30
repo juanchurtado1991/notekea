@@ -256,10 +256,7 @@ class WhichOneTest {
 
         val frame = frameOf(chosen.goingOn("and the gym"), home, "the gym", note = "Payments")
 
-        assertEquals(
-            listOf(null, rows, rows),
-            listOf(frame?.entry, askedOf("- Gym 30", frame), frame?.options)
-        )
+        assertEquals(listOf(null, rows, rows), listOf(frame?.entry, askedOf("- Gym 30", frame), frame?.options))
     }
 
     // The review of 2026-12-26: with the gym chosen, "to 9:00 with Marta" offered every line again.
@@ -379,10 +376,7 @@ class WhichOneTest {
 
         assertEquals(
             listOf(3, List(2) { FrameEntry("La prova inizia alle 15:00.", "Prove") }),
-            listOf(
-                options.size,
-                answered.map { frameOf(it, notes, "il corso", note = "Corsi")?.entryOf(path) }
-            )
+            listOf(options.size, answered.map { frameOf(it, notes, "il corso", note = "Corsi")?.entryOf(path) })
         )
     }
 
@@ -502,10 +496,7 @@ class WhichOneTest {
         val days = (1..22).map { "Meetings/2026-12-${it.toString().padStart(2, '0')} Meeting.md" }
         val task = TurnTask("tag yesterday's meeting as done")
 
-        assertEquals(
-            RelativePath(days.last()),
-            frameOf(task, notesOf(days), "yesterday's meeting", "note")?.meant
-        )
+        assertEquals(RelativePath(days.last()), frameOf(task, notesOf(days), "yesterday's meeting", "note")?.meant)
     }
 
     private companion object {

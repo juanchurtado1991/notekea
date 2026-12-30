@@ -13,17 +13,12 @@ import kotlin.test.assertEquals
 
 class LinkUpdateUseCasesTest {
     private val store = FakeNoteContentStore()
-    private val plan = PlanLinkUpdatesUseCase(
-        store,
-        JetBrainsMarkdownLinkFinder()
-    )
+    private val plan = PlanLinkUpdatesUseCase(store, JetBrainsMarkdownLinkFinder())
     private val applyLinkUpdates = ApplyLinkUpdatesUseCase(store)
 
     @Test
     fun `bare links follow a renamed note and keep their alias, heading, embed and extension`() = runTest {
-        val rewrites = renameArepas(
-            "Try [[Arepas]], [[arepas|the arepas]], ![[Arepas#Dough]] and [[Arepas.md]]."
-        )
+        val rewrites = renameArepas("Try [[Arepas]], [[arepas|the arepas]], ![[Arepas#Dough]] and [[Arepas.md]].")
 
         assertEquals(
             "Try [[Arepas reina]], [[Arepas reina|the arepas]], ![[Arepas reina#Dough]] " +
@@ -51,15 +46,9 @@ class LinkUpdateUseCasesTest {
     fun `a new name shared by another note is written as a path`() = runTest {
         store.texts[path("Ideas/Arepas reina.md")] = "# Another note with that name"
 
-        val rewrites = renameArepas(
-            "[[Arepas]]",
-            others = setOf(path("Ideas/Arepas reina.md"))
-        )
+        val rewrites = renameArepas("[[Arepas]]", others = setOf(path("Ideas/Arepas reina.md")))
 
-        assertEquals(
-            "[[Recipes/Arepas reina]]",
-            rewrites.single().updated
-        )
+        assertEquals("[[Recipes/Arepas reina]]", rewrites.single().updated)
     }
 
     @Test
@@ -92,10 +81,7 @@ class LinkUpdateUseCasesTest {
             path("Cooking")
         )
 
-        assertEquals(
-            "[[Cooking/Arepas]] [[Arepas]] [x](Cooking/Arepas.md)",
-            rewrites.single().updated
-        )
+        assertEquals("[[Cooking/Arepas]] [[Arepas]] [x](Cooking/Arepas.md)", rewrites.single().updated)
     }
 
     // Audit: the text was only searched for the name as written, so these links broke without a word.
@@ -122,10 +108,7 @@ class LinkUpdateUseCasesTest {
         )
 
         assertEquals(
-            listOf(
-                "[x](Travel/New.md) [y](My%20Folder/a.md)",
-                "[x](Travel/My%20Note.md) [y](Other/a.md)"
-            ),
+            listOf("[x](Travel/New.md) [y](My%20Folder/a.md)", "[x](Travel/My%20Note.md) [y](Other/a.md)"),
             (renamedNote + renamedFolder).map { it.updated }
         )
     }
@@ -134,10 +117,7 @@ class LinkUpdateUseCasesTest {
     fun `a link in a table follows a rename and keeps its escaped bar`() = runTest {
         val rewrites = renameArepas("| [[Arepas\\|the arepas]] | x |")
 
-        assertEquals(
-            "| [[Arepas reina\\|the arepas]] | x |",
-            rewrites.single().updated
-        )
+        assertEquals("| [[Arepas reina\\|the arepas]] | x |", rewrites.single().updated)
     }
 
     @Test
@@ -177,13 +157,7 @@ class LinkUpdateUseCasesTest {
 
         val result = applyLinkUpdates(VAULT, rewrites)
 
-        assertEquals(
-            LinkUpdateResult(
-                listOf(path("A.md")),
-                listOf(path("B.md"), path("C.md"))
-            ),
-            result
-        )
+        assertEquals(LinkUpdateResult(listOf(path("A.md")), listOf(path("B.md"), path("C.md"))), result)
 
         assertEquals(
             listOf("[[Arepas reina]]", "[[Arepas]] edited meanwhile", "[[Arepas]]"),

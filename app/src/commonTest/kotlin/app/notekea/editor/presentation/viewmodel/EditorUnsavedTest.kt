@@ -88,10 +88,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
                 open(AREPAS)
             }
 
-            assertEquals(
-                "Typed here",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("Typed here", viewModel.buffer.text.toString())
         }
 
     @Test
@@ -185,10 +182,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
             val whileFull = flush()
             fixture.drafts.isFull = false
 
-            assertEquals(
-                listOf(false, true),
-                listOf(whileFull, flush())
-            )
+            assertEquals(listOf(false, true), listOf(whileFull, flush()))
         }
 
     @Test
@@ -223,10 +217,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
 
         open(WELCOME)
 
-        assertEquals(
-            false,
-            COPY in operations.existing
-        )
+        assertEquals(false, COPY in operations.existing)
     }
 
     @Test
@@ -238,10 +229,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
 
             open(WELCOME)
 
-            assertEquals(
-                NotesError.OperationFailed(WELCOME.value),
-                viewModel.state.value.loadError
-            )
+            assertEquals(NotesError.OperationFailed(WELCOME.value), viewModel.state.value.loadError)
         }
 
     // Until 2026-12-29 what was typed under the question was only in memory: a power cut took all of it.

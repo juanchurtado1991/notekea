@@ -82,10 +82,7 @@ class ReplacedCardTest : ViewModelTestBase() {
 
         val (first, second) = statusesAfter("yes")
 
-        assertEquals(
-            listOf(true, false),
-            listOf(first == ActionStatus.PROPOSED, second == ActionStatus.PROPOSED)
-        )
+        assertEquals(listOf(true, false), listOf(first == ActionStatus.PROPOSED, second == ActionStatus.PROPOSED))
     }
 
     // The review of 2026-12-19 (P2): a follow-up that failed or was stopped left the card Replaced, with no Do it.
@@ -93,10 +90,7 @@ class ReplacedCardTest : ViewModelTestBase() {
     fun `a follow-up whose turn fails leaves the waiting card as it was`() = runTest(testDispatcher) {
         failsSecond = true
 
-        assertEquals(
-            ActionStatus.PROPOSED,
-            statusesAfter("yes").first()
-        )
+        assertEquals(ActionStatus.PROPOSED, statusesAfter("yes").first())
     }
 
     // The joined request kept on the failed turn, its Retry took it for one of its own: the old card stayed pressable.

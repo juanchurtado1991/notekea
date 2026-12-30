@@ -24,9 +24,7 @@ class FilesSettingsViewModel(
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
     private val vaultPath: String?
-) : BaseViewModel<FilesSettingsState, FilesSettingsIntent, Nothing>(
-        FilesSettingsState(vaultPath != null)
-    ) {
+) : BaseViewModel<FilesSettingsState, FilesSettingsIntent, Nothing>(FilesSettingsState(vaultPath != null)) {
 
     // Loads and saves take turns: a load never shows an old value over a choice, and the daily note's folder and
     // format, written together, never miss one another.
@@ -91,10 +89,7 @@ class FilesSettingsViewModel(
                 dailyFolder = daily?.folder.orEmpty(),
                 dailyFormat = format,
                 templatesFolder = templates?.folder.orEmpty(),
-                formats = DateFormatChoice.choicesOf(
-                    CalendarDate.today(localCalendar, clock),
-                    format
-                )
+                formats = DateFormatChoice.choicesOf(CalendarDate.today(localCalendar, clock), format)
             )
         }
     }

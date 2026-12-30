@@ -113,10 +113,7 @@ object ChartGeometry {
     )
 
     /** Where an arrow starts and where its head is. */
-    data class Ends(
-        val start: Point,
-        val end: Point
-    )
+    data class Ends(val start: Point, val end: Point)
 
     data class Frame(
         val left: Float,

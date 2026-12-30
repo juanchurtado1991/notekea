@@ -13,10 +13,7 @@ class LinkEncodingTest {
         val name = "Notes/C# (draft) 100%.md"
         val encoded = spacesEncoded(name)
 
-        assertEquals(
-            listOf("Notes/C%23%20%28draft%29%20100%25.md", name),
-            listOf(encoded, percentDecoded(encoded))
-        )
+        assertEquals(listOf("Notes/C%23%20%28draft%29%20100%25.md", name), listOf(encoded, percentDecoded(encoded)))
     }
 
     @Test
@@ -24,9 +21,6 @@ class LinkEncodingTest {
         val validate = ValidateFileNameUseCase()
         val names = listOf("CON.md", "com1", "Notes.", "Tab\there.md", "Console.md", "Arepas.md")
 
-        assertEquals(
-            listOf(false, false, false, false, true, true),
-            names.map { validate(it) }
-        )
+        assertEquals(listOf(false, false, false, false, true, true), names.map { validate(it) })
     }
 }

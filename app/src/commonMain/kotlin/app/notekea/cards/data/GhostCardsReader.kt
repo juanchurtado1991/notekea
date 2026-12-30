@@ -17,10 +17,7 @@ class GhostCardsReader : CardsReader {
     override fun chosen(json: String): ChosenLines? = jsonOrNull {
         val worth = Ghost.deserialize<WorthJson>(json)
 
-        ChosenLines(
-            worth.language.trim(),
-            worth.lines
-        )
+        ChosenLines(worth.language.trim(), worth.lines)
     }
 
     override fun kind(json: String): CardKind? = jsonOrNull {

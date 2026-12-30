@@ -120,10 +120,7 @@ private fun RailButton(item: NotekeaToolRailItem, takesFocus: Boolean) {
         )
 
         if (item.count > 0) {
-            CountBadge(
-                item.count,
-                Modifier.align(Alignment.TopEnd)
-            )
+            CountBadge(item.count, Modifier.align(Alignment.TopEnd))
         }
     }
 }

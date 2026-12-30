@@ -72,17 +72,13 @@ class MarkdownStyles(
                     HighlightKind.ITALIC to SpanStyle(fontStyle = FontStyle.Italic),
                     HighlightKind.LINK to SpanStyle(colorScheme.primary),
                     HighlightKind.MARKER to SpanStyle(colorScheme.onSurfaceVariant),
-                    HighlightKind.STRIKETHROUGH to SpanStyle(
-                        textDecoration = TextDecoration.LineThrough
-                    ),
+                    HighlightKind.STRIKETHROUGH to SpanStyle(textDecoration = TextDecoration.LineThrough),
                     HighlightKind.SYNTAX to SpanStyle(colorScheme.onSurfaceVariant),
                     HighlightKind.TAG to SpanStyle(colorScheme.primary),
                     HighlightKind.WIKI_LINK to SpanStyle(colorScheme.primary)
                 ),
                 SpanStyle(background = findMatchColor(colorScheme)),
-                SpanStyle(
-                    background = colorScheme.tertiary.copy(CURRENT_FIND_MATCH_ALPHA)
-                )
+                SpanStyle(background = colorScheme.tertiary.copy(CURRENT_FIND_MATCH_ALPHA))
             )
         }
     }

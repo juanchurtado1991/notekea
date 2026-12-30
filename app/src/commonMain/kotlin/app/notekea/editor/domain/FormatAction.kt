@@ -14,16 +14,10 @@ sealed interface FormatAction {
     sealed interface Inline : FormatAction
 
     /** A format written as the same [mark] on both sides (`**`, `*`, `~~`, `==`, `` ` ``). */
-    data class Wrap(
-        val mark: String,
-        val placeholder: String
-    ) : Inline
+    data class Wrap(val mark: String, val placeholder: String) : Inline
 
     /** A way to start the selected lines: a heading, a list or a quote. */
-    data class Line(
-        val style: LineStyle,
-        val placeholder: String
-    ) : FormatAction
+    data class Line(val style: LineStyle, val placeholder: String) : FormatAction
 
     /** An Obsidian callout of [type] (as written after `[!`), closed when [isFolded]. */
     data class Callout(

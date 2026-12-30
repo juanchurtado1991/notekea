@@ -22,10 +22,7 @@ class FrontmatterPatch {
 
         val keyText = old.lines.first().substringBefore(FrontmatterBlocks.KEY_SEPARATOR)
 
-        val block = FrontmatterBlocks.Block(
-            linesOf(keyText, value, old),
-            key
-        )
+        val block = FrontmatterBlocks.Block(linesOf(keyText, value, old), key)
 
         return frontmatter
             .copy(
@@ -57,10 +54,7 @@ class FrontmatterPatch {
             lineBreak
         )
 
-        val block = FrontmatterBlocks.Block(
-            linesOf(key, value, null),
-            key
-        )
+        val block = FrontmatterBlocks.Block(linesOf(key, value, null), key)
 
         return frontmatter.copy(frontmatter.blocks + block).toHeader()
     }
@@ -87,10 +81,7 @@ class FrontmatterPatch {
         val renamed = to + FrontmatterBlocks.KEY_SEPARATOR +
             first.substringAfter(FrontmatterBlocks.KEY_SEPARATOR)
 
-        val block = old.copy(
-            listOf(renamed) + old.continuation,
-            to
-        )
+        val block = old.copy(listOf(renamed) + old.continuation, to)
 
         return frontmatter
             .copy(
@@ -122,10 +113,7 @@ class FrontmatterPatch {
     }
 
     /** A property's key line, and the lines of its [items] by their value when it is a block list. */
-    private class Written(
-        val keyLine: String,
-        val items: List<Pair<String, String>> = emptyList()
-    )
+    private class Written(val keyLine: String, val items: List<Pair<String, String>> = emptyList())
 
     private fun scalarText(value: PropertyValue, quote: Char?): String = when (value) {
         is PropertyValue.Text -> {
@@ -189,12 +177,7 @@ class FrontmatterPatch {
             }
 
             isInlineList -> {
-                Written(
-                    keyLine(
-                        keyText,
-                        YamlValues.INLINE_OPEN + joined + YamlValues.INLINE_CLOSE
-                    )
-                )
+                Written(keyLine(keyText, YamlValues.INLINE_OPEN + joined + YamlValues.INLINE_CLOSE))
             }
 
             inline.isNotEmpty() -> {
@@ -204,10 +187,7 @@ class FrontmatterPatch {
             else -> {
                 val start = indentOf(old = old) + YamlValues.ITEM_MARK + StringPatterns.SPACE
 
-                Written(
-                    keyLine(keyText, StringPatterns.EMPTY),
-                    items.zip(written.map { start + it })
-                )
+                Written(keyLine(keyText, StringPatterns.EMPTY), items.zip(written.map { start + it }))
             }
         }
     }

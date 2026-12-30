@@ -50,10 +50,7 @@ class ProposalWritingTest {
 
     private fun cardsOf(vararg names: String) = AgentProposal(
         steps = names.map {
-            PlannedStep(
-                ActionKind.MAKE_CARDS,
-                mapOf(ActionField.NOTE to it)
-            )
+            PlannedStep(ActionKind.MAKE_CARDS, mapOf(ActionField.NOTE to it))
         }
     )
 
@@ -90,36 +87,22 @@ class ProposalWritingTest {
     fun `a change that writes no text says no writing`() = runTest {
         val tagged = AgentProposal(
             steps = listOf(
-                PlannedStep(
-                    ActionKind.ADD_TAG,
-                    mapOf(ActionField.NOTE to "WordPress", ActionField.TAG to "web")
-                )
+                PlannedStep(ActionKind.ADD_TAG, mapOf(ActionField.NOTE to "WordPress", ActionField.TAG to "web"))
             )
         )
 
-        assertEquals(
-            emptyList(),
-            stepsOf(tagged).filterIsInstance<AgentStep.Writing>()
-        )
+        assertEquals(emptyList(), stepsOf(tagged).filterIsInstance<AgentStep.Writing>())
     }
 
     @Test
     fun `cards of one note that backs none stop the turn on it`() = runTest {
-        assertEquals(
-            AgentStep.Stopped(ActionProblem.NoCards),
-            stepsOf(cardsOf("Hosting")).last()
-        )
+        assertEquals(AgentStep.Stopped(ActionProblem.NoCards), stepsOf(cardsOf("Hosting")).last())
     }
 
     @Test
     fun `cards of a folder are made note by note, the ones that back none left out`() = runTest {
         val folder = AgentProposal(
-            steps = listOf(
-                PlannedStep(
-                    ActionKind.MAKE_CARDS,
-                    mapOf(ActionField.FOLDER to "Work")
-                )
-            )
+            steps = listOf(PlannedStep(ActionKind.MAKE_CARDS, mapOf(ActionField.FOLDER to "Work")))
         )
 
         val proposed = stepsOf(proposal = folder).last() as AgentStep.Proposed
@@ -130,12 +113,7 @@ class ProposalWritingTest {
     @Test
     fun `cards of a folder with no note stop the turn, no empty card`() = runTest {
         val folder = AgentProposal(
-            steps = listOf(
-                PlannedStep(
-                    ActionKind.MAKE_CARDS,
-                    mapOf(ActionField.FOLDER to "Scans")
-                )
-            )
+            steps = listOf(PlannedStep(ActionKind.MAKE_CARDS, mapOf(ActionField.FOLDER to "Scans")))
         )
 
         val last = check.stepOf(
@@ -159,10 +137,7 @@ class ProposalWritingTest {
     fun `a note's cards asked twice in a turn are made once`() = runTest {
         val twice = AgentProposal(
             steps = listOf("WordPress", "WordPress").map {
-                PlannedStep(
-                    ActionKind.MAKE_CARDS,
-                    mapOf(ActionField.NOTE to it, ActionField.FOLDER to "Work")
-                )
+                PlannedStep(ActionKind.MAKE_CARDS, mapOf(ActionField.NOTE to it, ActionField.FOLDER to "Work"))
             }
         )
 

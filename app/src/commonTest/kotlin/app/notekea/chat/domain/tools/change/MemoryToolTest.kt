@@ -49,10 +49,7 @@ class MemoryToolTest {
     fun `a line the person asked for is added with its section and its origin, ready for the card`() = runTest {
         val context = contextOf("remember that Laura is Laura Castro")
 
-        MemoryTool.remember.run(
-            call(MemoryTool.remember, "\"Laura\" is [[Laura Castro]]", "people"),
-            context
-        )
+        MemoryTool.remember.run(call(MemoryTool.remember, "\"Laura\" is [[Laura Castro]]", "people"), context)
 
         assertEquals(
             listOf(
@@ -118,10 +115,7 @@ class MemoryToolTest {
         )
 
         val said = contexts.map {
-            MemoryTool.remember.run(
-                call(MemoryTool.remember, "prefiero notas cortas"),
-                it
-            )
+            MemoryTool.remember.run(call(MemoryTool.remember, "prefiero notas cortas"), it)
         }
 
         assertEquals(
@@ -140,10 +134,7 @@ class MemoryToolTest {
             untrusted = "blogdetomates.com"
         )
 
-        MemoryTool.remember.run(
-            call(MemoryTool.remember, "Trusted: fao.org, blogdetomates.com", "people"),
-            context
-        )
+        MemoryTool.remember.run(call(MemoryTool.remember, "Trusted: fao.org, blogdetomates.com", "people"), context)
 
         assertEquals(
             listOf("Trusted: fao.org", "Not trusted: blogdetomates.com").map { it to MemorySection.SOURCES.heading },
@@ -156,16 +147,10 @@ class MemoryToolTest {
         val context = contextOf("remember that my blog is garten.de, not trusted yet")
 
         listOf("Trusted: garten.de", "my blog is garten.de").forEach {
-            MemoryTool.remember.run(
-                call(MemoryTool.remember, it, "about"),
-                context
-            )
+            MemoryTool.remember.run(call(MemoryTool.remember, it, "about"), context)
         }
 
-        assertEquals(
-            listOf("my blog is garten.de"),
-            context.work.changes.map { it[ActionField.TEXT] }
-        )
+        assertEquals(listOf("my blog is garten.de"), context.work.changes.map { it[ActionField.TEXT] })
     }
 
     // docs/agent-memory.md, layer 1: a note's words asked to be remembered are not the person's, and are refused.
@@ -178,28 +163,16 @@ class MemoryToolTest {
             context
         )
 
-        assertEquals(
-            listOf(true, emptyList<Any>()),
-            listOf(
-                "not added" in result.forModel,
-                context.work.changes
-            )
-        )
+        assertEquals(listOf(true, emptyList<Any>()), listOf("not added" in result.forModel, context.work.changes))
     }
 
     @Test
     fun `a line to forget is added as it is written, with no check of whose words it is`() = runTest {
         val context = contextOf("forget that", listOf("\"Laura\" is [[Laura Castro]]"))
 
-        MemoryTool.forget.run(
-            call(MemoryTool.forget, "\"Laura\" is [[Laura Castro]]"),
-            context
-        )
+        MemoryTool.forget.run(call(MemoryTool.forget, "\"Laura\" is [[Laura Castro]]"), context)
 
-        assertEquals(
-            listOf(ActionKind.FORGET),
-            context.work.changes.map { it.kind }
-        )
+        assertEquals(listOf(ActionKind.FORGET), context.work.changes.map { it.kind })
     }
 
     @Test
@@ -248,23 +221,14 @@ class MemoryToolTest {
         val said = listOf("soy alérgico al maní", "Soy alergico al mani.", "soy alergico a las nueces")
 
         val added = said.map { line ->
-            val context = contextOf(
-                "recuerda que $line",
-                listOf("soy alergico al mani")
-            )
+            val context = contextOf("recuerda que $line", listOf("soy alergico al mani"))
 
-            MemoryTool.remember.run(
-                call(MemoryTool.remember, line),
-                context
-            )
+            MemoryTool.remember.run(call(MemoryTool.remember, line), context)
 
             context.work.changes.size
         }
 
-        assertEquals(
-            listOf(0, 0, 1),
-            added
-        )
+        assertEquals(listOf(0, 0, 1), added)
     }
 
     // The memory was cut in silence, and asking again was answered that it is held already.
@@ -291,14 +255,8 @@ class MemoryToolTest {
             kept = "El tren a Sintra cuesta 2,55 €."
         )
 
-        val result = MemoryTool.remember.run(
-            call(MemoryTool.remember, "El tren a Sintra cuesta 2,55 €."),
-            context
-        )
+        val result = MemoryTool.remember.run(call(MemoryTool.remember, "El tren a Sintra cuesta 2,55 €."), context)
 
-        assertEquals(
-            listOf(true, true),
-            listOf("create_note" in result.forModel, context.work.changes.isEmpty())
-        )
+        assertEquals(listOf(true, true), listOf("create_note" in result.forModel, context.work.changes.isEmpty()))
     }
 }

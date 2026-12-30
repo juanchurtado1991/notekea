@@ -24,15 +24,9 @@ import kotlin.test.Test
 class EditorWindowEmbedsTest {
     @Test
     fun `a file embedded in the cursor's block is drawn under the field, once`() = runComposeUiTest {
-        val buffer = TextFieldState(
-            FILE_NOTE,
-            TextRange(0)
-        )
+        val buffer = TextFieldState(FILE_NOTE, TextRange(0))
 
-        val file = AttachmentView.File(
-            EmbedFinder().embeds(FILE_NOTE).single(),
-            RelativePath("Recipes/$FILE")
-        )
+        val file = AttachmentView.File(EmbedFinder().embeds(FILE_NOTE).single(), RelativePath("Recipes/$FILE"))
 
         setContent {
             NotekeaTheme(false) {
@@ -55,16 +49,11 @@ class EditorWindowEmbedsTest {
 
     @Test
     fun `a query block the cursor is in keeps its table under the field`() = runComposeUiTest {
-        val buffer = TextFieldState(
-            QUERY_NOTE,
-            TextRange(0)
-        )
+        val buffer = TextFieldState(QUERY_NOTE, TextRange(0))
 
         setContent {
             NotekeaTheme(false) {
-                CompositionLocalProvider(
-                    LocalQueryBlock provides { yaml, _ -> Text(TABLE + yaml.trim()) }
-                ) {
+                CompositionLocalProvider(LocalQueryBlock provides { yaml, _ -> Text(TABLE + yaml.trim()) }) {
                     EditorContent(
                         EditorState(NOTE),
                         buffer,

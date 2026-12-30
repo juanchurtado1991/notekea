@@ -4,10 +4,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 sealed interface TasksEffect {
     /** Opens the note at [path] with its [range], the task's text, selected. */
-    data class OpenNote(
-        val path: RelativePath,
-        val range: IntRange
-    ) : TasksEffect
+    data class OpenNote(val path: RelativePath, val range: IntRange) : TasksEffect
 
     /** The note at [path] was written, for the editors that have it open. */
     data class NoteRewritten(val path: RelativePath) : TasksEffect

@@ -41,9 +41,6 @@ class TaskFramerNamesTest {
             )
         )
 
-        assertEquals(
-            listOf(baird.path, reid.path),
-            frame?.openNotes
-        )
+        assertEquals(listOf(baird.path, reid.path), frame?.openNotes)
     }
 }

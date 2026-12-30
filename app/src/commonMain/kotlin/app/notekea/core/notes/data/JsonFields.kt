@@ -32,10 +32,8 @@ internal object JsonFields {
         val separator = if (isEmpty) "\n  " else ",\n  "
 
         return text
-            .substring(
-                startIndex = 0,
-                endIndex = end
-            ).trimEnd() + separator + written + "\n" +
+            .substring(startIndex = 0, endIndex = end)
+            .trimEnd() + separator + written + "\n" +
             text.substring(end)
     }
 

@@ -54,23 +54,10 @@ internal object QueryTestData {
 
     fun note(path: RelativePath, rating: String) = NoteEntry(
         NoteFile(path, null, null),
-        NoteMetadata.NONE.copy(
-            properties = listOf(
-                NoteProperty(
-                    "rating",
-                    PropertyValue.Number(rating)
-                )
-            )
-        )
+        NoteMetadata.NONE.copy(properties = listOf(NoteProperty("rating", PropertyValue.Number(rating))))
     )
 
-    fun rating(text: String) = NoteProperty(
-        "rating",
-        PropertyValue.Number(text)
-    )
+    fun rating(text: String) = NoteProperty("rating", PropertyValue.Number(text))
 
-    val NOTES = listOf(
-        note(DUNE, "5"),
-        note(RelativePath("Books/Emma.md"), "2")
-    )
+    val NOTES = listOf(note(DUNE, "5"), note(RelativePath("Books/Emma.md"), "2"))
 }

@@ -54,9 +54,7 @@ class ChatMemoryRingUiTest {
             val state by viewModel.state.collectAsState()
 
             NotekeaTheme(false) {
-                Box(
-                    Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp)
-                ) {
+                Box(Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp)) {
                     ChatPanel(
                         state,
                         viewModel::onIntent,

@@ -36,10 +36,7 @@ class PortalSystemAppearanceTest {
         assertEquals(
             listOf<Boolean?>(null, null),
             listOf(OperatingSystem.MACOS, OperatingSystem.WINDOWS).map {
-                PortalSystemAppearance(
-                    it,
-                    dispatchers
-                ).observeDarkTheme().first()
+                PortalSystemAppearance(it, dispatchers).observeDarkTheme().first()
             }
         )
     }

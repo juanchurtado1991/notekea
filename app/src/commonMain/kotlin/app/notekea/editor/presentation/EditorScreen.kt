@@ -146,10 +146,7 @@ private suspend fun focusText(requester: FocusRequester) {
 
 /** Save, Find in note, Source and toggling a task work whatever has focus while the editor's pane is active. */
 @Composable
-private fun EditorShortcuts(
-    platformConventions: PlatformConventions,
-    onIntent: (EditorIntent) -> Unit
-) {
+private fun EditorShortcuts(platformConventions: PlatformConventions, onIntent: (EditorIntent) -> Unit) {
     WindowShortcut(platformConventions.saveShortcut) {
         onIntent(EditorIntent.OnSaveShortcut)
     }

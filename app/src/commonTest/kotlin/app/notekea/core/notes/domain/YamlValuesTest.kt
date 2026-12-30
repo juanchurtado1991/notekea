@@ -8,10 +8,7 @@ import kotlin.test.assertEquals
 class YamlValuesTest {
     @Test
     fun `a text ending in a colon is quoted, since YAML reads it as a key`() {
-        assertEquals(
-            "\"Note:\"",
-            YamlValues.written("Note:")
-        )
+        assertEquals("\"Note:\"", YamlValues.written("Note:"))
     }
 
     @Test
@@ -40,10 +37,7 @@ class YamlValuesTest {
 
     @Test
     fun `single quotes hold no escapes`() {
-        assertEquals(
-            "a\\nb's",
-            YamlValues.unquoted("'a\\nb''s'")
-        )
+        assertEquals("a\\nb's", YamlValues.unquoted("'a\\nb''s'"))
     }
 
     @Test
@@ -53,10 +47,7 @@ class YamlValuesTest {
         assertEquals(
             written,
             written.map {
-                YamlValues.written(
-                    YamlValues.unquoted(it),
-                    '"'
-                )
+                YamlValues.written(YamlValues.unquoted(it), '"')
             }
         )
     }
@@ -65,10 +56,7 @@ class YamlValuesTest {
     fun `a line break needs double quotes, even in a property that had single ones`() {
         assertEquals(
             listOf("\"a\\nb\"", "\"a\\nb\""),
-            listOf(
-                YamlValues.written("a\nb"),
-                YamlValues.written("a\nb", '\'')
-            )
+            listOf(YamlValues.written("a\nb"), YamlValues.written("a\nb", '\''))
         )
     }
 
@@ -94,15 +82,9 @@ class YamlValuesTest {
 
     @Test
     fun `the items of an inline list are found as written, quotes included`() {
-        val block = FrontmatterBlocks.Block(
-            listOf("authors: [\"Smith, John\", JS]"),
-            "authors"
-        )
+        val block = FrontmatterBlocks.Block(listOf("authors: [\"Smith, John\", JS]"), "authors")
 
-        assertEquals(
-            mapOf("Smith, John" to "\"Smith, John\"", "JS" to "JS"),
-            YamlValues.writtenItems(block)
-        )
+        assertEquals(mapOf("Smith, John" to "\"Smith, John\"", "JS" to "JS"), YamlValues.writtenItems(block))
     }
 
     // The code review of 2026-12-11: a backslash before a quote was taken for an escape in single quotes and after

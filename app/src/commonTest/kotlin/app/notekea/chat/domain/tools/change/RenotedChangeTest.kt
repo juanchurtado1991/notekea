@@ -22,10 +22,7 @@ class RenotedChangeTest {
 
         assertEquals(
             listOf(null, ideas),
-            listOf(
-                ChangeChecks.corrected(ideas, listOf(open)),
-                ChangeChecks.corrected(both, listOf(ideas))
-            )
+            listOf(ChangeChecks.corrected(ideas, listOf(open)), ChangeChecks.corrected(both, listOf(ideas)))
         )
     }
 }

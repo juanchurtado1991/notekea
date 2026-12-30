@@ -20,10 +20,7 @@ internal object FollowedValue {
 
         val isSaid = WholeWord.isIn(parts.last(), value)
 
-        val isEarlier = WholeWord.isIn(
-            parts.dropLast(n = 1).joinToString(" "),
-            value
-        )
+        val isEarlier = WholeWord.isIn(parts.dropLast(n = 1).joinToString(" "), value)
 
         if (isSet ||
             isSaid ||

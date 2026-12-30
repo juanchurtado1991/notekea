@@ -19,13 +19,7 @@ class AboutViewModelTest : ViewModelTestBase() {
     @Test
     fun `Copy diagnostics says so when they cannot be copied`() = runTest(testDispatcher) {
         val viewModel = AboutViewModel(
-            GetDiagnosticsUseCase(
-                FakeSystemEnvironment(
-                    "Linux",
-                    "/home/ana"
-                ),
-                FakeLogStore(emptyList())
-            ),
+            GetDiagnosticsUseCase(FakeSystemEnvironment("Linux", "/home/ana"), FakeLogStore(emptyList())),
             object : TextClipboard {
                 override fun copy(text: String): Unit = error("bug")
             }
@@ -41,13 +35,8 @@ class AboutViewModelTest : ViewModelTestBase() {
     fun `Copy diagnostics puts them on the clipboard and says it did`() = runTest(testDispatcher) {
         val viewModel = AboutViewModel(
             GetDiagnosticsUseCase(
-                FakeSystemEnvironment(
-                    "Linux",
-                    "/home/ana"
-                ),
-                FakeLogStore(
-                    listOf("I VaultTreeViewModel: Vault tree loaded: 30 notes")
-                )
+                FakeSystemEnvironment("Linux", "/home/ana"),
+                FakeLogStore(listOf("I VaultTreeViewModel: Vault tree loaded: 30 notes"))
             ),
             clipboard
         )

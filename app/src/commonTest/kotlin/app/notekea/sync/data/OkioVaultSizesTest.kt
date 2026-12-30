@@ -27,14 +27,8 @@ class OkioVaultSizesTest {
         fileSystem
             .write(vault / ".git" / "objects" / "pack") { write(ByteArray(1_000)) }
 
-        val sizes = OkioVaultSizes(
-            fileSystem,
-            FakeAppDispatchers(dispatcher)
-        )
+        val sizes = OkioVaultSizes(fileSystem, FakeAppDispatchers(dispatcher))
 
-        assertEquals(
-            105L,
-            sizes.bytesOf(vault.toString())
-        )
+        assertEquals(105L, sizes.bytesOf(vault.toString()))
     }
 }

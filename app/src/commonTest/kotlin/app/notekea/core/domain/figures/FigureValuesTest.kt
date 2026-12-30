@@ -10,10 +10,7 @@ class FigureValuesTest {
         val text = "Paid 1,234.50 in May, 38,5 in June, and 2.500."
 
         assertEquals(
-            listOf(
-                listOf("1,234.50", "38,5", "2.500"),
-                listOf(1_234.5, 38.5, 2_500.0)
-            ),
+            listOf(listOf("1,234.50", "38,5", "2.500"), listOf(1_234.5, 38.5, 2_500.0)),
             listOf(FigureValues.writtenIn(text), FigureValues.allIn(text))
         )
     }
@@ -55,10 +52,7 @@ class FigureValuesTest {
                 .map { FigureValues.allIn(it) }
         )
 
-        assertEquals(
-            listOf(null, "€"),
-            FigureValues.partsIn("12\n€ 5").map { it.unit }
-        )
+        assertEquals(listOf(null, "€"), FigureValues.partsIn("12\n€ 5").map { it.unit })
     }
 
     @Test

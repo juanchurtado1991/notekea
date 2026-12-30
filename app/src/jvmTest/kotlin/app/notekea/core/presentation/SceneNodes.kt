@@ -78,10 +78,7 @@ fun ImageComposeScene.rightClickText(text: String, frames: () -> Unit) {
 }
 
 /** As [clickText], on the node named [description] (an icon button). */
-fun ImageComposeScene.clickDescription(
-    description: String,
-    frames: () -> Unit
-) = clickNode(0, frames) { node ->
+fun ImageComposeScene.clickDescription(description: String, frames: () -> Unit) = clickNode(0, frames) { node ->
     node
         .config
         .getOrNull(SemanticsProperties.ContentDescription)

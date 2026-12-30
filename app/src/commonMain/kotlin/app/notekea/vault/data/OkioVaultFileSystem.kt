@@ -20,9 +20,7 @@ class OkioVaultFileSystem(
     private val dispatchers: AppDispatchers,
     private val homeDirectory: String
 ) : VaultFileSystem {
-    override suspend fun access(path: String): FolderAccess = withContext(
-        dispatchers.io
-    ) { accessOf(path.toPath()) }
+    override suspend fun access(path: String): FolderAccess = withContext(dispatchers.io) { accessOf(path.toPath()) }
 
     override fun childPath(parentPath: String, name: String): String = (parentPath.toPath() / name).toString()
 
@@ -47,10 +45,7 @@ class OkioVaultFileSystem(
         }
     }
 
-    override suspend fun discardImport(
-        path: String,
-        keepFolder: Boolean
-    ) = withContext(dispatchers.io) {
+    override suspend fun discardImport(path: String, keepFolder: Boolean) = withContext(dispatchers.io) {
         val folder = path.toPath()
 
         try {
@@ -94,14 +89,11 @@ class OkioVaultFileSystem(
 
     private fun isDirectory(path: Path): Boolean = fileSystem.metadataOrNull(path = path)?.isDirectory == true
 
-    private fun isEmptyFolder(folder: Path): Boolean = isDirectory(
-        folder
-    ) && listOrEmpty(folder).isEmpty()
+    private fun isEmptyFolder(folder: Path): Boolean = isDirectory(folder) && listOrEmpty(folder).isEmpty()
 
     private fun listOrEmpty(folder: Path): List<Path> = fileSystem
-        .listOrNull(
-            folder
-        ).orEmpty()
+        .listOrNull(folder)
+        .orEmpty()
 
     companion object {
         private const val DOCUMENTS_FOLDER = "Documents"

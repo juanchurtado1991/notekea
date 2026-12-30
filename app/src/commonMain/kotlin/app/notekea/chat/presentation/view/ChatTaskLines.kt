@@ -104,10 +104,7 @@ internal fun TaskLine(text: String, times: Int = 1, isDone: Boolean = true) {
 
 @Composable
 private fun TaskMark(isDone: Boolean) {
-    Box(
-        Modifier.size(MARK_DP.dp),
-        Alignment.Center
-    ) {
+    Box(Modifier.size(MARK_DP.dp), Alignment.Center) {
         if (isDone) {
             Icon(
                 NotekeaIcons.Checked,

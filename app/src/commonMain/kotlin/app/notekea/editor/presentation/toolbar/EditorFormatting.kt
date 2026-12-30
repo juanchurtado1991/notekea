@@ -104,9 +104,7 @@ private fun ToolButtons(
 }
 
 /** [shortcut] written the way this system writes it. */
-internal fun PlatformConventions.shortcutLabel(shortcut: Shortcut): String = shortcut.label(
-    operatingSystem
-)
+internal fun PlatformConventions.shortcutLabel(shortcut: Shortcut): String = shortcut.label(operatingSystem)
 
 @Composable
 private fun TextGroup(
@@ -135,10 +133,7 @@ private fun TextGroup(
                 .headings
                 .zip(sizes)
                 .map { (heading, size) ->
-                    NotekeaMenuItem(
-                        stringResource(size),
-                        { format(heading) }
-                    )
+                    NotekeaMenuItem(stringResource(size), { format(heading) })
                 }
         )
     )
@@ -147,9 +142,7 @@ private fun TextGroup(
         NotekeaIcons.Bold,
         Res.string.format_bold,
         { format(actions.bold) },
-        platformConventions.shortcutLabel(
-            platformConventions.boldShortcut
-        ),
+        platformConventions.shortcutLabel(platformConventions.boldShortcut),
         ToolbarFormat.BOLD in active
     )
 
@@ -157,9 +150,7 @@ private fun TextGroup(
         NotekeaIcons.Italic,
         Res.string.format_italic,
         { format(actions.italic) },
-        platformConventions.shortcutLabel(
-            platformConventions.italicShortcut
-        ),
+        platformConventions.shortcutLabel(platformConventions.italicShortcut),
         ToolbarFormat.ITALIC in active
     )
 }

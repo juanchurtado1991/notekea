@@ -10,10 +10,7 @@ class DisplayPathsTest {
 
     @Test
     fun `the home folder is written as a tilde on macOS and Linux`() {
-        val macos = linux.copy(
-            OperatingSystem.MACOS,
-            homeDirectory = "/home/ana/"
-        )
+        val macos = linux.copy(OperatingSystem.MACOS, homeDirectory = "/home/ana/")
 
         assertEquals(
             listOf("~/Notes", "~", "/home/anabel/Notes", "/srv/Notes", "~/Work"),
@@ -29,19 +26,13 @@ class DisplayPathsTest {
 
     @Test
     fun `windows paths and an unknown home stay as they are`() {
-        val windows = linux.copy(
-            OperatingSystem.WINDOWS,
-            homeDirectory = "C:\\Users\\ana"
-        )
+        val windows = linux.copy(OperatingSystem.WINDOWS, homeDirectory = "C:\\Users\\ana")
 
         assertEquals(
             listOf("C:\\Users\\ana\\Notes", "/home/ana/Notes"),
             listOf(
                 displayPath("C:\\Users\\ana\\Notes", windows),
-                displayPath(
-                    "/home/ana/Notes",
-                    linux.copy(homeDirectory = "")
-                )
+                displayPath("/home/ana/Notes", linux.copy(homeDirectory = ""))
             )
         )
     }

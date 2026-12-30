@@ -31,10 +31,7 @@ class ReadModeLinksTest {
 
     @Test
     fun `a wiki link with its pipe escaped in a table leads to its note, shown with its alias`() {
-        assertEquals(
-            "| [the arepas](notekea:Arepas) | 2 |",
-            links.prepare("| [[Arepas\\|the arepas]] | 2 |")
-        )
+        assertEquals("| [the arepas](notekea:Arepas) | 2 |", links.prepare("| [[Arepas\\|the arepas]] | 2 |"))
     }
 
     @Test
@@ -71,10 +68,7 @@ class ReadModeLinksTest {
             listOf(
                 ReadLink.Tag("café/morning"),
                 ReadLink.Note("Café con leche", LinkKind.WIKI),
-                ReadLink.Note(
-                    "Recipes/Arepas%20reina.md",
-                    LinkKind.MARKDOWN_ENCODED
-                ),
+                ReadLink.Note("Recipes/Arepas%20reina.md", LinkKind.MARKDOWN_ENCODED),
                 ReadLink.External("https://example.com/a#b"),
                 ReadLink.External("mailto:ana@example.com"),
                 null
@@ -108,10 +102,7 @@ class ReadModeLinksTest {
             ).map { links.fileOf(it) }
         )
 
-        assertEquals(
-            ReadLink.File("Arepas plate.png"),
-            links.classify("notekea-file:Arepas%20plate.png?width=80")
-        )
+        assertEquals(ReadLink.File("Arepas plate.png"), links.classify("notekea-file:Arepas%20plate.png?width=80"))
     }
 
     @Test
@@ -126,10 +117,7 @@ class ReadModeLinksTest {
     fun `a shorter fence inside a longer one does not end the code`() {
         val body = "````\n```\n[[Inside]]\n````"
 
-        assertEquals(
-            body,
-            ReadModeLinks().prepare(body)
-        )
+        assertEquals(body, ReadModeLinks().prepare(body))
     }
 
     @Test
@@ -138,21 +126,11 @@ class ReadModeLinksTest {
 
         openLink(ReadLink.File("Node.js#Usage"), emptyList()) { sent += it }
 
-        assertEquals(
-            listOf<EditorIntent>(
-                EditorIntent.OnLinkClick(
-                    ReadLink.Note("Node.js", LinkKind.WIKI)
-                )
-            ),
-            sent
-        )
+        assertEquals(listOf<EditorIntent>(EditorIntent.OnLinkClick(ReadLink.Note("Node.js", LinkKind.WIKI))), sent)
     }
 
     @Test
     fun `a file embedded with spaces around its name is drawn as the file`() {
-        assertEquals(
-            "See ![photo.png](notekea-file:photo.png).",
-            links.prepare("See ![[ photo.png ]].")
-        )
+        assertEquals("See ![photo.png](notekea-file:photo.png).", links.prepare("See ![[ photo.png ]]."))
     }
 }

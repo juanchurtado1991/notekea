@@ -47,10 +47,7 @@ class ChatHistoryWritesTest : ViewModelTestBase() {
     fun `a turn is written once when asked and once when it ends`() = runTest(testDispatcher) {
         asked()
 
-        assertEquals(
-            listOf<TurnOutcome?>(TurnOutcome.STOPPED, TurnOutcome.ANSWERED),
-            written
-        )
+        assertEquals(listOf<TurnOutcome?>(TurnOutcome.STOPPED, TurnOutcome.ANSWERED), written)
     }
 
     @Test
@@ -58,10 +55,7 @@ class ChatHistoryWritesTest : ViewModelTestBase() {
         firstWriteMillis = SLOW_MILLIS
         asked()
 
-        assertEquals(
-            TurnOutcome.ANSWERED,
-            written.last()
-        )
+        assertEquals(TurnOutcome.ANSWERED, written.last())
     }
 
     private fun TestScope.asked() {

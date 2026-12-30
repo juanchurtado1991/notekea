@@ -61,10 +61,7 @@ class FoundAnswerPromptTest {
 
         val rule = "keeps every fact of it the found text backs, its names, dates and figures"
 
-        assertEquals(
-            true,
-            rule in asked
-        )
+        assertEquals(true, rule in asked)
     }
 
     // Batch 15 (2026-12-12): "cuanto llevo gastado en viajes" was answered 450 without the 2000 planned beside it,

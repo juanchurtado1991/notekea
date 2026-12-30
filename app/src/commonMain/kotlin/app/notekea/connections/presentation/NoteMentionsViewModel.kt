@@ -26,9 +26,7 @@ class NoteMentionsViewModel(
     private val linkMention: LinkMentionUseCase,
     private val noteTextCache: NoteTextCache,
     private val dispatchers: AppDispatchers
-) : BaseViewModel<NoteMentionsState, NoteMentionsIntent, Nothing>(
-        NoteMentionsState()
-    ) {
+) : BaseViewModel<NoteMentionsState, NoteMentionsIntent, Nothing>(NoteMentionsState()) {
     private var notes: Map<RelativePath, NoteEntry> = emptyMap()
     private var search: Job? = null
 

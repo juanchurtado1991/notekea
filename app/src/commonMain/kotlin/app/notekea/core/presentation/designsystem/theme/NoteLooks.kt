@@ -9,10 +9,7 @@ import app.notekea.core.notes.domain.RelativePath
  * templates, none when that is the vault's root. Paths use `/`.
  */
 @Immutable
-data class NoteLooks(
-    val dailyFolder: String = "",
-    val templatesFolder: String = ""
-) {
+data class NoteLooks(val dailyFolder: String = "", val templatesFolder: String = "") {
     /** Whether the note at [path] is in the daily notes' folder; never when that is the vault's root. */
     fun isDaily(path: String): Boolean = isIn(dailyFolder, path)
 

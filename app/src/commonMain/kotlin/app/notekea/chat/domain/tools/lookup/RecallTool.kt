@@ -22,16 +22,10 @@ class RecallTool : ChatTool {
 
     override val effect = ToolEffect.READS
 
-    override suspend fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(ABOUT)
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = call.text(ABOUT)
 
     // The loop answers it from the turn's step memory; without one, nothing was kept aside.
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult = ToolResult(NOTHING)
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = ToolResult(NOTHING)
 
     companion object {
         const val NAME = "recall"

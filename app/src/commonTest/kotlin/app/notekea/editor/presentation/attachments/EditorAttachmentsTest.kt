@@ -86,10 +86,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
         open("![[Arepas.mp4]]\n![[menu.pdf]]\n")
 
         assertEquals(
-            listOf(
-                AttachmentKind.VIDEO to "attachments/Arepas.mp4",
-                AttachmentKind.OTHER to "Recipes/menu.pdf"
-            ),
+            listOf(AttachmentKind.VIDEO to "attachments/Arepas.mp4", AttachmentKind.OTHER to "Recipes/menu.pdf"),
             viewModel.state.value.attachments
                 .filterIsInstance<AttachmentView.File>()
                 .map { it.kind to it.path.value }
@@ -109,10 +106,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
                     .single()
             )
 
-            assertEquals(
-                VIDEO_ID to "Cómo hacer arepas",
-                video.id to video.embed.label
-            )
+            assertEquals(VIDEO_ID to "Cómo hacer arepas", video.id to video.embed.label)
         }
 
     @Test
@@ -126,10 +120,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
             send(EditorIntent.OnOpen(NOTE))
 
             // Read again only because another note was shown in between: kept for the session before (bug hunt).
-            assertEquals(
-                listOf(VIDEO_ID, VIDEO_ID),
-                fixture.youTube.read
-            )
+            assertEquals(listOf(VIDEO_ID, VIDEO_ID), fixture.youTube.read)
         }
 
     @Test
@@ -143,10 +134,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
             send(EditorIntent.OnOpen(NOTE))
 
             // Read when the note opened, and again only because another note was shown in between.
-            assertEquals(
-                2,
-                fixture.attachmentStore.reads.count { it == plate }
-            )
+            assertEquals(2, fixture.attachmentStore.reads.count { it == plate })
         }
 
     @Test
@@ -246,10 +234,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
             val (own, note) = viewModel.state.value.attachments
             val nested = (note as AttachmentView.Note).nested.single()
 
-            assertEquals(
-                listOf(true, false),
-                listOf(own, nested).map { (it as AttachmentView.Missing).isLocatable }
-            )
+            assertEquals(listOf(true, false), listOf(own, nested).map { (it as AttachmentView.Missing).isLocatable })
         }
 
     @Test

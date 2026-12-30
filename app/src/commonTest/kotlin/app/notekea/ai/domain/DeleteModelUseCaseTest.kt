@@ -81,9 +81,6 @@ class DeleteModelUseCaseTest {
 
         deleteModel(ModelSize.STANDARD)
 
-        assertEquals(
-            listOf("standard.gguf", "reranker.gguf"),
-            storage.deleted
-        )
+        assertEquals(listOf("standard.gguf", "reranker.gguf"), storage.deleted)
     }
 }

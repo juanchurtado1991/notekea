@@ -15,10 +15,7 @@ import app.notekea.core.notes.domain.nameKeyOf
  * A pasted text turned into linked notes (`notes_from_text`): the model writes them part by part, and the code writes
  * the index note that links them.
  */
-internal class TextNotesComposer(
-    private val llmEngine: LlmEngine,
-    private val notesReader: TextNotesReader
-) {
+internal class TextNotesComposer(private val llmEngine: LlmEngine, private val notesReader: TextNotesReader) {
     /**
      * The notes [step] makes of the text [request] pastes, under the index named after its folder, linked as the
      * [vault]'s files are.
@@ -68,17 +65,9 @@ internal class TextNotesComposer(
         val heading = "# ${folder.name}\n"
         val index = listOfNotNull(heading, ownText, links).joinToString("\n")
 
-        return listOf(
-            NoteDraft(
-                indexPath,
-                index
-            )
-        ) +
+        return listOf(NoteDraft(indexPath, index)) +
             notes.zip(paths) { (title, text), path ->
-                NoteDraft(
-                    path,
-                    "# $title\n\n$text\n"
-                )
+                NoteDraft(path, "# $title\n\n$text\n")
             }
     }
 

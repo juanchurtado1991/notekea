@@ -21,12 +21,7 @@ class HelpGuideFileTest {
     @Test
     fun `every shortcut the guide names is one of the app's, written as each system writes it`() {
         val (linux, macOs) = listOf("Linux", "Mac OS X").map { name ->
-            val conventions = ResolvePlatformConventionsUseCase(
-                FakeSystemEnvironment(
-                    name,
-                    "/home/ana"
-                )
-            ).invoke()
+            val conventions = ResolvePlatformConventionsUseCase(FakeSystemEnvironment(name, "/home/ana")).invoke()
 
             HelpShortcuts.of(conventions)
         }

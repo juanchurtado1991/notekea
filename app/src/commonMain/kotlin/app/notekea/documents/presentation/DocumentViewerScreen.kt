@@ -34,9 +34,7 @@ fun DocumentViewerScreen(
 
     LaunchedEffect(viewModel, passage, count) {
         passage?.let {
-            viewModel.onIntent(
-                DocumentViewerIntent.OnReveal(it, count)
-            )
+            viewModel.onIntent(DocumentViewerIntent.OnReveal(it, count))
         }
     }
 

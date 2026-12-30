@@ -40,10 +40,7 @@ class ChatRulesTest {
     private val search = WebSearchTool({ _, _ -> Outcome.Success(emptyList()) })
     private val tools = listOf(read, search, AnswerTool(), AskUserTool())
 
-    private val answer = ToolCall(
-        AnswerTool.NAME,
-        mapOf(AnswerTool.TEXT to "Done.")
-    )
+    private val answer = ToolCall(AnswerTool.NAME, mapOf(AnswerTool.TEXT to "Done."))
 
     private suspend fun told(call: ToolCall, state: TurnState): String? {
         val tool: ChatTool? = state.tools[call.name]
@@ -67,10 +64,7 @@ class ChatRulesTest {
             words = SaidWords(WordsQuestions.CONTACT to listOf("phone number"))
         )
 
-        val searched = ToolCall(
-            WebSearchTool.NAME,
-            mapOf(WebSearchTool.QUERY to "Laura Castro phone number")
-        )
+        val searched = ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to "Laura Castro phone number"))
 
         fun isEndOffered(): Boolean = OfferedTools.of(state, false)[AnswerTool.NAME] != null
         val before = isEndOffered()

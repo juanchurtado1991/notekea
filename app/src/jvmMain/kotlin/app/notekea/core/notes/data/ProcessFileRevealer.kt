@@ -29,9 +29,7 @@ class ProcessFileRevealer(
         val entry = if (path.isRoot) Path(vaultPath) else Path(vaultPath, path.value)
 
         if (!entry.exists()) {
-            return@withContext Outcome.Failure(
-                missingError(vaultPath, path)
-            )
+            return@withContext Outcome.Failure(missingError(vaultPath, path))
         }
 
         val isRevealed = when (operatingSystem) {
@@ -45,12 +43,7 @@ class ProcessFileRevealer(
             }
 
             OperatingSystem.WINDOWS -> {
-                runCommand(
-                    listOf(
-                        EXPLORER,
-                        EXPLORER_SELECT + entry.toString()
-                    )
-                ) != null
+                runCommand(listOf(EXPLORER, EXPLORER_SELECT + entry.toString())) != null
             }
         }
 
@@ -62,10 +55,7 @@ class ProcessFileRevealer(
     }
 
     /** The vault itself when its folder is gone (moved or renamed while open), otherwise the entry. */
-    private fun missingError(
-        vaultPath: String,
-        path: RelativePath
-    ): NotesError = if (Path(vaultPath).isDirectory()) {
+    private fun missingError(vaultPath: String, path: RelativePath): NotesError = if (Path(vaultPath).isDirectory()) {
         NotesError.EntryMissing(path.value)
     } else {
         NotesError.VaultMissing(vaultPath)
@@ -80,10 +70,7 @@ class ProcessFileRevealer(
             DBUS_OBJECT_PATH,
             DBUS_SHOW_ITEMS,
             // dbus-send splits array items on commas, so a comma in a file name must stay escaped.
-            DBUS_URIS_PREFIX + entry.toUri().toString().replace(
-                COMMA,
-                ESCAPED_COMMA
-            ),
+            DBUS_URIS_PREFIX + entry.toUri().toString().replace(COMMA, ESCAPED_COMMA),
             DBUS_STARTUP_ID
         )
 

@@ -16,9 +16,7 @@ class SmokeNoteInfoTest {
     fun `1_14-08 Note info counts the words, links, tags and tasks of Tasks and callouts`() {
         val document = NoteDocument.fromText(File(NOTE).readText())
 
-        val properties = FrontmatterReader().read(
-            header = document.header
-        ) as FrontmatterContent.Properties
+        val properties = FrontmatterReader().read(header = document.header) as FrontmatterContent.Properties
 
         val tags = properties
             .properties
@@ -27,10 +25,7 @@ class SmokeNoteInfoTest {
 
         assertEquals(
             NoteStats(236, 0, 2, 9, 4),
-            GetNoteStatsUseCase(linkFinder = JetBrainsMarkdownLinkFinder())(
-                document.body,
-                tags
-            )
+            GetNoteStatsUseCase(linkFinder = JetBrainsMarkdownLinkFinder())(document.body, tags)
         )
     }
 

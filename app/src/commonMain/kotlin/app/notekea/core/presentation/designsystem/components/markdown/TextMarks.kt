@@ -9,10 +9,7 @@ import com.mikepenz.markdown.compose.extendedspans.ExtendedSpans
  * Places to mark in rendered Markdown, such as Find's matches. [rangesIn] is read at paint time, so its state repaints
  * the marks without a new layout.
  */
-class TextMarks(
-    val color: Color,
-    val rangesIn: (String) -> List<IntRange>
-) {
+class TextMarks(val color: Color, val rangesIn: (String) -> List<IntRange>) {
     internal fun spans(): @Composable () -> ExtendedSpans = {
         remember(this) { ExtendedSpans(MarksPainter(this)) }
     }

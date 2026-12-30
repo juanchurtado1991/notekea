@@ -44,10 +44,7 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
         }
     }
 
-    private suspend fun cached(
-        file: File,
-        format: DocumentFormat
-    ): Outcome<DocumentText, DocumentError> {
+    private suspend fun cached(file: File, format: DocumentFormat): Outcome<DocumentText, DocumentError> {
         val key = "${file.absolutePath}|${file.length()}|${file.lastModified()}|$format"
 
         lock

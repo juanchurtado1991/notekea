@@ -50,9 +50,7 @@ class SourceSitesForChat(
         var done = 0
 
         suspend fun told(url: String) {
-            onProgress(
-                PageProgress(done, pages.size, url)
-            )
+            onProgress(PageProgress(done, pages.size, url))
 
             done++
         }

@@ -8,10 +8,7 @@ class CarriedEditTest {
     @Test
     fun `a rewrite before or after the person's edit is made on their text too`() {
         assertEquals(
-            listOf(
-                "Intro, mine.\n\nSee [[Reina]].\n",
-                "See [[Reina]].\n\nMine at the end.\n"
-            ),
+            listOf("Intro, mine.\n\nSee [[Reina]].\n", "See [[Reina]].\n\nMine at the end.\n"),
             listOf(
                 carried(
                     "Intro.\n\nSee [[Arepas]].\n",
@@ -29,10 +26,7 @@ class CarriedEditTest {
 
     @Test
     fun `a rewrite that leaves the text alone carries nothing, whatever was typed`() {
-        assertEquals(
-            "Typed at the end.",
-            carried("Typed", "Typed", "Typed at the end.")
-        )
+        assertEquals("Typed at the end.", carried("Typed", "Typed", "Typed at the end."))
     }
 
     @Test

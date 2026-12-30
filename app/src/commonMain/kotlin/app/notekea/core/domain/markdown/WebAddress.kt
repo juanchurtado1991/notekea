@@ -37,20 +37,11 @@ object WebAddress {
     private fun bracketedOf(scheme: String): Regex = Regex("<($scheme[^\\s<>]+)>")
 
     private val VALID = listOf(
-        Regex(
-            "https?://(?:[^\\s/?#@]+@)?$HOST(?::\\d{1,5})?(?:[/?#]\\S*)?",
-            RegexOption.IGNORE_CASE
-        ),
+        Regex("https?://(?:[^\\s/?#@]+@)?$HOST(?::\\d{1,5})?(?:[/?#]\\S*)?", RegexOption.IGNORE_CASE),
         Regex("mailto:[^\\s@]+@[^\\s@]+", RegexOption.IGNORE_CASE),
-        Regex(
-            "(?!https?:)[A-Za-z][A-Za-z0-9+.-]*://\\S+",
-            RegexOption.IGNORE_CASE
-        )
+        Regex("(?!https?:)[A-Za-z][A-Za-z0-9+.-]*://\\S+", RegexOption.IGNORE_CASE)
     )
-    private val SCHEME = Regex(
-        "^(?:[a-z][a-z0-9+.-]*://|mailto:)",
-        RegexOption.IGNORE_CASE
-    )
+    private val SCHEME = Regex("^(?:[a-z][a-z0-9+.-]*://|mailto:)", RegexOption.IGNORE_CASE)
 
     /** [typed] with `https://` when it names no scheme; null when it leads nowhere. */
     fun completed(typed: String): String? {

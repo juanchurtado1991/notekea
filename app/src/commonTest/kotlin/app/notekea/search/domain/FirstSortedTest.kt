@@ -18,10 +18,7 @@ class FirstSortedTest {
 
             val n = random.nextInt(MAX_SIZE)
 
-            assertEquals(
-                elements.sortedWith(byScore).take(n),
-                elements.firstSorted(n, byScore)
-            )
+            assertEquals(elements.sortedWith(byScore).take(n), elements.firstSorted(n, byScore))
         }
     }
 

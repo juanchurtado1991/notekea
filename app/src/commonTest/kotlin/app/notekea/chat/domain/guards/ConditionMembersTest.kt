@@ -71,20 +71,13 @@ class ConditionMembersTest {
     private suspend fun endOf(notes: List<NoteEntry> = clients.map { entry(it.value) }): AgentStep = loopTurn(
         engine = engine,
         cache = cache,
-        toolsets = Toolsets(
-            mapOf(
-                WorkKind.ORGANIZE to listOf(ChangeTools.addTag, AskUserTool(), ProposeTool())
-            )
-        ),
+        toolsets = Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ChangeTools.addTag, AskUserTool(), ProposeTool()))),
         frames = FrameSource { _, _, _, _, _, _, _, _ -> every }
     )(
         TurnTask("tag the clients who owe me money with #owes"),
         VAULT,
         notes,
-        ActionContext(
-            "2026-12-04",
-            notes = clients.map { it.bare() }
-        ),
+        ActionContext("2026-12-04", notes = clients.map { it.bare() }),
         null
     ).toList().last()
 
@@ -122,10 +115,7 @@ class ConditionMembersTest {
 
         script("""{"tool":"add_tag","notes":["Clients/Ana","Clients/Cy"],"tag":"owes"}""")
 
-        assertEquals(
-            listOf(true, ""),
-            listOf(endOf() is AgentStep.Proposed, held())
-        )
+        assertEquals(listOf(true, ""), listOf(endOf() is AgentStep.Proposed, held()))
     }
 
     // Suite3 31, batch 18w: the Vendor call's date is in its frontmatter alone, and shown its text, it was no meeting

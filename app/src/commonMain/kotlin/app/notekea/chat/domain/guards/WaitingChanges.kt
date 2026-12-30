@@ -44,18 +44,13 @@ internal object WaitingChanges {
 
         if (lost.isEmpty()) return null
 
-        return "(Not done: the card this one replaces also holds ${lost.joinToString(
-            "; "
-        ) { saidOf(it) }}. " +
+        return "(Not done: the card this one replaces also holds ${lost.joinToString("; ") { saidOf(it) }}. " +
             "Add it too, unless the newest message takes it back; then call ${ProposeTool.NAME}.)"
     }
 
     // Where a change goes (its kind, notes and property) and what it writes there, a property's value aside: rated 4
     // in place of 5 is the same change put right.
-    private data class Said(
-        val place: List<String>,
-        val text: String
-    ) {
+    private data class Said(val place: List<String>, val text: String) {
         companion object {
             fun of(step: ActionStep): Said = Said(
                 placeOf(

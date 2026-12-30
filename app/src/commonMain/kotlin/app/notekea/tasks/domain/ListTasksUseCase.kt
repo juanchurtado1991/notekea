@@ -81,10 +81,7 @@ class ListTasksUseCase {
 
         return TaskWhen.entries.mapNotNull { date ->
             groups[date]?.let { found ->
-                TaskGroup.OfDate(
-                    date,
-                    found.sortedBy { it.task.date }
-                )
+                TaskGroup.OfDate(date, found.sortedBy { it.task.date })
             }
         }
     }

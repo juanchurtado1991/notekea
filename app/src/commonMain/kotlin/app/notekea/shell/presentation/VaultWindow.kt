@@ -275,9 +275,7 @@ private fun BoxScope.IndexFollower(
         // Notes and documents (4.5): both are searched, related and answered from.
         val notes = tree.tree.readable.map { it.file }
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(notes, tree.isLoaded)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(notes, tree.isLoaded))
     }
 
     if (!state.showsNotice) return
@@ -385,13 +383,7 @@ private fun TemplateShortcut(
         } else {
             val folder = if (kind == TabKind.FOLDER) active else active?.parent
 
-            onTemplatePicker(
-                TemplatePickerIntent.OnOpen(
-                    TemplateTarget.NewNote(
-                        folder ?: RelativePath.ROOT
-                    )
-                )
-            )
+            onTemplatePicker(TemplatePickerIntent.OnOpen(TemplateTarget.NewNote(folder ?: RelativePath.ROOT)))
         }
     }
 }

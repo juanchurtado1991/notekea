@@ -49,9 +49,7 @@ internal fun KanbanHeader(
     onIntent: (QueryIntent) -> Unit
 ) {
     var areFiltersOpen by rememberSaveable {
-        mutableStateOf(
-            state.query.filters.isNotEmpty()
-        )
+        mutableStateOf(state.query.filters.isNotEmpty())
     }
 
     Row(

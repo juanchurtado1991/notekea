@@ -58,9 +58,7 @@ internal fun WorkspaceStatusBar(
         },
         {
             if (isLoading) {
-                NotekeaStatusProgress(
-                    stringResource(Res.string.status_loading)
-                )
+                NotekeaStatusProgress(stringResource(Res.string.status_loading))
             }
 
             searchIndex()
@@ -128,9 +126,7 @@ private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
     }
 
     editor.info.stats?.let { stats ->
-        NotekeaStatusLabel(
-            pluralStringResource(Res.plurals.status_words, stats.words, stats.words)
-        )
+        NotekeaStatusLabel(pluralStringResource(Res.plurals.status_words, stats.words, stats.words))
 
         NotekeaStatusSeparator()
     }
@@ -138,9 +134,7 @@ private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
     val isUnsaved = editor.saveStatus == SaveStatus.UNSAVED
 
     NotekeaStatusLabel(
-        stringResource(
-            if (isUnsaved) Res.string.editor_unsaved else Res.string.editor_saved
-        ),
+        stringResource(if (isUnsaved) Res.string.editor_unsaved else Res.string.editor_saved),
         icon = if (isUnsaved) NotekeaIcons.InfoModified else NotekeaIcons.Checked,
         iconTint = if (isUnsaved) NotekeaColors.warning else NotekeaColors.success
     )

@@ -27,9 +27,7 @@ internal object ToolTraces {
             Regex("^\\s*(?:$called|$filled)")
         }
 
-    private val READ = Regex(
-        MarkdownPatterns.plainOrCode("\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)")
-    )
+    private val READ = Regex(MarkdownPatterns.plainOrCode("\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)"))
 
     // A listing's heading as FoundRows writes it, its tool and in quotes what it was asked: no person writes that.
     private val FOUND = listOf(ActionKind.FIND_NOTES, ActionKind.SHOW_TASKS)
@@ -38,7 +36,5 @@ internal object ToolTraces {
     private val LISTED = Regex("[ \\t]*\\((?:\\p{L}+: ?)?${MarkdownPatterns.plainOrCode(FOUND)}\\)")
 
     // A source named by the tool it came from, after a short word of any language: "… (no date) from `tasks "open"`".
-    private val FROM = Regex(
-        "[ \\t]*${WholeWord.START}\\p{L}{2,4} ${MarkdownPatterns.codeOpeningWith(FOUND)}"
-    )
+    private val FROM = Regex("[ \\t]*${WholeWord.START}\\p{L}{2,4} ${MarkdownPatterns.codeOpeningWith(FOUND)}")
 }

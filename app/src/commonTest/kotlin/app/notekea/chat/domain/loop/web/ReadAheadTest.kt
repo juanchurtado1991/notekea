@@ -45,10 +45,7 @@ class ReadAheadTest {
         mapOf(
             WorkKind.WEB to listOf(
                 WebSearchTool { _, _ -> Outcome.Success(emptyList()) },
-                FetchTool(
-                    { Outcome.Success(SCORE) },
-                    pagePassagesOf(engine)
-                ),
+                FetchTool({ Outcome.Success(SCORE) }, pagePassagesOf(engine)),
                 ReadTool(cache),
                 AnswerTool()
             )
@@ -90,10 +87,7 @@ class ReadAheadTest {
             TurnTask(task),
             VAULT,
             listOf(entry(tipping.value)),
-            ActionContext(
-                "2026-12-02",
-                notes = listOf(tipping.bare())
-            ),
+            ActionContext("2026-12-02", notes = listOf(tipping.bare())),
             null
         ).toList()
 
@@ -106,20 +100,14 @@ class ReadAheadTest {
     fun `the note a web task means is read by the loop with the page, before the model's first call`() = runTest {
         val (shown, _) = firstCallOf("check my Tipping 2024 note against $PAGE")
 
-        assertEquals(
-            listOf(true, true),
-            listOf(TIP in shown, SCORE in shown)
-        )
+        assertEquals(listOf(true, true), listOf(TIP in shown, SCORE in shown))
     }
 
     @Test
     fun `the note a web task means waits for a page to read, and the search is still offered alone`() = runTest {
         val (shown, offered) = firstCallOf("look up the score my Tipping 2024 note leaves out")
 
-        assertEquals(
-            listOf(false, true, false),
-            listOf(TIP in shown, "web_search" in offered, "answer" in offered)
-        )
+        assertEquals(listOf(false, true, false), listOf(TIP in shown, "web_search" in offered, "answer" in offered))
     }
 
     private companion object {

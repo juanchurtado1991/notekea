@@ -100,10 +100,7 @@ internal object AskedOtherwise {
     private suspend fun isSaid(kind: ActionKind, context: ToolContext): Boolean {
         val question = ChangeQuestions.of(kind) ?: return false
 
-        return context.wordsFor(
-            question = question,
-            text = context.task.newest.words
-        ) != ""
+        return context.wordsFor(question = question, text = context.task.newest.words) != ""
     }
 
     // Whether the text added writes the place the request names, its heading: "agenda: go over the inspector panel" is

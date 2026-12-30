@@ -20,9 +20,7 @@ class LongNoteTest {
     private val store = FakeNoteContentStore()
     private val path = RelativePath("Contracts/Service agreement.md")
 
-    private val read = ReadTool(
-        NoteTextCache(store)
-    )
+    private val read = ReadTool(NoteTextCache(store))
 
     @Test
     fun `the rest of a long note is named by its headings, with the paragraphs the task asks about`() = runTest {

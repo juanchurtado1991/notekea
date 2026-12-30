@@ -42,24 +42,15 @@ internal fun WelcomeSampleNote(modifier: Modifier = Modifier) {
     val label = stringResource(Res.string.welcome_sample_label)
 
     NotekeaCard(modifier.clearAndSetSemantics { contentDescription = label }) {
-        Column(
-            Modifier.padding(NotekeaDimensions.SpacingXl),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
+        Column(Modifier.padding(NotekeaDimensions.SpacingXl), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             val typography = MaterialTheme.typography
             val heading = typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
 
             NotekeaMutedText(stringResource(Res.string.welcome_sample_folder))
 
-            Text(
-                stringResource(Res.string.welcome_sample_title),
-                style = typography.displaySmall
-            )
+            Text(stringResource(Res.string.welcome_sample_title), style = typography.displaySmall)
 
-            Text(
-                stringResource(Res.string.welcome_sample_ingredients_heading),
-                style = heading
-            )
+            Text(stringResource(Res.string.welcome_sample_ingredients_heading), style = heading)
 
             Text(
                 stringResource(resource = Res.string.welcome_sample_ingredients)
@@ -70,15 +61,9 @@ internal fun WelcomeSampleNote(modifier: Modifier = Modifier) {
                 style = typography.bodyLarge
             )
 
-            Text(
-                stringResource(Res.string.welcome_sample_steps_heading),
-                style = heading
-            )
+            Text(stringResource(Res.string.welcome_sample_steps_heading), style = heading)
 
-            Text(
-                stringResource(Res.string.welcome_sample_steps),
-                style = typography.bodyLarge
-            )
+            Text(stringResource(Res.string.welcome_sample_steps), style = typography.bodyLarge)
 
             SampleAnswer()
         }

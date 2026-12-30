@@ -99,10 +99,7 @@ class LoopTools(
                     propose,
                     answer
                 ),
-                WorkKind.ORGANIZE to linking + organizing(
-                    ask,
-                    listOf(propose, answer)
-                ),
+                WorkKind.ORGANIZE to linking + organizing(ask, listOf(propose, answer)),
                 // Shown at once, after looking up the note or the heading the request means.
                 WorkKind.APP to looking + shows + listOf(HandTool.help, ask, answer),
                 WorkKind.WEB to listOf(

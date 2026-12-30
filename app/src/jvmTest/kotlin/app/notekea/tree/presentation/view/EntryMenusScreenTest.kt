@@ -53,9 +53,7 @@ class EntryMenusScreenTest {
             FolderGrid(
                 RelativePath(FOLDER),
                 1,
-                listOf(
-                    TreeRow.Note(CARD, 0, null)
-                ),
+                listOf(TreeRow.Note(CARD, 0, null)),
                 emptyMap(),
                 {},
                 { _, _ -> },
@@ -75,15 +73,9 @@ class EntryMenusScreenTest {
             scene.clickText("Rename") { clock.settle(scene) }
         }
 
-        assertEquals(
-            listOf<VaultTreeIntent>(VaultTreeIntent.OnRenameRequest(CARD)),
-            intents
-        )
+        assertEquals(listOf<VaultTreeIntent>(VaultTreeIntent.OnRenameRequest(CARD)), intents)
 
-        assertTrue(
-            "Delete note" in shown && "New note" !in shown,
-            shown.toString()
-        )
+        assertTrue("Delete note" in shown && "New note" !in shown, shown.toString())
     }
 
     @Test
@@ -182,15 +174,9 @@ class EntryMenusScreenTest {
             locate = scene.texts()
         }
 
-        assertEquals(
-            listOf("remove", "open"),
-            sent
-        )
+        assertEquals(listOf("remove", "open"), sent)
 
-        assertTrue(
-            locate.count { it == "Locate…" } == 2,
-            locate.toString()
-        )
+        assertTrue(locate.count { it == "Locate…" } == 2, locate.toString())
     }
 
     @Composable

@@ -60,9 +60,7 @@ internal fun QueryRules(
             QueryRule(
                 catalog,
                 {
-                    onIntent(
-                        QueryIntent.OnFilterChange(index, it)
-                    )
+                    onIntent(QueryIntent.OnFilterChange(index, it))
                 },
                 { onIntent(QueryIntent.OnFilterRemove(index)) },
                 filter,
@@ -107,19 +105,13 @@ private fun QueryRule(
     val change = { changed: QueryFilter ->
         draft = changed
 
-        val isReady = QueryRuleDrafts.isWhole(
-            changed,
-            QueryRuleDrafts.kindOf(changed, catalog)
-        )
+        val isReady = QueryRuleDrafts.isWhole(changed, QueryRuleDrafts.kindOf(changed, catalog))
 
         if (changed != filter && isReady) onWhole(changed)
     }
 
     Row(
-        Modifier.fillMaxWidth().padding(
-            NotekeaDimensions.SpacingM,
-            NotekeaDimensions.SpacingXs / 2
-        ),
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs / 2),
         Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
         Alignment.CenterVertically
     ) {
@@ -131,9 +123,7 @@ private fun QueryRule(
 
         QueryPopup(
             conditionLabel(draft.condition),
-            listOf(
-                conditionItems(draft, kind, change)
-            ),
+            listOf(conditionItems(draft, kind, change)),
             Modifier.width(POPUP_WIDTH_DP.dp)
         )
 

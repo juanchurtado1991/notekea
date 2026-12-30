@@ -24,15 +24,10 @@ class SqlDelightNoteMetadataCacheTest {
     private val driver = JdbcSqliteDriver(url = JdbcSqliteDriver.IN_MEMORY).also {
         NotekeaDatabase.Schema.create(it)
     }
-    private val cache = SqlDelightNoteMetadataCache(
-        NotekeaDatabase(driver),
-        FakeAppDispatchers(testDispatcher)
-    )
+    private val cache = SqlDelightNoteMetadataCache(NotekeaDatabase(driver), FakeAppDispatchers(testDispatcher))
 
     @Test
-    fun `notes come back with their metadata in order, per vault`() = runTest(
-        testDispatcher
-    ) {
+    fun `notes come back with their metadata in order, per vault`() = runTest(testDispatcher) {
         cache.update(
             NOTES,
             listOf(AREPAS, LISBON),
@@ -41,21 +36,13 @@ class SqlDelightNoteMetadataCacheTest {
 
         cache.update(WORK, listOf(LISBON), emptyList())
 
-        assertEquals(
-            listOf(AREPAS, LISBON),
-            cache.read(vaultPath = NOTES).sortedBy { it.file.path.value }
-        )
+        assertEquals(listOf(AREPAS, LISBON), cache.read(vaultPath = NOTES).sortedBy { it.file.path.value })
 
-        assertEquals(
-            listOf(LISBON),
-            cache.read(WORK)
-        )
+        assertEquals(listOf(LISBON), cache.read(WORK))
     }
 
     @Test
-    fun `a vault cached before tasks is read again from its notes`() = runTest(
-        testDispatcher
-    ) {
+    fun `a vault cached before tasks is read again from its notes`() = runTest(testDispatcher) {
         val old = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         NotekeaDatabase.Schema.create(old)
         old.execute(null, "DROP TABLE note_cache_task", 0)
@@ -97,9 +84,7 @@ class SqlDelightNoteMetadataCacheTest {
     }
 
     @Test
-    fun `a note's tasks come back as they were, and go with it`() = runTest(
-        testDispatcher
-    ) {
+    fun `a note's tasks come back as they were, and go with it`() = runTest(testDispatcher) {
         val task = NoteTask(
             3,
             20,
@@ -109,9 +94,7 @@ class SqlDelightNoteMetadataCacheTest {
             CalendarDate(2026, 11, 20)
         )
 
-        val planned = AREPAS.copy(
-            metadata = AREPAS.metadata.copy(tasks = listOf(task, task.copy(25)))
-        )
+        val planned = AREPAS.copy(metadata = AREPAS.metadata.copy(tasks = listOf(task, task.copy(25))))
 
         cache.update(NOTES, listOf(planned), emptyList())
 
@@ -136,9 +119,7 @@ class SqlDelightNoteMetadataCacheTest {
     }
 
     @Test
-    fun `a changed note replaces its tags and a removed one is forgotten`() = runTest(
-        testDispatcher
-    ) {
+    fun `a changed note replaces its tags and a removed one is forgotten`() = runTest(testDispatcher) {
         cache.update(
             NOTES,
             listOf(AREPAS, LISBON),
@@ -159,10 +140,7 @@ class SqlDelightNoteMetadataCacheTest {
             listOf(LISBON.file.path)
         )
 
-        assertEquals(
-            listOf(retagged),
-            cache.read(NOTES)
-        )
+        assertEquals(listOf(retagged), cache.read(NOTES))
     }
 
     @Test
@@ -176,19 +154,14 @@ class SqlDelightNoteMetadataCacheTest {
     }
 
     @Test
-    fun `a broken database reads as empty and skips updates instead of failing`() = runTest(
-        testDispatcher
-    ) {
+    fun `a broken database reads as empty and skips updates instead of failing`() = runTest(testDispatcher) {
         cache.update(NOTES, listOf(AREPAS), emptyList())
 
         driver.execute(null, "DROP TABLE note_cache", 0)
 
         cache.update(NOTES, listOf(LISBON), emptyList())
 
-        assertEquals(
-            emptyList(),
-            cache.read(NOTES)
-        )
+        assertEquals(emptyList(), cache.read(NOTES))
     }
 
     companion object {
@@ -206,34 +179,13 @@ class SqlDelightNoteMetadataCacheTest {
                 "Arepas",
                 listOf("weekend", "recipe/drinks"),
                 listOf(
-                    NoteProperty(
-                        "author",
-                        PropertyValue.Text("Ana")
-                    ),
-                    NoteProperty(
-                        "rating",
-                        PropertyValue.Number("4.5")
-                    ),
-                    NoteProperty(
-                        "finished",
-                        PropertyValue.Checkbox(true)
-                    ),
-                    NoteProperty(
-                        "read",
-                        PropertyValue.Date(CalendarDate(2026, 3, 2))
-                    ),
-                    NoteProperty(
-                        "tags",
-                        PropertyValue.Items(listOf("recipe", "venezuelan"))
-                    ),
-                    NoteProperty(
-                        "none",
-                        PropertyValue.Items(emptyList())
-                    ),
-                    NoteProperty(
-                        "nested",
-                        PropertyValue.Other("nested:\n  a: 1")
-                    )
+                    NoteProperty("author", PropertyValue.Text("Ana")),
+                    NoteProperty("rating", PropertyValue.Number("4.5")),
+                    NoteProperty("finished", PropertyValue.Checkbox(true)),
+                    NoteProperty("read", PropertyValue.Date(CalendarDate(2026, 3, 2))),
+                    NoteProperty("tags", PropertyValue.Items(listOf("recipe", "venezuelan"))),
+                    NoteProperty("none", PropertyValue.Items(emptyList())),
+                    NoteProperty("nested", PropertyValue.Other("nested:\n  a: 1"))
                 )
             )
         )

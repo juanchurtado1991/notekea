@@ -42,10 +42,7 @@ class SearchNoteContentUseCaseTest {
             }
         )
 
-        assertEquals(
-            listOf(AREPAS),
-            search(VAULT, notes, "CORN cafe").map { it.note.file.path.value }
-        )
+        assertEquals(listOf(AREPAS), search(VAULT, notes, "CORN cafe").map { it.note.file.path.value })
     }
 
     // A letter with two accents keeps one apart, in the middle of its word.
@@ -90,10 +87,7 @@ class SearchNoteContentUseCaseTest {
         val body = "# Corn\n\nMix the corn flour, more corn.\nServe warm.\n"
         val line = search()(VAULT, notesWith(AREPAS to body), "corn").single().line
 
-        assertEquals(
-            "Mix the corn flour, more corn.",
-            line?.let { body.substring(it) }
-        )
+        assertEquals("Mix the corn flour, more corn.", line?.let { body.substring(it) })
     }
 
     @Test
@@ -103,10 +97,7 @@ class SearchNoteContentUseCaseTest {
         val words = search()(VAULT, notes, "pan").single()
         val tag = search()(VAULT, notes, "#recipe").single()
 
-        assertEquals(
-            "A pan and a hot pan, a pan." to null,
-            words.snippet to tag.line
-        )
+        assertEquals("A pan and a hot pan, a pan." to null, words.snippet to tag.line)
     }
 
     @Test
@@ -129,18 +120,12 @@ class SearchNoteContentUseCaseTest {
     fun `the frontmatter is not searched as text`() = runTest {
         val notes = notesWith(AREPAS to "---\ntags: [recipe]\n---\nCorn.\n")
 
-        assertEquals(
-            emptyList(),
-            search()(VAULT, notes, "tags")
-        )
+        assertEquals(emptyList(), search()(VAULT, notes, "tags"))
     }
 
     @Test
     fun `a tag matches the frontmatter or the text, nested tags too, but not code or longer tags`() = runTest {
-        val tagged = entry(
-            AREPAS,
-            metadata = NoteFixtures.tags("Recipe")
-        )
+        val tagged = entry(AREPAS, metadata = NoteFixtures.tags("Recipe"))
 
         store.texts[tagged.file.path] = "---\ntags: [Recipe]\n---\nCorn.\n"
 
@@ -166,11 +151,7 @@ class SearchNoteContentUseCaseTest {
         search(VAULT, notes, "corn")
         store.reads.clear()
 
-        val changed = notes[1].copy(
-            notes[1].file.copy(
-                modifiedAt = notes[1].file.modifiedAt?.plus(1.seconds)
-            )
-        )
+        val changed = notes[1].copy(notes[1].file.copy(modifiedAt = notes[1].file.modifiedAt?.plus(1.seconds)))
 
         store.texts[changed.file.path] = "Beans and corn\n"
         val results = search(VAULT, listOf(changed), "corn")
@@ -202,33 +183,21 @@ class SearchNoteContentUseCaseTest {
 
         runCurrent()
 
-        assertTrue(
-            store.reads.size <= READS_IN_TWO_BATCHES,
-            "${store.reads.size} reads"
-        )
+        assertTrue(store.reads.size <= READS_IN_TWO_BATCHES, "${store.reads.size} reads")
     }
 
     @Test
     fun `an empty search finds nothing and reads nothing`() = runTest {
         val notes = notesWith(AREPAS to "Corn\n")
 
-        assertEquals(
-            emptyList<ContentSearchResult>() to 0,
-            search()(VAULT, notes, "  ") to store.reads.size
-        )
+        assertEquals(emptyList<ContentSearchResult>() to 0, search()(VAULT, notes, "  ") to store.reads.size)
     }
 
     @Test
     fun `a link to a heading and inline code hold no tag, as the note's own tags say`() = runTest {
-        val notes = notesWith(
-            AREPAS to "[[#Heading]] [a](#heading) `#heading`\n",
-            IDEAS to "#heading\n"
-        )
+        val notes = notesWith(AREPAS to "[[#Heading]] [a](#heading) `#heading`\n", IDEAS to "#heading\n")
 
-        assertEquals(
-            listOf(IDEAS),
-            search()(VAULT, notes, "#heading").map { it.note.file.path.value }
-        )
+        assertEquals(listOf(IDEAS), search()(VAULT, notes, "#heading").map { it.note.file.path.value })
     }
 
     @Test
@@ -237,22 +206,15 @@ class SearchNoteContentUseCaseTest {
 
         val result = search()(VAULT, notes, "#corn").single()
 
-        assertEquals(
-            listOf("#corn"),
-            result.ranges.map { result.snippet.orEmpty().substring(it) }
-        )
+        assertEquals(listOf("#corn"), result.ranges.map { result.snippet.orEmpty().substring(it) })
     }
 
     private fun TestScope.search(): SearchNoteContentUseCase {
         return SearchNoteContentUseCase(
-            NoteTextCache(
-                store
-            ),
+            NoteTextCache(store),
             NaturalNameComparator(),
             MarkdownLineStripper(),
-            FakeAppDispatchers(
-                StandardTestDispatcher(testScheduler)
-            )
+            FakeAppDispatchers(StandardTestDispatcher(testScheduler))
         )
     }
 
@@ -265,10 +227,7 @@ class SearchNoteContentUseCaseTest {
     fun `a tag after a shorter fence inside a longer one is code`() = runTest {
         val notes = notesWith(AREPAS to "````\n```\n#corn\n````\n", IDEAS to "#corn\n")
 
-        assertEquals(
-            listOf(IDEAS),
-            search()(VAULT, notes, "#corn").map { it.note.file.path.value }
-        )
+        assertEquals(listOf(IDEAS), search()(VAULT, notes, "#corn").map { it.note.file.path.value })
     }
 
     companion object {

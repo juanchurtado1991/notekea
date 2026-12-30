@@ -17,10 +17,7 @@ object StudyDecks {
             .distinct()
             .sortedWith(compareBy({ it.isRoot }, { nameKeyOf(it.value) }))
             .map {
-                FolderDeck(
-                    it,
-                    counts[it] ?: 0
-                )
+                FolderDeck(it, counts[it] ?: 0)
             }
     }
 

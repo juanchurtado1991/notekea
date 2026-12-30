@@ -32,13 +32,8 @@ class TreeDragTest {
 
         setContent {
             NotekeaTheme(false) {
-                Box(
-                    Modifier.size(300.dp, 500.dp)
-                ) {
-                    TreeList(
-                        TreePreviewData.state(),
-                        { intents += it }
-                    )
+                Box(Modifier.size(300.dp, 500.dp)) {
+                    TreeList(TreePreviewData.state(), { intents += it })
                 }
             }
         }
@@ -55,12 +50,7 @@ class TreeDragTest {
             press()
 
             (1..STEPS).forEach { step ->
-                moveTo(
-                    start + Offset(
-                        0f,
-                        (to.y - from.y) * step / STEPS
-                    )
-                )
+                moveTo(start + Offset(0f, (to.y - from.y) * step / STEPS))
             }
 
             release()
@@ -69,12 +59,7 @@ class TreeDragTest {
         waitForIdle()
 
         assertEquals(
-            listOf(
-                VaultTreeIntent.OnMoveInto(
-                    RelativePath("Welcome.md"),
-                    RelativePath("Recipes")
-                )
-            ),
+            listOf(VaultTreeIntent.OnMoveInto(RelativePath("Welcome.md"), RelativePath("Recipes"))),
             intents.filterIsInstance<VaultTreeIntent.OnMoveInto>()
         )
     }
@@ -87,13 +72,8 @@ class TreeDragTest {
 
         setContent {
             NotekeaTheme(false) {
-                Box(
-                    Modifier.size(300.dp, 500.dp)
-                ) {
-                    TreeList(
-                        TreePreviewData.state(),
-                        { intents += it }
-                    )
+                Box(Modifier.size(300.dp, 500.dp)) {
+                    TreeList(TreePreviewData.state(), { intents += it })
                 }
             }
         }
@@ -104,9 +84,7 @@ class TreeDragTest {
             moveTo(center)
             press()
 
-            moveTo(
-                center + Offset(1f, 2f)
-            )
+            moveTo(center + Offset(1f, 2f))
 
             release()
         }
@@ -155,13 +133,8 @@ class TreeDragTest {
     fun `a right click on a row still opens its menu`() = runComposeUiTest {
         setContent {
             NotekeaTheme(false) {
-                Box(
-                    Modifier.size(300.dp, 500.dp)
-                ) {
-                    TreeList(
-                        TreePreviewData.state(),
-                        {}
-                    )
+                Box(Modifier.size(300.dp, 500.dp)) {
+                    TreeList(TreePreviewData.state(), {})
                 }
             }
         }

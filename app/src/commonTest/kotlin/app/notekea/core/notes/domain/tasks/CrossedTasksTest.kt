@@ -24,9 +24,7 @@ class CrossedTasksTest {
 
     private fun noteOf(path: String, vararg checked: String): NoteEntry = entry(
         path,
-        metadata = NoteMetadata.NONE.copy(
-            properties = checked.map { NoteProperty(it, PropertyValue.Checkbox(true)) }
-        )
+        metadata = NoteMetadata.NONE.copy(properties = checked.map { NoteProperty(it, PropertyValue.Checkbox(true)) })
     )
 
     @Test

@@ -57,10 +57,7 @@ internal fun NotePickField(address: String, onClick: () -> Unit, modifier: Modif
             border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
         ) {
             Row(
-                Modifier.padding(
-                    NotekeaDimensions.SpacingM,
-                    NotekeaDimensions.SpacingS
-                ),
+                Modifier.padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS),
                 Arrangement.spacedBy(NotekeaDimensions.SpacingS),
                 Alignment.CenterVertically
             ) {

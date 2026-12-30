@@ -77,17 +77,11 @@ class ChartEditorKeysTest {
         command(Key.V)
         val ids = chart.nodes.map { it.id }.toSet()
 
-        assertEquals(
-            ChartEdit.Remove(ids),
-            edits.first()
-        )
+        assertEquals(ChartEdit.Remove(ids), edits.first())
 
         val pasted = edits.filterIsInstance<ChartEdit.Paste>().single()
 
-        assertEquals(
-            ids,
-            pasted.nodes.map { it.id }.toSet()
-        )
+        assertEquals(ids, pasted.nodes.map { it.id }.toSet())
     }
 
     @Test
@@ -126,10 +120,7 @@ class ChartEditorKeysTest {
             command(Key.D)
             assertEquals(0, today)
 
-            assertEquals(
-                1,
-                edits.filterIsInstance<ChartEdit.Paste>().size
-            )
+            assertEquals(1, edits.filterIsInstance<ChartEdit.Paste>().size)
         }
 
     // Ctrl with [key], pressed wherever the window's focus is.

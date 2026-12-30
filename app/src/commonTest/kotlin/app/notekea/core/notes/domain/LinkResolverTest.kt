@@ -31,25 +31,13 @@ class LinkResolverTest {
 
         assertEquals(
             listOf(
-                ResolvedLink(
-                    RelativePath("Recipes/Arepas.md"),
-                    true
-                ),
-                ResolvedLink(
-                    RelativePath("Recipes/Arepas.md"),
-                    false
-                ),
+                ResolvedLink(RelativePath("Recipes/Arepas.md"), true),
+                ResolvedLink(RelativePath("Recipes/Arepas.md"), false),
                 ResolvedLink(RelativePath("C/Note.md"), false)
             ),
             listOf(
-                resolver.resolve(
-                    markdownLink("arepas.md"),
-                    RelativePath("Recipes/x.md")
-                ),
-                resolver.resolve(
-                    markdownLink("recipes/AREPAS.md"),
-                    A_NOTE
-                ),
+                resolver.resolve(markdownLink("arepas.md"), RelativePath("Recipes/x.md")),
+                resolver.resolve(markdownLink("recipes/AREPAS.md"), A_NOTE),
                 resolver.resolve(markdownLink("Note.md"), A_NOTE)
             )
         )
@@ -62,16 +50,11 @@ class LinkResolverTest {
         assertEquals(
             RelativePath("Note.md"),
             resolver
-                .resolve(
-                    markdownLink("Note.md"),
-                    A_NOTE
-                )?.target
+                .resolve(markdownLink("Note.md"), A_NOTE)
+                ?.target
         )
 
-        assertEquals(
-            null,
-            resolver.resolve(markdownLink("Soup.md"), A_NOTE)
-        )
+        assertEquals(null, resolver.resolve(markdownLink("Soup.md"), A_NOTE))
     }
 
     // Bug hunt 2026-11-17 (G7): `/Note.md` opened `A/Note.md` from a note in `A`, before the vault's own `Note.md`.
@@ -79,13 +62,7 @@ class LinkResolverTest {
     fun `a markdown link starting with a slash is read from the vault root only`() {
         val resolver = resolver("Note.md", "A/Note.md", "A/b.md")
 
-        assertEquals(
-            ResolvedLink(
-                RelativePath("Note.md"),
-                false
-            ),
-            resolver.resolve(markdownLink("/Note.md"), A_NOTE)
-        )
+        assertEquals(ResolvedLink(RelativePath("Note.md"), false), resolver.resolve(markdownLink("/Note.md"), A_NOTE))
     }
 
     // Bug hunt 2026-11-17 (G5): `[text](Note)` opened a note found by its name, not the one beside it.
@@ -93,13 +70,7 @@ class LinkResolverTest {
     fun `a markdown link with no extension leads to the note beside the linking one`() {
         val resolver = resolver("Note.md", "A/Note.md", "A/b.md")
 
-        assertEquals(
-            ResolvedLink(
-                RelativePath("A/Note.md"),
-                true
-            ),
-            resolver.resolve(markdownLink("Note"), A_NOTE)
-        )
+        assertEquals(ResolvedLink(RelativePath("A/Note.md"), true), resolver.resolve(markdownLink("Note"), A_NOTE))
     }
 
     // Any dot was read as an extension, so the note beside was missed and a rename wrote its path from the root.
@@ -108,10 +79,7 @@ class LinkResolverTest {
         val resolver = resolver("Soup v1.2.md", "A/Soup v1.2.md", "A/b.md")
 
         assertEquals(
-            ResolvedLink(
-                RelativePath("A/Soup v1.2.md"),
-                true
-            ),
+            ResolvedLink(RelativePath("A/Soup v1.2.md"), true),
             resolver.resolve(markdownLink("Soup v1.2"), A_NOTE)
         )
     }
@@ -129,10 +97,7 @@ class LinkResolverTest {
             wikiLink("assets/pic.png")
         )
 
-        assertEquals(
-            listOf(pic, pic, pic),
-            links.map { resolver.resolve(it, A_NOTE)?.target }
-        )
+        assertEquals(listOf(pic, pic, pic), links.map { resolver.resolve(it, A_NOTE)?.target })
     }
 
     // Another computer's disk may hold the accent apart from its letter, where a keyboard types the two as one.
@@ -161,9 +126,7 @@ class LinkResolverTest {
         LinkKind.WIKI
     )
 
-    private fun resolver(vararg paths: String) = LinkResolver(
-        paths.map { RelativePath(it) }
-    )
+    private fun resolver(vararg paths: String) = LinkResolver(paths.map { RelativePath(it) })
 
     private fun markdownLink(target: String) = NoteLink(
         0,

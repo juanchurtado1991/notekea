@@ -42,10 +42,7 @@ internal object CardLimits {
         kotlin.math.abs(it - start) <= NEAR
     }
 
-    private fun wordsOf(text: String): List<String> = CardWords.of(
-        text,
-        true
-    )
+    private fun wordsOf(text: String): List<String> = CardWords.of(text, true)
 
     private const val NEAR = 3
 

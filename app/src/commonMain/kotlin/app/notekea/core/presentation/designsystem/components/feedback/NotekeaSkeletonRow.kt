@@ -34,10 +34,7 @@ fun NotekeaSkeletonRow(widthFraction: Float, modifier: Modifier = Modifier, dept
             Modifier
                 .fillMaxWidth(fraction = widthFraction)
                 .height(height = BAR_HEIGHT_DP.dp)
-                .background(
-                    MaterialTheme.colorScheme.surfaceVariant,
-                    MaterialTheme.shapes.extraSmall
-                )
+                .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.extraSmall)
         )
     }
 }

@@ -78,10 +78,7 @@ internal class PageGuard(
         val output = client.getOutputStream()
         val request = GuardRequest.read(input) ?: return
 
-        val isKnown = MessageDigest.isEqual(
-            request.password.orEmpty().toByteArray(),
-            expected.toByteArray()
-        )
+        val isKnown = MessageDigest.isEqual(request.password.orEmpty().toByteArray(), expected.toByteArray())
 
         if (!isKnown) return output.write(ASKS_PASSWORD)
         if (request.host == GREETING_HOST) return output.write(GREETS)

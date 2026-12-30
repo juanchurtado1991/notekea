@@ -41,10 +41,7 @@ class WelcomeFirstLaunchScreenTest {
             seen
         }
 
-        assertEquals(
-            listOf(listOf(true, true), listOf(false, false)),
-            shown
-        )
+        assertEquals(listOf(listOf(true, true), listOf(false, false)), shown)
     }
 
     private companion object {

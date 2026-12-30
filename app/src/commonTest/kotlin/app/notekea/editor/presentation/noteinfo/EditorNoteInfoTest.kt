@@ -41,12 +41,7 @@ class EditorNoteInfoTest : ViewModelTestBase() {
             send(EditorIntent.OnOpen(NOTE))
             val opened = viewModel.state.value.info
 
-            send(
-                PropertyIntent.OnValueChange(
-                    "tags",
-                    PropertyValue.Items(listOf("recipe", "new"))
-                )
-            )
+            send(PropertyIntent.OnValueChange("tags", PropertyValue.Items(listOf("recipe", "new"))))
 
             assertEquals(
                 NoteInfo(
@@ -68,17 +63,9 @@ class EditorNoteInfoTest : ViewModelTestBase() {
             send(EditorIntent.OnOpen(NOTE))
             val opened = viewModel.state.value.isDeck
 
-            send(
-                PropertyIntent.OnValueChange(
-                    "tags",
-                    PropertyValue.Items(listOf("recipe", "flashcards"))
-                )
-            )
+            send(PropertyIntent.OnValueChange("tags", PropertyValue.Items(listOf("recipe", "flashcards"))))
 
-            assertEquals(
-                false to true,
-                opened to viewModel.state.value.isDeck
-            )
+            assertEquals(false to true, opened to viewModel.state.value.isDeck)
         }
 
     private fun moment(day: Int, hour: Int, minute: Int, second: Int = 0) = LocalMoment(

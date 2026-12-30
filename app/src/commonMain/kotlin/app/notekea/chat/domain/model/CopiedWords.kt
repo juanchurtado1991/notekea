@@ -31,10 +31,7 @@ internal object CopiedWords {
         return if (at < 0) {
             null
         } else {
-            text.substring(
-                at,
-                at + wanted.length
-            )
+            text.substring(at, at + wanted.length)
         }
     }
 

@@ -19,10 +19,7 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
     private val vaults = MutableStateFlow(emptyMap<String, KeptTexts>())
 
     /** An unreadable note is left out. */
-    suspend fun textsOf(
-        vaultPath: String,
-        notes: Collection<NoteEntry>
-    ): Map<RelativePath, NoteText> {
+    suspend fun textsOf(vaultPath: String, notes: Collection<NoteEntry>): Map<RelativePath, NoteText> {
         // Held for the whole read: one that ends after its vault closed writes here, where nothing looks any more.
         val kept = keptOf(vaultPath)
 
@@ -81,10 +78,7 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
     ): NoteText? = contentStore.read(vaultPath, path)?.let { text ->
         val body = NoteDocument.fromText(text).body
 
-        NoteText(
-            body,
-            TextFolder.foldInPlace(body)
-        )
+        NoteText(body, TextFolder.foldInPlace(body))
     }
 
     private class KeptTexts {
@@ -93,10 +87,7 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
     }
 
     /** [text] is null when the note could not be read, so it is retried only once it changes. */
-    private class Entry(
-        val file: NoteFile,
-        val text: NoteText?
-    ) {
+    private class Entry(val file: NoteFile, val text: NoteText?) {
         fun isFreshFor(file: NoteFile): Boolean =
             file.size != null &&
                 file.modifiedAt != null &&

@@ -65,44 +65,23 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
         store,
         operations,
         scanner,
-        RenameEntryUseCase(
-            operations,
-            ValidateFileNameUseCase()
-        ),
-        UpdateLinksAfterRenameUseCase(
-            PlanLinkUpdatesUseCase(
-                store,
-                JetBrainsMarkdownLinkFinder()
-            ),
-            apply
-        ),
+        RenameEntryUseCase(operations, ValidateFileNameUseCase()),
+        UpdateLinksAfterRenameUseCase(PlanLinkUpdatesUseCase(store, JetBrainsMarkdownLinkFinder()), apply),
         MoveEntryUseCase(operations),
         apply,
-        ApplyTemplateUseCase(
-            FillTemplateUseCase(settings, store, calendar, clock),
-            store
-        ),
+        ApplyTemplateUseCase(FillTemplateUseCase(settings, store, calendar, clock), store),
         OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
         bookmarks,
         trash,
         VaultActionFinder(
-            TranslateQueryUseCase(
-                FakeLlmEngine(),
-                GhostQueryJsonReader()
-            ),
+            TranslateQueryUseCase(FakeLlmEngine(), GhostQueryJsonReader()),
             BuildQueryCatalogUseCase(),
             RunQueryUseCase(),
             QueryYaml(),
             ListTasksUseCase(),
             SetTaskDoneUseCase(store, apply),
-            SetPropertyUseCase(
-                store,
-                apply
-            ),
-            AddTagUseCase(
-                store,
-                SetPropertyUseCase(store, apply)
-            ),
+            SetPropertyUseCase(store, apply),
+            AddTagUseCase(store, SetPropertyUseCase(store, apply)),
             NoteTextCache(store),
             scanner,
             settings,

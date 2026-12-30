@@ -44,10 +44,7 @@ class TemplatePickerContentTest {
         )
 
         assertEquals(
-            listOf(
-                TemplatePickerIntent.OnRowClick(0),
-                TemplatePickerIntent.OnRowClick(1)
-            ) to
+            listOf(TemplatePickerIntent.OnRowClick(0), TemplatePickerIntent.OnRowClick(1)) to
                 listOf("Meeting notes" to true),
             listed to created.filterIsInstance<TemplatePickerIntent.OnCreateFolderClick>().map {
                 it.exampleName to
@@ -56,10 +53,7 @@ class TemplatePickerContentTest {
         )
     }
 
-    private fun clicks(
-        state: TemplatePickerState,
-        act: ImageComposeScene.() -> Unit
-    ): List<TemplatePickerIntent> {
+    private fun clicks(state: TemplatePickerState, act: ImageComposeScene.() -> Unit): List<TemplatePickerIntent> {
         val intents = mutableListOf<TemplatePickerIntent>()
 
         UiThread.run {

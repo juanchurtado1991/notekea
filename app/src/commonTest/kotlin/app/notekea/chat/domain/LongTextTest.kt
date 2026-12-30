@@ -37,10 +37,7 @@ class LongTextTest {
     fun `names and words joined together are read however many they are`() {
         assertEquals(
             listOf<Any?>(setOf("a" + "-b".repeat(LONG)), 1),
-            listOf(
-                FrameWords.compoundsOf("a" + "-b".repeat(LONG)),
-                TextOutline.wordsIn("a" + "-b".repeat(LONG))
-            )
+            listOf(FrameWords.compoundsOf("a" + "-b".repeat(LONG)), TextOutline.wordsIn("a" + "-b".repeat(LONG)))
         )
     }
 

@@ -49,10 +49,7 @@ class PropertiesSourceScreenTest {
                 // Read before the window closes, when the note's text loses the focus too.
                 assertEquals(
                     listOf(
-                        PropertyIntent.OnSourceEdit(
-                            RelativePath(NOTE),
-                            BROKEN_SOURCE + TYPED
-                        ),
+                        PropertyIntent.OnSourceEdit(RelativePath(NOTE), BROKEN_SOURCE + TYPED),
                         EditorIntent.OnFocusLost
                     ),
                     intents.filter { it is PropertyIntent || it == EditorIntent.OnFocusLost }

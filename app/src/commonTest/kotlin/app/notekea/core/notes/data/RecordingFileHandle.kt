@@ -3,10 +3,7 @@ package app.notekea.core.notes.data
 import okio.FileHandle
 
 /** A [FileHandle] over [delegate] that tells [onFlush] when its content is sent to the disk. */
-class RecordingFileHandle(
-    private val delegate: FileHandle,
-    private val onFlush: () -> Unit
-) : FileHandle(true) {
+class RecordingFileHandle(private val delegate: FileHandle, private val onFlush: () -> Unit) : FileHandle(true) {
     override fun protectedRead(
         fileOffset: Long,
         array: ByteArray,

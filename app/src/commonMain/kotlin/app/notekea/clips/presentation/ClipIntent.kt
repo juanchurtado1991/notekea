@@ -26,10 +26,7 @@ sealed interface ClipIntent {
      * Update from the web, in the menu of the Web sources folder or of something in it: the clipped pages under [path]
      * are read again. Without [isShown] it is the automatic update, which works with no dialog.
      */
-    data class OnUpdate(
-        val path: RelativePath,
-        val isShown: Boolean = true
-    ) : ClipIntent
+    data class OnUpdate(val path: RelativePath, val isShown: Boolean = true) : ClipIntent
 
     /** The status bar's entry was clicked: the update under way shows its dialog. */
     data object OnUpdateShow : ClipIntent

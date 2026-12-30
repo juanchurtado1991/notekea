@@ -75,10 +75,7 @@ private fun SuiteBuilder.scopes() {
         ask(REST)
         val chat = copiedChat()
 
-        expectInChat(
-            replyTo(chat, CHECKLIST),
-            "Outcome: not_found"
-        )
+        expectInChat(replyTo(chat, CHECKLIST), "Outcome: not_found")
 
         val rest = replyTo(chat, REST)
 

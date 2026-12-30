@@ -26,12 +26,7 @@ class NoteInfoRowsTest {
 
         setContent {
             NotekeaTheme(false) {
-                NoteInfoRows(
-                    NoteInfo(
-                        createdAt = LocalMoment(DAY),
-                        modifiedAt = LocalMoment(DAY, 15, 8)
-                    )
-                )
+                NoteInfoRows(NoteInfo(createdAt = LocalMoment(DAY), modifiedAt = LocalMoment(DAY, 15, 8)))
             }
         }
 

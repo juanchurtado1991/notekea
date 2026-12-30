@@ -36,10 +36,7 @@ class ToolNamesTest {
             ActionKind.TRASH to ChangeTools.trash.name
         )
 
-        assertEquals(
-            tools.map { it.second },
-            tools.map { it.first.written }
-        )
+        assertEquals(tools.map { it.second }, tools.map { it.first.written })
     }
 
     @Test
@@ -56,9 +53,6 @@ class ToolNamesTest {
 
         val names = ShowTools.of { false }.map { it.name }
 
-        assertEquals(
-            emptyList<String>(),
-            shown - names.toSet()
-        )
+        assertEquals(emptyList<String>(), shown - names.toSet())
     }
 }

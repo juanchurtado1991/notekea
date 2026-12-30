@@ -31,9 +31,6 @@ enum class QueryCondition(
         }
 
         /** [text] lowercase with one space between words: how a keyword is matched. */
-        fun wordsOf(text: String): String = text.trim().lowercase().replace(
-            StringPatterns.WHITESPACE,
-            " "
-        )
+        fun wordsOf(text: String): String = text.trim().lowercase().replace(StringPatterns.WHITESPACE, " ")
     }
 }

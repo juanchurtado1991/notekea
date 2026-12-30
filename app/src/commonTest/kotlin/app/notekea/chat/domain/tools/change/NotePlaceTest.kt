@@ -37,10 +37,7 @@ class NotePlaceTest {
         val root = NotePlace.of(RelativePath("Ideas.md"))
         val archived = NotePlace.named("Archive/Ideas")
 
-        assertEquals(
-            listOf(false, true),
-            listOf(root.isSame(archived), NotePlace.named("Ideas").isSame(archived))
-        )
+        assertEquals(listOf(false, true), listOf(root.isSame(archived), NotePlace.named("Ideas").isSame(archived)))
     }
 
     @Test

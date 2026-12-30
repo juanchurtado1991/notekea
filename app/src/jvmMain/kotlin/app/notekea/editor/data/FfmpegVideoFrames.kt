@@ -9,14 +9,8 @@ import kotlinx.coroutines.withContext
  * smaller): the frame at a second as a PNG at most [WIDTH] wide, null past the video's end or when FFmpeg is not
  * there.
  */
-internal class FfmpegVideoFrames(
-    private val installer: FfmpegInstaller,
-    private val dispatchers: AppDispatchers
-) {
-    suspend fun frameAt(
-        file: String,
-        seconds: Int
-    ): ByteArray? = withContext(dispatchers.io) {
+internal class FfmpegVideoFrames(private val installer: FfmpegInstaller, private val dispatchers: AppDispatchers) {
+    suspend fun frameAt(file: String, seconds: Int): ByteArray? = withContext(dispatchers.io) {
         val program = installer.program({}).valueOrNull() ?: return@withContext null
 
         val arguments = listOf(

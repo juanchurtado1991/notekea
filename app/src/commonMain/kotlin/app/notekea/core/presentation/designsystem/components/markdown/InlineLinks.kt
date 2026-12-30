@@ -37,10 +37,7 @@ object InlineLinks {
             .removeSurrounding(prefix = "[", suffix = "]")
             .replace("\\", "")
 
-        builder.appendInlineContent(
-            destination.removePrefix(PREFIX),
-            text.ifEmpty { " " }
-        )
+        builder.appendInlineContent(destination.removePrefix(PREFIX), text.ifEmpty { " " })
 
         return true
     }

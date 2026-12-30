@@ -14,10 +14,7 @@ import java.nio.file.Path
 /** The log file in the app data folder, what Copy diagnostics reads from it, and the clipboard it copies to. */
 val loggingModule = module {
     single {
-        FileLogWriter(
-            directory = Path.of(get<PlatformConventions>().appDataDirectory, LogFiles.FOLDER),
-            clock = get()
-        )
+        FileLogWriter(directory = Path.of(get<PlatformConventions>().appDataDirectory, LogFiles.FOLDER), clock = get())
     }
 
     single<LogStore> {

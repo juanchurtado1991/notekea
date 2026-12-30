@@ -36,10 +36,7 @@ class ChatSourcesTest {
         onNodeWithText(STEPS_PLACE).performClick()
         onNodeWithText("1", useUnmergedTree = true).performClick()
 
-        assertEquals(
-            sources.size to listOf(sources[1], sources[0]),
-            buttons.size to opened.toList()
-        )
+        assertEquals(sources.size to listOf(sources[1], sources[0]), buttons.size to opened.toList())
     }
 
     // The developer, 2026-12-07: a note's name was given a page's address. The notes and the pages read are listed
@@ -50,9 +47,7 @@ class ChatSourcesTest {
             NotekeaTheme(false) {
                 ChatSources(
                     ChatPreviewData.sources,
-                    listOf(
-                        ReadPage("https://ghost.dev/start", "Getting started")
-                    ),
+                    listOf(ReadPage("https://ghost.dev/start", "Getting started")),
                     {}
                 )
             }

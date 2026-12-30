@@ -27,10 +27,7 @@ class SmokeQuickSwitcherTest {
     private val testDispatcher = StandardTestDispatcher()
     private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val naturalNames = NaturalNameComparator()
-    private val searchNotes = SearchNotesUseCase(
-        FuzzyMatcher(),
-        naturalNames
-    )
+    private val searchNotes = SearchNotesUseCase(FuzzyMatcher(), naturalNames)
     private val searchContent = SearchNoteContentUseCase(
         NoteTextCache(
             OkioNoteContentStore(
@@ -46,9 +43,7 @@ class SmokeQuickSwitcherTest {
     )
 
     @Test
-    fun `1_6-01 typing are puts Arepas first, its first letters highlighted`() = runTest(
-        testDispatcher
-    ) {
+    fun `1_6-01 typing are puts Arepas first, its first letters highlighted`() = runTest(testDispatcher) {
         val first = searchNotes(loadNotes(), "are").first()
 
         assertEquals(
@@ -58,9 +53,7 @@ class SmokeQuickSwitcherTest {
     }
 
     @Test
-    fun `1_6-02 an alias finds its note and accents are ignored`() = runTest(
-        testDispatcher
-    ) {
+    fun `1_6-02 an alias finds its note and accents are ignored`() = runTest(testDispatcher) {
         val notes = loadNotes()
 
         val alias = searchNotes(notes, "corn cakes").first()
@@ -114,9 +107,7 @@ class SmokeQuickSwitcherTest {
     }
 
     @Test
-    fun `1_6-05 a tag finds frontmatter tags and nested tags, not other tags`() = runTest(
-        testDispatcher
-    ) {
+    fun `1_6-05 a tag finds frontmatter tags and nested tags, not other tags`() = runTest(testDispatcher) {
         val results = searchContent(VAULT, loadNotes(), "#recipe")
 
         assertEquals(

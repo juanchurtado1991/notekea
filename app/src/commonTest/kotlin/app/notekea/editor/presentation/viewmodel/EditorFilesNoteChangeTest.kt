@@ -20,10 +20,7 @@ import kotlin.test.assertEquals
 /** Another note opening while a paste, a picker or a copy runs: what they bring never lands in it. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorFilesNoteChangeTest : ViewModelTestBase() {
-    private val fixture = EditorViewModels(
-        testDispatcher,
-        StandardTestDispatcher(testDispatcher.scheduler)
-    )
+    private val fixture = EditorViewModels(testDispatcher, StandardTestDispatcher(testDispatcher.scheduler))
     private val viewModel by lazy { fixture.create() }
 
     @BeforeTest
@@ -42,10 +39,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
         open(SECOND)
         settleEditor(SETTLE_MILLIS)
 
-        assertEquals(
-            "![[gone.png]]\n",
-            viewModel.buffer.text.toString()
-        )
+        assertEquals("![[gone.png]]\n", viewModel.buffer.text.toString())
     }
 
     @Test
@@ -57,10 +51,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
         open(SECOND)
         settleEditor(SETTLE_MILLIS)
 
-        assertEquals(
-            "![[gone.png]]\n",
-            viewModel.buffer.text.toString()
-        )
+        assertEquals("![[gone.png]]\n", viewModel.buffer.text.toString())
     }
 
     @Test
@@ -76,10 +67,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
             copied.complete(Unit)
             settleEditor(SETTLE_MILLIS)
 
-            assertEquals(
-                "![[gone.png]]\n",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("![[gone.png]]\n", viewModel.buffer.text.toString())
 
             assertEquals(1, fixture.attachmentStore.contents.size)
         }
@@ -112,10 +100,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
         closes.complete(Unit)
         settleEditor(SETTLE_MILLIS)
 
-        assertEquals(
-            "![[gone.png]]\n",
-            viewModel.buffer.text.toString()
-        )
+        assertEquals("![[gone.png]]\n", viewModel.buffer.text.toString())
     }
 
     @Test
@@ -137,10 +122,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
             closes.complete(Unit)
             settleEditor(SETTLE_MILLIS)
 
-            assertEquals(
-                "![[gone.png]]\n",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("![[gone.png]]\n", viewModel.buffer.text.toString())
         }
 
     private fun TestScope.open(path: RelativePath) {

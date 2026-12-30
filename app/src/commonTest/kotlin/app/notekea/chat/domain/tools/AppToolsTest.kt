@@ -43,20 +43,12 @@ class AppToolsTest {
         listOf(
             entry(
                 arepas.value,
-                metadata = NoteMetadata.NONE.copy(
-                    listOf("latin"),
-                    tasks = listOf(task(false), task(true), task(false))
-                )
+                metadata = NoteMetadata.NONE.copy(listOf("latin"), tasks = listOf(task(false), task(true), task(false)))
             ),
             entry(
                 "Recipes/Soup.md",
                 metadata = NoteMetadata.NONE.copy(
-                    properties = listOf(
-                        NoteProperty(
-                            "servings",
-                            PropertyValue.Number("2")
-                        )
-                    )
+                    properties = listOf(NoteProperty("servings", PropertyValue.Number("2")))
                 )
             ),
             entry("Books/Dune.md")
@@ -139,19 +131,14 @@ class AppToolsTest {
     fun `a sum with a date in it is refused and sent to days`() = runTest {
         val said = said(CalculateTool(), "expression" to "120 + (2027-03-01 - 2026-11-11)")
 
-        assertEquals(
-            true,
-            "a date is no number" in said && DaysTool.NAME in said
-        )
+        assertEquals(true, "a date is no number" in said && DaysTool.NAME in said)
     }
 
     @Test
     fun `notes, words and tasks are counted in the vault, a folder, a tag or one note`() = runTest {
         store.texts[arepas] = "Corn flour and warm water."
 
-        val count = CountTool(
-            NoteTextCache(store)
-        )
+        val count = CountTool(NoteTextCache(store))
 
         assertEquals(
             listOf(
@@ -188,9 +175,7 @@ class AppToolsTest {
             "| 8 | 2026-10-28 | Hop tests | \$45 | unpaid |"
         ).joinToString("\n")
 
-        val tally = TallyTool(
-            NoteTextCache(store)
-        )
+        val tally = TallyTool(NoteTextCache(store))
 
         val said = replyOf(
             tally,
@@ -199,10 +184,7 @@ class AppToolsTest {
             "items" to "\$45 | 2026-10-14 Single-leg strength\n\$45 | 2026-10-28 Hop tests"
         )
 
-        assertEquals(
-            listOf(true, true, false),
-            listOf("Single-leg" in said, "Hop tests" in said, "Assessment" in said)
-        )
+        assertEquals(listOf(true, true, false), listOf("Single-leg" in said, "Hop tests" in said, "Assessment" in said))
     }
 
     // The E2B's blind pool, seed 10, 2026-11-27: "1.240 € | Pedido maderas octubre" was refused, as the table row
@@ -211,16 +193,11 @@ class AppToolsTest {
     fun `a tally finds a figure on a line of the note its item names`() = runTest {
         store.texts[arepas] = "| Roble francés | 0,6 m³ | 1.240 € |\n| Nogal americano | 0,5 m³ | 1.860 € |"
 
-        val tally = TallyTool(
-            NoteTextCache(store)
-        )
+        val tally = TallyTool(NoteTextCache(store))
 
         val said = replyOf(tally, context, "how" to "sum", "items" to "1.240 € | Arepas\n1.860 € | Arepas")
 
-        assertEquals(
-            listOf(true, true),
-            listOf(said.startsWith("tally sum of 2:"), "Roble" in said)
-        )
+        assertEquals(listOf(true, true), listOf(said.startsWith("tally sum of 2:"), "Roble" in said))
     }
 
     // The E2B's blind pool, seed 10, 2026-11-28: a whole row given as the item was counted by its date's year.
@@ -232,9 +209,7 @@ class AppToolsTest {
             "- [x] Cuota 1 (anteproyecto): \$3.500.000 — pagada 2025-12-03"
         ).joinToString("\n")
 
-        val tally = TallyTool(
-            NoteTextCache(store)
-        )
+        val tally = TallyTool(NoteTextCache(store))
 
         suspend fun sumOf(items: String) = replyOf(tally, context, "how" to "sum", "items" to items)
             .lines()
@@ -300,10 +275,7 @@ class AppToolsTest {
 
     @Test
     fun `a month on from the 31st is the month's last day, and the tool says today with the date`() = runTest {
-        val january = DatePhrases.of(
-            "in 1 month",
-            CalendarDate(2026, 1, 31)
-        )
+        val january = DatePhrases.of("in 1 month", CalendarDate(2026, 1, 31))
 
         assertEquals(
             listOf(
@@ -323,23 +295,12 @@ class AppToolsTest {
     // ("sum of 2") and was told its result was above.
     @Test
     fun `two tallies of as many lines are two calls, and the same tally twice is one`() = runTest {
-        val tally = TallyTool(
-            NoteTextCache(store)
-        )
+        val tally = TallyTool(NoteTextCache(store))
 
         val registry = ToolRegistry(listOf(tally))
 
         val keys = listOf("45 | Hop tests\n54 | Assessment", "45 | Hop tests\n45 | Assessment").map {
-            registry.keyOf(
-                ToolCall(
-                    tally.name,
-                    mapOf(
-                        "how" to "sum",
-                        "items" to it
-                    )
-                ),
-                context
-            )
+            registry.keyOf(ToolCall(tally.name, mapOf("how" to "sum", "items" to it)), context)
         }
 
         assertEquals(
@@ -347,13 +308,7 @@ class AppToolsTest {
             listOf(
                 keys.first() == keys.last(),
                 tally.targetOf(
-                    ToolCall(
-                        tally.name,
-                        mapOf(
-                            "how" to "sum",
-                            "items" to "45 | Hop tests\n54 | Assessment"
-                        )
-                    ),
+                    ToolCall(tally.name, mapOf("how" to "sum", "items" to "45 | Hop tests\n54 | Assessment")),
                     context
                 )
             )

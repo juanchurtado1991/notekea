@@ -56,10 +56,7 @@ fun ClipUpdateDialog(state: ClipUpdateState, onIntent: (ClipIntent) -> Unit) {
             else -> Progress(reading)
         }
 
-        Row(
-            Modifier.fillMaxWidth(),
-            Arrangement.End
-        ) {
+        Row(Modifier.fillMaxWidth(), Arrangement.End) {
             val isOver = done != null || state.hasFailed
             val close = if (isOver) Res.string.clip_update_close else Res.string.clip_cancel
             val style = if (isOver) NotekeaButtonStyle.PRIMARY else NotekeaButtonStyle.TEXT
@@ -101,10 +98,7 @@ private fun Progress(reading: UpdateStep.Reading?) {
 // The update broke before it could count anything: said in the words Settings uses for it.
 @Composable
 private fun Failure() {
-    Text(
-        stringResource(Res.string.settings_web_failed),
-        style = MaterialTheme.typography.bodyMedium
-    )
+    Text(stringResource(Res.string.settings_web_failed), style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

@@ -13,25 +13,23 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
     operator fun invoke(note: RelativePath, text: String): List<NoteChunk> {
         val body = NoteDocument.fromText(text).body
 
-        return groups(
-            body = body,
-            sections = noteSections.of(body)
-        ).flatMap { group ->
-            rangesOf(body = body, group = group).map {
-                group.headingPath to it
-            }
-        }.mapIndexed { index, (headingPath, range) ->
-            val chunkText = body.substring(range)
+        return groups(body = body, sections = noteSections.of(body))
+            .flatMap { group ->
+                rangesOf(body = body, group = group).map {
+                    group.headingPath to it
+                }
+            }.mapIndexed { index, (headingPath, range) ->
+                val chunkText = body.substring(range)
 
-            NoteChunk(
-                note,
-                index,
-                headingPath,
-                range,
-                chunkText,
-                TokenEstimate.of(chunkText)
-            )
-        }
+                NoteChunk(
+                    note,
+                    index,
+                    headingPath,
+                    range,
+                    chunkText,
+                    TokenEstimate.of(chunkText)
+                )
+            }
     }
 
     /** [sections] with the short ones joined to the ones after them. */
@@ -43,10 +41,7 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
 
             if (last != null && joins(body, last, section)) {
                 groups[groups.lastIndex] = NoteSection(
-                    sharedPath(
-                        last.headingPath,
-                        section.headingPath
-                    ),
+                    sharedPath(last.headingPath, section.headingPath),
                     last.range.first..section.range.last
                 )
             } else {
@@ -62,10 +57,7 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
         val shared = sharedPath(group.headingPath, next.headingPath).size
 
         return ChunkSize.of(body = body, range = group.range) < ChunkSize.MIN &&
-            ChunkSize.of(
-                body = body,
-                range = group.range.first..next.range.last
-            ) <= ChunkSize.MAX &&
+            ChunkSize.of(body = body, range = group.range.first..next.range.last) <= ChunkSize.MAX &&
             shared >= group.headingPath.size - 1
     }
 
@@ -80,10 +72,7 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
 
         if (ChunkSize.of(body = body, range = whole) <= ChunkSize.MAX) return listOf(whole)
 
-        val packed = ChunkPacker.pack(
-            body,
-            ChunkBlocks.of(body, group.range)
-        )
+        val packed = ChunkPacker.pack(body, ChunkBlocks.of(body, group.range))
 
         return ChunkPacker.overlapped(body, packed)
     }

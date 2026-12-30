@@ -15,20 +15,11 @@ class RunQueryUseCaseTest {
 
     @Test
     fun `numbers compare by value, not as text`() {
-        assertEquals(
-            listOf("Dune", "Sapiens"),
-            namesOf(filter(QueryCondition.MORE_THAN, "rating", "9"))
-        )
+        assertEquals(listOf("Dune", "Sapiens"), namesOf(filter(QueryCondition.MORE_THAN, "rating", "9")))
 
-        assertEquals(
-            listOf("Emma"),
-            namesOf(filter(QueryCondition.LESS_THAN, "rating", "9"))
-        )
+        assertEquals(listOf("Emma"), namesOf(filter(QueryCondition.LESS_THAN, "rating", "9")))
 
-        assertEquals(
-            listOf("Dune"),
-            namesOf(filter(QueryCondition.IS, "rating", "10.0"))
-        )
+        assertEquals(listOf("Dune"), namesOf(filter(QueryCondition.IS, "rating", "10.0")))
     }
 
     // "4 or more" was asked as "more than 3", which took a 3.5 too.
@@ -46,46 +37,25 @@ class RunQueryUseCaseTest {
 
     @Test
     fun `dates compare as days`() {
-        assertEquals(
-            listOf("Dune"),
-            namesOf(filter(QueryCondition.AFTER, "read", "2026-03-01"))
-        )
+        assertEquals(listOf("Dune"), namesOf(filter(QueryCondition.AFTER, "read", "2026-03-01")))
 
-        assertEquals(
-            listOf("Emma"),
-            namesOf(filter(QueryCondition.BEFORE, "read", "2026-03-02"))
-        )
+        assertEquals(listOf("Emma"), namesOf(filter(QueryCondition.BEFORE, "read", "2026-03-02")))
     }
 
     @Test
     fun `text and lists match whole or in part, ignoring case`() {
-        assertEquals(
-            listOf("Dune"),
-            namesOf(filter(QueryCondition.IS, "author", "frank herbert"))
-        )
+        assertEquals(listOf("Dune"), namesOf(filter(QueryCondition.IS, "author", "frank herbert")))
 
-        assertEquals(
-            listOf("Dune"),
-            namesOf(filter(QueryCondition.CONTAINS, "author", "HERB"))
-        )
+        assertEquals(listOf("Dune"), namesOf(filter(QueryCondition.CONTAINS, "author", "HERB")))
 
-        assertEquals(
-            listOf("Emma"),
-            namesOf(filter(QueryCondition.IS, "genres", "Romance"))
-        )
+        assertEquals(listOf("Emma"), namesOf(filter(QueryCondition.IS, "genres", "Romance")))
 
-        assertEquals(
-            listOf("Sapiens"),
-            namesOf(filter(QueryCondition.IS, "finished", "false"))
-        )
+        assertEquals(listOf("Sapiens"), namesOf(filter(QueryCondition.IS, "finished", "false")))
     }
 
     @Test
     fun `is empty takes notes without the property, or with nothing in it`() {
-        assertEquals(
-            listOf("Emma", "Plan", "Sapiens"),
-            namesOf(filter(QueryCondition.IS_EMPTY, "author", ""))
-        )
+        assertEquals(listOf("Emma", "Plan", "Sapiens"), namesOf(filter(QueryCondition.IS_EMPTY, "author", "")))
     }
 
     @Test
@@ -95,19 +65,13 @@ class RunQueryUseCaseTest {
             namesOf(QueryFilter(QueryCondition.IN_FOLDER, value = "Books/"))
         )
 
-        assertEquals(
-            listOf("Dune", "Plan"),
-            namesOf(QueryFilter(QueryCondition.HAS_TAG, value = "#space"))
-        )
+        assertEquals(listOf("Dune", "Plan"), namesOf(QueryFilter(QueryCondition.HAS_TAG, value = "#space")))
     }
 
     @Test
     fun `every filter must pass`() {
         val query = VaultQuery(
-            listOf(
-                filter(QueryCondition.MORE_THAN, "rating", "1"),
-                filter(QueryCondition.CONTAINS, "author", "frank")
-            )
+            listOf(filter(QueryCondition.MORE_THAN, "rating", "1"), filter(QueryCondition.CONTAINS, "author", "frank"))
         )
 
         assertEquals(listOf("Dune"), namesOf(query))
@@ -115,34 +79,18 @@ class RunQueryUseCaseTest {
 
     @Test
     fun `rows sort by the property, notes without it last, and by name otherwise`() {
-        assertEquals(
-            listOf("Dune", "Sapiens", "Emma", "Plan"),
-            namesOf(
-                VaultQuery(
-                    sort = QuerySort("rating", true)
-                )
-            )
-        )
+        assertEquals(listOf("Dune", "Sapiens", "Emma", "Plan"), namesOf(VaultQuery(sort = QuerySort("rating", true))))
 
-        assertEquals(
-            listOf("Emma", "Sapiens", "Dune", "Plan"),
-            namesOf(VaultQuery(sort = QuerySort("rating")))
-        )
+        assertEquals(listOf("Emma", "Sapiens", "Dune", "Plan"), namesOf(VaultQuery(sort = QuerySort("rating"))))
 
-        assertEquals(
-            listOf("Dune", "Emma", "Plan", "Sapiens"),
-            namesOf(VaultQuery())
-        )
+        assertEquals(listOf("Dune", "Emma", "Plan", "Sapiens"), namesOf(VaultQuery()))
     }
 
     // "books with rating" is run as "rating is" and no value: the 4B was told nothing was found (the loop's seventh
     // run), read four of five books and added their ratings.
     @Test
     fun `is with no value keeps the notes that have the property`() {
-        assertEquals(
-            listOf("Dune", "Emma", "Sapiens"),
-            namesOf(filter(QueryCondition.IS, "rating", ""))
-        )
+        assertEquals(listOf("Dune", "Emma", "Sapiens"), namesOf(filter(QueryCondition.IS, "rating", "")))
     }
 
     @Test
@@ -152,10 +100,7 @@ class RunQueryUseCaseTest {
 
         val rows = run(VaultQuery(sort = QuerySort("v")), notes).rows
 
-        assertEquals(
-            listOf("1.10", "1.5", "text"),
-            rows.map { it.path.nameWithoutExtension }
-        )
+        assertEquals(listOf("1.10", "1.5", "text"), rows.map { it.path.nameWithoutExtension })
     }
 
     @Test
@@ -164,25 +109,16 @@ class RunQueryUseCaseTest {
 
         val derived = run(VaultQuery(listOf(filter(QueryCondition.IS, "rating", "10"))), NOTES)
 
-        assertEquals(
-            listOf(NoteProperty("rating", PropertyValue.Number("10")), null),
-            chosen.rows.single().cells
-        )
+        assertEquals(listOf(NoteProperty("rating", PropertyValue.Number("10")), null), chosen.rows.single().cells)
 
         assertEquals(listOf("rating"), derived.columns)
     }
 
     @Test
     fun `a property no note has is told apart from a query with no matches`() {
-        val query = VaultQuery(
-            listOf(filter(QueryCondition.IS, "mood", "calm")),
-            columns = listOf("author")
-        )
+        val query = VaultQuery(listOf(filter(QueryCondition.IS, "mood", "calm")), columns = listOf("author"))
 
-        assertEquals(
-            listOf("mood"),
-            run(query, NOTES).unknown
-        )
+        assertEquals(listOf("mood"), run(query, NOTES).unknown)
     }
 
     private fun filter(
@@ -191,9 +127,7 @@ class RunQueryUseCaseTest {
         value: String
     ) = QueryFilter(condition, property, value)
 
-    private fun namesOf(filter: QueryFilter): List<String> = namesOf(
-        VaultQuery(listOf(filter))
-    )
+    private fun namesOf(filter: QueryFilter): List<String> = namesOf(VaultQuery(listOf(filter)))
 
     private fun namesOf(query: VaultQuery): List<String> = run(query, NOTES).rows.map {
         it.path.nameWithoutExtension
@@ -204,10 +138,7 @@ class RunQueryUseCaseTest {
 
         fun text(key: String, text: String) = NoteProperty(key, PropertyValue.Text(text))
 
-        fun date(key: String, day: Int) = NoteProperty(
-            key,
-            PropertyValue.Date(CalendarDate(2026, 3, day))
-        )
+        fun date(key: String, day: Int) = NoteProperty(key, PropertyValue.Date(CalendarDate(2026, 3, day)))
 
         fun note(
             path: String,

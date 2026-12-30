@@ -55,10 +55,7 @@ fun NotekeaOptionRow(
         Arrangement.spacedBy(NotekeaDimensions.SpacingM),
         Alignment.CenterVertically
     ) {
-        Column(
-            Modifier.weight(1f),
-            Arrangement.spacedBy(2.dp)
-        ) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
             OptionTitle(title, badge)
 
             supportingText?.let {

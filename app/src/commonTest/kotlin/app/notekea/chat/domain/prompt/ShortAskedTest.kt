@@ -20,9 +20,6 @@ class ShortAskedTest {
                 }
         }
 
-        assertEquals(
-            listOf(true, false),
-            told
-        )
+        assertEquals(listOf(true, false), told)
     }
 }

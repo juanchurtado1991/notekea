@@ -1,10 +1,7 @@
 package app.notekea.core.domain.markdown
 
 /** What an embed asks for besides its file: a [caption], a [width] at its end, or both (`The dough|300`). */
-data class EmbedOption(
-    val caption: String?,
-    val width: Int?
-) {
+data class EmbedOption(val caption: String?, val width: Int?) {
     companion object {
         /** Reads a wiki embed's [option], what follows its first `|`. */
         fun ofWiki(option: String?): EmbedOption = of(MarkdownSyntax.LINK_LABEL_SEPARATOR + option.orEmpty())

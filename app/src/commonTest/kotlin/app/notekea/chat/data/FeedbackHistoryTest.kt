@@ -23,23 +23,13 @@ class FeedbackHistoryTest {
     @Test
     fun `a turn's thumbs and what was expected are read back from the history`() {
         val kept = listOf(
-            turn(
-                AnswerFeedback(
-                    false,
-                    FeedbackExpected.NOT_UNDERSTOOD
-                )
-            ),
+            turn(AnswerFeedback(false, FeedbackExpected.NOT_UNDERSTOOD)),
             turn(AnswerFeedback(true)),
             turn(null)
         )
 
-        val read = ChatHistoryMappers.toDomain(
-            ChatHistoryMappers.toStored(Conversation(kept))
-        )
+        val read = ChatHistoryMappers.toDomain(ChatHistoryMappers.toStored(Conversation(kept)))
 
-        assertEquals(
-            kept.map { it.feedback },
-            read.turns.map { it.feedback }
-        )
+        assertEquals(kept.map { it.feedback }, read.turns.map { it.feedback })
     }
 }

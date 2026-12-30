@@ -74,10 +74,7 @@ class SearchedWordsTest {
         val task = "cherche en ligne un bon avocat"
         val state = stateOf(task).also { it.found += foundRead("Journal", "Le divorce avec Paul commence en mars.") }
 
-        assertEquals(
-            listOf(REWRITTEN, listOf(task)),
-            listOf(sentOf("avocat divorce Paul", state), rewrites)
-        )
+        assertEquals(listOf(REWRITTEN, listOf(task)), listOf(sentOf("avocat divorce Paul", state), rewrites))
     }
 
     // Its words may be the notes' in others: "Scheidung" read, "divorce" searched.
@@ -114,10 +111,7 @@ class SearchedWordsTest {
 
         val queries = listOf("San-Marzano Tomaten Aussaat", "San-Marzano Aussaat Paul")
 
-        assertEquals(
-            listOf("San-Marzano Tomaten Aussaat", REWRITTEN),
-            queries.map { sentOf(it, state) }
-        )
+        assertEquals(listOf("San-Marzano Tomaten Aussaat", REWRITTEN), queries.map { sentOf(it, state) })
     }
 
     // "Find reviews of the books on my list": the request does not name them, so the person says what may be sent.
@@ -198,10 +192,7 @@ class SearchedWordsTest {
 
         declined.found += foundRead("Lista", "- Dune")
 
-        assertEquals(
-            listOf(BEFORE, "refused"),
-            listOf(sentOf(BEFORE, state), sentOf(BEFORE, declined))
-        )
+        assertEquals(listOf(BEFORE, "refused"), listOf(sentOf(BEFORE, state), sentOf(BEFORE, declined)))
     }
 
     // With no note read, words of the model's own are harmless, and still not what the person asked for.

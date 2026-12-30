@@ -244,10 +244,7 @@ class SyncEngineTest {
         engine.syncNow()
 
         assertEquals(
-            listOf<Any?>(
-                listOf("commit", "pull null", "push", "pull null", "push"),
-                UP_TO_DATE
-            ),
+            listOf<Any?>(listOf("commit", "pull null", "push", "pull null", "push"), UP_TO_DATE),
             listOf(repository.calls, engine.status.value)
         )
     }
@@ -265,10 +262,7 @@ class SyncEngineTest {
 
         engine.connect(RemoteAddress(URL, TOKEN))
 
-        assertEquals(
-            null to TOKEN,
-            refused to tokens.tokens[URL]
-        )
+        assertEquals(null to TOKEN, refused to tokens.tokens[URL])
     }
 
     @Test

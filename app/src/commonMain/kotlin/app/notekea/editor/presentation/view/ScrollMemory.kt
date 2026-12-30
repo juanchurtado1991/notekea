@@ -15,8 +15,5 @@ class ScrollMemory {
     }
 
     /** A place of the editor's list: its first [item] in view, scrolled [offset] pixels out of it. */
-    data class Place(
-        val item: Int = 0,
-        val offset: Int = 0
-    )
+    data class Place(val item: Int = 0, val offset: Int = 0)
 }

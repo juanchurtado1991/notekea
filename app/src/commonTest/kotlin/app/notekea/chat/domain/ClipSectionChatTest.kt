@@ -59,9 +59,7 @@ class ClipSectionChatTest {
             onProgress(PageProgress(found = FOUND))
             progressShown()
 
-            onProgress(
-                PageProgress(1, FOUND, "https://x.com/docs/axiom")
-            )
+            onProgress(PageProgress(1, FOUND, "https://x.com/docs/axiom"))
 
             return clips()
         }
@@ -77,9 +75,7 @@ class ClipSectionChatTest {
 
     private val compose = ComposeNotesUseCase(
         engine,
-        NoteTextCache(
-            FakeNoteContentStore()
-        ),
+        NoteTextCache(FakeNoteContentStore()),
         GhostTextNotesReader(),
         clipper
     )
@@ -103,9 +99,7 @@ class ClipSectionChatTest {
 
         assertEquals(
             listOf<Any?>(
-                ActionProblem.SectionAsked(
-                    SectionAsked(URL, "https://x.com/docs/", 2, 0)
-                ),
+                ActionProblem.SectionAsked(SectionAsked(URL, "https://x.com/docs/", 2, 0)),
                 1,
                 3,
                 3
@@ -136,16 +130,10 @@ class ClipSectionChatTest {
         val both = "clip $URL and https://y.org/varroa with their links"
         val linked = clipped(request = both) as Outcome.Success
 
-        assertEquals(
-            listOf(1, 3),
-            listOf(alone, linked).map { it.value.content.size }
-        )
+        assertEquals(listOf(1, 3), listOf(alone, linked).map { it.value.content.size })
     }
 
-    private fun draft(name: String) = NoteDraft(
-        RelativePath("Web sources/$name.md"),
-        name
-    )
+    private fun draft(name: String) = NoteDraft(RelativePath("Web sources/$name.md"), name)
 
     // The developer's request of 2026-11-13: the Android docs gave only the pages their first page links.
     @Test

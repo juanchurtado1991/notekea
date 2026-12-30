@@ -17,22 +17,15 @@ class GraphCenterTest : GraphViewModelFixture() {
         send(GraphIntent.OnOpen(AREPAS))
         send(GraphIntent.OnNotesChange(notesWith(RENAMED)))
 
-        send(
-            GraphIntent.OnRenamed(AREPAS, RENAMED)
-        )
+        send(GraphIntent.OnRenamed(AREPAS, RENAMED))
 
         val afterNotes = viewModel.state.value.center
 
-        send(
-            GraphIntent.OnRenamed(RENAMED, AREPAS)
-        )
+        send(GraphIntent.OnRenamed(RENAMED, AREPAS))
 
         send(GraphIntent.OnNotesChange(notesWith(AREPAS)))
 
-        assertEquals(
-            listOf(RENAMED, AREPAS),
-            listOf(afterNotes, viewModel.state.value.center)
-        )
+        assertEquals(listOf(RENAMED, AREPAS), listOf(afterNotes, viewModel.state.value.center))
     }
 
     @Test
@@ -40,16 +33,11 @@ class GraphCenterTest : GraphViewModelFixture() {
         send(GraphIntent.OnOpen(AREPAS))
         val effects = effectsOf(viewModel)
 
-        send(
-            GraphIntent.OnRenamed(AREPAS, RENAMED)
-        )
+        send(GraphIntent.OnRenamed(AREPAS, RENAMED))
 
         send(GraphIntent.OnBack)
 
-        assertEquals(
-            listOf<GraphEffect>(GraphEffect.OpenNote(RENAMED)),
-            effects
-        )
+        assertEquals(listOf<GraphEffect>(GraphEffect.OpenNote(RENAMED)), effects)
     }
 
     @Test
@@ -62,10 +50,7 @@ class GraphCenterTest : GraphViewModelFixture() {
     ) {
         val state = viewModel.state.value
 
-        assertEquals(
-            AREPAS to true,
-            state.center to state.dots.any { it.path == MENU }
-        )
+        assertEquals(AREPAS to true, state.center to state.dots.any { it.path == MENU })
     }
 
     private fun notesWith(arepas: RelativePath) = listOf(arepas, MENU, TASKS).map {

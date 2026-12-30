@@ -19,37 +19,23 @@ class GraphReducersTest {
         val paths = listOf(NEAR, FAR)
 
         val dots = dotsOf(
-            NoteGraph(
-                paths.map { GraphNode(it, 4) },
-                emptyList()
-            ),
+            NoteGraph(paths.map { GraphNode(it, 4) }, emptyList()),
             paths.associateWith { Point(0f, 0f) },
             mapOf(NEAR to 1, FAR to 2)
         )
 
-        assertTrue(
-            dots.first { it.path == FAR }.radius < dots.first { it.path == NEAR }.radius
-        )
+        assertTrue(dots.first { it.path == FAR }.radius < dots.first { it.path == NEAR }.radius)
     }
 
     @Test
     fun `matches go best first, ignore accents and need a search`() {
         val paths = listOf(FAR, NEAR, CAFE)
 
-        assertEquals(
-            listOf(NEAR),
-            matchesOf("are", paths, matcher)
-        )
+        assertEquals(listOf(NEAR), matchesOf("are", paths, matcher))
 
-        assertEquals(
-            listOf(CAFE),
-            matchesOf("cafe", paths, matcher)
-        )
+        assertEquals(listOf(CAFE), matchesOf("cafe", paths, matcher))
 
-        assertEquals(
-            emptyList(),
-            matchesOf(" ", paths, matcher)
-        )
+        assertEquals(emptyList(), matchesOf(" ", paths, matcher))
     }
 
     private companion object {

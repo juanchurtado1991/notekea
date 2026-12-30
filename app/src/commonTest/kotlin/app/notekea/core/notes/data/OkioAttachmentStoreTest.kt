@@ -15,10 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OkioAttachmentStoreTest {
-    private val store = OkioAttachmentStore(
-        FakeFileSystem(),
-        FakeAppDispatchers(StandardTestDispatcher())
-    )
+    private val store = OkioAttachmentStore(FakeFileSystem(), FakeAppDispatchers(StandardTestDispatcher()))
 
     @Test
     fun `a file is inside the vault only under its folder, not in one whose name starts the same`() {
@@ -51,10 +48,7 @@ class OkioAttachmentStoreTest {
 
         val dispatcher = StandardTestDispatcher(testScheduler)
 
-        val outcome = OkioAttachmentStore(
-            fileSystem = racing,
-            dispatchers = FakeAppDispatchers(dispatcher)
-        ).write(
+        val outcome = OkioAttachmentStore(fileSystem = racing, dispatchers = FakeAppDispatchers(dispatcher)).write(
             VAULT,
             RelativePath(PICTURE),
             "mine".encodeToByteArray()
@@ -62,10 +56,7 @@ class OkioAttachmentStoreTest {
 
         val failed = Outcome.Failure(NotesError.OperationFailed(PICTURE))
 
-        assertEquals(
-            failed to THEIRS,
-            outcome to fake.read(picture) { readUtf8() }
-        )
+        assertEquals(failed to THEIRS, outcome to fake.read(picture) { readUtf8() })
     }
 
     // A vault opened through a link to its folder copied into itself every picture picked by its real path.

@@ -52,17 +52,12 @@ internal class VaultNames(
 
             ActionKind.WRITE_FROM_NOTES -> writtenFrom(step, folderName)
 
-            ActionKind.APPEND_TEXT, ActionKind.ADD_TASK -> StepTargets(
-                listOfNotNull(named?.let { noteOf(it) })
-            )
+            ActionKind.APPEND_TEXT, ActionKind.ADD_TASK -> StepTargets(listOfNotNull(named?.let { noteOf(it) }))
 
             // One note, the one named or open, of Markdown: a document's text is no note to write again.
             ActionKind.REWRITE_NOTE -> StepTargets(listOf(rewritten(named)))
 
-            ActionKind.LINK_NOTES -> linked(
-                named.orEmpty(),
-                step[ActionField.TARGET].orEmpty()
-            )
+            ActionKind.LINK_NOTES -> linked(named.orEmpty(), step[ActionField.TARGET].orEmpty())
 
             ActionKind.MOVE -> StepTargets(
                 notes = selected(step, true),
@@ -78,26 +73,19 @@ internal class VaultNames(
             ActionKind.SHOW_TASKS -> StepTargets(folder = folderName?.let { folderOf(it) })
 
             // A folder's cards are its notes' cards, written into each; a document in it has no line to hold them.
-            ActionKind.MAKE_CARDS -> StepTargets(
-                carded(step, folderName)
-            )
+            ActionKind.MAKE_CARDS -> StepTargets(carded(step, folderName))
 
             // The chat's memory is one note, whatever note is open.
             ActionKind.REMEMBER, ActionKind.FORGET -> StepTargets(listOf(VaultGuide.MEMORY))
 
-            else -> StepTargets(
-                selected(step, kind.isWriting)
-            )
+            else -> StepTargets(selected(step, kind.isWriting))
         }
     }
 
     private fun rewritten(name: String?): RelativePath {
         val path = name?.let { noteOf(it) } ?: openNote
 
-        val missing = ActionProblem.Missing(
-            ActionKind.REWRITE_NOTE,
-            ActionField.NOTE
-        )
+        val missing = ActionProblem.Missing(ActionKind.REWRITE_NOTE, ActionField.NOTE)
 
         if (path == null) throw ProblemFound(missing)
         val notNote = ActionProblem.UnknownNote(path.nameWithoutExtension)
@@ -107,10 +95,7 @@ internal class VaultNames(
 
     // A folder's notes, its folders' included, each costing the model a few calls: a folder of more is asked of a part.
     private fun carded(step: PlannedStep, folderName: String?): List<RelativePath> {
-        val notes = selected(
-            step = step,
-            isOpenByDefault = folderName == null
-        ).filter { it.isMarkdown }
+        val notes = selected(step = step, isOpenByDefault = folderName == null).filter { it.isMarkdown }
 
         val isTooMany = notes.size > MOST_CARDED
         if (!isTooMany) return notes
@@ -137,21 +122,12 @@ internal class VaultNames(
         // The folder asked for is where the note goes, not what it is written from: its notes are no source (a note
         // on the RTX 50 launch put in Tech was written from Tech's phone and workstation notes).
         val targets = StepTargets(
-            selected(
-                step.copy(
-                    notes = names,
-                    fields = step.fields - ActionField.FOLDER
-                ),
-                read.isEmpty() && isAllNamed
-            ),
+            selected(step.copy(notes = names, fields = step.fields - ActionField.FOLDER), read.isEmpty() && isAllNamed),
             read,
             folderName?.let { folderOf(it) }
         )
 
-        written(
-            step,
-            targets.folder ?: ActionStep.besideOf(targets.notes)
-        )
+        written(step, targets.folder ?: ActionStep.besideOf(targets.notes))
 
         return targets
     }
@@ -204,10 +180,7 @@ internal class VaultNames(
     private fun notesUnlessFolder(
         step: PlannedStep,
         folderName: String?
-    ): List<RelativePath> = folderName?.let { emptyList() } ?: selected(
-        step,
-        true
-    )
+    ): List<RelativePath> = folderName?.let { emptyList() } ?: selected(step, true)
 
     /** The notes a step acts on: those named, a folder's or a tag's, or the open one when it names none. */
 
@@ -329,10 +302,7 @@ internal class VaultNames(
     private fun oneOf(name: String, named: Collection<RelativePath>): RelativePath? {
         if (named.size < 2) return named.singleOrNull()
 
-        val shared = ActionProblem.SharedName(
-            name,
-            named.map { it.bare() }
-        )
+        val shared = ActionProblem.SharedName(name, named.map { it.bare() })
 
         throw ProblemFound(shared)
     }
@@ -400,19 +370,13 @@ internal class VaultNames(
         val from = targets.folder
 
         if (from != null) {
-            rebased(
-                from,
-                into.child(from.name)
-            )
+            rebased(from, into.child(from.name))
 
             return
         }
 
         targets.notes.forEach {
-            rebased(
-                it,
-                into.child(it.name)
-            )
+            rebased(it, into.child(it.name))
         }
     }
 
@@ -425,10 +389,7 @@ internal class VaultNames(
         val renamed = renamedOf(title.orEmpty(), targets)
         val name = if (from.isMarkdown) "$renamed${RelativePath.MARKDOWN_EXTENSION}" else renamed
 
-        rebased(
-            from,
-            from.folder.child(name)
-        )
+        rebased(from, from.folder.child(name))
     }
 
     /**

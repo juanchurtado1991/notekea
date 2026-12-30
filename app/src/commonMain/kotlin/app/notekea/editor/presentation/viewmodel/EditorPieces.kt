@@ -84,10 +84,7 @@ internal class EditorPieces(
             }
 
             LineCompletion.VIDEO -> {
-                val video = PieceContent.Title(
-                    "",
-                    line.trim()
-                )
+                val video = PieceContent.Title("", line.trim())
 
                 writeLine(
                     start,
@@ -128,10 +125,7 @@ internal class EditorPieces(
 
     /** Opens the quick switcher for a note that [takeNote] then embeds. */
     private fun embedNote() {
-        textEdits.requestPicker(
-            EditorEffect.RequestNoteLink,
-            PickerPurpose.NOTE_EMBED
-        )
+        textEdits.requestPicker(EditorEffect.RequestNoteLink, PickerPurpose.NOTE_EMBED)
     }
 
     private fun open(draft: PieceDraft) {
@@ -187,10 +181,7 @@ internal class EditorPieces(
         val isOpenFence = isCode && NoteCard.of(text = draft.written, start = 0) == null
         if (isAsItWas && !isOpenFence) return close(false)
 
-        val isInTable = isInTable(
-            host.buffer.text.toString(),
-            range.first
-        )
+        val isInTable = isInTable(host.buffer.text.toString(), range.first)
 
         textEdits.replaceIfStill(
             range,
@@ -206,10 +197,7 @@ internal class EditorPieces(
     private fun videoOf(content: PieceContent): PieceContent.Title? {
         val link = content as? PieceContent.Link ?: return null
 
-        val isInTable = isInTable(
-            host.buffer.text.toString(),
-            host.buffer.selection.min
-        )
+        val isInTable = isInTable(host.buffer.text.toString(), host.buffer.selection.min)
 
         val isVideo = !isInTable && YouTubeLinks.idOf(url = link.address) != null
         // A link without a text of its own shows its address, which is no title.
@@ -221,10 +209,7 @@ internal class EditorPieces(
         val draft = host.state.value.pieceDraft ?: return
 
         host.reduce {
-            it.copy(
-                pieceDraft = draft.copy(link),
-                pickerPurpose = PickerPurpose.PIECE_LINK
-            )
+            it.copy(pieceDraft = draft.copy(link), pickerPurpose = PickerPurpose.PIECE_LINK)
         }
 
         host.emit(EditorEffect.RequestNoteLink)

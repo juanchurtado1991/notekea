@@ -123,10 +123,7 @@ private fun TitleRow(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Row(
-        Modifier.height(TITLE_ROW_DP.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(Modifier.height(TITLE_ROW_DP.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(
             icon,
             null,
@@ -136,10 +133,7 @@ private fun TitleRow(
 
         Spacer(Modifier.width(NotekeaDimensions.SpacingS))
 
-        Row(
-            Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 title,
                 Modifier.weight(1f, false),

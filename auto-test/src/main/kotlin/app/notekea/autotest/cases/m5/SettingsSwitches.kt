@@ -21,8 +21,5 @@ private fun CaseScope.expectSwitch(label: String, state: SemanticsMatcher, said:
     step("Expect “$label” $said")
 
     // A relaunch before the choice is saved read the old one (macOS, busy).
-    ui.waitUntilAtLeastOneExists(
-        hasContentDescription(value = label) and state,
-        waitMillis
-    )
+    ui.waitUntilAtLeastOneExists(hasContentDescription(value = label) and state, waitMillis)
 }

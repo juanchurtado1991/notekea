@@ -49,10 +49,7 @@ private const val DONE_STATE = 'x'
 
 /** Longer code takes long enough to color to hold a frame. */
 private const val MAX_CODE_AT_ONCE = 4_000
-private val NO_LINK_EDITING = LinkEditing(
-    { false },
-    { _, _ -> }
-)
+private val NO_LINK_EDITING = LinkEditing({ false }, { _, _ -> })
 
 /**
  * How Notekea draws Markdown: code colored by language without the `>` marks of enclosing quotes, checkboxes, callouts
@@ -147,10 +144,7 @@ private fun List(
 private fun Divider(lineHeight: TextUnit) {
     val height = with(LocalDensity.current) { lineHeight.toDp() }
 
-    Box(
-        Modifier.height(height),
-        Alignment.Center
-    ) { MarkdownDivider(Modifier.fillMaxWidth()) }
+    Box(Modifier.height(height), Alignment.Center) { MarkdownDivider(Modifier.fillMaxWidth()) }
 }
 
 @Composable

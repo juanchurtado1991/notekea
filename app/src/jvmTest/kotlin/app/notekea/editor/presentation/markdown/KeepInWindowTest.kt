@@ -15,25 +15,17 @@ import kotlin.test.assertEquals
 /** The text field shows a window of the note: what it does to the text outside its window stops at the window. */
 @OptIn(ExperimentalTestApi::class)
 class KeepInWindowTest {
-    private val window = TextRange(
-        TEXT.indexOf("two"),
-        TEXT.indexOf(string = "two") + "two".length
-    )
+    private val window = TextRange(TEXT.indexOf("two"), TEXT.indexOf(string = "two") + "two".length)
 
     @Test
     fun `a selection that leaves the window stops at its edges`() = runComposeUiTest {
         val buffer = buffer()
 
         setContent {
-            BasicTextField(
-                buffer,
-                inputTransformation = KeepInWindow { window }
-            )
+            BasicTextField(buffer, inputTransformation = KeepInWindow { window })
         }
 
-        onNode(matcher = hasSetTextAction()).performTextInputSelection(
-            TextRange(0, TEXT.length)
-        )
+        onNode(matcher = hasSetTextAction()).performTextInputSelection(TextRange(0, TEXT.length))
 
         assertEquals(window, buffer.selection)
     }
@@ -43,18 +35,12 @@ class KeepInWindowTest {
         val buffer = buffer()
 
         setContent {
-            BasicTextField(
-                buffer,
-                inputTransformation = KeepInWindow { window }
-            )
+            BasicTextField(buffer, inputTransformation = KeepInWindow { window })
         }
 
         onNode(matcher = hasSetTextAction()).performTextReplacement("")
 
-        assertEquals(
-            "one\n\n\n\nthree",
-            buffer.text.toString()
-        )
+        assertEquals("one\n\n\n\nthree", buffer.text.toString())
 
         assertEquals(TextRange(window.min), buffer.selection)
     }
@@ -64,24 +50,15 @@ class KeepInWindowTest {
         val buffer = buffer()
 
         setContent {
-            BasicTextField(
-                buffer,
-                inputTransformation = KeepInWindow { window }
-            )
+            BasicTextField(buffer, inputTransformation = KeepInWindow { window })
         }
 
         onNode(matcher = hasSetTextAction()).performTextInput("2")
 
-        assertEquals(
-            "one\n\n2two\n\nthree",
-            buffer.text.toString()
-        )
+        assertEquals("one\n\n2two\n\nthree", buffer.text.toString())
     }
 
-    private fun buffer() = TextFieldState(
-        TEXT,
-        TextRange(window.min)
-    )
+    private fun buffer() = TextFieldState(TEXT, TextRange(window.min))
 
     companion object {
         private const val TEXT = "one\n\ntwo\n\nthree"

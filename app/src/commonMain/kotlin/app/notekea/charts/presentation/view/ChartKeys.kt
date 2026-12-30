@@ -13,10 +13,7 @@ import app.notekea.charts.domain.ChartEdit
  * lets it go; Ctrl (Cmd on macOS) with Z undoes, with Shift+Z or Y redoes, D duplicates, C copies, X cuts, V
  * pastes, A chooses all.
  */
-internal class ChartKeys(
-    private val editing: ChartEditing,
-    private val actions: ChartEditorActions
-) {
+internal class ChartKeys(private val editing: ChartEditing, private val actions: ChartEditorActions) {
     fun pressed(event: KeyEvent): Boolean {
         if (editing.writing != null) return false
         val isCommand = event.isCtrlPressed || event.isMetaPressed
@@ -49,10 +46,7 @@ internal class ChartKeys(
         actions.onEdit(ChartEdit.Paste(nodes, edges, OFFSET, OFFSET))
 
         editing.copied = nodes.map {
-            it.copy(
-                x = it.x + OFFSET,
-                y = it.y + OFFSET
-            )
+            it.copy(x = it.x + OFFSET, y = it.y + OFFSET)
         } to edges
 
         editing.release()

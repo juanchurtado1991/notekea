@@ -54,15 +54,9 @@ class EditorViewModelTest : EditorViewModelTestBase() {
         advanceTimeBy(TWO_SECONDS_MILLIS)
         runCurrent()
 
-        assertEquals(
-            listOf(SaveStatus.UNSAVED, SaveStatus.NONE),
-            listOf(unsaved, viewModel.state.value.saveStatus)
-        )
+        assertEquals(listOf(SaveStatus.UNSAVED, SaveStatus.NONE), listOf(unsaved, viewModel.state.value.saveStatus))
 
-        assertEquals(
-            AREPAS_TEXT,
-            store.texts.getValue(AREPAS)
-        )
+        assertEquals(AREPAS_TEXT, store.texts.getValue(AREPAS))
     }
 
     @Test
@@ -113,16 +107,11 @@ class EditorViewModelTest : EditorViewModelTestBase() {
         viewModel.onIntent(EditorIntent.OnSaveShortcut)
         runCurrent()
 
-        scanner.addNote(
-            file(AREPAS.value, 1L)
-        )
+        scanner.addNote(file(AREPAS.value, 1L))
 
         advanceTimeBy(TWO_SECONDS_MILLIS)
 
-        assertEquals(
-            false to "Mine",
-            viewModel.state.value.hasConflict to viewModel.buffer.text.toString()
-        )
+        assertEquals(false to "Mine", viewModel.state.value.hasConflict to viewModel.buffer.text.toString())
     }
 
     @Test
@@ -134,9 +123,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
         runCurrent()
 
         assertEquals(
-            listOf<EditorEffect>(
-                EditorEffect.RevealFolder(RelativePath("Recipes"))
-            ),
+            listOf<EditorEffect>(EditorEffect.RevealFolder(RelativePath("Recipes"))),
             effects.filterIsInstance<EditorEffect.RevealFolder>()
         )
     }
@@ -149,10 +136,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
         viewModel.onIntent(EditorIntent.OnFocusLost)
         runCurrent()
 
-        assertEquals(
-            "---\ntags: [recipe]\n---\nSaved on focus loss",
-            store.texts.getValue(AREPAS)
-        )
+        assertEquals("---\ntags: [recipe]\n---\nSaved on focus loss", store.texts.getValue(AREPAS))
     }
 
     @Test
@@ -242,9 +226,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
             open(WELCOME)
 
             assertEquals(
-                emptyList<EditorEffect>() to listOf<EditorEffect>(
-                    EditorEffect.FocusText
-                ),
+                emptyList<EditorEffect>() to listOf<EditorEffect>(EditorEffect.FocusText),
                 beforeOpening to effects
             )
         }

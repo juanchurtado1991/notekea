@@ -38,12 +38,7 @@ class ObserveVaultTreeUseCaseTest {
                 success(
                     VaultTree(
                         setOf(RelativePath(RECIPES)),
-                        mapOf(
-                            RelativePath(value = AREPAS) to entry(
-                                AREPAS,
-                                metadata = tags("recipe")
-                            )
-                        )
+                        mapOf(RelativePath(value = AREPAS) to entry(AREPAS, metadata = tags("recipe")))
                     )
                 ),
                 awaitItem()
@@ -73,10 +68,7 @@ class ObserveVaultTreeUseCaseTest {
         scanner.failure = NotesError.VaultMissing(VAULT)
 
         observeVaultTree(vaultPath = VAULT).test {
-            assertEquals(
-                Outcome.Failure(NotesError.VaultMissing(VAULT)),
-                awaitItem()
-            )
+            assertEquals(Outcome.Failure(NotesError.VaultMissing(VAULT)), awaitItem())
 
             awaitComplete()
         }
@@ -100,17 +92,9 @@ class ObserveVaultTreeUseCaseTest {
             scanner.addNote(file(renamed))
             watcher.emit(VaultChange.Deleted(RelativePath(name)))
 
-            watcher.emit(
-                VaultChange.Created(
-                    RelativePath(renamed),
-                    false
-                )
-            )
+            watcher.emit(VaultChange.Created(RelativePath(renamed), false))
 
-            assertEquals(
-                setOf(RelativePath(renamed)),
-                (awaitItem() as Outcome.Success).value.notes.keys
-            )
+            assertEquals(setOf(RelativePath(renamed)), (awaitItem() as Outcome.Success).value.notes.keys)
 
             cancelAndIgnoreRemainingEvents()
         }
@@ -125,30 +109,20 @@ class ObserveVaultTreeUseCaseTest {
             awaitItem()
             scanner.files.remove(RelativePath(LISBON))
 
-            scanner.addNote(
-                file(AREPAS, 1L)
-            )
+            scanner.addNote(file(AREPAS, 1L))
 
             scanner.addNote(file(NEW_NOTE))
             watcher.emit(VaultChange.Deleted(RelativePath(LISBON)))
             watcher.emit(VaultChange.Modified(RelativePath(AREPAS)))
 
-            watcher.emit(
-                VaultChange.Created(
-                    RelativePath(NEW_NOTE),
-                    false
-                )
-            )
+            watcher.emit(VaultChange.Created(RelativePath(NEW_NOTE), false))
 
             assertEquals(
                 setOf(RelativePath(AREPAS), RelativePath(NEW_NOTE)),
                 (awaitItem() as Outcome.Success).value.notes.keys
             )
 
-            assertEquals(
-                file(AREPAS, 1L),
-                scanner.files.getValue(RelativePath(AREPAS))
-            )
+            assertEquals(file(AREPAS, 1L), scanner.files.getValue(RelativePath(AREPAS)))
 
             expectNoEvents()
         }
@@ -165,19 +139,11 @@ class ObserveVaultTreeUseCaseTest {
             scanner.addAttachment(file(MENU))
             watcher.emit(VaultChange.Deleted(RelativePath(PLATE)))
 
-            watcher.emit(
-                VaultChange.Created(RelativePath(MENU), false)
-            )
+            watcher.emit(VaultChange.Created(RelativePath(MENU), false))
 
             assertEquals(
-                listOf(
-                    setOf(RelativePath(PLATE)),
-                    setOf(RelativePath(MENU))
-                ),
-                listOf(
-                    first.attachments.keys,
-                    (awaitItem() as Outcome.Success).value.attachments.keys
-                )
+                listOf(setOf(RelativePath(PLATE)), setOf(RelativePath(MENU))),
+                listOf(first.attachments.keys, (awaitItem() as Outcome.Success).value.attachments.keys)
             )
 
             assertEquals(setOf(RelativePath(AREPAS)), first.notes.keys)
@@ -206,29 +172,19 @@ class ObserveVaultTreeUseCaseTest {
             awaitItem()
             reader.reads.clear()
 
-            scanner.addNote(
-                file(LISBON, 1L)
-            )
+            scanner.addNote(file(LISBON, 1L))
 
             scanner.addNote(file("Moved in/Packing checklist.md"))
             scanner.folders += RelativePath("Moved in")
 
-            watcher.emit(
-                VaultChange.Created(
-                    RelativePath("Moved in"),
-                    true
-                )
-            )
+            watcher.emit(VaultChange.Created(RelativePath("Moved in"), true))
 
             awaitItem()
             watcher.emit(VaultChange.Overflow)
             awaitItem()
 
             assertEquals(
-                listOf(
-                    RelativePath("Moved in/Packing checklist.md"),
-                    RelativePath(LISBON)
-                ),
+                listOf(RelativePath("Moved in/Packing checklist.md"), RelativePath(LISBON)),
                 reader.reads.sortedBy { it.value }
             )
 
@@ -238,19 +194,14 @@ class ObserveVaultTreeUseCaseTest {
 
     @Test
     fun `a note without size or date is always read again on a rescan`() = runTest {
-        scanner.addNote(
-            file(AREPAS, size = null)
-        )
+        scanner.addNote(file(AREPAS, size = null))
 
         observeVaultTree(vaultPath = VAULT).test {
             awaitItem()
             watcher.emit(VaultChange.Overflow)
             awaitItem()
 
-            assertEquals(
-                listOf(RelativePath(AREPAS), RelativePath(AREPAS)),
-                reader.reads
-            )
+            assertEquals(listOf(RelativePath(AREPAS), RelativePath(AREPAS)), reader.reads)
         }
     }
 
@@ -263,10 +214,7 @@ class ObserveVaultTreeUseCaseTest {
             scanner.failure = NotesError.PermissionDenied(VAULT)
             watcher.emit(VaultChange.Overflow)
 
-            assertEquals(
-                Outcome.Failure(NotesError.PermissionDenied(VAULT)),
-                awaitItem()
-            )
+            assertEquals(Outcome.Failure(NotesError.PermissionDenied(VAULT)), awaitItem())
 
             awaitComplete()
         }
@@ -274,17 +222,12 @@ class ObserveVaultTreeUseCaseTest {
 
     @Test
     fun `the cached tree shows first and only notes that changed are read again`() = runTest {
-        cache.entries[RelativePath(AREPAS)] = entry(
-            AREPAS,
-            metadata = tags("recipe")
-        )
+        cache.entries[RelativePath(AREPAS)] = entry(AREPAS, metadata = tags("recipe"))
 
         cache.entries[RelativePath(LISBON)] = entry(LISBON)
         scanner.addNote(file(AREPAS))
 
-        scanner.addNote(
-            file(LISBON, 1L)
-        )
+        scanner.addNote(file(LISBON, 1L))
 
         observeVaultTree(vaultPath = VAULT).test {
             val cached = (awaitItem() as Outcome.Success).value
@@ -295,21 +238,12 @@ class ObserveVaultTreeUseCaseTest {
             val arepas = scanned.notes.getValue(RelativePath(AREPAS))
             val lisbon = scanned.notes.getValue(RelativePath(LISBON))
 
-            assertEquals(
-                tags("recipe") to file(LISBON, 1L),
-                arepas.metadata to lisbon.file
-            )
+            assertEquals(tags("recipe") to file(LISBON, 1L), arepas.metadata to lisbon.file)
 
-            assertEquals(
-                setOf(RelativePath("Recipes"), RelativePath("Travel")),
-                cached.folders
-            )
+            assertEquals(setOf(RelativePath("Recipes"), RelativePath("Travel")), cached.folders)
 
             // Only the cached tree says so: it may still list files deleted while Notekea was closed.
-            assertEquals(
-                true to false,
-                cached.isFromCache to scanned.isFromCache
-            )
+            assertEquals(true to false, cached.isFromCache to scanned.isFromCache)
         }
     }
 
@@ -354,9 +288,7 @@ class ObserveVaultTreeUseCaseTest {
         }
     }
 
-    private fun success(tree: VaultTree): Outcome<VaultTree, NotesError> = Outcome.Success(
-        tree
-    )
+    private fun success(tree: VaultTree): Outcome<VaultTree, NotesError> = Outcome.Success(tree)
 
     companion object {
         private const val MENU = "Recipes/attachments/menu.pdf"

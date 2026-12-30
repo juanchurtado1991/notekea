@@ -44,10 +44,7 @@ fun DesignSystemGallery() {
 @Composable
 private fun GalleryColumn(title: String, darkTheme: Boolean, modifier: Modifier) {
     NotekeaTheme(darkTheme) {
-        Surface(
-            modifier.fillMaxHeight(),
-            color = MaterialTheme.colorScheme.background
-        ) {
+        Surface(modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.background) {
             Column(
                 Modifier
                     .verticalScroll(state = rememberScrollState())

@@ -15,15 +15,9 @@ class JvmSystemEnvironmentTest {
 
     @Test
     fun `operating system name and user home come from the JVM properties`() {
-        assertEquals(
-            System.getProperty(OS_NAME_PROPERTY),
-            environment.operatingSystemName
-        )
+        assertEquals(System.getProperty(OS_NAME_PROPERTY), environment.operatingSystemName)
 
-        assertEquals(
-            System.getProperty(USER_HOME_PROPERTY),
-            environment.userHome
-        )
+        assertEquals(System.getProperty(USER_HOME_PROPERTY), environment.userHome)
 
         assertTrue(environment.userHome.isNotBlank())
     }

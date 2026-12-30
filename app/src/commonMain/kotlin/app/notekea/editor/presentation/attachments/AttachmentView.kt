@@ -20,10 +20,7 @@ sealed interface AttachmentView {
     }
 
     /** A file the vault does not have; another can take its place ([isLocatable]) only in the open note's own text. */
-    data class Missing(
-        override val embed: Embed,
-        val isLocatable: Boolean = true
-    ) : AttachmentView
+    data class Missing(override val embed: Embed, val isLocatable: Boolean = true) : AttachmentView
 
     data class YouTube(
         override val embed: Embed,

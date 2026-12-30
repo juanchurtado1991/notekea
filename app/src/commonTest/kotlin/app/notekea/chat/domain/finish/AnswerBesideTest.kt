@@ -35,10 +35,7 @@ class AnswerBesideTest {
 
     private fun endOf(doubt: TaskFrame?) = TurnEnd(
         AgentFinalAnswer(engine),
-        ProposalCheck(
-            CheckPlanUseCase(),
-            ComposeNotesUseCase(engine, NoteTextCache(store), GhostTextNotesReader())
-        ),
+        ProposalCheck(CheckPlanUseCase(), ComposeNotesUseCase(engine, NoteTextCache(store), GhostTextNotesReader())),
         ProposalReview(engine, GhostModelJson()),
         replyLines = FakeReplyLines(),
         openOf = { _, _ -> doubt?.let { WhichOpen(it.choices, it.isCut) } }
@@ -76,10 +73,7 @@ class AnswerBesideTest {
 
     @Test
     fun `it stands beside a note the notes hold nothing for, and the web is still offered`() = runTest {
-        assertEquals(
-            AgentStep.Finished("", isWebOffered = true, unbacked = listOf("470"), beside = SAID),
-            stepOf(null)
-        )
+        assertEquals(AgentStep.Finished("", isWebOffered = true, unbacked = listOf("470"), beside = SAID), stepOf(null))
     }
 
     @Test

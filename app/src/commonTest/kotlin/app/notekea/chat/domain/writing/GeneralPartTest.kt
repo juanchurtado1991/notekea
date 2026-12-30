@@ -85,10 +85,7 @@ class GeneralPartTest {
         val mark = WritePrompt.GENERAL_MARK
 
         assertEquals(
-            listOf<Any?>(
-                "From the notes." to "Cheese.\nMore cheese.",
-                "Only cheese." to null
-            ),
+            listOf<Any?>("From the notes." to "Cheese.\nMore cheese.", "Only cheese." to null),
             listOf(
                 GeneralPart.split("From the notes.\n$mark\nCheese.\n$mark\nMore cheese."),
                 GeneralPart.split("$mark\nOnly cheese.")
@@ -99,10 +96,7 @@ class GeneralPartTest {
     // Review: written from a page, a note holds nothing of the model's, not even under its heading.
     @Test
     fun `a note written from a page has no part of general knowledge`() = runTest {
-        val page = ReadPage(
-            "https://example.org/arepas",
-            "Arepas: corn flour and salt."
-        )
+        val page = ReadPage("https://example.org/arepas", "Arepas: corn flour and salt.")
 
         engine.reply = { "Corn flour and salt.\n${WritePrompt.GENERAL_MARK}\n- 100 g of cheese" }
 
@@ -118,20 +112,14 @@ class GeneralPartTest {
             .single()
             .text
 
-        assertEquals(
-            false,
-            "cheese" in text || "Not from your notes" in text
-        )
+        assertEquals(false, "cheese" in text || "Not from your notes" in text)
     }
 
     // Suite3 web 4, batch 20a: told to reply NOT_FOUND when the sources say nothing of the request, the writer
     // refused a fetched flights page asked to be kept, and no note was saved. Only notes of the vault may be refused.
     @Test
     fun `the writer of a note from a fetched page is never asked to refuse it`() = runTest {
-        val page = ReadPage(
-            "https://example.org/flights",
-            "Madrid to Lisbon from 25 euros."
-        )
+        val page = ReadPage("https://example.org/flights", "Madrid to Lisbon from 25 euros.")
 
         engine.reply = { "One-way flights from 25 euros." }
 
@@ -167,10 +155,7 @@ class GeneralPartTest {
 
         assertEquals(
             listOf(false, true),
-            listOf(
-                AnswerPrompt.NOT_FOUND in pageAsked,
-                AnswerPrompt.NOT_FOUND in notesAsked
-            )
+            listOf(AnswerPrompt.NOT_FOUND in pageAsked, AnswerPrompt.NOT_FOUND in notesAsked)
         )
     }
 
@@ -201,9 +186,6 @@ class GeneralPartTest {
             .single()
             .text
 
-        assertEquals(
-            false,
-            "melange" in text || "Not from your notes" in text
-        )
+        assertEquals(false, "melange" in text || "Not from your notes" in text)
     }
 }

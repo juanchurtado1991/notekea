@@ -78,10 +78,7 @@ fun StudyContent(
                 .padding(NotekeaDimensions.SpacingXl),
             Arrangement.spacedBy(NotekeaDimensions.SpacingL)
         ) {
-            Text(
-                stringResource(Res.string.study_title),
-                style = MaterialTheme.typography.titleLarge
-            )
+            Text(stringResource(Res.string.study_title), style = MaterialTheme.typography.titleLarge)
 
             // The decks show once there are two to choose between.
             if (state.decks.size > 1) {
@@ -94,10 +91,7 @@ fun StudyContent(
             }
 
             if (state.hasFailed) {
-                NotekeaMutedText(
-                    stringResource(Res.string.study_failed),
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                NotekeaMutedText(stringResource(Res.string.study_failed), style = MaterialTheme.typography.bodyMedium)
             }
 
             val current = state.current
@@ -110,10 +104,7 @@ fun StudyContent(
                 }
 
                 else -> {
-                    NotekeaMutedText(
-                        emptyText(state),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    NotekeaMutedText(emptyText(state), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -198,10 +189,7 @@ private fun StudyContentPreview() {
                 ),
                 ShownCard(
                     true,
-                    CardChoices(
-                        listOf("Line 15", "Line 28", "Line 12", "Line 24"),
-                        1
-                    ),
+                    CardChoices(listOf("Line 15", "Line 28", "Line 12", "Line 24"), 1),
                     2
                 ),
                 2,

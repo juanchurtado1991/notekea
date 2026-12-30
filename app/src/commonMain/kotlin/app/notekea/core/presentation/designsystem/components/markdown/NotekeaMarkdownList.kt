@@ -129,9 +129,7 @@ private fun marksOf(content: String, item: ASTNode): String {
     val start = before.lastIndexOf(char = NEW_LINE_CHAR) + 1
     val line = content.substring(startIndex = start).substringBefore(NEW_LINE_CHAR)
 
-    return ListGlyphs.of(
-        line.replaceFirst(MarkdownSyntax.QUOTE_MARKS, "")
-    )
+    return ListGlyphs.of(line.replaceFirst(MarkdownSyntax.QUOTE_MARKS, ""))
 }
 
 /** [marks] with a task's brackets hidden under its checkbox. */

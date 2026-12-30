@@ -11,9 +11,7 @@ import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
  */
 class SuggestionSettingsViewModel(
     private val store: SuggestionPreferencesStore
-) : BaseViewModel<SuggestionPreferences, SuggestionSettingsIntent, Nothing>(
-        SuggestionPreferences()
-    ) {
+) : BaseViewModel<SuggestionPreferences, SuggestionSettingsIntent, Nothing>(SuggestionPreferences()) {
     init {
         launchLogged(READ_FAILED) {
             store.observe().collect { preferences ->

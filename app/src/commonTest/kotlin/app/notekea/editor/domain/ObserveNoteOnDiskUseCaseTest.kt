@@ -24,9 +24,7 @@ class ObserveNoteOnDiskUseCaseTest {
             advanceTimeBy(THREE_POLLS_MILLIS)
             expectNoEvents()
 
-            scanner.addNote(
-                file(NOTE, 1L)
-            )
+            scanner.addNote(file(NOTE, 1L))
 
             advanceTimeBy(THREE_POLLS_MILLIS)
             awaitItem()
@@ -55,9 +53,7 @@ class ObserveNoteOnDiskUseCaseTest {
             awaitItem()
             expectNoEvents()
 
-            scanner.addNote(
-                file(NOTE, 2L)
-            )
+            scanner.addNote(file(NOTE, 2L))
 
             advanceTimeBy(THREE_POLLS_MILLIS)
             awaitItem()

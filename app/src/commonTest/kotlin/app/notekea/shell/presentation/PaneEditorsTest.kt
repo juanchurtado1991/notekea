@@ -88,16 +88,10 @@ class PaneEditorsTest : ViewModelTestBase() {
 
     @Test
     fun `a new note goes to the active pane`() = runPanesTest { workspace ->
-        assertEquals(
-            editors[0],
-            panes(workspace).of(NEW)
-        )
+        assertEquals(editors[0], panes(workspace).of(NEW))
     }
 
-    private fun panes(workspace: WorkspaceViewModel) = PaneEditors(
-        workspace,
-        editors
-    )
+    private fun panes(workspace: WorkspaceViewModel) = PaneEditors(workspace, editors)
 
     private fun TestScope.collectFocus(editor: EditorViewModel): List<EditorEffect> {
         val effects = mutableListOf<EditorEffect>()
@@ -114,14 +108,9 @@ class PaneEditorsTest : ViewModelTestBase() {
     }
 
     /** Two panes, [AREPAS] in the active one and [WELCOME] in the other, each open in its editor. */
-    private fun runPanesTest(body: suspend TestScope.(WorkspaceViewModel) -> Unit) = runTest(
-        testDispatcher
-    ) {
+    private fun runPanesTest(body: suspend TestScope.(WorkspaceViewModel) -> Unit) = runTest(testDispatcher) {
         workspaces.workspaces[VAULT] = Workspace(
-            listOf(
-                EditorPane(listOf(AREPAS), 0),
-                EditorPane(listOf(WELCOME), 0)
-            ),
+            listOf(EditorPane(listOf(AREPAS), 0), EditorPane(listOf(WELCOME), 0)),
             0
         )
 

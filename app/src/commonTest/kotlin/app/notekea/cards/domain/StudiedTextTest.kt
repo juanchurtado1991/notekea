@@ -13,10 +13,7 @@ class StudiedTextTest {
         val text = "# Colegio\n\n- [x] Taller de inglés — entregado 2026-11-06\n- [ ] Pagar la pensión\n" +
             "> - [ ] Llamar a Paula\n\nDirectora de grupo: Paula Sandoval."
 
-        assertEquals(
-            "# Colegio\n\n\n[1] Directora de grupo: Paula Sandoval.",
-            StudiedText.of(text).text
-        )
+        assertEquals("# Colegio\n\n\n[1] Directora de grupo: Paula Sandoval.", StudiedText.of(text).text)
     }
 
     @Test
@@ -118,10 +115,7 @@ class StudiedTextTest {
                     "Dublin Ledger and in Harbour Weekly. She rents a one-bedroom flat in Dublin 7.",
                 "Her reporting has run in The Dublin Ledger and in Harbour Weekly."
             ),
-            listOf(
-                studied.text,
-                studied.lineOf(1)?.sentenceOf(answer = "The Dublin Ledger and Harbour Weekly")
-            )
+            listOf(studied.text, studied.lineOf(1)?.sentenceOf(answer = "The Dublin Ledger and Harbour Weekly"))
         )
     }
 
@@ -153,9 +147,7 @@ class StudiedTextTest {
     fun `a table's row is given with its columns' names, its header with no number`() {
         val row = "| [[Tacos al pastor]] (orden de 5) | \$31.20 | \$85 |"
 
-        val studied = StudiedText.of(
-            "| Platillo | Costo | Precio |\n|---|---|---|\n$row\n| Agua de jamaica | \$7.40 |"
-        )
+        val studied = StudiedText.of("| Platillo | Costo | Precio |\n|---|---|---|\n$row\n| Agua de jamaica | \$7.40 |")
 
         assertEquals(
             listOf(
@@ -175,10 +167,7 @@ class StudiedTextTest {
             "---\ntags: [meeting, advisor]\naliases:\n  - Helen's weekly meeting\ninicio_contrato: 2022-11-01\n" +
                 "---\n# Meeting"
 
-        assertEquals(
-            "---\n[1] inicio_contrato: 2022-11-01\n---\n# Meeting",
-            StudiedText.of(text).text
-        )
+        assertEquals("---\n[1] inicio_contrato: 2022-11-01\n---\n# Meeting", StudiedText.of(text).text)
     }
 
     // Suite3 16 (batch 17b, 2026-12-12): no card of a recipe's servings or time, as "servings: 6" was too short.
@@ -210,10 +199,7 @@ class StudiedTextTest {
     fun `a property that only says yes or no as YAML writes it is no fact of the note`() {
         val text = "---\ntravel insurance bought: off\nguide booked for the trip: yes.\n---\n# Trip"
 
-        assertEquals(
-            emptyList(),
-            StudiedText.of(text, "Trip").properties
-        )
+        assertEquals(emptyList(), StudiedText.of(text, "Trip").properties)
     }
 
     // The code review of 2026-12-03: a code block's lines were numbered and its "# comment" read as a heading; a

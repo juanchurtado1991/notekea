@@ -99,10 +99,7 @@ internal fun EditorWindowItem(
                     mode is FieldMode.OnCard -> {
                         EditorBlockCard(
                             mode.card,
-                            page.items.textOf(
-                                page.buffer.text,
-                                page.items.window.first
-                            ),
+                            page.items.textOf(page.buffer.text, page.items.window.first),
                             attachments,
                             onIntent,
                             marks,
@@ -169,10 +166,7 @@ private fun windowPolicy(
     val height = if (cell == null && !isCard) {
         field.height + rest.height
     } else {
-        max(
-            rest.height,
-            fieldTop + field.height
-        )
+        max(rest.height, fieldTop + field.height)
     }
 
     // Until the table says where the cell is, the field is not shown: it would cover the table.
@@ -180,10 +174,7 @@ private fun windowPolicy(
     val fieldAlpha = if (isUnseen) 0f else 1f
 
     layout(constraints.maxWidth, height) {
-        rest.place(
-            0,
-            if (isBlockDrawn) 0 else field.height
-        )
+        rest.place(0, if (isBlockDrawn) 0 else field.height)
 
         field.placeWithLayer(
             rect?.left?.roundToInt() ?: 0,
@@ -211,10 +202,7 @@ private fun WindowBlock(
     PageBlock(
         page,
         block,
-        page.buffer.text.substring(
-            page.items.blocks.start(block),
-            underStart - 1
-        ),
+        page.buffer.text.substring(page.items.blocks.start(block), underStart - 1),
         attachments,
         onIntent,
         isDeck,
@@ -260,9 +248,7 @@ private fun WindowTable(
                 }
 
                 if (isEdited) {
-                    press.then(
-                        place.watch(row, column)
-                    )
+                    press.then(place.watch(row, column))
                 } else {
                     press
                 }

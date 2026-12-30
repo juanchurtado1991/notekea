@@ -76,10 +76,7 @@ internal fun PanelButtons(
 ) {
     Row(
         Modifier.fillMaxWidth(),
-        Arrangement.spacedBy(
-            NotekeaDimensions.SpacingS,
-            Alignment.End
-        ),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS, Alignment.End),
         Alignment.CenterVertically
     ) {
         if (isBusy) busy()

@@ -15,97 +15,37 @@ object PreviewPlatformConventions {
     val linux = PlatformConventions(
         OperatingSystem.LINUX,
         ShortcutModifier.CONTROL,
-        Shortcut(
-            ShortcutKey.O,
-            setOf(ShortcutModifier.CONTROL)
-        ),
+        Shortcut(ShortcutKey.O, setOf(ShortcutModifier.CONTROL)),
         Shortcut(ShortcutKey.Q, setOf(ShortcutModifier.CONTROL)),
-        Shortcut(
-            ShortcutKey.N,
-            setOf(ShortcutModifier.CONTROL)
-        ),
+        Shortcut(ShortcutKey.N, setOf(ShortcutModifier.CONTROL)),
         Shortcut(ShortcutKey.F2, emptySet()),
         Shortcut(ShortcutKey.ENTER, emptySet()),
         Shortcut(ShortcutKey.DELETE, emptySet()),
-        Shortcut(
-            ShortcutKey.BACKSLASH,
-            setOf(ShortcutModifier.CONTROL)
-        ),
+        Shortcut(ShortcutKey.BACKSLASH, setOf(ShortcutModifier.CONTROL)),
         Shortcut(ShortcutKey.S, setOf(ShortcutModifier.CONTROL)),
         Shortcut(ShortcutKey.F, setOf(ShortcutModifier.CONTROL)),
-        Shortcut(
-            ShortcutKey.E,
-            setOf(ShortcutModifier.CONTROL)
-        ),
-        Shortcut(
-            ShortcutKey.P,
-            setOf(ShortcutModifier.CONTROL)
-        ),
-        Shortcut(
-            ShortcutKey.F,
-            setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
-        ),
-        Shortcut(
-            ShortcutKey.ENTER,
-            setOf(ShortcutModifier.CONTROL)
-        ),
+        Shortcut(ShortcutKey.E, setOf(ShortcutModifier.CONTROL)),
+        Shortcut(ShortcutKey.P, setOf(ShortcutModifier.CONTROL)),
+        Shortcut(ShortcutKey.F, setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)),
+        Shortcut(ShortcutKey.ENTER, setOf(ShortcutModifier.CONTROL)),
         Shortcut(ShortcutKey.B, setOf(ShortcutModifier.CONTROL)),
         Shortcut(ShortcutKey.I, setOf(ShortcutModifier.CONTROL)),
-        Shortcut(
-            ShortcutKey.K,
-            setOf(ShortcutModifier.CONTROL)
-        ),
-        Shortcut(
-            ShortcutKey.K,
-            setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
-        ),
+        Shortcut(ShortcutKey.K, setOf(ShortcutModifier.CONTROL)),
+        Shortcut(ShortcutKey.K, setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)),
         Shortcut(ShortcutKey.V, setOf(ShortcutModifier.CONTROL)),
-        Shortcut(
-            ShortcutKey.BACKSLASH,
-            setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
-        ),
-        Shortcut(
-            ShortcutKey.O,
-            setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
-        ),
+        Shortcut(ShortcutKey.BACKSLASH, setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)),
+        Shortcut(ShortcutKey.O, setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)),
         Shortcut(ShortcutKey.L, setOf(ShortcutModifier.CONTROL)),
         Shortcut(ShortcutKey.D, setOf(ShortcutModifier.CONTROL)),
-        Shortcut(
-            ShortcutKey.LEFT,
-            setOf(ShortcutModifier.CONTROL, ShortcutModifier.ALT)
-        ),
-        Shortcut(
-            ShortcutKey.RIGHT,
-            setOf(ShortcutModifier.CONTROL, ShortcutModifier.ALT)
-        ),
-        Shortcut(
-            ShortcutKey.W,
-            setOf(ShortcutModifier.CONTROL)
-        ),
-        Shortcut(
-            ShortcutKey.W,
-            setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
-        ),
-        Shortcut(
-            ShortcutKey.TAB,
-            setOf(ShortcutModifier.CONTROL)
-        ),
-        Shortcut(
-            ShortcutKey.TAB,
-            setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
-        ),
-        Shortcut(
-            ShortcutKey.D,
-            setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
-        ),
-        Shortcut(
-            ShortcutKey.T,
-            setOf(ShortcutModifier.CONTROL)
-        ),
-        Shortcut(
-            ShortcutKey.B,
-            setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
-        ),
+        Shortcut(ShortcutKey.LEFT, setOf(ShortcutModifier.CONTROL, ShortcutModifier.ALT)),
+        Shortcut(ShortcutKey.RIGHT, setOf(ShortcutModifier.CONTROL, ShortcutModifier.ALT)),
+        Shortcut(ShortcutKey.W, setOf(ShortcutModifier.CONTROL)),
+        Shortcut(ShortcutKey.W, setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)),
+        Shortcut(ShortcutKey.TAB, setOf(ShortcutModifier.CONTROL)),
+        Shortcut(ShortcutKey.TAB, setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)),
+        Shortcut(ShortcutKey.D, setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)),
+        Shortcut(ShortcutKey.T, setOf(ShortcutModifier.CONTROL)),
+        Shortcut(ShortcutKey.B, setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)),
         ShortcutKey
             .entries
             .filter {

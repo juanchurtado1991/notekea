@@ -32,10 +32,7 @@ class FrontmatterMerge {
                     }
 
                     key.lowercase() in YamlValues.LIST_KEYS -> {
-                        blocks[index] = withItems(
-                            blocks[index],
-                            added
-                        )
+                        blocks[index] = withItems(blocks[index], added)
                     }
                 }
             }
@@ -44,10 +41,7 @@ class FrontmatterMerge {
     }
 
     /** [block] as a block list with the items of [added] it lacks; unchanged when it lacks none. */
-    private fun withItems(
-        block: FrontmatterBlocks.Block,
-        added: FrontmatterBlocks.Block
-    ): FrontmatterBlocks.Block {
+    private fun withItems(block: FrontmatterBlocks.Block, added: FrontmatterBlocks.Block): FrontmatterBlocks.Block {
         val items = itemsOf(block) ?: return block
 
         val missing = itemsOf(block = added).orEmpty().filterNot {
@@ -63,16 +57,11 @@ class FrontmatterMerge {
 
         val key = block.lines.first().substringBefore(FrontmatterBlocks.KEY_SEPARATOR)
 
-        return block.copy(
-            listOf(key + FrontmatterBlocks.KEY_SEPARATOR + block.keyComment) + block.withNotes(lines)
-        )
+        return block.copy(listOf(key + FrontmatterBlocks.KEY_SEPARATOR + block.keyComment) + block.withNotes(lines))
     }
 
     /** The comment and blank lines after the property at [position] of [template], or null. */
-    private fun notesAfter(
-        template: FrontmatterBlocks,
-        position: Int
-    ): FrontmatterBlocks.Block? = template
+    private fun notesAfter(template: FrontmatterBlocks, position: Int): FrontmatterBlocks.Block? = template
         .blocks
         .getOrNull(position + 1)
         ?.takeIf { it.key == null }

@@ -34,9 +34,7 @@ class TagPickerViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `enter adds the selected tag, a click adds its row, and closing says so`() = runTest(
-        testDispatcher
-    ) {
+    fun `enter adds the selected tag, a click adds its row, and closing says so`() = runTest(testDispatcher) {
         val effects = effectsOf(viewModel)
         viewModel.onIntent(TagPickerIntent.OnOpen("weekend plan"))
         viewModel.onIntent(TagPickerIntent.OnConfirm)
@@ -75,10 +73,7 @@ class TagPickerViewModelTest : ViewModelTestBase() {
         val before = names()
         viewModel.onIntent(TagPickerIntent.OnTagsChange(TAGS + "lunch"))
 
-        assertEquals(
-            listOf("lunch") to listOf("lunch"),
-            before to names()
-        )
+        assertEquals(listOf("lunch") to listOf("lunch"), before to names())
 
         assertEquals(
             false,

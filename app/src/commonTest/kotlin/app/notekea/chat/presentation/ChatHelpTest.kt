@@ -121,10 +121,7 @@ class ChatHelpTest : ViewModelTestBase() {
 
         val expected = listOf<Any?>("Las notas tienen recetas.", "Recetas y viajes.", ChatScope.VAULT)
 
-        assertEquals(
-            expected,
-            listOf(again.answer, talk[talk.size - 2].text, again.scope)
-        )
+        assertEquals(expected, listOf(again.answer, talk[talk.size - 2].text, again.scope))
     }
 
     // The code review of 2026-12-01: an answer to choose holding "…" was left in the field, as only the request a

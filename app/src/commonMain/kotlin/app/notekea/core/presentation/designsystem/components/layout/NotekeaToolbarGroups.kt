@@ -21,10 +21,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
  * capsule.
  */
 @Composable
-fun NotekeaToolbarGroups(
-    groups: List<@Composable RowScope.() -> Unit>,
-    modifier: Modifier = Modifier
-) {
+fun NotekeaToolbarGroups(groups: List<@Composable RowScope.() -> Unit>, modifier: Modifier = Modifier) {
     val shape = MaterialTheme.shapes.medium
 
     Row(
@@ -34,10 +31,7 @@ fun NotekeaToolbarGroups(
                 width = NotekeaDimensions.BorderWidth,
                 color = MaterialTheme.colorScheme.outlineVariant,
                 shape = shape
-            ).padding(
-                NotekeaDimensions.SpacingXs,
-                NotekeaDimensions.SpacingXs / 2
-            ),
+            ).padding(NotekeaDimensions.SpacingXs, NotekeaDimensions.SpacingXs / 2),
         Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
         Alignment.CenterVertically
     ) {

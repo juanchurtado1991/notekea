@@ -32,10 +32,7 @@ class JGitCommitTest {
         vault.deleteRecursively()
     }
 
-    private fun write(
-        path: String,
-        text: String
-    ) = File(vault, path).apply { parentFile.mkdirs() }.writeText(text)
+    private fun write(path: String, text: String) = File(vault, path).apply { parentFile.mkdirs() }.writeText(text)
 
     private fun head() = Git.open(vault).use { it.repository.resolve(Constants.HEAD) }
 
@@ -47,10 +44,7 @@ class JGitCommitTest {
             ?.use { true } ?: false
     }
 
-    private suspend fun commit(): Outcome<Unit, SyncError> = git.commitAll(
-        vault.path,
-        "work"
-    )
+    private suspend fun commit(): Outcome<Unit, SyncError> = git.commitAll(vault.path, "work")
 
     private suspend fun started() {
         write("Plan.md", "# Plan\n")
@@ -96,10 +90,7 @@ class JGitCommitTest {
             JGitExclude.add(it, listOf(path))
         }
 
-        assertEquals(
-            listOf("/Film \\[1\\].mp4"),
-            File(vault, ".git/info/exclude").readLines().filter { "Film" in it }
-        )
+        assertEquals(listOf("/Film \\[1\\].mp4"), File(vault, ".git/info/exclude").readLines().filter { "Film" in it })
     }
 
     @Test
@@ -112,10 +103,7 @@ class JGitCommitTest {
             it.setLength(FileLimits.MAX_SYNCED_BYTES + 1)
         }
 
-        assertEquals(
-            Outcome.Success(Unit) to before,
-            commit() to head()
-        )
+        assertEquals(Outcome.Success(Unit) to before, commit() to head())
     }
 
     // The code review of 2026-11-22: only new files were measured, so a synced one that grew
@@ -166,10 +154,7 @@ class JGitCommitTest {
 
         reopened.acknowledgeLeftOut(vault.path, waiting)
 
-        assertEquals(
-            listOf(listOf(RelativePath("Film.mp4")), emptyList()),
-            listOf(waiting, git.leftOut(vault.path))
-        )
+        assertEquals(listOf(listOf(RelativePath("Film.mp4")), emptyList()), listOf(waiting, git.leftOut(vault.path)))
     }
 
     // Only ever added to the exclude file, what was left out once was never synced again.

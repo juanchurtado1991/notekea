@@ -80,10 +80,7 @@ class TableEditingTest {
     fun `a change to the rows writes every cell with one space around it and keeps the text around the table`() {
         assertEquals(
             "# Title\n\n| a | b\\|c |\n| :-- | --- |\n| ^ |  |\n| d |  |\n\nAfter",
-            apply(
-                "# Title\n\n|a^|   b\\|c   |\n|:---|-|\n|d||\n\nAfter",
-                TableAction.ROW_BELOW
-            )
+            apply("# Title\n\n|a^|   b\\|c   |\n|:---|-|\n|d||\n\nAfter", TableAction.ROW_BELOW)
         )
     }
 
@@ -118,10 +115,7 @@ class TableEditingTest {
     private fun applyOrNull(marked: String, action: TableAction): String? {
         val cursor = marked.indexOf(CURSOR)
 
-        val text = marked.replace(
-            CURSOR.toString(),
-            ""
-        )
+        val text = marked.replace(CURSOR.toString(), "")
 
         val edit = editing.edit(text, cursor, action) ?: return null
 

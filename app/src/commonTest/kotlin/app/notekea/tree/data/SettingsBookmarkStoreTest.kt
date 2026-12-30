@@ -13,10 +13,7 @@ import kotlin.test.assertEquals
 class SettingsBookmarkStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
-    private val store = SettingsBookmarkStore(
-        settings,
-        FakeAppDispatchers(testDispatcher)
-    )
+    private val store = SettingsBookmarkStore(settings, FakeAppDispatchers(testDispatcher))
 
     @Test
     fun `each vault keeps its own bookmarks in order, names with spaces and accents included`() =

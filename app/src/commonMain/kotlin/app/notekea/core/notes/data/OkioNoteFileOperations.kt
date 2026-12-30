@@ -30,10 +30,7 @@ class OkioNoteFileOperations(
         fileSystem.write(it, true) {}
     }
 
-    override suspend fun deleteEmptyFile(
-        vaultPath: String,
-        path: RelativePath
-    ) = locks.writing(path) {
+    override suspend fun deleteEmptyFile(vaultPath: String, path: RelativePath) = locks.writing(path) {
         withContext(dispatchers.io) {
             val file = resolve(vaultPath, path)
 
@@ -62,13 +59,8 @@ class OkioNoteFileOperations(
         fileSystem.createDirectory(it, true)
     }
 
-    override suspend fun exists(
-        vaultPath: String,
-        path: RelativePath
-    ): Boolean = withContext(dispatchers.io) {
-        existsOnDisk(
-            resolve(vaultPath, path)
-        )
+    override suspend fun exists(vaultPath: String, path: RelativePath): Boolean = withContext(dispatchers.io) {
+        existsOnDisk(resolve(vaultPath, path))
     }
 
     override suspend fun placeOf(vaultPath: String, path: RelativePath): RelativePath = withContext(dispatchers.io) {
@@ -102,9 +94,7 @@ class OkioNoteFileOperations(
             }
 
             !existsOnDisk(source) -> {
-                Outcome.Failure(
-                    NotesError.EntryMissing(from.value)
-                )
+                Outcome.Failure(NotesError.EntryMissing(from.value))
             }
 
             existsOnDisk(target) && (!isSameName || isListed(target)) -> {
@@ -190,8 +180,5 @@ class OkioNoteFileOperations(
         null
     }
 
-    private fun resolve(
-        vaultPath: String,
-        path: RelativePath
-    ): Path = fileSystem.inVault(vaultPath, path)
+    private fun resolve(vaultPath: String, path: RelativePath): Path = fileSystem.inVault(vaultPath, path)
 }

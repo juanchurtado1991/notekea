@@ -76,22 +76,14 @@ internal object MarkdownTokens {
         val open = read.indexOf(RegexText.GROUP_START)
 
         if (open < 0) {
-            return listOf(
-                read.replace(
-                    RegexText.OR.toString(),
-                    ""
-                )
-            )
+            return listOf(read.replace(RegexText.OR.toString(), ""))
         }
 
         val close = closeOf(read, open)
         val before = read.substring(0, open)
         val rest = read.substring(minOf(close + 1, read.length))
 
-        val inner = read.substring(
-            open + 1,
-            close
-        )
+        val inner = read.substring(open + 1, close)
 
         return splitOuter(inner = inner)
             .flatMap { alternativesOf(before + it + rest) }

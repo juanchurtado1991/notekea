@@ -47,20 +47,14 @@ class SmokeDailyNotesTest {
     @Test
     fun `1_10-04 the Daily Vault's settings name its notes, Ideas is not one, and the template fills in`() =
         runTest(testDispatcher) {
-            val reader = ObsidianVaultSettingsReader(
-                FileSystem.SYSTEM,
-                FakeAppDispatchers(testDispatcher)
-            )
+            val reader = ObsidianVaultSettingsReader(FileSystem.SYSTEM, FakeAppDispatchers(testDispatcher))
 
             val settings = reader.dailyNotes(vaultPath = DAILY_VAULT)!!
             val notes = notesOf(DAILY_VAULT)
 
             val today = CalendarDate(2026, 10, 27)
 
-            val template = File(
-                DAILY_VAULT,
-                settings.template + RelativePath.MARKDOWN_EXTENSION
-            ).readText()
+            val template = File(DAILY_VAULT, settings.template + RelativePath.MARKDOWN_EXTENSION).readText()
 
             assertEquals(
                 listOf(
@@ -78,10 +72,7 @@ class SmokeDailyNotesTest {
                             settings
                         )?.previous
                         ?.value,
-                    dailyNotes.dateOf(
-                        RelativePath("Diary/Ideas.md"),
-                        settings
-                    ),
+                    dailyNotes.dateOf(RelativePath("Diary/Ideas.md"), settings),
                     TemplateFiller().fill(
                         template,
                         LocalMoment(today, 9, 15),

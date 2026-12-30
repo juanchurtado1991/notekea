@@ -44,10 +44,7 @@ fun LazyListScope.relatedItems(
 
     item(HEADER_ITEM, HEADER_ITEM) {
         page {
-            ConnectionsHeader(
-                stringResource(Res.string.connections_related),
-                state.related.size.takeIf { it > 0 }
-            )
+            ConnectionsHeader(stringResource(Res.string.connections_related), state.related.size.takeIf { it > 0 })
 
             errorText(state.error)?.let { ConnectionsMuted(it) }
         }
@@ -80,10 +77,7 @@ private fun RelatedRow(note: RelatedNote, actions: ConnectionActions) {
     val beside = stringResource(Res.string.related_open_beside)
     val insertLink = stringResource(Res.string.related_insert_link)
 
-    ConnectionMenu(
-        { actions.onOpen(path) },
-        { actions.onOpenBeside(path) }
-    ) {
+    ConnectionMenu({ actions.onOpen(path) }, { actions.onOpenBeside(path) }) {
         NotekeaPassageRow(
             path.nameWithoutExtension,
             path.folder.value,
@@ -145,10 +139,7 @@ private fun LazyListScope.linkedItems(
 
 @Composable
 private fun LinkedRow(path: RelativePath, actions: ConnectionActions) {
-    ConnectionMenu(
-        { actions.onOpen(path) },
-        { actions.onOpenBeside(path) }
-    ) {
+    ConnectionMenu({ actions.onOpen(path) }, { actions.onOpenBeside(path) }) {
         Text(
             path.nameWithoutExtension,
             Modifier
@@ -158,10 +149,7 @@ private fun LinkedRow(path: RelativePath, actions: ConnectionActions) {
                     shape = MaterialTheme.shapes.small
                 ).clickable(role = Role.Button) { actions.onOpen(path) }
                 .pointerHoverIcon(icon = PointerIcon.Hand)
-                .padding(
-                    NotekeaDimensions.SpacingM,
-                    NotekeaDimensions.SpacingXs
-                ),
+                .padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface
         )

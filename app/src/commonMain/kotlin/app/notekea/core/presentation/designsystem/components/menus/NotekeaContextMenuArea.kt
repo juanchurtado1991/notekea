@@ -83,20 +83,14 @@ fun NotekeaContextMenuArea(
         DropdownMenu(
             position != null,
             state::close,
-            offset = menuOffset(
-                position ?: Offset.Zero,
-                areaHeight
-            ),
+            offset = menuOffset(position ?: Offset.Zero, areaHeight),
             modifier = Modifier
                 .widthIn(max = MENU_MAX_WIDTH_DP.dp)
                 .followsFocusInput(LocalFocusVisibility.current),
             properties = PopupProperties(takesFocus || state.isByKeyboard),
             shape = MaterialTheme.shapes.small,
             containerColor = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(
-                NotekeaDimensions.BorderWidth,
-                MaterialTheme.colorScheme.outline
-            )
+            border = BorderStroke(NotekeaDimensions.BorderWidth, MaterialTheme.colorScheme.outline)
         ) { MenuRows(menu(), state::close) }
     }
 }
@@ -138,10 +132,7 @@ private fun MenuRows(sections: List<List<NotekeaMenuItem>>, onChosen: () -> Unit
 /** The menu is laid out below its anchor, so the pointer position becomes an offset from the anchor's bottom. */
 @Composable
 private fun menuOffset(position: Offset, areaHeight: Int): DpOffset = with(LocalDensity.current) {
-    DpOffset(
-        position.x.toDp(),
-        (position.y - areaHeight).toDp()
-    )
+    DpOffset(position.x.toDp(), (position.y - areaHeight).toDp())
 }
 
 private fun Modifier.onSecondaryPress(onPress: (Offset) -> Unit): Modifier = pointerInput(onPress) {
@@ -158,9 +149,7 @@ private fun Modifier.onSecondaryPress(onPress: (Offset) -> Unit): Modifier = poi
         if (isSecondaryPress) {
             event.changes.forEach { it.consume() }
 
-            onPress(
-                event.changes.first().position
-            )
+            onPress(event.changes.first().position)
         }
     }
 }

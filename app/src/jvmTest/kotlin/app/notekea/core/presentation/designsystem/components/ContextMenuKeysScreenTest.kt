@@ -38,10 +38,7 @@ class ContextMenuKeysScreenTest {
 
     @Test
     fun `the Menu key and Shift+F10 open the menu of what has the keyboard`() {
-        val shown = listOf(
-            keyDown(Key.Menu),
-            keyDown(Key.F10, true)
-        ).map { key ->
+        val shown = listOf(keyDown(Key.Menu), keyDown(Key.F10, true)).map { key ->
             var isShown = false
 
             UiThread.run {
@@ -58,10 +55,7 @@ class ContextMenuKeysScreenTest {
             isShown
         }
 
-        assertEquals(
-            listOf(true, true),
-            shown
-        )
+        assertEquals(listOf(true, true), shown)
     }
 
     @Test
@@ -73,9 +67,7 @@ class ContextMenuKeysScreenTest {
             ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     NotekeaTabStrip(
-                        listOf(
-                            NotekeaTabStripItem(TAB, TAB)
-                        ),
+                        listOf(NotekeaTabStripItem(TAB, TAB)),
                         0,
                         true,
                         CHILD,
@@ -109,10 +101,7 @@ class ContextMenuKeysScreenTest {
             }
         }
 
-        assertEquals(
-            true to 1,
-            isShown to chosen
-        )
+        assertEquals(true to 1, isShown to chosen)
     }
 
     @Test
@@ -139,10 +128,7 @@ class ContextMenuKeysScreenTest {
             }
         }
 
-        assertEquals(
-            Triple(true, false, 1),
-            Triple(inside, afterLeft, chosen)
-        )
+        assertEquals(Triple(true, false, 1), Triple(inside, afterLeft, chosen))
     }
 
     @Test
@@ -155,34 +141,22 @@ class ContextMenuKeysScreenTest {
                 clock.settle(scene)
                 val rows = scene.textCenters()
 
-                scene.sendPointerEvent(
-                    PointerEventType.Move,
-                    rows.getValue(PARENT)
-                )
+                scene.sendPointerEvent(PointerEventType.Move, rows.getValue(PARENT))
 
                 clock.settle(scene)
                 opened = CHILD in scene.texts()
 
-                scene.sendPointerEvent(
-                    PointerEventType.Move,
-                    rows.getValue(SIBLING)
-                )
+                scene.sendPointerEvent(PointerEventType.Move, rows.getValue(SIBLING))
 
                 clock.settle(scene)
                 moved = CHILD in scene.texts()
             }
         }
 
-        assertEquals(
-            true to false,
-            opened to moved
-        )
+        assertEquals(true to false, opened to moved)
     }
 
-    private fun ImageComposeScene.textCenters(): Map<String, Offset> = listOf(
-        PARENT,
-        SIBLING
-    ).associateWith { text ->
+    private fun ImageComposeScene.textCenters(): Map<String, Offset> = listOf(PARENT, SIBLING).associateWith { text ->
         nodes()
             .first { node ->
                 node
@@ -210,11 +184,7 @@ class ContextMenuKeysScreenTest {
                         NotekeaMenuItem(
                             PARENT,
                             {},
-                            items = listOf(
-                                listOf(
-                                    NotekeaMenuItem(CHILD, onChild)
-                                )
-                            )
+                            items = listOf(listOf(NotekeaMenuItem(CHILD, onChild)))
                         ),
                         NotekeaMenuItem(SIBLING, {})
                     )

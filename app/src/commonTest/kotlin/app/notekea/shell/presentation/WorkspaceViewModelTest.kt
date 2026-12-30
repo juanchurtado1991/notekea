@@ -46,10 +46,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
 
         viewModel.onIntent(WorkspaceIntent.OnOpen(RelativePath("Bug.md")))
 
-        assertEquals(
-            WorkspaceEffect.UnexpectedError,
-            viewModel.effects.first()
-        )
+        assertEquals(WorkspaceEffect.UnexpectedError, viewModel.effects.first())
     }
 
     @Test
@@ -88,24 +85,14 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
             viewModel.onIntent(WorkspaceIntent.OnSplitRight)
             val split = viewModel.state.value.workspace
 
-            viewModel.onIntent(
-                WorkspaceIntent.OnTabClose(1, 0)
-            )
+            viewModel.onIntent(WorkspaceIntent.OnTabClose(1, 0))
 
             advanceUntilIdle()
 
             assertEquals(
                 Triple(
                     listOf(listOf(AREPAS, WELCOME), listOf(PLATE)),
-                    Workspace(
-                        listOf(
-                            EditorPane(
-                                listOf(AREPAS, WELCOME),
-                                1
-                            )
-                        ),
-                        0
-                    ),
+                    Workspace(listOf(EditorPane(listOf(AREPAS, WELCOME), 1)), 0),
                     viewModel.state.value.workspace
                 ),
                 Triple(
@@ -127,16 +114,12 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
 
             val cached = tree.withNote(note = gone).copy(isFromCache = true)
 
-            viewModel.onIntent(
-                WorkspaceIntent.OnTreeChange(cached, true)
-            )
+            viewModel.onIntent(WorkspaceIntent.OnTreeChange(cached, true))
 
             advanceUntilIdle()
             val fromCache = viewModel.state.value.isRestored
 
-            viewModel.onIntent(
-                WorkspaceIntent.OnTreeChange(tree, true)
-            )
+            viewModel.onIntent(WorkspaceIntent.OnTreeChange(tree, true))
 
             advanceUntilIdle()
 
@@ -159,9 +142,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
             val viewModel = started(false)
             val beforeLoad = viewModel.state.value.workspace
 
-            viewModel.onIntent(
-                WorkspaceIntent.OnTreeChange(tree, true)
-            )
+            viewModel.onIntent(WorkspaceIntent.OnTreeChange(tree, true))
 
             advanceUntilIdle()
 
@@ -189,12 +170,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
                 viewModel.onIntent(WorkspaceIntent.OnOpen(it))
             }
 
-            viewModel.onIntent(
-                WorkspaceIntent.OnRenamed(
-                    RECIPES,
-                    RelativePath("Food")
-                )
-            )
+            viewModel.onIntent(WorkspaceIntent.OnRenamed(RECIPES, RelativePath("Food")))
 
             viewModel.onIntent(WorkspaceIntent.OnDeleted(WELCOME))
             viewModel.onIntent(WorkspaceIntent.OnCycle(1))
@@ -293,9 +269,6 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
         viewModel.onIntent(WorkspaceIntent.OnOpen(WELCOME))
         advanceUntilIdle()
 
-        assertEquals(
-            viewModel.state.value.workspace,
-            workspaces.workspaces[VAULT]
-        )
+        assertEquals(viewModel.state.value.workspace, workspaces.workspaces[VAULT])
     }
 }

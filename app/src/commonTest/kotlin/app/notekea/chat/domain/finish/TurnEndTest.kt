@@ -56,10 +56,7 @@ class TurnEndTest {
     private val failingOnce = object : LlmEngine by engine {
         private var hasFailed = false
 
-        override fun generate(
-            messages: List<ChatMessage>,
-            options: GenerationOptions
-        ): Flow<String> {
+        override fun generate(messages: List<ChatMessage>, options: GenerationOptions): Flow<String> {
             val isCall = messages.isLoopCall()
             if (!isCall || hasFailed) return engine.generate(messages, options)
 
@@ -203,10 +200,7 @@ class TurnEndTest {
         val task = "tag Dune with ${tags.indices.joinToString { "shelf$it" }}"
         val card = run(task).last() as AgentStep.Proposed
 
-        assertEquals(
-            listOf<Any>(tags.size, listOf(ActionProblem.EndedEarly)),
-            listOf(card.steps.size, card.leftOut)
-        )
+        assertEquals(listOf<Any>(tags.size, listOf(ActionProblem.EndedEarly)), listOf(card.steps.size, card.leftOut))
     }
 
     // Held-out 20 (2026-12-12): the card's note from a template is dated the day the date tool read, though the
@@ -227,10 +221,7 @@ class TurnEndTest {
             notes = listOf("Templates/Meeting.md")
         ).last() as AgentStep.Proposed
 
-        assertEquals(
-            "2026-12-02",
-            card.steps.single().due
-        )
+        assertEquals("2026-12-02", card.steps.single().due)
     }
 
     // The chart probe: a Spanish request's card said "The flowchart … has been created" in English.
@@ -238,10 +229,7 @@ class TurnEndTest {
     fun `a card's line in another language than the person's is left out, one in theirs kept`() = runTest {
         val tagged = """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
 
-        val summaries = listOf(
-            "Added the tag later to Dune.",
-            "Añadí la etiqueta later a Dune, como pediste."
-        )
+        val summaries = listOf("Added the tag later to Dune.", "Añadí la etiqueta later a Dune, como pediste.")
 
         val said = summaries.map { summary ->
             script(
@@ -251,17 +239,11 @@ class TurnEndTest {
             )
 
             (
-                run(
-                    task = "etiqueta Dune con later",
-                    language = "Spanish"
-                ).last() as AgentStep.Proposed
+                run(task = "etiqueta Dune con later", language = "Spanish").last() as AgentStep.Proposed
             ).summary
         }
 
-        assertEquals(
-            listOf("", summaries.last()),
-            said
-        )
+        assertEquals(listOf("", summaries.last()), said)
     }
 
     // Practice 20 and 22 (2026-12-15): "cuánta agua llevan? y cambia el reposo" showed the change alone. A task of
@@ -286,10 +268,7 @@ class TurnEndTest {
             card.summary to card.isAnswer
         }
 
-        assertEquals(
-            listOf(answer to true, summary to false),
-            said
-        )
+        assertEquals(listOf(answer to true, summary to false), said)
     }
 
     @Test
@@ -347,10 +326,7 @@ class TurnEndTest {
 
         val written = engine.generated.last().joinToString("\n") { it.text }
 
-        assertEquals(
-            listOf(true, true),
-            listOf(CONCLUDED in written, TurnEnd.NOTHING_CHANGED in written)
-        )
+        assertEquals(listOf(true, true), listOf(CONCLUDED in written, TurnEnd.NOTHING_CHANGED in written))
     }
 
     @Test
@@ -378,10 +354,7 @@ class TurnEndTest {
     fun `a model that failed once and then replied ends a turn that found nothing as stopped, not failed`() = runTest {
         script("ask", listOf("""{"tool":"nowhere"}"""), "not a call")
 
-        assertEquals(
-            AgentStep.Stopped(null),
-            run("which books have I read?", failingOnce).last()
-        )
+        assertEquals(AgentStep.Stopped(null), run("which books have I read?", failingOnce).last())
     }
 
     @Test

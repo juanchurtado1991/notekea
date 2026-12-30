@@ -11,10 +11,7 @@ object PageVideos {
     private val IFRAME = Regex("<iframe\\b[^>]*>", RegexOption.IGNORE_CASE)
     private val LITE = Regex("<lite-youtube\\b[^>]*>", RegexOption.IGNORE_CASE)
 
-    private fun attribute(name: String) = Regex(
-        "\\b$name\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')",
-        RegexOption.IGNORE_CASE
-    )
+    private fun attribute(name: String) = Regex("\\b$name\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", RegexOption.IGNORE_CASE)
 
     private val SOURCE = attribute("(?:data-)?src")
     private val TITLE = attribute("title")
@@ -27,19 +24,13 @@ object PageVideos {
 
             val id = YouTubeLinks.idOf(addressOf(source)) ?: return@mapNotNull null
 
-            PageVideo(
-                id,
-                valueOf(tag.value, TITLE)
-            )
+            PageVideo(id, valueOf(tag.value, TITLE))
         }
 
         val lite = LITE.findAll(input = html).mapNotNull { tag ->
             val id = valueOf(tag.value, VIDEO_ID) ?: return@mapNotNull null
 
-            PageVideo(
-                id,
-                valueOf(tag.value, PLAY_LABEL)
-            )
+            PageVideo(id, valueOf(tag.value, PLAY_LABEL))
         }
 
         return (players + lite)

@@ -177,12 +177,7 @@ private fun ChipValue(
             NotekeaCheckbox(
                 value.isChecked,
                 {
-                    onIntent(
-                        PropertyIntent.OnValueChange(
-                            property.key,
-                            PropertyValue.Checkbox(!value.isChecked)
-                        )
-                    )
+                    onIntent(PropertyIntent.OnValueChange(property.key, PropertyValue.Checkbox(!value.isChecked)))
                 },
                 property.key
             )

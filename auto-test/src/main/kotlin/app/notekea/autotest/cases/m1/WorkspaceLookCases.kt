@@ -36,10 +36,7 @@ fun SuiteBuilder.workspaceLookCases() {
 }
 
 private fun SuiteBuilder.noteInfo() {
-    automated(
-        "1.14-08",
-        "The line under the title counts the note, follows its tasks, and the outline opens"
-    ) {
+    automated("1.14-08", "The line under the title counts the note, follows its tasks, and the outline opens") {
         openPlaygroundNote(TASKS, TASKS_TEXT)
         expectText("236 words · 2 min read · 4 of 9 tasks done", true)
         firstTask("not checked").clickWhenStill()
@@ -51,10 +48,7 @@ private fun SuiteBuilder.noteInfo() {
 }
 
 private fun SuiteBuilder.chatPanel() {
-    automated(
-        "1.14-09",
-        "The side panel holds only the chat, and Mod+L brings it back"
-    ) {
+    automated("1.14-09", "The side panel holds only the chat, and Mod+L brings it back") {
         openPlaygroundNote(WELCOME, WELCOME_TEXT)
         expectSidePanel()
         expectNoText("Inspector")
@@ -66,10 +60,7 @@ private fun SuiteBuilder.chatPanel() {
 }
 
 private fun SuiteBuilder.statusBar() {
-    automated(
-        "1.14-12",
-        "The status bar shows where the note is, the cursor and the words"
-    ) {
+    automated("1.14-12", "The status bar shows where the note is, the cursor and the words") {
         openPlaygroundNote(TASKS, TASKS_TEXT)
         val field = noteText(TASKS_TEXT)
         val text = field.editableText()
@@ -101,10 +92,7 @@ private fun SuiteBuilder.zoom() {
 }
 
 private fun SuiteBuilder.workspaceDetails() {
-    automated(
-        "1.14-15",
-        "The status bar's path and zoom act, and an empty editor offers what to do"
-    ) {
+    automated("1.14-15", "The status bar's path and zoom act, and an empty editor offers what to do") {
         openPlaygroundNote("Formatting practice", "Weekend arepas")
 
         click("Editor")

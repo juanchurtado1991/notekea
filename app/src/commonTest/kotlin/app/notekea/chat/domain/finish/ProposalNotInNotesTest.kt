@@ -58,10 +58,7 @@ class ProposalNotInNotesTest {
 
         val frogs = PlannedStep(
             ActionKind.WRITE_FROM_NOTES,
-            mapOf(
-                ActionField.TITLE to "Ranas",
-                ActionField.TEXT to what
-            ),
+            mapOf(ActionField.TITLE to "Ranas", ActionField.TEXT to what),
             listOf(recipes.value)
         )
 
@@ -85,10 +82,7 @@ class ProposalNotInNotesTest {
             held = "nothing"
         )
 
-        assertEquals(
-            AgentStep.Finished("", isWebOffered = true),
-            end
-        )
+        assertEquals(AgentStep.Finished("", isWebOffered = true), end)
     }
 
     @Test
@@ -102,10 +96,7 @@ class ProposalNotInNotesTest {
     // disponibles tratan sobre Qwen 4" was written as a note; the writer now says so in one word, whatever language.
     @Test
     fun `a note the writer says the notes hold nothing for is no card, whatever its words`() = runTest {
-        assertEquals(
-            AgentStep.Finished("", isWebOffered = true),
-            endOf(AnswerPrompt.NOT_FOUND)
-        )
+        assertEquals(AgentStep.Finished("", isWebOffered = true), endOf(AnswerPrompt.NOT_FOUND))
     }
 
     // The developer, 2026-12-14: asked for a note on RAM prices, the turn read today's empty daily note and said it
@@ -114,20 +105,14 @@ class ProposalNotInNotesTest {
     fun `a note written from an empty note is no card, and the web is offered`() = runTest {
         val end = endOf("Prices of RAM in December 2026.", "")
 
-        assertEquals(
-            AgentStep.Finished("", isWebOffered = true),
-            end
-        )
+        assertEquals(AgentStep.Finished("", isWebOffered = true), end)
     }
 
     @Test
     fun `a note written again only to say the notes hold nothing is no card either`() = runTest {
         val drafts = ArrayDeque(listOf("# Ranas\n\nLive 87 years ([[Ranas del Amazonas]]).", AnswerPrompt.NOT_FOUND))
 
-        assertEquals(
-            AgentStep.Finished("", isWebOffered = true),
-            endOf(drafts::removeFirst)
-        )
+        assertEquals(AgentStep.Finished("", isWebOffered = true), endOf(drafts::removeFirst))
         assertEquals(0, drafts.size)
     }
 

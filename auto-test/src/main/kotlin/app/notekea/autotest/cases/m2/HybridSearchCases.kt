@@ -26,10 +26,7 @@ fun SuiteBuilder.hybridSearchCases() {
 }
 
 private fun SuiteBuilder.passageRows() {
-    automated(
-        "2.6-01",
-        "A search result names its heading and opens the note at the passage"
-    ) {
+    automated("2.6-01", "A search result names its heading and opens the note at the passage") {
         openSample()
         press(Mod + Shift + Key.F)
         type("rest five minutes")

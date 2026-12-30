@@ -52,10 +52,7 @@ class FindRelatedNotesUseCaseTest {
 
         assertEquals(listOf(MENU), result.linked)
 
-        assertEquals(
-            SOUP,
-            result.related.first().path
-        )
+        assertEquals(SOUP, result.related.first().path)
 
         assertEquals(
             false,
@@ -86,10 +83,7 @@ class FindRelatedNotesUseCaseTest {
             ALL + root + shared
         )
 
-        assertEquals(
-            listOf(root),
-            (result as Outcome.Success).value.linked
-        )
+        assertEquals(listOf(root), (result as Outcome.Success).value.linked)
     }
 
     // Audit: a note the model could not read showed as the search model failing to load.
@@ -104,15 +98,7 @@ class FindRelatedNotesUseCaseTest {
             ALL
         )
 
-        assertEquals(
-            Outcome.Success(
-                RelatedNotes(
-                    emptyList(),
-                    listOf(MENU)
-                )
-            ),
-            result
-        )
+        assertEquals(Outcome.Success(RelatedNotes(emptyList(), listOf(MENU))), result)
     }
 
     @Test
@@ -131,10 +117,7 @@ class FindRelatedNotesUseCaseTest {
             ALL
         )
 
-        assertEquals(
-            FindRelatedNotesUseCase.LIMIT,
-            (result as Outcome.Success).value.related.size
-        )
+        assertEquals(FindRelatedNotesUseCase.LIMIT, (result as Outcome.Success).value.related.size)
     }
 
     @Test
@@ -144,18 +127,13 @@ class FindRelatedNotesUseCaseTest {
 
         val model = findRelated(VAULT, GARDEN, "Tomatoes.", ALL)
 
-        assertEquals(
-            Outcome.Failure(IndexRunError.Model),
-            model
-        )
+        assertEquals(Outcome.Failure(IndexRunError.Model), model)
     }
 
     // The developer's smoke of 2026-12-18: Related quoted "#flashcards", "::" and the cards' comments.
     @Test
     fun `a deck's passage reads as its questions and answers, without its tag, marks or comments`() = runTest {
-        indexed(
-            SOUP to "#flashcards\nWhat ripens in July?::Tomatoes <!--source: They ripen.-->"
-        )
+        indexed(SOUP to "#flashcards\nWhat ripens in July?::Tomatoes <!--source: They ripen.-->")
 
         val found = findRelated(VAULT, GARDEN, "Tomatoes.", ALL)
 

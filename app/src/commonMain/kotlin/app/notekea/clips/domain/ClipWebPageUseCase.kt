@@ -39,11 +39,7 @@ class ClipWebPageUseCase(
         val hasModel = withNotes && llmEngine.readiness() is Outcome.Success
 
         if (!hasModel) {
-            return@flow emit(
-                ClipStep.Done(
-                    clipOf(page, article, "")
-                )
-            )
+            return@flow emit(ClipStep.Done(clipOf(page, article, "")))
         }
 
         emit(ClipStep.Writing(article.title))
@@ -53,11 +49,7 @@ class ClipWebPageUseCase(
 
         val notes = written?.let { supportCheck.backed(it, article) }.orEmpty()
 
-        emit(
-            ClipStep.Done(
-                clipOf(page, article, notes)
-            )
-        )
+        emit(ClipStep.Done(clipOf(page, article, notes)))
     }
 
     // A page served as Markdown (an llms.txt entry) is read as such; a web page goes to the extractor.

@@ -32,10 +32,7 @@ fun SuiteBuilder.propertyCases() {
 }
 
 private fun SuiteBuilder.propertiesShown() {
-    automated(
-        "1.14-01",
-        "The properties show as chips under the title, and opening never writes"
-    ) {
+    automated("1.14-01", "The properties show as chips under the title, and opening never writes") {
         openPractice()
         val original = Files.readString(file(PRACTICE_FILE))
 
@@ -57,10 +54,7 @@ private fun SuiteBuilder.propertiesShown() {
 }
 
 private fun SuiteBuilder.propertiesEdited() {
-    automated(
-        "1.14-02",
-        "Each property edited in the form is saved at once, only its lines"
-    ) {
+    automated("1.14-02", "Each property edited in the form is saved at once, only its lines") {
         openPractice()
 
         chooseNewStatus("draft", "ready")
@@ -108,10 +102,7 @@ private fun SuiteBuilder.propertiesEdited() {
 }
 
 private fun SuiteBuilder.propertiesAddedAndRenamed() {
-    automated(
-        "1.14-03",
-        "A property is added, renamed (never to a taken or broken name) and removed"
-    ) {
+    automated("1.14-03", "A property is added, renamed (never to a taken or broken name) and removed") {
         openPractice()
         click(ADD_PROPERTY)
         click("Creation date")
@@ -133,10 +124,7 @@ private fun SuiteBuilder.propertiesAddedAndRenamed() {
 }
 
 private fun SuiteBuilder.firstProperty() {
-    automated(
-        "1.14-04",
-        "The first property adds a frontmatter, and removing the last removes it"
-    ) {
+    automated("1.14-04", "The first property adds a frontmatter, and removing the last removes it") {
         openPlaygroundNote(WELCOME, "This is a sample vault")
 
         expectNoText(ADD_PROPERTY)
@@ -159,10 +147,7 @@ private fun SuiteBuilder.firstProperty() {
 }
 
 private fun SuiteBuilder.propertiesSource() {
-    automated(
-        "1.14-05",
-        "The properties' source is edited as written and saved like the text"
-    ) {
+    automated("1.14-05", "The properties' source is edited as written and saved like the text") {
         openPractice()
         click(ADD_PROPERTY)
         click("Show source")
@@ -178,14 +163,8 @@ private fun SuiteBuilder.propertiesSource() {
 }
 
 private fun SuiteBuilder.brokenProperties() {
-    automated(
-        "1.14-06",
-        "Properties that are not valid YAML show as source, with why"
-    ) {
-        openPlaygroundNote(
-            "Broken properties",
-            "Its frontmatter is not valid YAML"
-        )
+    automated("1.14-06", "Properties that are not valid YAML show as source, with why") {
+        openPlaygroundNote("Broken properties", "Its frontmatter is not valid YAML")
 
         expectText("not valid YAML (line 2)", true)
 
@@ -201,10 +180,7 @@ private fun SuiteBuilder.brokenProperties() {
 
         expectNoText("not valid YAML (line 2)", true)
 
-        expectFile(
-            BROKEN_FILE,
-            "---\ntitle: Broken on purpose\n---\n" + brokenBody()
-        )
+        expectFile(BROKEN_FILE, "---\ntitle: Broken on purpose\n---\n" + brokenBody())
 
         noteText("Its frontmatter is not valid YAML").clickWhenStill()
         expectText("Broken on purpose")
@@ -243,18 +219,13 @@ private fun CaseScope.openPractice() {
 
 /** Types [item] in the empty field at the end of the list [property] and presses Enter. */
 private fun CaseScope.addToList(property: String, item: String) {
-    onRowOf(
-        property,
-        hasSetTextAction() and hasText("")
-    ).clickWhenStill()
+    onRowOf(property, hasSetTextAction() and hasText("")).clickWhenStill()
 
     type(item)
     press(Key.Enter)
 }
 
-private fun CaseScope.sourceField(part: String) = ui.onAllNodes(
-    matcher = hasSetTextAction() and hasText(part, true)
-)[0]
+private fun CaseScope.sourceField(part: String) = ui.onAllNodes(matcher = hasSetTextAction() and hasText(part, true))[0]
 
 private fun brokenBody(): String =
     "# Broken properties\n\nIts frontmatter is not valid YAML: the properties show as source, with an explanation.\n"

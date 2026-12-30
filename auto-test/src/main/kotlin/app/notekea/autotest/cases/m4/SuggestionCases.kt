@@ -17,10 +17,7 @@ private const val VISIT_NOTE = "0 Visita.md"
  * and Settings → Suggestions; the rail's dot, Move to today, a tip's Try it and what the model suggests are manual.
  */
 fun SuiteBuilder.suggestionCases() {
-    automated(
-        "4.11-01",
-        "Suggestions finds a link to a note that doesn't exist, and Create the note makes it"
-    ) {
+    automated("4.11-01", "Suggestions finds a link to a note that doesn't exist, and Create the note makes it") {
         openPlayground()
         Files.writeString(file("$PLAYGROUND/$SAUCE_NOTE"), "# Arepas sauce\n\nServe with [[Hogao]].\n")
         clickIcon("Suggestions")
@@ -30,10 +27,7 @@ fun SuiteBuilder.suggestionCases() {
         expectNoText(MISSING)
     }
 
-    automated(
-        "4.11-02",
-        "Settings › Suggestions turns each kind and the tips on or off"
-    ) {
+    automated("4.11-02", "Settings › Suggestions turns each kind and the tips on or off") {
         openPlayground()
         clickIcon("Settings")
         click("Suggestions")
@@ -42,10 +36,7 @@ fun SuiteBuilder.suggestionCases() {
         expectText("Show the tips again")
     }
 
-    automated(
-        "4.11-04",
-        "Suggestions finds a note's name written without a link, and Link them links it"
-    ) {
+    automated("4.11-04", "Suggestions finds a note's name written without a link, and Link them links it") {
         openPlayground()
         Files.writeString(file("$PLAYGROUND/$GRANDMA.md"), "# $GRANDMA\n\nMy grandmother.\n")
         Files.writeString(file("$PLAYGROUND/$VISIT_NOTE"), "# Visita\n\nVisitamos a la $GRANDMA el domingo.\n")

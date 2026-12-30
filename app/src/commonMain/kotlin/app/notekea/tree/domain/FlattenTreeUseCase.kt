@@ -103,9 +103,7 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
             }
 
             TreeSort.MODIFIED -> {
-                compareByDescending<TreeRow, Long?>(
-                    nullsFirst()
-                ) { modifiedAt(it)?.toEpochMilliseconds() }
+                compareByDescending<TreeRow, Long?>(nullsFirst()) { modifiedAt(it)?.toEpochMilliseconds() }
                     .then(byName)
             }
         }

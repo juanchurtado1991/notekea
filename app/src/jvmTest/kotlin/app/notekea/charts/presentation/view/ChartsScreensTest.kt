@@ -114,10 +114,7 @@ class ChartsScreensTest {
         val edits = mutableListOf<ChartEdit>()
 
         val editing = ChartEditing(chart = { chart }).apply {
-            fit(
-                Size(600f, 400f),
-                1f
-            )
+            fit(Size(600f, 400f), 1f)
 
             click(0L, 1L, false, id)
             click(1L, 1L, false, id)
@@ -142,10 +139,7 @@ class ChartsScreensTest {
         field.performKeyInput { pressKey(Key.Enter) }
         val written: List<ChartEdit> = listOf(ChartEdit.Write(id, "Paid?"))
 
-        assertEquals(
-            written,
-            edits.toList()
-        )
+        assertEquals(written, edits.toList())
     }
 
     @Test

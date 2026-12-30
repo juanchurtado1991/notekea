@@ -36,10 +36,7 @@ class VaultSummaryTest {
     private val cache = NoteTextCache(store)
 
     private val findings = SuggestionsForChat(
-        FindSuggestionsUseCase(
-            JetBrainsMarkdownLinkFinder(),
-            JetBrainsMarkdownMentionFinder()
-        ),
+        FindSuggestionsUseCase(JetBrainsMarkdownLinkFinder(), JetBrainsMarkdownMentionFinder()),
         FakeVaultSettingsReader(),
         FakeLocalCalendar(),
         FakeClock(Instant.parse("2026-12-14T12:00:00Z")),
@@ -128,14 +125,8 @@ class VaultSummaryTest {
             metadata = NoteMetadata.NONE.copy(
                 listOf("home"),
                 properties = listOf(
-                    NoteProperty(
-                        "status",
-                        PropertyValue.Text("on hold")
-                    ),
-                    NoteProperty(
-                        "tags",
-                        PropertyValue.Items(listOf("home"))
-                    )
+                    NoteProperty("status", PropertyValue.Text("on hold")),
+                    NoteProperty("tags", PropertyValue.Items(listOf("home")))
                 )
             )
         )
@@ -146,10 +137,7 @@ class VaultSummaryTest {
             .first()
             .text
 
-        assertEquals(
-            true,
-            "  - Kitchen (status: on hold): New counters." in map
-        )
+        assertEquals(true, "  - Kitchen (status: on hold): New counters." in map)
     }
 
     @Test
@@ -165,10 +153,7 @@ class VaultSummaryTest {
         val room = engine.options.last().maxTokens
 
         // Each note's words told again take more than the 600 tokens an overview of names had.
-        assertEquals(
-            listOf(true, true),
-            listOf(room > 900, engine.countTokens(text = prompt) + room <= 4096)
-        )
+        assertEquals(listOf(true, true), listOf(room > 900, engine.countTokens(text = prompt) + room <= 4096))
     }
 
     // Fresh 19, batch 21i: the launch was told as "status: active", its first property, and never when it is due.
@@ -177,16 +162,10 @@ class VaultSummaryTest {
         store.texts[RelativePath("Projects/Launch.md")] = "The first release."
 
         val properties = listOf("status" to "active", "due" to "2026-11-15").map { (key, value) ->
-            NoteProperty(
-                key,
-                PropertyValue.Text(value)
-            )
+            NoteProperty(key, PropertyValue.Text(value))
         }
 
-        val launch = entry(
-            "Projects/Launch.md",
-            metadata = NoteMetadata.NONE.copy(properties = properties)
-        )
+        val launch = entry("Projects/Launch.md", metadata = NoteMetadata.NONE.copy(properties = properties))
 
         describeVault(SUMMARY, VAULT, listOf(launch)).toList()
 
@@ -206,15 +185,9 @@ class VaultSummaryTest {
         store.texts[RelativePath("Projects/Launch.md")] = "- [ ] Send the announcement\n- [x] Book the room"
         store.texts[RelativePath("Embeds.md")] = "See [[Shopping list]] and [[Launch]]."
 
-        val tasks = listOf(
-            taskOf("Send the announcement", false, 30),
-            taskOf("Book the room", true, 1)
-        )
+        val tasks = listOf(taskOf("Send the announcement", false, 30), taskOf("Book the room", true, 1))
 
-        val launch = entry(
-            "Projects/Launch.md",
-            metadata = NoteMetadata.NONE.copy(tasks = tasks)
-        )
+        val launch = entry("Projects/Launch.md", metadata = NoteMetadata.NONE.copy(tasks = tasks))
 
         val notes = listOf(launch, entry("Embeds.md"))
         val question = "give me good suggestions to improve my vault"
@@ -237,16 +210,10 @@ class VaultSummaryTest {
     // The tasks' text has no brackets, as the scan reads "- [ ] [[Deep Work]]".
     @Test
     fun `a task checked unlike the note it links to is found by the app`() = runTest {
-        val tasks = listOf(
-            NoteTask(0, 0, "Deep Work", false),
-            NoteTask(0, 0, "Dune", true)
-        )
+        val tasks = listOf(NoteTask(0, 0, "Deep Work", false), NoteTask(0, 0, "Dune", true))
 
         val notes = listOf(
-            entry(
-                "Books/Reading list.md",
-                metadata = NoteMetadata.NONE.copy(tasks = tasks)
-            ),
+            entry("Books/Reading list.md", metadata = NoteMetadata.NONE.copy(tasks = tasks)),
             bookOf("Deep Work", true),
             bookOf("Dune", true)
         )
@@ -261,10 +228,7 @@ class VaultSummaryTest {
             .text
         val found = prompt.substringAfter("Found by the app:\n")
 
-        assertEquals(
-            "- Task [[Deep Work]] unchecked in Reading list, while Deep Work has finished: true",
-            found
-        )
+        assertEquals("- Task [[Deep Work]] unchecked in Reading list, while Deep Work has finished: true", found)
     }
 
     // Held-out 14 and fresh 22, batch 20p: what the overview shows, while written and at its end, went unfiltered.
@@ -287,10 +251,7 @@ class VaultSummaryTest {
     }
 
     private fun bookOf(name: String, isFinished: Boolean): NoteEntry {
-        val finished = NoteProperty(
-            "finished",
-            PropertyValue.Checkbox(isFinished)
-        )
+        val finished = NoteProperty("finished", PropertyValue.Checkbox(isFinished))
 
         val metadata = NoteMetadata.NONE.copy(properties = listOf(finished))
         return entry("Books/$name.md", metadata = metadata)

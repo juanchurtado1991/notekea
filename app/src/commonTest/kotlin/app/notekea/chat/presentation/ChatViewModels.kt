@@ -107,18 +107,12 @@ internal fun chatViewModel(
     return ChatViewModel(
         VAULT,
         ConverseUseCase(engine, cache),
-        AnswerHelpUseCase(
-            engine,
-            { guide }
-        ),
+        AnswerHelpUseCase(engine, { guide }),
         DescribeVaultUseCase(
             engine,
             cache,
             SuggestionsForChat(
-                FindSuggestionsUseCase(
-                    JetBrainsMarkdownLinkFinder(),
-                    JetBrainsMarkdownMentionFinder()
-                ),
+                FindSuggestionsUseCase(JetBrainsMarkdownLinkFinder(), JetBrainsMarkdownMentionFinder()),
                 FakeVaultSettingsReader(),
                 FakeLocalCalendar(),
                 clock,

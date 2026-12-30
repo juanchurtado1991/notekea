@@ -9,10 +9,7 @@ import app.notekea.core.memory.domain.SiteLine
  * the memory, only the app's own lines ([SiteLine]) trust a site or leave it out; one named in other words is
  * [Trust.MENTIONED].
  */
-class SourceTrust(
-    sources: Collection<String>,
-    memory: List<MemoryLine>
-) {
+class SourceTrust(sources: Collection<String>, memory: List<MemoryLine>) {
     private val lines = memory.filter { it.section == MemorySection.SOURCES }.map { it.text }
     private val trusted = (sources + listed(isTrusted = true)).map { siteOf(it) }
     private val untrusted = listed(isTrusted = false).map { siteOf(it) }
@@ -48,10 +45,7 @@ class SourceTrust(
         }
     }
 
-    private fun covers(
-        pattern: String,
-        site: String
-    ): Boolean = if (pattern.startsWith("*.")) {
+    private fun covers(pattern: String, site: String): Boolean = if (pattern.startsWith("*.")) {
         site.endsWith(pattern.drop(1))
     } else {
         site == pattern || site.endsWith(".$pattern")

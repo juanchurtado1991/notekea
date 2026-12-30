@@ -46,8 +46,5 @@ internal object AddedPlace {
     /** A heading by its [path], the headings it is under before its own; the [nth] of those written alike. */
     private data class Heading(val path: String, val nth: Int)
 
-    private data class PlacedLine(
-        val line: String,
-        val over: List<Heading>
-    )
+    private data class PlacedLine(val line: String, val over: List<Heading>)
 }

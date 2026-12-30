@@ -21,10 +21,7 @@ class ChunkLongSectionTest {
 
         val chunks = chunkNote(NOTE, text)
 
-        assertTrue(
-            chunks.size > 1,
-            "${chunks.size} chunks"
-        )
+        assertTrue(chunks.size > 1, "${chunks.size} chunks")
 
         assertTrue(
             chunks.all {
@@ -35,10 +32,7 @@ class ChunkLongSectionTest {
         chunks.zipWithNext().forEach { (previous, next) ->
             val lastSentence = previous.text.substringAfterLast(". ").trim()
 
-            assertTrue(
-                next.text.startsWith(lastSentence),
-                next.text.take(80)
-            )
+            assertTrue(next.text.startsWith(lastSentence), next.text.take(80))
         }
     }
 
@@ -50,10 +44,7 @@ class ChunkLongSectionTest {
 
         val chunks = chunkNote(NOTE, text)
 
-        assertTrue(
-            chunks.all { it.tokens <= ChunkSize.MAX },
-            chunks.map { it.tokens }.toString()
-        )
+        assertTrue(chunks.all { it.tokens <= ChunkSize.MAX }, chunks.map { it.tokens }.toString())
 
         assertTrue(chunks.size > 1 && chunks.last().text.endsWith("a"))
     }
@@ -66,10 +57,7 @@ class ChunkLongSectionTest {
 
         val chunks = chunkNote(NOTE, text)
 
-        assertTrue(
-            chunks.all { it.tokens <= ChunkSize.MAX },
-            chunks.map { it.tokens }.toString()
-        )
+        assertTrue(chunks.all { it.tokens <= ChunkSize.MAX }, chunks.map { it.tokens }.toString())
     }
 
     // Found on smoke-data with the multilingual model's token count: a paragraph just under the maximum, after another,
@@ -85,10 +73,7 @@ class ChunkLongSectionTest {
 
         assertEquals(2, chunks.size)
 
-        assertTrue(
-            chunks.all { it.tokens <= ChunkSize.MAX },
-            chunks.map { it.tokens }.toString()
-        )
+        assertTrue(chunks.all { it.tokens <= ChunkSize.MAX }, chunks.map { it.tokens }.toString())
     }
 
     @Test
@@ -119,9 +104,7 @@ class ChunkLongSectionTest {
 
         assertTrue(chunks.size > 1)
 
-        assertTrue(
-            chunks.all { it.tokens <= ChunkSize.MAX }
-        )
+        assertTrue(chunks.all { it.tokens <= ChunkSize.MAX })
 
         assertTrue(
             chunks.all { chunk ->
@@ -138,9 +121,7 @@ class ChunkLongSectionTest {
 
         assertTrue(chunks.size > 1)
 
-        assertTrue(
-            chunks.all { it.tokens <= ChunkSize.MAX }
-        )
+        assertTrue(chunks.all { it.tokens <= ChunkSize.MAX })
 
         assertTrue(
             chunks.all { chunk ->

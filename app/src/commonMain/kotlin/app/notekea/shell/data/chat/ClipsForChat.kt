@@ -190,9 +190,7 @@ class ClipsForChat(
             last = step
 
             if (step is SectionStep.Clipping) {
-                onProgress(
-                    PageProgress(step.done, step.total, step.url)
-                )
+                onProgress(PageProgress(step.done, step.total, step.url))
             }
         }
 

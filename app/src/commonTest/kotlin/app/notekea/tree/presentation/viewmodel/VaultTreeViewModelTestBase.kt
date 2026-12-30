@@ -78,10 +78,7 @@ abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
             contents
         ),
         vaultSettings,
-        DuplicateNoteUseCase(
-            operations,
-            contents
-        ),
+        DuplicateNoteUseCase(operations, contents),
         MoveEntryUseCase(operations)
     )
 
@@ -123,20 +120,14 @@ abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
             FlattenTreeUseCase(NaturalNameComparator()),
             newNoteTools(),
             CreateFolderUseCase(operations),
-            RenameEntryUseCase(
-                operations,
-                ValidateFileNameUseCase()
-            ),
+            RenameEntryUseCase(operations, ValidateFileNameUseCase()),
             trash,
             revealer,
             fileOpener = opener,
             days = dailyNoteTools(),
             bookmarkStore = bookmarkStore,
             updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
-                PlanLinkUpdatesUseCase(
-                    contents,
-                    JetBrainsMarkdownLinkFinder()
-                ),
+                PlanLinkUpdatesUseCase(contents, JetBrainsMarkdownLinkFinder()),
                 ApplyLinkUpdatesUseCase(contents)
             ),
             followLink = FollowLinkUseCase(

@@ -80,10 +80,7 @@ class WelcomeImportTest : ViewModelTestBase() {
         viewModel.onIntent(WelcomeIntent.OnImportNameChange("Work"))
         viewModel.onIntent(WelcomeIntent.OnImportUrlChange("https://example.com/other.git"))
 
-        assertEquals(
-            "notes" to "Work",
-            followed to importFormOf(viewModel)?.name
-        )
+        assertEquals("notes" to "Work", followed to importFormOf(viewModel)?.name)
     }
 
     @Test

@@ -46,10 +46,7 @@ class DocumentBlockTest {
     fun `a table's rule is left out however its cells are written`() {
         val text = "| Item | Cost |\n|---|---|\n| Pass | 40 |\n| :-- | --: |\n| Bus | 2 |"
 
-        assertEquals(
-            listOf("Item   Cost", "Pass   40", "Bus   2"),
-            DocumentBlock.of(text = text).map { it.text }
-        )
+        assertEquals(listOf("Item   Cost", "Pass   40", "Bus   2"), DocumentBlock.of(text = text).map { it.text })
     }
 
     // The third review of 2026-12-20: a rule with no closing pipe, left out before the grammar work, was shown.
@@ -57,9 +54,6 @@ class DocumentBlockTest {
     fun `a table's rule with no closing pipe is left out too`() {
         val text = "| Item | Cost |\n| --- | ---\n| Pass | 40 |"
 
-        assertEquals(
-            listOf("Item   Cost", "Pass   40"),
-            DocumentBlock.of(text = text).map { it.text }
-        )
+        assertEquals(listOf("Item   Cost", "Pass   40"), DocumentBlock.of(text = text).map { it.text })
     }
 }

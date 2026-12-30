@@ -17,9 +17,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class RelatedNotesViewModel(
     private val vaultPath: String,
     private val findRelatedNotes: FindRelatedNotesUseCase
-) : BaseViewModel<RelatedNotesState, RelatedNotesIntent, Nothing>(
-        RelatedNotesState()
-    ) {
+) : BaseViewModel<RelatedNotesState, RelatedNotesIntent, Nothing>(RelatedNotesState()) {
     private var text = ""
     private var notes: List<RelativePath> = emptyList()
     private var search: Job? = null

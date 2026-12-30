@@ -21,10 +21,7 @@ class WebClipWriter(
     suspend fun page(vaultPath: String, clip: WebClip, today: String): RelativePath? {
         noteFileOperations.createFolder(vaultPath, WebClipNote.FOLDER)
 
-        val path = createdUnder(
-            vaultPath,
-            WebClipNote.nameOf(clip.title)
-        ) ?: return null
+        val path = createdUnder(vaultPath, WebClipNote.nameOf(clip.title)) ?: return null
 
         val text = WebClipNote.textOf(clip, today)
         val written = fillCreated(noteFileOperations, noteContentStore, vaultPath, path, text)

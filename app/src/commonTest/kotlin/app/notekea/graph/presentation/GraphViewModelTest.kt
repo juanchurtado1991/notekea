@@ -54,10 +54,7 @@ class GraphViewModelTest : GraphViewModelFixture() {
 
         val state = viewModel.state.value
 
-        assertEquals(
-            true to false,
-            state.needsNote to state.isEmpty
-        )
+        assertEquals(true to false, state.needsNote to state.isEmpty)
 
         assertEquals(emptyList(), state.dots)
     }
@@ -125,10 +122,7 @@ class GraphViewModelTest : GraphViewModelFixture() {
         val center = viewModel.state.value.dots
             .single { it.depth == 0 }
 
-        assertEquals(
-            MENU to 0f,
-            center.path to center.x
-        )
+        assertEquals(MENU to 0f, center.path to center.x)
     }
 
     @Test
@@ -146,13 +140,7 @@ class GraphViewModelTest : GraphViewModelFixture() {
         send(GraphIntent.OnOpenSelected)
         send(GraphIntent.OnBack)
 
-        assertEquals(
-            listOf<GraphEffect>(
-                GraphEffect.OpenNote(MENU),
-                GraphEffect.OpenNote(AREPAS)
-            ),
-            effects
-        )
+        assertEquals(listOf<GraphEffect>(GraphEffect.OpenNote(MENU), GraphEffect.OpenNote(AREPAS)), effects)
     }
 
     @Test
@@ -163,10 +151,7 @@ class GraphViewModelTest : GraphViewModelFixture() {
         send(GraphIntent.OnInspectorToggle)
         shown += viewModel.state.value.isInspectorOpen
 
-        assertEquals(
-            listOf(true, false, true),
-            shown
-        )
+        assertEquals(listOf(true, false, true), shown)
     }
 
     // Review: a double click opened the note selected before it, as a double tap never selects.
@@ -178,10 +163,7 @@ class GraphViewModelTest : GraphViewModelFixture() {
 
         send(GraphIntent.OnNoteOpen(MENU))
 
-        assertEquals(
-            listOf<GraphEffect>(GraphEffect.OpenNote(MENU)),
-            effects
-        )
+        assertEquals(listOf<GraphEffect>(GraphEffect.OpenNote(MENU)), effects)
     }
 
     // Review: This note went back to the old center, while the panel showed the note selected on the vault.
@@ -200,11 +182,7 @@ class GraphViewModelTest : GraphViewModelFixture() {
         send(GraphIntent.OnShownChange(false))
         store.texts[LONE] = "Now see [[Menu]]."
 
-        send(
-            GraphIntent.OnNotesChange(
-                listOf(AREPAS, MENU, TASKS, LONE).map { entry(it.value) }
-            )
-        )
+        send(GraphIntent.OnNotesChange(listOf(AREPAS, MENU, TASKS, LONE).map { entry(it.value) }))
 
         send(GraphIntent.OnOpen(LONE))
 

@@ -37,9 +37,7 @@ class HtmlArticleExtractor : ArticleExtractor {
         val paragraphs = if (words < least) PageDescription.of(document) else found
         if (paragraphs.isEmpty()) return Outcome.Failure(PageProblem.NOT_ARTICLE)
 
-        return Outcome.Success(
-            Article(title.ifEmpty { paragraphs.first().take(TITLE_CHARS) }, paragraphs)
-        )
+        return Outcome.Success(Article(title.ifEmpty { paragraphs.first().take(TITLE_CHARS) }, paragraphs))
     }
 
     // The page's own heading where its title, which names the site too, says it; else the title without the site.

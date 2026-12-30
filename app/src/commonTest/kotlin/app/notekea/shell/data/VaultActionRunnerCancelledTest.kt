@@ -20,10 +20,7 @@ class VaultActionRunnerCancelledTest {
     private val fixture = ChatRunnerFixture()
     private val store = fixture.store
 
-    private val before = mapOf(
-        IDEAS to "# Ideas\n",
-        HOME to "See [[Ideas]].\n"
-    )
+    private val before = mapOf(IDEAS to "# Ideas\n", HOME to "See [[Ideas]].\n")
 
     @Test
     fun `a rename cancelled while its links are updated is taken back whole`() = runTest {

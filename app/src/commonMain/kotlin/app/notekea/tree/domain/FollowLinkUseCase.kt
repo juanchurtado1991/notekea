@@ -47,9 +47,7 @@ class FollowLinkUseCase(
 
         return when {
             resolved != null -> {
-                Outcome.Success(
-                    FollowedLink(resolved, false)
-                )
+                Outcome.Success(FollowedLink(resolved, false))
             }
 
             kind != LinkKind.WIKI || EmbedTarget.isFile(target) -> {
@@ -67,10 +65,7 @@ class FollowLinkUseCase(
         target: String,
         source: RelativePath
     ): Outcome<FollowedLink, NotesError> {
-        val path = wikiPath(
-            target,
-            source
-        ) ?: return Outcome.Failure(NotesError.InvalidName)
+        val path = wikiPath(target, source) ?: return Outcome.Failure(NotesError.InvalidName)
 
         val segments = path.value.split(RelativePath.SEPARATOR)
         val folder = path.folder

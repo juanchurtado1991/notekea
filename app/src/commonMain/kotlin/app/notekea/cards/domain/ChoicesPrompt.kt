@@ -20,9 +20,6 @@ object ChoicesPrompt {
 
     fun messages(card: StudyCard): List<ChatMessage> = listOf(
         ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
-        ChatMessage(
-            ChatRole.USER,
-            "Question: ${card.question}\nRight answer: ${card.answer}"
-        )
+        ChatMessage(ChatRole.USER, "Question: ${card.question}\nRight answer: ${card.answer}")
     )
 }

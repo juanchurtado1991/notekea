@@ -16,10 +16,7 @@ import app.notekea.core.domain.Outcome
  * A web page's article, only from an address the person's request writes whole: a note or page read on the way cannot
  * make the chat fetch its own. The text is someone else's.
  */
-class FetchTool(
-    private val pageReader: PageReader,
-    private val pagePassages: PagePassages
-) : ChatTool {
+class FetchTool(private val pageReader: PageReader, private val pagePassages: PagePassages) : ChatTool {
     override val name = NAME
 
     override val description = "a web page whose address the task writes; you get its article. Never another address."
@@ -27,10 +24,7 @@ class FetchTool(
     override val arguments = listOf(ToolArgument(URL))
     override val effect = ToolEffect.READS
 
-    override suspend fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(URL)
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = call.text(URL)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val asked = call.text(URL)
@@ -58,17 +52,13 @@ class FetchTool(
         val shown = shownOf(read.text, further)
         val failed = failure?.let { "$it\n" }.orEmpty()
 
-        return ToolResult(
-            "${failed}fetch \"${read.address}\" ($DATA):\n$shown\n$END"
-        )
+        return ToolResult("${failed}fetch \"${read.address}\" ($DATA):\n$shown\n$END")
     }
 
     // [url] read, kept for the notes this turn writes and cut into the index; or what the model is told instead.
     private suspend fun taken(url: String, web: TurnWeb): Outcome<ReadPage, String> {
         if (!web.canRead) {
-            return Outcome.Failure(
-                "fetch \"$url\": eight pages are the most a request may read; answer now."
-            )
+            return Outcome.Failure("fetch \"$url\": eight pages are the most a request may read; answer now.")
         }
 
         web.read(url)
@@ -84,9 +74,7 @@ class FetchTool(
             is Outcome.Failure -> {
                 web.unread(url, page.error)
 
-                Outcome.Failure(
-                    "fetch \"$url\": could not be read (${page.error.name.lowercase()})."
-                )
+                Outcome.Failure("fetch \"$url\": could not be read (${page.error.name.lowercase()}).")
             }
         }
     }

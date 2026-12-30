@@ -59,10 +59,7 @@ class LlamaLlmEngine(
 
     val isLoaded: Boolean get() = loaded.value != null
 
-    override fun generate(
-        messages: List<ChatMessage>,
-        options: GenerationOptions
-    ): Flow<String> = channelFlow {
+    override fun generate(messages: List<ChatMessage>, options: GenerationOptions): Flow<String> = channelFlow {
         withModels { models ->
             val tokens = withContext(dispatchers.io) {
                 tokensOf(models, messages, options)
@@ -81,9 +78,7 @@ class LlamaLlmEngine(
         options: GenerationOptions
     ) {
         withContext(dispatchers.io) {
-            val reply = models.chat.generateChat(
-                ChatParameters.inferenceOf(messages, options)
-            )
+            val reply = models.chat.generateChat(ChatParameters.inferenceOf(messages, options))
 
             val pieces = reply.iterator()
             val fence = options.jsonSchema?.let { JsonFence() }
@@ -110,12 +105,7 @@ class LlamaLlmEngine(
 
     override suspend fun readiness(): Outcome<LlmModelInfo, LlmError> = when (val found = setupSource.current()) {
         is Outcome.Success -> {
-            Outcome.Success(
-                LlmModelInfo(
-                    found.value.size,
-                    found.value.contextTokens * found.value.slots
-                )
-            )
+            Outcome.Success(LlmModelInfo(found.value.size, found.value.contextTokens * found.value.slots))
         }
 
         is Outcome.Failure -> {
@@ -141,10 +131,7 @@ class LlamaLlmEngine(
         models.chat.encode(it.text).size + MESSAGE_TOKENS
     } + options.maxTokens
 
-    override suspend fun rerank(
-        query: String,
-        texts: List<String>
-    ): Outcome<List<Float>, LlmError> = try {
+    override suspend fun rerank(query: String, texts: List<String>): Outcome<List<Float>, LlmError> = try {
         withModels { models ->
             // It waits for a slot as a reply does, its tokens in the reranker's own context.
             withRoom(models, 0) {

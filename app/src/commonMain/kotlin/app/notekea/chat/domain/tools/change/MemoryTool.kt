@@ -32,10 +32,7 @@ class MemoryTool private constructor(
 
     override val effect = ToolEffect.PROPOSES
 
-    override suspend fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(LINE)
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = call.text(LINE)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val line = call.text(LINE).trim()

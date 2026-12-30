@@ -3,10 +3,7 @@ package app.notekea.core.notes.domain.tasks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /** [stateIndex] is the character between the brackets. */
-data class TaskMarker(
-    val stateIndex: Int,
-    val isDone: Boolean
-) {
+data class TaskMarker(val stateIndex: Int, val isDone: Boolean) {
     /** After its box and the space that follows it; clamp it to the line's end. */
     val textStart: Int get() = textStartOf(stateIndex)
 

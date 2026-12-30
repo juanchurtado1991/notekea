@@ -63,10 +63,7 @@ fun GraphInspector(
             Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             if (preview == null) {
-                NotekeaMutedText(
-                    stringResource(Res.string.graph_inspector_empty),
-                    InsetModifier
-                )
+                NotekeaMutedText(stringResource(Res.string.graph_inspector_empty), InsetModifier)
             } else {
                 Summary(preview)
                 Connected(preview, onIntent)
@@ -87,17 +84,11 @@ fun GraphInspector(
 }
 
 /** Where a section header's title starts and its count ends, so the text lines up under them. */
-private val InsetModifier = Modifier.padding(
-    NotekeaDimensions.SpacingM * 2,
-    end = NotekeaDimensions.SpacingS
-)
+private val InsetModifier = Modifier.padding(NotekeaDimensions.SpacingM * 2, end = NotekeaDimensions.SpacingS)
 
 @Composable
 private fun Summary(preview: GraphPreview) {
-    Column(
-        InsetModifier.fillMaxWidth(),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
+    Column(InsetModifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Text(preview.name, style = MaterialTheme.typography.titleMedium, maxLines = 2)
 
         if (preview.folder.isNotEmpty()) NotekeaMutedText(preview.folder)
@@ -115,10 +106,7 @@ private fun Summary(preview: GraphPreview) {
 private fun Connected(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
     if (preview.connected.isEmpty()) return
 
-    NotekeaSectionHeader(
-        stringResource(Res.string.graph_connected_to),
-        count = preview.connected.size
-    )
+    NotekeaSectionHeader(stringResource(Res.string.graph_connected_to), count = preview.connected.size)
 
     preview
         .connected
@@ -132,20 +120,14 @@ private fun Connected(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
 private fun Suggested(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
     if (preview.suggested.isEmpty()) return
 
-    NotekeaSectionHeader(
-        stringResource(Res.string.graph_suggested),
-        count = preview.suggested.size
-    )
+    NotekeaSectionHeader(stringResource(Res.string.graph_suggested), count = preview.suggested.size)
 
     preview
         .suggested
         .take(n = MAX_SUGGESTED)
         .forEach { path ->
             NoteRow(path, MaterialTheme.colorScheme.onSurface, onIntent) {
-                TextAction(
-                    stringResource(Res.string.graph_link),
-                    { onIntent(GraphIntent.OnLink(path)) }
-                )
+                TextAction(stringResource(Res.string.graph_link), { onIntent(GraphIntent.OnLink(path)) })
             }
         }
 }
@@ -158,10 +140,7 @@ private fun NoteRow(
     onIntent: (GraphIntent) -> Unit,
     action: @Composable () -> Unit = {}
 ) {
-    Row(
-        InsetModifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(InsetModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             path.nameWithoutExtension,
             Modifier
@@ -205,19 +184,10 @@ private fun LinkResult(state: GraphState, onIntent: (GraphIntent) -> Unit) {
             color = MaterialTheme.colorScheme.error
         )
     } else if (linked != null) {
-        Row(
-            InsetModifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            NotekeaMutedText(
-                stringResource(Res.string.graph_linked, linked.nameWithoutExtension),
-                Modifier.weight(1f)
-            )
+        Row(InsetModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            NotekeaMutedText(stringResource(Res.string.graph_linked, linked.nameWithoutExtension), Modifier.weight(1f))
 
-            TextAction(
-                stringResource(Res.string.graph_link_undo),
-                { onIntent(GraphIntent.OnLinkUndo) }
-            )
+            TextAction(stringResource(Res.string.graph_link_undo), { onIntent(GraphIntent.OnLinkUndo) })
         }
     }
 }

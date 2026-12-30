@@ -59,10 +59,7 @@ fun RepairDialog(
 
         ChangedHere(changedHere)
 
-        Row(
-            Modifier.fillMaxWidth(),
-            Arrangement.End
-        ) {
+        Row(Modifier.fillMaxWidth(), Arrangement.End) {
             NotekeaButton(
                 stringResource(Res.string.sync_repair_later),
                 onDismiss,
@@ -82,8 +79,5 @@ private fun ChangedHere(changedHere: List<RelativePath>) {
     val names = changedHere.take(n = MAX_NAMES).joinToString { it.nameWithoutExtension } +
         if (more > 0) " +$more" else ""
 
-    NotekeaMutedText(
-        stringResource(Res.string.sync_repair_changed, names),
-        maxLines = 2
-    )
+    NotekeaMutedText(stringResource(Res.string.sync_repair_changed, names), maxLines = 2)
 }

@@ -18,10 +18,7 @@ class NotePartsTest {
     fun `a note that fits is one part, as it is`() {
         val text = "# Short\n\nOne line."
 
-        assertEquals(
-            listOf(text),
-            partsOf(text, 100)
-        )
+        assertEquals(listOf(text), partsOf(text, 100))
     }
 
     @Test
@@ -30,23 +27,16 @@ class NotePartsTest {
         val second = "## Two\n\n" + "b".repeat(30)
         val long = "## Three\n\n" + "c".repeat(50) + "\n\n" + "d".repeat(50)
 
-        val parts = partsOf(
-            listOf(first, second, long).joinToString("\n\n"),
-            80
-        )
+        val parts = partsOf(listOf(first, second, long).joinToString("\n\n"), 80)
 
         assertEquals(
             listOf("## One", "## Three", "ddddd"),
             parts.map {
-                it.take(
-                    it.indexOfFirst { char -> char == '\n' }.takeIf { i -> i > 0 } ?: 5
-                )
+                it.take(it.indexOfFirst { char -> char == '\n' }.takeIf { i -> i > 0 } ?: 5)
             }
         )
 
-        assertTrue(
-            parts.all { it.length <= 80 }
-        )
+        assertTrue(parts.all { it.length <= 80 })
 
         assertTrue("## Two" in parts.first())
     }

@@ -14,19 +14,14 @@ object NoteFixtures {
     ): NoteFile = NoteFile(
         RelativePath(path),
         size,
-        Instant.fromEpochMilliseconds(
-            BASE_MILLIS + modifiedOffsetMillis
-        )
+        Instant.fromEpochMilliseconds(BASE_MILLIS + modifiedOffsetMillis)
     )
 
     fun entry(
         path: String,
         modifiedOffsetMillis: Long = 0L,
         metadata: NoteMetadata = NoteMetadata.NONE
-    ): NoteEntry = NoteEntry(
-        file(path, modifiedOffsetMillis),
-        metadata
-    )
+    ): NoteEntry = NoteEntry(file(path, modifiedOffsetMillis), metadata)
 
     fun path(value: String): RelativePath = RelativePath(value)
 

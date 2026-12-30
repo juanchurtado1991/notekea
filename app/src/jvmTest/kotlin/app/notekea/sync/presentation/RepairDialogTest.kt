@@ -40,10 +40,7 @@ class RepairDialogTest {
             ).fetchSemanticsNodes().size
 
             assertEquals(
-                listOf<Any>(
-                    listOf(RepairChoice.KEEP_MINE, RepairChoice.TAKE_REMOTE, LATER),
-                    1
-                ),
+                listOf<Any>(listOf(RepairChoice.KEEP_MINE, RepairChoice.TAKE_REMOTE, LATER), 1),
                 listOf<Any>(chosen, named)
             )
         }

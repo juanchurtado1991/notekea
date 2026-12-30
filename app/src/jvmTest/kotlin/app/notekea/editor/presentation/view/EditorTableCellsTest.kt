@@ -56,10 +56,7 @@ class EditorTableCellsTest {
 
         assertTrue(buffer.text.contains("a\\|b"))
 
-        assertEquals(
-            BODY.lines().size,
-            buffer.text.lines().size
-        )
+        assertEquals(BODY.lines().size, buffer.text.lines().size)
     }
 
     @Test
@@ -88,10 +85,7 @@ class EditorTableCellsTest {
         field().performKeyInput { pressKey(Key.DirectionDown) }
         waitForIdle()
 
-        assertEquals(
-            BODY.indexOf("After"),
-            buffer.selection.start
-        )
+        assertEquals(BODY.indexOf("After"), buffer.selection.start)
     }
 
     @Test
@@ -105,10 +99,7 @@ class EditorTableCellsTest {
         field().performKeyInput { pressKey(Key.Backspace) }
         waitForIdle()
 
-        assertEquals(
-            BODY,
-            buffer.text.toString()
-        )
+        assertEquals(BODY, buffer.text.toString())
     }
 
     @Test
@@ -117,10 +108,7 @@ class EditorTableCellsTest {
         clickCell("Salt")
         val salt = BODY.indexOf("Salt")
 
-        listOf(
-            salt to Key.Backspace,
-            salt + "Salt".length to Key.Delete
-        ).forEach { (cursor, key) ->
+        listOf(salt to Key.Backspace, salt + "Salt".length to Key.Delete).forEach { (cursor, key) ->
             buffer.edit { selection = TextRange(cursor) }
             waitForIdle()
 
@@ -131,10 +119,7 @@ class EditorTableCellsTest {
             waitForIdle()
         }
 
-        assertEquals(
-            BODY,
-            buffer.text.toString()
-        )
+        assertEquals(BODY, buffer.text.toString())
     }
 
     @Test
@@ -152,9 +137,7 @@ class EditorTableCellsTest {
         show()
 
         onNodeWithText(text = "Item ").performMouseInput {
-            click(
-                Offset(0f, BAND_ABOVE_HEADER_TEXT)
-            )
+            click(Offset(0f, BAND_ABOVE_HEADER_TEXT))
         }
 
         waitForIdle()
@@ -220,13 +203,8 @@ class EditorTableCellsTest {
         val cursor = buffer.selection.start
 
         return text
-            .substring(
-                text.lastIndexOf(
-                    char = '|',
-                    startIndex = cursor - 1
-                ) + 1,
-                text.indexOf('|', cursor)
-            ).trim()
+            .substring(text.lastIndexOf(char = '|', startIndex = cursor - 1) + 1, text.indexOf('|', cursor))
+            .trim()
     }
 
     companion object {

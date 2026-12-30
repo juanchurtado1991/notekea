@@ -52,9 +52,7 @@ class ClipViewModel(
 
         launchGuarded(::logError) {
             automatic.turns(vaultPath = vaultPath).collect {
-                onIntent(
-                    ClipIntent.OnUpdate(WebSourcesFolder.PATH, false)
-                )
+                onIntent(ClipIntent.OnUpdate(WebSourcesFolder.PATH, false))
             }
         }
     }
@@ -161,10 +159,7 @@ class ClipViewModel(
         clipping = launchReading(::logError) {
             clipWebPage(url = url).flowOn(dispatchers.default).collect { step ->
                 reduceDialog {
-                    it.copy(
-                        step = step,
-                        error = (step as? ClipStep.Failed)?.error
-                    )
+                    it.copy(step = step, error = (step as? ClipStep.Failed)?.error)
                 }
 
                 if (step is ClipStep.Done) written(step.clip)
@@ -246,10 +241,7 @@ class ClipViewModel(
                     is SectionStep.Done -> {
                         val summary = state.value.dialog.sectionSummary
 
-                        written(
-                            step.copy(summary = summary),
-                            levels
-                        )
+                        written(step.copy(summary = summary), levels)
                     }
                 }
             }

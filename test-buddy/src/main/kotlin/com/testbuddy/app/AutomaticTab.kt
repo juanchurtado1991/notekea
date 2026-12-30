@@ -58,10 +58,7 @@ private fun Idle(total: Int, onStart: () -> Unit) = TabLayout({}) {
         color = AutoTestColors.Muted
     )
 
-    Button(
-        onStart,
-        Modifier.fillMaxWidth()
-    ) { Text(LocalTesterTexts.current.startAutomatic) }
+    Button(onStart, Modifier.fillMaxWidth()) { Text(LocalTesterTexts.current.startAutomatic) }
 }
 
 @Composable
@@ -85,10 +82,7 @@ private fun Running(
     val done = state.results.size
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(
-            Modifier.size(16.dp),
-            strokeWidth = 2.dp
-        )
+        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
 
         Text(
             LocalTesterTexts.current.runningTests,
@@ -115,20 +109,11 @@ private fun Running(
         color = AutoTestColors.Muted
     )
 
-    Counts(
-        state.results.values,
-        cases.size - done
-    )
+    Counts(state.results.values, cases.size - done)
 
-    NowCard(
-        state.runningSteps,
-        cases.firstOrNull { it.id == state.runningId }
-    )
+    NowCard(state.runningSteps, cases.firstOrNull { it.id == state.runningId })
 
-    Recent(
-        cases,
-        state.results.values.toList()
-    )
+    Recent(cases, state.results.values.toList())
 }
 
 @Composable
@@ -142,10 +127,7 @@ private fun NowCard(steps: List<String>, case: AutomatedCase?) {
             fontWeight = FontWeight.SemiBold
         )
 
-        StepTimeline(
-            steps.dropLast(1),
-            steps.lastOrNull()
-        )
+        StepTimeline(steps.dropLast(1), steps.lastOrNull())
     }
 }
 
@@ -158,10 +140,7 @@ private fun Recent(cases: List<AutomatedCase>, results: List<CaseResult>) {
         .takeLast(n = RECENT)
         .asReversed()
         .forEach { result ->
-            ResultRow(
-                cases.firstOrNull { it.id == result.id }?.title.orEmpty(),
-                result
-            )
+            ResultRow(cases.firstOrNull { it.id == result.id }?.title.orEmpty(), result)
         }
 }
 
@@ -188,10 +167,7 @@ private fun Finished(
 
     Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
 
-    Counts(
-        state.results.values,
-        cases.size - state.results.size
-    )
+    Counts(state.results.values, cases.size - state.results.size)
 
     UnmetNote(cases, state.results.values)
 
@@ -203,10 +179,7 @@ private fun Finished(
         )
 
         failed.take(n = SHOWN_FAILURES).forEach { result ->
-            ResultRow(
-                cases.firstOrNull { it.id == result.id }?.title.orEmpty(),
-                result
-            )
+            ResultRow(cases.firstOrNull { it.id == result.id }?.title.orEmpty(), result)
         }
     }
 }
@@ -233,10 +206,7 @@ private fun Counts(results: Collection<CaseResult>, waiting: Int) {
         )
 
         if (waiting > 0) {
-            CountChip(
-                LocalTesterTexts.current.toGo(waiting),
-                AutoTestColors.Muted
-            )
+            CountChip(LocalTesterTexts.current.toGo(waiting), AutoTestColors.Muted)
         }
     }
 }
@@ -249,10 +219,7 @@ private fun ResultRow(title: String, result: CaseResult) {
         is CaseResult.Skipped -> CaseStatus.SKIPPED
     }
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         StatusBadge(status)
         Text("${result.id} · $title", fontSize = 12.sp, maxLines = 1)
     }
@@ -282,9 +249,7 @@ private fun clock(millis: Long): String {
 private fun timeLeft(done: Int, total: Int, elapsed: Long, texts: TesterTexts): String {
     if (done == 0 || done >= total) return ""
 
-    val minutes = (elapsed / done * (total - done) / SECOND_MILLIS / SECONDS_PER_MINUTE).coerceAtLeast(
-        1
-    )
+    val minutes = (elapsed / done * (total - done) / SECOND_MILLIS / SECONDS_PER_MINUTE).coerceAtLeast(1)
 
     return texts.minutesLeft(minutes)
 }

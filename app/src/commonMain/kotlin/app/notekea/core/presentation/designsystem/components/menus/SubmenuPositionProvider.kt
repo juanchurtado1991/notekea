@@ -20,13 +20,8 @@ class SubmenuPositionProvider : PopupPositionProvider {
         val fitsRight = anchorBounds.right + popupContentSize.width <= windowSize.width
         val x = if (fitsRight) anchorBounds.right else anchorBounds.left - popupContentSize.width
 
-        val y = anchorBounds.top.coerceAtMost(
-            windowSize.height - popupContentSize.height
-        )
+        val y = anchorBounds.top.coerceAtMost(windowSize.height - popupContentSize.height)
 
-        return IntOffset(
-            x.coerceAtLeast(0),
-            y.coerceAtLeast(0)
-        )
+        return IntOffset(x.coerceAtLeast(0), y.coerceAtLeast(0))
     }
 }

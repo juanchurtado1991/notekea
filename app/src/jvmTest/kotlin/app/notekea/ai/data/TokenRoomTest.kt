@@ -42,10 +42,7 @@ class TokenRoomTest {
         longEnds.complete(Unit)
         runCurrent()
 
-        assertEquals(
-            listOf("long", "short") to listOf("long", "short", "second long"),
-            beside to running.toList()
-        )
+        assertEquals(listOf("long", "short") to listOf("long", "short", "second long"), beside to running.toList())
     }
 
     @Test
@@ -70,10 +67,7 @@ class TokenRoomTest {
         gate.complete(Unit)
         runCurrent()
 
-        assertEquals(
-            4 to 0,
-            held to running
-        )
+        assertEquals(4 to 0, held to running)
     }
 
     @Test
@@ -85,9 +79,6 @@ class TokenRoomTest {
         var ran = false
         room.withRoom(16_000) { ran = true }
 
-        assertEquals(
-            listOf(true, true, false),
-            listOf(ran, room.fits(16_384), room.fits(16_385))
-        )
+        assertEquals(listOf(true, true, false), listOf(ran, room.fits(16_384), room.fits(16_385)))
     }
 }

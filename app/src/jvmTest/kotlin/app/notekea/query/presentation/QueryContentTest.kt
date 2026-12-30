@@ -34,10 +34,7 @@ import kotlin.test.assertEquals
 /** The Kanban tab, its board, its query and table, and the query blocks on screen. */
 @OptIn(ExperimentalTestApi::class)
 class QueryContentTest {
-    private fun ComposeUiTest.showRules(
-        state: QueryState,
-        intents: MutableList<QueryIntent>
-    ) = setContent {
+    private fun ComposeUiTest.showRules(state: QueryState, intents: MutableList<QueryIntent>) = setContent {
         NotekeaTheme(false) {
             QueryContent(
                 state,
@@ -69,12 +66,7 @@ class QueryContentTest {
         typeValue("3", "4")
 
         assertEquals(
-            listOf<QueryIntent>(
-                QueryIntent.OnFilterChange(
-                    1,
-                    QueryPreviewData.ratingFilter.copy(value = "4")
-                )
-            ),
+            listOf<QueryIntent>(QueryIntent.OnFilterChange(1, QueryPreviewData.ratingFilter.copy(value = "4"))),
             intents
         )
     }
@@ -107,11 +99,7 @@ class QueryContentTest {
         waitForIdle()
 
         assertEquals(
-            listOf<QueryIntent>(
-                QueryIntent.OnFilterAdd(
-                    QueryFilter(QueryCondition.IN_FOLDER, value = "Books")
-                )
-            ),
+            listOf<QueryIntent>(QueryIntent.OnFilterAdd(QueryFilter(QueryCondition.IN_FOLDER, value = "Books"))),
             intents
         )
     }
@@ -158,23 +146,13 @@ class QueryContentTest {
         onNodeWithText("Save in Reading list").performClick()
         waitForIdle()
 
-        assertEquals(
-            listOf(
-                QueryIntent.OnNoteOpen(RelativePath("Books/Dune.md")),
-                QueryIntent.OnSave(note)
-            ),
-            intents
-        )
+        assertEquals(listOf(QueryIntent.OnNoteOpen(RelativePath("Books/Dune.md")), QueryIntent.OnSave(note)), intents)
     }
 
     @Test
     fun `no match says so, and a property no note has is named`() = runComposeUiTest {
         val state = QueryPreviewData.state.copy(
-            QueryPreviewData.state.query.copy(
-                listOf(
-                    QueryFilter(QueryCondition.IS, "mood", "calm")
-                )
-            ),
+            QueryPreviewData.state.query.copy(listOf(QueryFilter(QueryCondition.IS, "mood", "calm"))),
             QueryResult(unknown = listOf("mood")),
             view = QueryView.TABLE
         )
@@ -196,10 +174,7 @@ class QueryContentTest {
             val dune = RelativePath("Books/Dune.md")
 
             val state = QueryPreviewData.state.copy(
-                board = listOf(
-                    BoardColumn("TODO", listOf(BoardCard(dune))),
-                    BoardColumn("DONE", emptyList())
-                )
+                board = listOf(BoardColumn("TODO", listOf(BoardCard(dune))), BoardColumn("DONE", emptyList()))
             )
 
             showRules(state, intents)
@@ -209,13 +184,7 @@ class QueryContentTest {
             onAllNodesWithText(text = "New note")[1].performClick()
             waitForIdle()
 
-            assertEquals(
-                listOf(
-                    QueryIntent.OnNoteOpen(dune),
-                    QueryIntent.OnCardAdd("DONE", "Untitled")
-                ),
-                intents
-            )
+            assertEquals(listOf(QueryIntent.OnNoteOpen(dune), QueryIntent.OnCardAdd("DONE", "Untitled")), intents)
         }
 
     @Test
@@ -223,18 +192,10 @@ class QueryContentTest {
         val intents = mutableListOf<QueryIntent>()
         val dune = RelativePath("Books/Dune.md")
 
-        val assignee = NoteProperty(
-            "assignee",
-            PropertyValue.Text("Juan")
-        )
+        val assignee = NoteProperty("assignee", PropertyValue.Text("Juan"))
 
         val state = QueryPreviewData.state.copy(
-            board = listOf(
-                BoardColumn(
-                    "TODO",
-                    listOf(BoardCard(dune, listOf(assignee)))
-                )
-            )
+            board = listOf(BoardColumn("TODO", listOf(BoardCard(dune, listOf(assignee)))))
         )
 
         showRules(state, intents)
@@ -242,22 +203,14 @@ class QueryContentTest {
         typeValue("Juan", "Ana")
 
         assertEquals(
-            listOf<QueryIntent>(
-                QueryIntent.OnCellChange(
-                    dune,
-                    assignee.copy(value = PropertyValue.Text("Ana"))
-                )
-            ),
+            listOf<QueryIntent>(QueryIntent.OnCellChange(dune, assignee.copy(value = PropertyValue.Text("Ana")))),
             intents
         )
     }
 
     @Test
     fun `while a description becomes rules, a moving bar says so`() = runComposeUiTest {
-        showRules(
-            QueryPreviewData.state.copy(isDescribing = true),
-            mutableListOf()
-        )
+        showRules(QueryPreviewData.state.copy(isDescribing = true), mutableListOf())
 
         // Not the Stop button, which says the same.
         val filling = hasContentDescription(value = "Filling the rules…") and !hasClickAction()
@@ -281,8 +234,6 @@ class QueryContentTest {
 
         onNodeWithText("This query can't be read").assertExists()
 
-        onNodeWithText(
-            "Line 1: a query holds only filters, sort and columns."
-        ).assertExists()
+        onNodeWithText("Line 1: a query holds only filters, sort and columns.").assertExists()
     }
 }

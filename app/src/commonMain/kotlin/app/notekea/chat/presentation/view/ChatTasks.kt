@@ -48,15 +48,9 @@ internal fun ChatTasks(
     // Saved per entry, so steps opened stay open when the list scrolls them away and back.
     var isOpen by rememberSaveable(entry.id) { mutableStateOf(false) }
 
-    Column(
-        modifier,
-        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
+    Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         memory.forEach { line ->
-            ChatMemoryStep(
-                taskTextOf(line),
-                { onMemoryForget(line.target) }
-            )
+            ChatMemoryStep(taskTextOf(line), { onMemoryForget(line.target) })
         }
 
         if (isHeaderShown) {

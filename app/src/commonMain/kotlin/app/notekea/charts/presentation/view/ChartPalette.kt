@@ -88,9 +88,7 @@ private val SHAPE_GROUPS: List<List<ChartShape>> = listOf(
 )
 
 // A sticky note shows as its icon: drawn, it looks like a box.
-private val ICONS: Map<ChartShape, ImageVector> = mapOf(
-    ChartShape.STICKY to NotekeaIcons.ChartSticky
-)
+private val ICONS: Map<ChartShape, ImageVector> = mapOf(ChartShape.STICKY to NotekeaIcons.ChartSticky)
 
 /**
  * The shapes a box can be given, in the palette and the shape menu: words alone are not one, since any shape is written
@@ -187,10 +185,7 @@ private fun ShapeGlyph(shape: ChartShape, modifier: Modifier) {
         val isFlat = shape !in SQUARE
         val height = if (isFlat) side * FLAT else side
 
-        val topLeft = Offset(
-            (size.width - side) / 2,
-            (size.height - height) / 2
-        )
+        val topLeft = Offset((size.width - side) / 2, (size.height - height) / 2)
 
         val outline = outlineOf(
             shape,

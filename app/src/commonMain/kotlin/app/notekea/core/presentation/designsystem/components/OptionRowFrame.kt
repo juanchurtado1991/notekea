@@ -45,8 +45,5 @@ internal fun Modifier.optionRowFrame(
             role = Role.Button,
             onClick = onClick
         ).pointerHoverIcon(icon = if (isEnabled) PointerIcon.Hand else PointerIcon.Default)
-        .padding(
-            NotekeaDimensions.SpacingM,
-            NotekeaDimensions.SpacingS
-        )
+        .padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS)
 }

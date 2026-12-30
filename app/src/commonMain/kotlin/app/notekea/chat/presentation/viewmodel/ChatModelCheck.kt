@@ -6,10 +6,7 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelReadiness
 
 /** Whether the chat's model is there and fits this computer: asked when the chat starts or the model changes. */
-internal class ChatModelCheck(
-    private val llmEngine: LlmEngine,
-    private val host: ChatHost
-) {
+internal class ChatModelCheck(private val llmEngine: LlmEngine, private val host: ChatHost) {
     suspend fun check() {
         val status = when (val ready = llmEngine.readiness()) {
             is Outcome.Success -> {

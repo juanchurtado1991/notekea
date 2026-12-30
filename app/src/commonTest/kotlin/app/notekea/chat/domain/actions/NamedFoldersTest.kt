@@ -37,10 +37,7 @@ class NamedFoldersTest {
     fun `two folders whose names differ in case alone are told apart by it`() {
         val twins = listOf(RelativePath("Web"), RelativePath("web"))
 
-        assertEquals(
-            listOf(1, 1, 2),
-            listOf("Web", "web", "WEB").map { NamedFolders.of(it, twins).size }
-        )
+        assertEquals(listOf(1, 1, 2), listOf("Web", "web", "WEB").map { NamedFolders.of(it, twins).size })
     }
 
     // The review of 2026-12-29: a move to "Diseno" made that folder beside Diseño, and then found none.

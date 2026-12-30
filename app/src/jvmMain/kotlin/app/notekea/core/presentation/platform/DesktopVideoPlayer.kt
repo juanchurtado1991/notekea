@@ -51,10 +51,7 @@ fun DesktopVideoPlayer(location: String, onCannotPlay: () -> Unit, modifier: Mod
         if (error != null) onCannotPlay()
     }
 
-    NotekeaVideoFrame(
-        { Controls(player) },
-        modifier
-    ) {
+    NotekeaVideoFrame({ Controls(player) }, modifier) {
         // Measured only once the video is open: on Linux the player sizes its frames by the ratio it knows at the
         // surface's first size, 16:9 before the video's own, and then reads that back as the video's (vertical ones
         // were stretched). Open first, it scales them by the video's own ratio.
@@ -73,10 +70,7 @@ fun DesktopVideoPlayer(location: String, onCannotPlay: () -> Unit, modifier: Mod
 private fun FullscreenControls(player: VideoPlayerState) {
     if (!player.isFullscreen) return
 
-    Box(
-        Modifier.fillMaxSize(),
-        Alignment.BottomCenter
-    ) { Controls(player) }
+    Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { Controls(player) }
 }
 
 @Composable

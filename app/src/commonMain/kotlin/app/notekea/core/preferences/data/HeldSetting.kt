@@ -24,10 +24,7 @@ class HeldSetting<T : Any>(
 
     fun observe(): Flow<T> = flow {
         if (current.value == null) {
-            current.compareAndSet(
-                null,
-                withContext(dispatchers.io) { read() }
-            )
+            current.compareAndSet(null, withContext(dispatchers.io) { read() })
         }
 
         emitAll(current.filterNotNull())

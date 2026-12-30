@@ -24,10 +24,7 @@ class EmbeddedNoteText {
 
         MarkdownPatterns.blockOfAnchor(anchor)?.let { return block(body, it.trim()) }
 
-        return section(
-            body,
-            MarkdownPatterns.headingsOfAnchor(anchor)
-        )
+        return section(body, MarkdownPatterns.headingsOfAnchor(anchor))
     }
 
     /**
@@ -59,18 +56,14 @@ class EmbeddedNoteText {
         if (end < start) return null
 
         return lines
-            .subList(
-                fromIndex = start,
-                toIndex = end + 1
-            ).joinToString(separator = StringPatterns.NEW_LINE)
+            .subList(fromIndex = start, toIndex = end + 1)
+            .joinToString(separator = StringPatterns.NEW_LINE)
             .replace(marker, StringPatterns.EMPTY)
             .trim()
     }
 
     /** ` ^id` at the end of a line, or `^id` alone on it. */
-    private fun blockMarker(id: String): Regex = Regex(
-        "(^|\\s)\\^" + Regex.escape(id) + "\\s*$"
-    )
+    private fun blockMarker(id: String): Regex = Regex("(^|\\s)\\^" + Regex.escape(id) + "\\s*$")
 
     private fun section(body: String, path: List<String>): String? {
         val headings = outlineFinder.headings(body)

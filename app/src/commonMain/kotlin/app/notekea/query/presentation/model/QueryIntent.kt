@@ -14,10 +14,7 @@ sealed interface QueryIntent {
 
     data class OnFilterAdd(val filter: QueryFilter) : QueryIntent
 
-    data class OnFilterChange(
-        val index: Int,
-        val filter: QueryFilter
-    ) : QueryIntent
+    data class OnFilterChange(val index: Int, val filter: QueryFilter) : QueryIntent
 
     data class OnFilterRemove(val index: Int) : QueryIntent
 
@@ -27,10 +24,7 @@ sealed interface QueryIntent {
 
     data class OnNoteOpen(val path: RelativePath) : QueryIntent
 
-    data class OnCellChange(
-        val path: RelativePath,
-        val property: NoteProperty
-    ) : QueryIntent
+    data class OnCellChange(val path: RelativePath, val property: NoteProperty) : QueryIntent
 
     data class OnSave(val path: RelativePath) : QueryIntent
 
@@ -49,16 +43,10 @@ sealed interface QueryIntent {
     data class OnGroupChange(val property: String) : QueryIntent
 
     /** A card dropped on the column of [value] (null for notes without it): its note gets that value. */
-    data class OnCardMove(
-        val path: RelativePath,
-        val value: String
-    ) : QueryIntent
+    data class OnCardMove(val path: RelativePath, val value: String) : QueryIntent
 
     /** "New note" under the column of [value]: a note named after [name], with that value, opened. */
-    data class OnCardAdd(
-        val value: String,
-        val name: String
-    ) : QueryIntent
+    data class OnCardAdd(val value: String, val name: String) : QueryIntent
 
     /** The window is about to close: [done] completes once the notes and the query changed are written. */
     class OnFlushRequest(val done: CompletableDeferred<Unit>) : QueryIntent

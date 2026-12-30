@@ -19,10 +19,7 @@ class SettingsHelpFromGuideTest {
     private val engine = FakeLlmEngine()
 
     private val helper = SettingsHelpFromGuide(
-        AnswerHelpUseCase(
-            engine,
-            { HelpGuide.of(GUIDE) }
-        ),
+        AnswerHelpUseCase(engine, { HelpGuide.of(GUIDE) }),
         PreviewPlatformConventions.linux
     )
 

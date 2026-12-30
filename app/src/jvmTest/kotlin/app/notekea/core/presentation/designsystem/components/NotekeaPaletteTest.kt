@@ -69,10 +69,7 @@ class NotekeaPaletteTest {
             }
         }
 
-        assertEquals(
-            listOf(GIVEN + TYPED),
-            queries
-        )
+        assertEquals(listOf(GIVEN + TYPED), queries)
     }
 
     companion object {

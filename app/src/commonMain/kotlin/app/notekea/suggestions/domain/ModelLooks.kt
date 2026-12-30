@@ -162,10 +162,7 @@ class ModelLooks(
     // A line is asked again when it or the other note's lines on it change.
     private fun keyOf(fact: FactLine): String = "${fact.source.value}|${fact.target.value}|${fact.line}|${fact.excerpt}"
 
-    data class Said(
-        val suggestions: List<Suggestion>,
-        val hasQuestions: Boolean
-    )
+    data class Said(val suggestions: List<Suggestion>, val hasQuestions: Boolean)
 
     // What the model said, by question: whether two lines tell a fact differently, and a note's folder.
     private data class Answers(

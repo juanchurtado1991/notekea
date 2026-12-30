@@ -41,20 +41,13 @@ internal fun CrashNoticeContent(
 
     val texts = config.texts
 
-    Surface(
-        Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface
-    ) {
-        Column(
-            Modifier.padding(24.dp),
-            Arrangement.spacedBy(12.dp)
-        ) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Column(Modifier.padding(24.dp), Arrangement.spacedBy(12.dp)) {
             // The text scrolls and the buttons stay under it, so a large text size never pushes them out of the window.
             Column(
                 Modifier
-                    .weight(
-                        weight = 1f
-                    ).verticalScroll(rememberScrollState()),
+                    .weight(weight = 1f)
+                    .verticalScroll(rememberScrollState()),
                 Arrangement.spacedBy(12.dp)
             ) {
                 Text(
@@ -68,10 +61,7 @@ internal fun CrashNoticeContent(
                 ReportLocation(texts, crash.path)
             }
 
-            Row(
-                Modifier.fillMaxWidth(),
-                Arrangement.spacedBy(8.dp)
-            ) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                 if (!config.isCloseLast) {
                     Button(onClose) { Text(texts.close) }
                 }

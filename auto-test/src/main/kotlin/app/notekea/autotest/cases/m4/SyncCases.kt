@@ -82,10 +82,7 @@ private fun SuiteBuilder.conflict() {
 
         expectInRemote(remote, NOTE) { it != null }
 
-        changeOnOtherComputer(
-            remote,
-            "# Welcome\n\nChanged on the other computer.\n"
-        )
+        changeOnOtherComputer(remote, "# Welcome\n\nChanged on the other computer.\n")
 
         Files.writeString(file("$PLAYGROUND/$NOTE"), "# Welcome\n\nChanged on this computer.\n")
         click("Sync now")

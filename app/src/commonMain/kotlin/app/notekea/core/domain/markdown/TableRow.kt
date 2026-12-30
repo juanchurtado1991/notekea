@@ -112,10 +112,7 @@ object TableRow {
     fun withoutEdges(line: String): String = line.trim(PIPE, ' ')
 
     /** `| Rent | 870 |` is `Rent, 870` by `", "`. */
-    fun cellsJoined(line: String, separator: String): String = CELL_EDGE.replace(
-        withoutEdges(line),
-        separator
-    )
+    fun cellsJoined(line: String, separator: String): String = CELL_EDGE.replace(withoutEdges(line), separator)
 
     private val CELL_EDGE = Regex("\\s*\\|\\s*")
 }

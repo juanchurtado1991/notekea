@@ -14,21 +14,11 @@ class PropertyPassagesTest {
     fun `a question names a note whatever the accents of its words`() {
         val cafe = entry(
             "Places/Café Łódź.md",
-            metadata = NoteMetadata.NONE.copy(
-                properties = listOf(
-                    NoteProperty(
-                        "rating",
-                        PropertyValue.Number("4")
-                    )
-                )
-            )
+            metadata = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("rating", PropertyValue.Number("4"))))
         )
 
         assertEquals(
-            listOf(
-                listOf("Café Łódź — rating: 4"),
-                listOf("Café Łódź — rating: 4")
-            ),
+            listOf(listOf("Café Łódź — rating: 4"), listOf("Café Łódź — rating: 4")),
             listOf("how did I rate the cafe?", "what about lodz?").map { question ->
                 PropertyPassages
                     .of(question = question, notes = listOf(cafe), found = emptySet())
@@ -43,12 +33,7 @@ class PropertyPassagesTest {
         val dune = entry(
             "Books/Dune.md",
             metadata = NoteMetadata.NONE.copy(
-                properties = listOf(
-                    NoteProperty(
-                        "finished",
-                        PropertyValue.Checkbox(true)
-                    )
-                )
+                properties = listOf(NoteProperty("finished", PropertyValue.Checkbox(true)))
             )
         )
 
@@ -71,9 +56,7 @@ class PropertyPassagesTest {
         val notes = titles.map { title ->
             entry(
                 "$title.md",
-                metadata = NoteMetadata.NONE.copy(
-                    properties = listOf(NoteProperty("stern", PropertyValue.Number("4")))
-                )
+                metadata = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("stern", PropertyValue.Number("4"))))
             )
         }
 

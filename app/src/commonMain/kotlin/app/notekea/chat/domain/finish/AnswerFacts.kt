@@ -137,10 +137,7 @@ internal object AnswerFacts {
     }
 
     // The answer past its links: Kickoff's "[[Notekea launch]] tracks it" tells nothing of Notekea launch (20y).
-    private fun told(answer: String): String = answer.replace(
-        MarkdownPatterns.WIKI_LINK,
-        ""
-    )
+    private fun told(answer: String): String = answer.replace(MarkdownPatterns.WIKI_LINK, "")
 
     // The tasks of one note read, each with its name.
     private fun tasksOf(read: Found): List<Pair<String, String>> = read

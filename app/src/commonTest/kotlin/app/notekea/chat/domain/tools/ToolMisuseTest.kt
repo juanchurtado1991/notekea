@@ -34,10 +34,7 @@ class ToolMisuseTest {
         place: String
     ) = ToolContext(
         VAULT,
-        listOf(
-            entry("Projects/Kitchen renovation.md"),
-            entry("Meetings/2026-10-21 Kickoff.md")
-        ),
+        listOf(entry("Projects/Kitchen renovation.md"), entry("Meetings/2026-10-21 Kickoff.md")),
         TurnTask(task),
         null,
         reading = Asked("", asked, time = time, place = place),
@@ -138,14 +135,8 @@ class ToolMisuseTest {
         runner.found = FoundNotes(
             isTasks = true,
             rows = listOf(
-                row(
-                    "book the moving truck",
-                    CalendarDate(2027, 1, 15)
-                ),
-                row(
-                    "renew the passport",
-                    CalendarDate(2027, 2, 3)
-                ),
+                row("book the moving truck", CalendarDate(2027, 1, 15)),
+                row("renew the passport", CalendarDate(2027, 2, 3)),
                 row("call the plumber", null)
             )
         )
@@ -169,10 +160,7 @@ class ToolMisuseTest {
             january
         )
 
-        assertEquals(
-            3,
-            all.lines().count { it.startsWith("- ") }
-        )
+        assertEquals(3, all.lines().count { it.startsWith("- ") })
     }
 
     private fun row(text: String, date: CalendarDate?) = FoundRow(

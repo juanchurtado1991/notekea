@@ -17,9 +17,6 @@ class KnownFileOpenerTest {
 
         (known + unknown).forEach { KnownFileOpener(system, revealer).open("vault", RelativePath(it)) }
 
-        assertEquals(
-            known to unknown,
-            system.opened.map { it.value } to revealer.revealed.map { it.value }
-        )
+        assertEquals(known to unknown, system.opened.map { it.value } to revealer.revealed.map { it.value })
     }
 }

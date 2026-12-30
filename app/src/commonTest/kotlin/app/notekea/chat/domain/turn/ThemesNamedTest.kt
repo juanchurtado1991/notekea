@@ -23,10 +23,7 @@ class ThemesNamedTest {
     private val cache = NoteTextCache(FakeNoteContentStore())
 
     private val toolsets = Toolsets(
-        mapOf(
-            WorkKind.WRITE to listOf(AnswerTool()),
-            WorkKind.APP to ShowTools.of(setTheme = { true }) + AnswerTool()
-        )
+        mapOf(WorkKind.WRITE to listOf(AnswerTool()), WorkKind.APP to ShowTools.of(setTheme = { true }) + AnswerTool())
     )
 
     @Test
@@ -35,10 +32,7 @@ class ThemesNamedTest {
             "Themes: sky" in promptOf(work)
         }
 
-        assertEquals(
-            listOf(false, true),
-            named
-        )
+        assertEquals(listOf(false, true), named)
     }
 
     private suspend fun promptOf(work: String): String {
@@ -58,10 +52,7 @@ class ThemesNamedTest {
             TurnTask("crea una carpeta"),
             VAULT,
             emptyList(),
-            ActionContext(
-                "2026-12-07",
-                themes = listOf("sky", "harbor")
-            ),
+            ActionContext("2026-12-07", themes = listOf("sky", "harbor")),
             null
         ).toList()
 

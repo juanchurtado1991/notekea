@@ -89,10 +89,7 @@ internal fun TreeEntryRow(
 
             draft?.error?.let {
                 Text(
-                    notesErrorMessage(
-                        it,
-                        state().platformConventions
-                    ),
+                    notesErrorMessage(it, state().platformConventions),
                     Modifier.padding(
                         NotekeaDimensions.TreeIndent * (row.depth + 1),
                         bottom = NotekeaDimensions.SpacingXs
@@ -162,9 +159,7 @@ private fun EntryItem(
         depth = row.depth,
         onClick = { click() },
         modifier = pressed.tracking().onMiddleClick {
-            onIntent(
-                VaultTreeIntent.OnRowClick(row.path, true)
-            )
+            onIntent(VaultTreeIntent.OnRowClick(row.path, true))
         },
         selected = isSelected,
         focused = isFocused && draft == null,
@@ -187,9 +182,8 @@ private fun BookmarkBadge() {
         NotekeaIcons.Bookmarked,
         stringResource(Res.string.tree_bookmarked),
         Modifier
-            .padding(
-                horizontal = NotekeaDimensions.SpacingXs
-            ).size(NotekeaDimensions.BadgeIconSize),
+            .padding(horizontal = NotekeaDimensions.SpacingXs)
+            .size(NotekeaDimensions.BadgeIconSize),
         NotekeaColors.bookmark
     )
 }

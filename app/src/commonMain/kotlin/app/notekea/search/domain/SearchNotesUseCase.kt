@@ -46,22 +46,16 @@ class SearchNotesUseCase(
         }
 
         val candidates = buildList {
-            add(
-                Candidate(NoteMatchField.NAME, name, NAME_BONUS)
-            )
+            add(Candidate(NoteMatchField.NAME, name, NAME_BONUS))
 
             aliases.forEach {
-                add(
-                    Candidate(NoteMatchField.ALIAS, it, 0)
-                )
+                add(Candidate(NoteMatchField.ALIAS, it, 0))
             }
 
             if (RelativePath.SEPARATOR in query) {
                 val path = RelativePath.withoutMarkdownExtension(note.file.path.value)
 
-                add(
-                    Candidate(NoteMatchField.PATH, path, 0)
-                )
+                add(Candidate(NoteMatchField.PATH, path, 0))
             }
         }
 
@@ -103,10 +97,7 @@ class SearchNotesUseCase(
         val bonus: Int
     )
 
-    private class ScoredResult(
-        val result: NoteSearchResult,
-        val score: Int
-    )
+    private class ScoredResult(val result: NoteSearchResult, val score: Int)
 
     companion object {
         const val DEFAULT_LIMIT = 10

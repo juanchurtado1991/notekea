@@ -53,17 +53,11 @@ internal fun QueryBar(
 
     Column(Modifier.fillMaxWidth().padding(bottom = NotekeaDimensions.SpacingXs)) {
         Row(
-            Modifier.fillMaxWidth().padding(
-                NotekeaDimensions.SpacingM,
-                NotekeaDimensions.SpacingXs
-            ),
+            Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs),
             Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             Alignment.CenterVertically
         ) {
-            RulesTitle(
-                hasRules,
-                { isAdding = true }
-            )
+            RulesTitle(hasRules, { isAdding = true })
 
             Spacer(Modifier.weight(1f))
 
@@ -125,12 +119,7 @@ private fun SortMenu(query: VaultQuery, catalog: QueryCatalog, onIntent: (QueryI
         NotekeaMenuItem(
             key.name,
             {
-                choose(
-                    QuerySort(
-                        key.name,
-                        sort?.isDescending == true
-                    )
-                )
+                choose(QuerySort(key.name, sort?.isDescending == true))
             },
             isChecked = sort?.property == key.name
         )

@@ -21,10 +21,7 @@ internal object ListedLine {
     private const val MOST = 160
 
     /** [text] as it goes at the end of [body]: an item when [body] ends in a list of them, else as it is. */
-    fun of(text: String, body: String): String = boxedOf(
-        text,
-        body
-    ) ?: itemOf(text, body)
+    fun of(text: String, body: String): String = boxedOf(text, body) ?: itemOf(text, body)
 
     // Bullets under a list of links with boxes take its open box, as books added under "- [ ] [[Dune]]" are no plain
     // bullets. Null when [text] or [body] is anything else.
@@ -135,10 +132,7 @@ internal object ListedLine {
         val box = if (marks.isTask && isLinked) MarkdownSyntax.TASK_BOX else ""
         val start = marks.blockStart
 
-        val gap = item.substring(
-            start + marker.length,
-            marks.boxStart
-        )
+        val gap = item.substring(start + marker.length, marks.boxStart)
 
         return item.substring(startIndex = 0, endIndex = start) + next + gap + box
     }

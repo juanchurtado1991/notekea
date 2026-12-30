@@ -45,10 +45,7 @@ import kotlin.time.Instant
 class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
     private val locks = NoteLocks()
     private val settings = LanguageAwareSettingsReader(
-        ObsidianVaultSettingsReader(
-            FileSystem.SYSTEM,
-            dispatchers
-        ),
+        ObsidianVaultSettingsReader(FileSystem.SYSTEM, dispatchers),
         OkioNoteScanner(FileSystem.SYSTEM, dispatchers),
         DailyNoteLanguages(JvmCalendarLanguages(Locale.US)),
         dispatchers
@@ -67,9 +64,8 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
             val full = settings.dailyNotes(vaultPath)
 
             vault
-                .resolve(
-                    ".obsidian/daily-notes.json"
-                ).writeText("""{"folder":"","format":""}""")
+                .resolve(".obsidian/daily-notes.json")
+                .writeText("""{"folder":"","format":""}""")
 
             val blank = settings.dailyNotes(vaultPath)
             vault.resolve(".obsidian/daily-notes.json").writeText("{not json")
@@ -128,10 +124,7 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
 
             assertEquals(
                 Outcome.Success(
-                    value = FollowedLink(
-                        RelativePath("Journal/2026/2026-10-27.md"),
-                        true
-                    )
+                    value = FollowedLink(RelativePath("Journal/2026/2026-10-27.md"), true)
                 ) to "# Tuesday, October 27th\n",
                 opened to vault.resolve("Journal/2026/2026-10-27.md").readText()
             )

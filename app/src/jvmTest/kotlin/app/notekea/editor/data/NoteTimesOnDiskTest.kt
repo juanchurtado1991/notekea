@@ -22,10 +22,7 @@ import kotlin.time.Instant
 class NoteTimesOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
     private val vault = createTempDirectory(TEMP_PREFIX)
-    private val reader = OkioNoteTimesReader(
-        FileSystem.SYSTEM,
-        FakeAppDispatchers(testDispatcher)
-    )
+    private val reader = OkioNoteTimesReader(FileSystem.SYSTEM, FakeAppDispatchers(testDispatcher))
 
     @AfterTest
     fun tearDown() {
@@ -33,9 +30,7 @@ class NoteTimesOnDiskTest {
     }
 
     @Test
-    fun `a note's modified time is read from its file, and a missing note has no times`() = runTest(
-        testDispatcher
-    ) {
+    fun `a note's modified time is read from its file, and a missing note has no times`() = runTest(testDispatcher) {
         val note = vault
             .resolve("Recipes")
             .createDirectories()
@@ -47,14 +42,9 @@ class NoteTimesOnDiskTest {
         assertEquals(
             MODIFIED to NoteTimes(null, null),
             reader
-                .times(
-                    vaultPath = vault.toString(),
-                    path = RelativePath(NOTE)
-                ).modifiedAt to
-                reader.times(
-                    vault.toString(),
-                    RelativePath("Gone.md")
-                )
+                .times(vaultPath = vault.toString(), path = RelativePath(NOTE))
+                .modifiedAt to
+                reader.times(vault.toString(), RelativePath("Gone.md"))
         )
     }
 

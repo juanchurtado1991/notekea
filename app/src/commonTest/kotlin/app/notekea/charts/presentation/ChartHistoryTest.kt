@@ -29,10 +29,7 @@ class ChartHistoryTest {
         val redone = undone?.let { history.redo(it) }
         val places = listOf(undone, redone).map { "${it?.nodes?.single()?.x}" }
 
-        assertEquals(
-            listOf("0", "${moved.nodes.single().x}"),
-            places
-        )
+        assertEquals(listOf("0", "${moved.nodes.single().x}"), places)
     }
 
     // The charts review: a drag of several boxes sends their moves as one change a frame.
@@ -59,10 +56,7 @@ class ChartHistoryTest {
             ?.nodes
             ?.map { it.x }
 
-        assertEquals(
-            listOf(listOf(40, 340), listOf(0, 300)),
-            listOf(moved, undone)
-        )
+        assertEquals(listOf(listOf(40, 340), listOf(0, 300)), listOf(moved, undone))
     }
 
     @Test

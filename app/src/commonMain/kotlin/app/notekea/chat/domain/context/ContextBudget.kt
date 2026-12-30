@@ -41,17 +41,11 @@ class ContextBudget(
             } ?: most
         }
 
-        val line = droppedLine(
-            count = dropped,
-            canRecall = memory != null
-        ).takeIf { dropped > 0 }
+        val line = droppedLine(count = dropped, canRecall = memory != null).takeIf { dropped > 0 }
 
         val lineTokens = if (line == null) 0 else countOf(line)
 
-        val kept = keptOf(
-            entries.drop(dropped),
-            room - lineTokens
-        )
+        val kept = keptOf(entries.drop(dropped), room - lineTokens)
 
         if (line == null) {
             return FittedContext(kept, 0)
@@ -63,10 +57,7 @@ class ContextBudget(
             room - kept.sumOf { countOf(it) } - countOf(line)
         )
 
-        return FittedContext(
-            listOfNotNull(line, recalled) + kept,
-            dropped
-        )
+        return FittedContext(listOfNotNull(line, recalled) + kept, dropped)
     }
 
     // The newest entry alone over the room would overflow the call, which then reads as an unreadable one: it is cut

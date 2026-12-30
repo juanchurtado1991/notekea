@@ -54,10 +54,7 @@ private fun SuiteBuilder.checkboxClick() {
 }
 
 private fun SuiteBuilder.toggleWithShortcut() {
-    automated(
-        "1.7-03",
-        "Mod+Enter checks the task on the cursor's line, and nothing else"
-    ) {
+    automated("1.7-03", "Mod+Enter checks the task on the cursor's line, and nothing else") {
         openPlaygroundNote(TASKS_NOTE, SHOWN)
         clickWords("Arepas on Monday")
         press(Mod + Key.Enter)

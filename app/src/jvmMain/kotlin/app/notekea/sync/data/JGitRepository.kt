@@ -125,17 +125,11 @@ class JGitRepository(
         config.save()
     }
 
-    override suspend fun commitAll(
-        vaultPath: String,
-        message: String
-    ): Outcome<Unit, SyncError> = git(vaultPath) {
+    override suspend fun commitAll(vaultPath: String, message: String): Outcome<Unit, SyncError> = git(vaultPath) {
         JGitCommit.all(it, message)
     }
 
-    override suspend fun pull(
-        vaultPath: String,
-        token: String?
-    ): Outcome<Unit, SyncError> = git(vaultPath) {
+    override suspend fun pull(vaultPath: String, token: String?): Outcome<Unit, SyncError> = git(vaultPath) {
         fetch(it, token)
         locks.moving { bringIn(it) }
     }
@@ -155,10 +149,7 @@ class JGitRepository(
         vaultPath: String,
         files: List<RelativePath>
     ) = withContext(dispatchers.io) {
-        LeftOutNotice.told(
-            File(vaultPath, Constants.DOT_GIT),
-            files.map { it.value }
-        )
+        LeftOutNotice.told(File(vaultPath, Constants.DOT_GIT), files.map { it.value })
     }
 
     override suspend fun pendingChanges(vaultPath: String): Int =
@@ -168,10 +159,7 @@ class JGitRepository(
         git(vaultPath) { JGitRepair(it).unfinished() }
     ).valueOrNull()
 
-    override suspend fun repair(
-        vaultPath: String,
-        choice: RepairChoice
-    ): Outcome<Unit, SyncError> = git(vaultPath) {
+    override suspend fun repair(vaultPath: String, choice: RepairChoice): Outcome<Unit, SyncError> = git(vaultPath) {
         locks.moving { JGitRepair(git = it).repair(choice) }
     }
 
@@ -221,10 +209,7 @@ class JGitRepository(
                 // "Note (mine).md" may be there from an earlier conflict: a free name, never a failure.
                 val wanted = File(vaultPath, ConflictCopies.mineOf(note).value)
 
-                FreeFile.moveBeside(
-                    copy.toFile(),
-                    wanted
-                )
+                FreeFile.moveBeside(copy.toFile(), wanted)
             }
         }
     }
@@ -235,10 +220,7 @@ class JGitRepository(
         isCreated: Boolean = false,
         block: suspend (Git) -> T
     ): Outcome<T, SyncError> = opened(vaultPath, isCreated) {
-        StaleIndexLock.clear(
-            File(vaultPath),
-            clock.now()
-        )
+        StaleIndexLock.clear(File(vaultPath), clock.now())
 
         JGitExclude.ensure(it, EXCLUDED)
         keepSyncable(it)

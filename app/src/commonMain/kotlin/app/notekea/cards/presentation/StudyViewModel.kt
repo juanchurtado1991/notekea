@@ -94,9 +94,7 @@ class StudyViewModel(
 
             StudyIntent.OnOpenNote -> {
                 state.value.current?.let {
-                    emit(
-                        StudyEffect.OpenNote(it.note, it.line)
-                    )
+                    emit(StudyEffect.OpenNote(it.note, it.line))
                 }
             }
         }
@@ -173,10 +171,7 @@ class StudyViewModel(
             if (choices == null) made.remove(keyOf(card))
 
             reduceShown(card) {
-                it.copy(
-                    isMakingChoices = false,
-                    choices = if (it.isAnswerShown) it.choices else choices
-                )
+                it.copy(isMakingChoices = false, choices = if (it.isAnswerShown) it.choices else choices)
             }
 
             state

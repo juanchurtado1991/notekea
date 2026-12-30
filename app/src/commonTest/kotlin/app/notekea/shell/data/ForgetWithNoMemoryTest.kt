@@ -16,9 +16,6 @@ class ForgetWithNoMemoryTest {
     fun `a line to forget with no memory note makes none`() = runTest {
         val done = fixture.run(emptyList(), ActionStep(ActionKind.FORGET, text = "Laura is Laura Castro"))
 
-        assertEquals(
-            true to emptySet<RelativePath>(),
-            (done is Outcome.Success) to fixture.store.texts.keys
-        )
+        assertEquals(true to emptySet<RelativePath>(), (done is Outcome.Success) to fixture.store.texts.keys)
     }
 }

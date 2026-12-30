@@ -42,10 +42,7 @@ class BuildNoteGraphUseCase(
 
             NoteGraph(
                 paths.map {
-                    GraphNode(
-                        it,
-                        counts[it] ?: 0
-                    )
+                    GraphNode(it, counts[it] ?: 0)
                 },
                 edges.toList()
             )

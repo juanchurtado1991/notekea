@@ -103,9 +103,7 @@ fun NotekeaTabStrip(
                 )
 
                 if (scroll.canScrollForward) {
-                    OverflowFade(
-                        Modifier.align(Alignment.CenterEnd)
-                    )
+                    OverflowFade(Modifier.align(Alignment.CenterEnd))
                 }
             }
 
@@ -169,10 +167,7 @@ private fun ScrollingTabs(
             }
         }
 
-        Box(
-            Modifier.height(STRIP_HEIGHT_DP.dp),
-            Alignment.Center
-        ) { trailing() }
+        Box(Modifier.height(STRIP_HEIGHT_DP.dp), Alignment.Center) { trailing() }
     }
 }
 
@@ -185,11 +180,7 @@ private fun OverflowFade(modifier: Modifier) {
         modifier
             .width(width = FADE_WIDTH_DP.dp)
             .height(height = STRIP_HEIGHT_DP.dp)
-            .background(
-                Brush.horizontalGradient(
-                    listOf(background.copy(0f), background)
-                )
-            )
+            .background(Brush.horizontalGradient(listOf(background.copy(0f), background)))
     )
 }
 
@@ -232,9 +223,7 @@ private fun rememberTabRelease(
     val currentOnReorder by rememberUpdatedState(onReorder)
     val currentOnDrop by rememberUpdatedState(onDrop)
 
-    val glide by rememberUpdatedState(
-        motionTween<Offset>(NotekeaDimensions.MOTION_SHORT_MILLIS)
-    )
+    val glide by rememberUpdatedState(motionTween<Offset>(NotekeaDimensions.MOTION_SHORT_MILLIS))
 
     return remember(targets, scope) {
         release@{
@@ -251,13 +240,7 @@ private fun rememberTabRelease(
 
             scope.launch {
                 Animatable(initialValue = drag.travel, typeConverter = Offset.VectorConverter)
-                    .animateTo(
-                        Offset(
-                            targets.glideTo(slot, drag),
-                            0f
-                        ),
-                        glide
-                    ) { drag.travel = value }
+                    .animateTo(Offset(targets.glideTo(slot, drag), 0f), glide) { drag.travel = value }
 
                 if (slot == drag.index) targets.drag = null else currentOnReorder(drag.index, slot)
             }

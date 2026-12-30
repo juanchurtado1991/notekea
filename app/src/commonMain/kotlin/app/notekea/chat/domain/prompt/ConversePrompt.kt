@@ -55,16 +55,8 @@ object ConversePrompt {
             ?.let { (name, text) -> "Note \"$name\":\n${shown(text)}\n\n" }
             .orEmpty()
 
-        return listOf(
-            ChatMessage(
-                ChatRole.SYSTEM,
-                INSTRUCTIONS + today?.let { " Today is $it." }.orEmpty()
-            )
-        ) +
+        return listOf(ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS + today?.let { " Today is $it." }.orEmpty())) +
             earlier +
-            ChatMessage(
-                ChatRole.USER,
-                about + working?.let { "$it\n\n" }.orEmpty() + message
-            )
+            ChatMessage(ChatRole.USER, about + working?.let { "$it\n\n" }.orEmpty() + message)
     }
 }

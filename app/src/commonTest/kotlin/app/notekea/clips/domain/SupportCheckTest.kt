@@ -22,9 +22,6 @@ class SupportCheckTest {
             Article("Node", listOf("Node.js 3.5 runs on Linux."))
         )
 
-        assertEquals(
-            "- Node.js 3.5 is at https://x.com/a.html. It runs on e.g. Linux.",
-            kept
-        )
+        assertEquals("- Node.js 3.5 is at https://x.com/a.html. It runs on e.g. Linux.", kept)
     }
 }

@@ -10,9 +10,6 @@ class TurnItemCallTest {
     fun `a move that prepared a change is kept as one in the history`() {
         val call = TurnItem.Call("write_note", "Perfil", true)
 
-        assertEquals(
-            call,
-            TurnItemMappers.toDomain(TurnItemMappers.toStored(call))
-        )
+        assertEquals(call, TurnItemMappers.toDomain(TurnItemMappers.toStored(call)))
     }
 }

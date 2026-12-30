@@ -25,28 +25,19 @@ class TemplateInsertion {
         val start = if (isEmpty) {
             0
         } else {
-            minOf(
-                selectionStart,
-                selectionEnd
-            ).coerceIn(0, note.body.length)
+            minOf(selectionStart, selectionEnd).coerceIn(0, note.body.length)
         }
 
         val end = if (isEmpty) {
             note.body.length
         } else {
-            maxOf(
-                selectionStart,
-                selectionEnd
-            ).coerceIn(start, note.body.length)
+            maxOf(selectionStart, selectionEnd).coerceIn(start, note.body.length)
         }
 
         val inserted = withUnixBreaks(template.body)
         val cursor = start + inserted.length
 
-        val merged = frontmatterMerge.merge(
-            note.header,
-            template.header
-        )
+        val merged = frontmatterMerge.merge(note.header, template.header)
 
         // A note with only a byte order mark has no frontmatter either, and the merged header takes its line breaks.
         val hasNoFrontmatter = FrontmatterBlocks.of(header = note.header) == null
@@ -73,10 +64,7 @@ class TemplateInsertion {
         val unix = withUnixBreaks(header)
 
         return if (note.usesCrLf) {
-            unix.replace(
-                StringPatterns.NEW_LINE,
-                StringPatterns.WINDOWS_NEW_LINE
-            )
+            unix.replace(StringPatterns.NEW_LINE, StringPatterns.WINDOWS_NEW_LINE)
         } else {
             unix
         }
@@ -87,8 +75,5 @@ class TemplateInsertion {
         StringPatterns.NEW_LINE
     )
 
-    data class Result(
-        val header: String,
-        val edit: TextEdit
-    )
+    data class Result(val header: String, val edit: TextEdit)
 }

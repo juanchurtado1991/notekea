@@ -9,9 +9,7 @@ import app.notekea.tree.domain.TagSearch
  * A search over the vault's tags, most used first; the tags come from the vault tree ([TagPickerIntent.OnTagsChange]),
  * so the picker never reads the vault.
  */
-class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPickerEffect>(
-    TagPickerState()
-) {
+class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPickerEffect>(TagPickerState()) {
     private val tagSearch = TagSearch()
     private var tags: List<String> = emptyList()
 
@@ -19,9 +17,7 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
         when (intent) {
             is TagPickerIntent.OnOpen -> {
                 reduce {
-                    rowsFor(
-                        TagPickerState(true, intent.query)
-                    )
+                    rowsFor(TagPickerState(true, intent.query))
                 }
             }
 

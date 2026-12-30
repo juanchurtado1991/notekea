@@ -25,10 +25,7 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
         isMeantRead: Boolean = false,
         isUnchanged: Boolean = false
     ): Held? {
-        val reply = replyOf(
-            FoundAnswerPrompt.held(task, found, conclusion),
-            FoundAnswerPrompt.HELD_SCHEMA
-        )
+        val reply = replyOf(FoundAnswerPrompt.held(task, found, conclusion), FoundAnswerPrompt.HELD_SCHEMA)
 
         val said = HOLDS.find(reply)?.groupValues?.last()
         val held = Held.entries.firstOrNull { it.written == said }
@@ -50,10 +47,7 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
     }
 
     private suspend fun isTold(task: String, answer: String, isUnchanged: Boolean): Boolean {
-        val reply = replyOf(
-            ToldPrompt.of(task, answer, isUnchanged),
-            ToldPrompt.SCHEMA
-        )
+        val reply = replyOf(ToldPrompt.of(task, answer, isUnchanged), ToldPrompt.SCHEMA)
 
         return TOLD.find(input = reply)?.groupValues?.last() == "yes"
     }

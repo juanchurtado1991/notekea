@@ -71,10 +71,7 @@ class ModelManagerScreenTest {
             texts += scene.texts()
             scene.clickText(DOWNLOAD) { clock.settle(scene) }
 
-            installer.current.value = InstallSession(
-                ModelSize.STANDARD,
-                InstallProgress.Downloading(0, 0)
-            )
+            installer.current.value = InstallSession(ModelSize.STANDARD, InstallProgress.Downloading(0, 0))
 
             clock.settle(scene)
             texts += scene.texts()
@@ -103,10 +100,7 @@ class ModelManagerScreenTest {
         assertTrue(texts[1].none { "0 MB" in it } && PAUSE !in texts[1])
         assertTrue("1.2 GB of 3.0 GB · 24.5 MB/s" in texts[2])
 
-        assertEquals(
-            listOf(ModelSize.STANDARD, ModelSize.STANDARD),
-            installer.started
-        )
+        assertEquals(listOf(ModelSize.STANDARD, ModelSize.STANDARD), installer.started)
 
         assertEquals(1, installer.pauses)
     }
@@ -150,10 +144,7 @@ class ModelManagerScreenTest {
 
         assertTrue("Delete Standard?" in asked)
 
-        assertEquals(
-            listOf("standard.gguf", "reranker.gguf"),
-            storage.deleted
-        )
+        assertEquals(listOf("standard.gguf", "reranker.gguf"), storage.deleted)
 
         assertEquals(null, activeModelStore.kept.value)
     }

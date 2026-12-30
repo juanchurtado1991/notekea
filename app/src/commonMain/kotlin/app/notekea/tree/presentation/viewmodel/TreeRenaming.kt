@@ -61,9 +61,7 @@ internal class TreeRenaming(
 
     fun changeText(text: String) {
         host.reduce {
-            it.copy(
-                renaming = it.renaming?.copy(text = text, error = null)
-            )
+            it.copy(renaming = it.renaming?.copy(text = text, error = null))
         }
     }
 

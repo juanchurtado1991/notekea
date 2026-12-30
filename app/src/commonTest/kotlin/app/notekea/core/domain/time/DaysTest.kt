@@ -28,10 +28,7 @@ class DaysTest {
 
         val told = days(clock, FakeLocalCalendar(offsetHours = 1)).take(3).toList()
 
-        assertEquals(
-            listOf(5, 6, 7).map { CalendarDate(2026, 11, it) } to 25.hours,
-            told to currentTime.milliseconds
-        )
+        assertEquals(listOf(5, 6, 7).map { CalendarDate(2026, 11, it) } to 25.hours, told to currentTime.milliseconds)
     }
 
     @Test

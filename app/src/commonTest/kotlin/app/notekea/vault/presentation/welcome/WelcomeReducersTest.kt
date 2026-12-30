@@ -6,10 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class WelcomeReducersTest {
-    private val busy = WelcomePreviewData.state().copy(
-        isBusy = true,
-        panel = WelcomePreviewData.newVaultForm
-    )
+    private val busy = WelcomePreviewData.state().copy(isBusy = true, panel = WelcomePreviewData.newVaultForm)
 
     @Test
     fun `a successful open shows the vault and closes the form`() {
@@ -19,10 +16,7 @@ class WelcomeReducersTest {
                 openedVault = WelcomePreviewData.openedVault,
                 panel = null
             ),
-            reduceOpenOutcome(
-                busy,
-                Outcome.Success(WelcomePreviewData.openedVault)
-            )
+            reduceOpenOutcome(busy, Outcome.Success(WelcomePreviewData.openedVault))
         )
     }
 
@@ -30,10 +24,7 @@ class WelcomeReducersTest {
     fun `a failed open keeps the form and shows the error`() {
         assertEquals(
             busy.copy(isBusy = false, error = VaultError.InvalidName),
-            reduceOpenOutcome(
-                busy,
-                Outcome.Failure(VaultError.InvalidName)
-            )
+            reduceOpenOutcome(busy, Outcome.Failure(VaultError.InvalidName))
         )
     }
 }

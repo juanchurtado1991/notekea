@@ -44,11 +44,7 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
             val effects = effectsOf(viewModel)
             send(TemplatePickerIntent.OnTreeChange(TREE))
 
-            send(
-                TemplatePickerIntent.OnOpen(
-                    TemplateTarget.NewNote(PROJECTS)
-                )
-            )
+            send(TemplatePickerIntent.OnOpen(TemplateTarget.NewNote(PROJECTS)))
 
             val all = names()
             send(TemplatePickerIntent.OnQueryChange("wkr"))
@@ -101,12 +97,7 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
             send(TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote))
             val before = viewModel.state.value.hasFolder
 
-            send(
-                TemplatePickerIntent.OnCreateFolderClick(
-                    "Meeting notes",
-                    "# {{title}}"
-                )
-            )
+            send(TemplatePickerIntent.OnCreateFolderClick("Meeting notes", "# {{title}}"))
 
             assertEquals(
                 listOf(false, true, listOf("Meeting notes"), "# {{title}}"),
@@ -124,11 +115,7 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
         runViewModelTest(::viewModel) {
             val effects = effectsOf(viewModel)
 
-            send(
-                TemplatePickerIntent.OnTreeChange(
-                    VaultTree.EMPTY.withFolder(TEMPLATES)
-                )
-            )
+            send(TemplatePickerIntent.OnTreeChange(VaultTree.EMPTY.withFolder(TEMPLATES)))
 
             send(TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote))
             val empty = viewModel.state.value.hasFolder to viewModel.state.value.hasTemplates

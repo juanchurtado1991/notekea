@@ -24,17 +24,12 @@ class SectionDepthTest {
         fetched += url
 
         site[url]?.let {
-            Outcome.Success(
-                FetchedPage(url, it)
-            )
+            Outcome.Success(FetchedPage(url, it))
         } ?: Outcome.Failure(PageProblem.REFUSED)
     }
 
     private suspend fun found(depth: Int): SectionLinks {
-        val found = findSectionWith(fetcher)(
-            "https://x.com/develop",
-            depth
-        )
+        val found = findSectionWith(fetcher)("https://x.com/develop", depth)
 
         return (found as Outcome.Success).value
     }
@@ -70,10 +65,7 @@ class SectionDepthTest {
 
         val links = (found as Outcome.Success).value
 
-        assertEquals(
-            listOf(3, 1),
-            listOf(links.urls.size, links.more)
-        )
+        assertEquals(listOf(3, 1), listOf(links.urls.size, links.more))
     }
 
     @Test
@@ -129,9 +121,7 @@ class SectionDepthTest {
 
             val fetcher = PageFetcher { url ->
                 pages[url]?.let {
-                    Outcome.Success(
-                        FetchedPage(url, it)
-                    )
+                    Outcome.Success(FetchedPage(url, it))
                 } ?: Outcome.Failure(PageProblem.REFUSED)
             }
 

@@ -42,10 +42,7 @@ class NoteMetaLineScreenTest {
             mainClock.advanceTimeBy(HOVER_MILLIS)
             val after = onAllNodesWithText("Reading time").fetchSemanticsNodes().size
 
-            assertEquals(
-                0 to 1,
-                before to after
-            )
+            assertEquals(0 to 1, before to after)
         }
 
     @Test
@@ -55,15 +52,9 @@ class NoteMetaLineScreenTest {
 
         val shown = onAllNodesWithText("10 words · 1 min read").fetchSemanticsNodes().size
 
-        val tasks = onAllNodesWithText(
-            "tasks done",
-            true
-        ).fetchSemanticsNodes().size
+        val tasks = onAllNodesWithText("tasks done", true).fetchSemanticsNodes().size
 
-        assertEquals(
-            1 to 0,
-            shown to tasks
-        )
+        assertEquals(1 to 0, shown to tasks)
     }
 
     @Test

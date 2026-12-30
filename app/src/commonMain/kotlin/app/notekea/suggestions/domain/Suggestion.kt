@@ -87,10 +87,7 @@ sealed interface Suggestion {
     }
 
     /** The note at [path], at the vault's root, belongs in [folder], where the notes like it are. */
-    data class Folder(
-        override val path: RelativePath,
-        val folder: RelativePath
-    ) : Suggestion {
+    data class Folder(override val path: RelativePath, val folder: RelativePath) : Suggestion {
         override val id: String get() = "folder|${path.value}|${folder.value}"
         override val kind: SuggestionKind get() = SuggestionKind.FOLDERS
         override val line: Int get() = 1
@@ -98,20 +95,14 @@ sealed interface Suggestion {
     }
 
     /** The note at [path] has no study cards, though most notes of its [folder] have them. */
-    data class NoCards(
-        override val path: RelativePath,
-        val folder: RelativePath
-    ) : Suggestion {
+    data class NoCards(override val path: RelativePath, val folder: RelativePath) : Suggestion {
         override val id: String get() = "cards|${path.value}"
         override val kind: SuggestionKind get() = SuggestionKind.CARDS
         override val line: Int get() = 1
         override val place: IntRange get() = 0..0
     }
 
-    data class Duplicate(
-        override val path: RelativePath,
-        val copy: RelativePath
-    ) : Suggestion {
+    data class Duplicate(override val path: RelativePath, val copy: RelativePath) : Suggestion {
         override val id: String get() = "copy|${path.value}|${copy.value}"
         override val kind: SuggestionKind get() = SuggestionKind.DUPLICATES
         override val line: Int get() = 1

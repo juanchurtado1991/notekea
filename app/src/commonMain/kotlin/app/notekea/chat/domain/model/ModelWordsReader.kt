@@ -10,10 +10,7 @@ import app.notekea.core.llm.domain.ModelQuestion
  * (`RequestReader`): a field more there makes it read the others worse. One reader a turn: what it was asked once
  * is remembered.
  */
-internal class ModelWordsReader(
-    private val llmEngine: LlmEngine,
-    private val modelJson: ModelJson
-) : WordsReader {
+internal class ModelWordsReader(private val llmEngine: LlmEngine, private val modelJson: ModelJson) : WordsReader {
     private val read = mutableMapOf<Pair<WordsQuestion, String>, Map<String, String?>?>()
 
     override suspend fun of(question: WordsQuestion, text: String): Map<String, String?>? {

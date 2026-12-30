@@ -25,12 +25,7 @@ class FollowLinkUseCaseTest {
 
     @Test
     fun `a wiki link opens the note it names, ignoring letter case`() = runTest {
-        assertEquals(
-            Outcome.Success(
-                FollowedLink(RelativePath(AREPAS), false)
-            ),
-            follow("arepas", LinkKind.WIKI)
-        )
+        assertEquals(Outcome.Success(FollowedLink(RelativePath(AREPAS), false)), follow("arepas", LinkKind.WIKI))
     }
 
     @Test
@@ -63,9 +58,7 @@ class FollowLinkUseCaseTest {
         // own.
         assertEquals(
             listOf(SOUP_IN_RECIPES, SOUP_IN_ARCHIVE, SOUP_IN_RECIPES).map {
-                Outcome.Success(
-                    FollowedLink(RelativePath(it), false)
-                )
+                Outcome.Success(FollowedLink(RelativePath(it), false))
             },
             listOf(WELCOME, "Projects/Archive/Ideas.md", JOURNAL).map { source ->
                 follow(
@@ -84,12 +77,7 @@ class FollowLinkUseCaseTest {
     fun `a bare wiki link to a missing note creates it at the vault root`() = runTest {
         val outcome = follow("Café con leche", LinkKind.WIKI, JOURNAL)
 
-        assertEquals(
-            Outcome.Success(
-                FollowedLink(RelativePath("Café con leche.md"), true)
-            ),
-            outcome
-        )
+        assertEquals(Outcome.Success(FollowedLink(RelativePath("Café con leche.md"), true)), outcome)
     }
 
     // Audit: [[folder/New]] made New.md at the root, which never matched the link, so every click made another.
@@ -106,10 +94,7 @@ class FollowLinkUseCaseTest {
         )
 
         assertEquals(
-            FollowedLink(path = path, isNew = true) to FollowedLink(
-                path,
-                false
-            ),
+            FollowedLink(path = path, isNew = true) to FollowedLink(path, false),
             (created as Outcome.Success).value to (again as Outcome.Success).value
         )
 
@@ -161,15 +146,9 @@ class FollowLinkUseCaseTest {
             "folder\\evil"
         ).map { follow(it, LinkKind.WIKI, JOURNAL) }
 
-        assertEquals(
-            List(5) { Outcome.Failure(NotesError.InvalidName) },
-            refused
-        )
+        assertEquals(List(5) { Outcome.Failure(NotesError.InvalidName) }, refused)
 
-        assertEquals(
-            Outcome.Failure(NotesError.HiddenName),
-            follow(".obsidian/evil", LinkKind.WIKI)
-        )
+        assertEquals(Outcome.Failure(NotesError.HiddenName), follow(".obsidian/evil", LinkKind.WIKI))
 
         assertEquals(emptySet(), operations.existing)
     }
@@ -211,10 +190,7 @@ class FollowLinkUseCaseTest {
             opened
         )
 
-        assertEquals(
-            Outcome.Failure(NotesError.EntryMissing("menu.zip")),
-            follow("menu.zip", LinkKind.WIKI)
-        )
+        assertEquals(Outcome.Failure(NotesError.EntryMissing("menu.zip")), follow("menu.zip", LinkKind.WIKI))
 
         assertEquals(emptySet(), operations.existing)
     }
@@ -224,10 +200,7 @@ class FollowLinkUseCaseTest {
         val node = RelativePath("Node.js.md")
 
         assertEquals(
-            listOf(
-                FollowedLink(node, false),
-                FollowedLink(RelativePath("Release 1.2.md"), true)
-            ),
+            listOf(FollowedLink(node, false), FollowedLink(RelativePath("Release 1.2.md"), true)),
             listOf(
                 follow("Node.js", LinkKind.WIKI, notes = notes + node),
                 follow("Release 1.2", LinkKind.WIKI)

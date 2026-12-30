@@ -66,13 +66,7 @@ internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten:
             Modifier
                 .fillMaxWidth()
                 .drawBehind {
-                    drawRect(
-                        bar,
-                        size = Size(
-                            QUOTE_BAR_DP.dp.toPx(),
-                            size.height
-                        )
-                    )
+                    drawRect(bar, size = Size(QUOTE_BAR_DP.dp.toPx(), size.height))
                 }.padding(start = NotekeaDimensions.SpacingM)
         ) { QuoteChildren(content, node, skipped = null, isAsWritten = isAsWritten) }
 
@@ -80,9 +74,7 @@ internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten:
     }
 
     var isExpanded by remember(node.startOffset, header.fold) {
-        mutableStateOf(
-            header.fold != CalloutFold.COLLAPSED
-        )
+        mutableStateOf(header.fold != CalloutFold.COLLAPSED)
     }
 
     val onToggle = if (header.fold == CalloutFold.NONE) {

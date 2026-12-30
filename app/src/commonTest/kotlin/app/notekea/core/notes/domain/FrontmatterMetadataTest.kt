@@ -83,10 +83,7 @@ class FrontmatterMetadataTest {
             title: 2026
             """.trimIndent()
 
-        assertEquals(
-            NoteMetadata(listOf("garden"), emptyList(), "2026"),
-            parse(yaml)
-        )
+        assertEquals(NoteMetadata(listOf("garden"), emptyList(), "2026"), parse(yaml))
     }
 
     @Test
@@ -100,18 +97,12 @@ class FrontmatterMetadataTest {
 
         assertEquals(NoteMetadata.NONE, parse(yaml))
 
-        assertEquals(
-            "Kept",
-            parse("tags: {a: b}\ntitle: Kept").title
-        )
+        assertEquals("Kept", parse("tags: {a: b}\ntitle: Kept").title)
     }
 
     @Test
     fun `duplicates and empty entries are dropped`() {
-        assertEquals(
-            listOf("a", "b"),
-            parse("tags: [a, \"#a\", \"\", b, a]").tags
-        )
+        assertEquals(listOf("a", "b"), parse("tags: [a, \"#a\", \"\", b, a]").tags)
     }
 
     @Test

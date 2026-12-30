@@ -39,10 +39,7 @@ internal class JGitRepair(private val git: Git) {
         if (!isUnfinished) return null
 
         // The notes Git marked as clashing are among them: they were changed on both sides.
-        val changed = JGitPending.namesOf(
-            git = git,
-            branch = branch
-        ) + git.status().call().conflicting
+        val changed = JGitPending.namesOf(git = git, branch = branch) + git.status().call().conflicting
 
         return UnfinishedSync(changed.sorted().map { RelativePath(it) })
     }
@@ -76,10 +73,7 @@ internal class JGitRepair(private val git: Git) {
         undo()
 
         written.forEach {
-            aside.copy(
-                File(folder, it),
-                File(vault, it)
-            )
+            aside.copy(File(folder, it), File(vault, it))
         }
 
         folder.deleteRecursively()
@@ -92,17 +86,11 @@ internal class JGitRepair(private val git: Git) {
         val trash = aside.freeFolder(REPAIR_FOLDER)
         val status = git.status().call()
 
-        aside.keep(
-            status.modified + status.untracked + status.conflicting,
-            trash
-        )
+        aside.keep(status.modified + status.untracked + status.conflicting, trash)
 
         undo()
 
-        aside.keep(
-            JGitPending.namesOf(git),
-            trash
-        )
+        aside.keep(JGitPending.namesOf(git), trash)
 
         val remote = repository.resolve("${JGitBranches.REMOTE_REFS}${repository.branch}") ?: return
 

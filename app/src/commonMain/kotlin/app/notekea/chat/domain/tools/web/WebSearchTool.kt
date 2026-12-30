@@ -29,10 +29,7 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
     override val arguments = listOf(ToolArgument(QUERY))
     override val effect = ToolEffect.READS
 
-    override suspend fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = queryOf(call, context)
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = queryOf(call, context)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val query = queryOf(call, context)
@@ -57,10 +54,7 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
         }
 
         val found = (searched as Outcome.Success).value.map {
-            FoundSource(
-                it,
-                context.trust.of(it.domain)
-            )
+            FoundSource(it, context.trust.of(it.domain))
         }
 
         // A new site is read at once unless Settings says to ask first: the person asked for the web in words. One the

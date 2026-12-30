@@ -48,9 +48,6 @@ class CardFormatNoteTest {
         val moved = "#flashcards\nA new first line\nCapital?::Paris\nCapital?::Madrid"
         val found = CardFormat.located(moved, madrid)
 
-        assertEquals(
-            listOf<Any?>(3, "Madrid"),
-            listOf(found?.line, found?.answer)
-        )
+        assertEquals(listOf<Any?>(3, "Madrid"), listOf(found?.line, found?.answer))
     }
 }

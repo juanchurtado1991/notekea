@@ -16,10 +16,7 @@ internal class FormattingSteps(var text: String) {
     private val listEditing = ListEditing()
 
     // Nothing selected and the cursor at the start: an empty range whose last is -1.
-    private var selection = IntRange(
-        0,
-        -1
-    )
+    private var selection = IntRange(0, -1)
     val cursor: Int get() = selection.last + 1
 
     fun select(part: String, action: FormatAction) {
@@ -70,10 +67,7 @@ internal class FormattingSteps(var text: String) {
         return text.substring(start, end)
     }
 
-    fun atLineOf(line: String, action: FormatAction) = at(
-        text.indexOf(string = line) + 1,
-        action
-    )
+    fun atLineOf(line: String, action: FormatAction) = at(text.indexOf(string = line) + 1, action)
 
     fun type(text: String) {
         this.text = this.text.replaceRange(selection, text)
@@ -86,15 +80,9 @@ internal class FormattingSteps(var text: String) {
     fun lineWith(part: String): String = text.lines().first { it.contains(part) }
 
     fun rangeOfLines(first: String, last: String): IntRange {
-        val start = text.lastIndexOf(
-            char = '\n',
-            startIndex = text.indexOf(first)
-        ) + 1
+        val start = text.lastIndexOf(char = '\n', startIndex = text.indexOf(first)) + 1
 
-        val end = text.indexOf(
-            '\n',
-            text.indexOf(last)
-        )
+        val end = text.indexOf('\n', text.indexOf(last))
 
         return start..<end
     }

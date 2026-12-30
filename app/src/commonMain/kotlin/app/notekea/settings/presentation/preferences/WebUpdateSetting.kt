@@ -92,10 +92,7 @@ private fun LastUpdate(isUpdating: Boolean, hasFailed: Boolean, onUpdate: () -> 
 
     val button = if (isUpdating) Res.string.settings_web_updating else Res.string.settings_web_now
 
-    NotekeaSettingsRow(
-        stringResource(Res.string.settings_web_last),
-        detail = detail
-    ) {
+    NotekeaSettingsRow(stringResource(Res.string.settings_web_last), detail = detail) {
         NotekeaButton(
             stringResource(button),
             onUpdate,

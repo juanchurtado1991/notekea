@@ -30,10 +30,7 @@ abstract class IndexVaultTestBase {
     protected val shortEmbedder = FakeTextEmbedder(maxTokens = SHORT_LIMIT)
     protected val indexVault = indexVault(embedder)
 
-    protected fun indexVault(
-        embedder: FakeTextEmbedder,
-        vectorIndex: VectorIndex = index
-    ) = IndexVaultUseCase(
+    protected fun indexVault(embedder: FakeTextEmbedder, vectorIndex: VectorIndex = index) = IndexVaultUseCase(
         PlanIndexUseCase(),
         ChunkNoteUseCase(NoteSections(OutlineFinder())),
         contents,
@@ -52,9 +49,7 @@ abstract class IndexVaultTestBase {
     }
 
     /** [file] saved again unchanged: a new date, the same text. */
-    protected fun touched(file: NoteFile) = file.copy(
-        modifiedAt = Instant.parse("2026-11-03T11:00:00Z")
-    )
+    protected fun touched(file: NoteFile) = file.copy(modifiedAt = Instant.parse("2026-11-03T11:00:00Z"))
 
     protected companion object {
         const val VAULT = "/home/ana/Notes"

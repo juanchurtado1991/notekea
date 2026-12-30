@@ -166,10 +166,7 @@ internal class JGitMerge(
         return "$NOT_MERGED (${result.mergeStatus}): ${paths.sorted().joinToString()}"
     }
 
-    private fun blobOf(
-        commit: ObjectId,
-        path: String
-    ): ObjectId? = RevWalk(repository).use { walk ->
+    private fun blobOf(commit: ObjectId, path: String): ObjectId? = RevWalk(repository).use { walk ->
         val tree = walk.parseCommit(commit).tree
 
         TreeWalk

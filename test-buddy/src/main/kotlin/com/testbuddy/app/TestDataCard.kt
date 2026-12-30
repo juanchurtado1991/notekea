@@ -26,10 +26,7 @@ internal fun TestDataCard(
         SectionLabel(texts.testData)
 
         folders.forEach { name ->
-            Text(
-                texts.freshCopyOf(name),
-                fontSize = 12.sp
-            )
+            Text(texts.freshCopyOf(name), fontSize = 12.sp)
 
             SelectionContainer {
                 Text(

@@ -21,22 +21,11 @@ class PlanIndexUseCaseTest {
         )
 
         val indexed = listOf(
-            indexed(
-                file("Recipes/Arepas.md", 10)
-            ),
-            indexed(
-                file("Books/Dune.md", 20)
-            ),
-            indexed(
-                file("Trip.md", 30)
-            ),
-            indexed(
-                file("Old version.md", 40),
-                "old"
-            ),
-            indexed(
-                file("Deleted.md", 60)
-            )
+            indexed(file("Recipes/Arepas.md", 10)),
+            indexed(file("Books/Dune.md", 20)),
+            indexed(file("Trip.md", 30)),
+            indexed(file("Old version.md", 40), "old"),
+            indexed(file("Deleted.md", 60))
         )
 
         val result = plan(notes, indexed, VERSION)
@@ -96,9 +85,7 @@ class PlanIndexUseCaseTest {
                 listOf(changed),
                 listOf(gone.path),
                 1,
-                listOf(
-                    SkippedNote(huge.path, SkipReason.TOO_LARGE)
-                )
+                listOf(SkippedNote(huge.path, SkipReason.TOO_LARGE))
             ),
             result
         )
@@ -106,10 +93,7 @@ class PlanIndexUseCaseTest {
 
     @Test
     fun `nothing to do when every note is indexed as it is`() {
-        val notes = listOf(
-            file("A.md", 1),
-            file("B.md", 2)
-        )
+        val notes = listOf(file("A.md", 1), file("B.md", 2))
 
         val result = plan(
             notes,
@@ -117,10 +101,7 @@ class PlanIndexUseCaseTest {
             VERSION
         )
 
-        assertEquals(
-            Triple(true, 2, 0),
-            Triple(result.isEmpty, result.unchanged, result.read.size)
-        )
+        assertEquals(Triple(true, 2, 0), Triple(result.isEmpty, result.unchanged, result.read.size))
     }
 
     private companion object {

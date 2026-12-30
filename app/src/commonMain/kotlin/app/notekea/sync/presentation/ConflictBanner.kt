@@ -24,10 +24,7 @@ fun ConflictBanner(
     val first = notes.firstOrNull() ?: return
 
     ErrorBanner(
-        stringResource(
-            resource = Res.string.sync_conflict_banner,
-            notes.joinToString { it.nameWithoutExtension }
-        ),
+        stringResource(resource = Res.string.sync_conflict_banner, notes.joinToString { it.nameWithoutExtension }),
         modifier,
         action = {
             NotekeaButton(

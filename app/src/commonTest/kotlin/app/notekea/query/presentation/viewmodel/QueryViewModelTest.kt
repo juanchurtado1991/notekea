@@ -48,17 +48,9 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
 
             assertTrue(before)
 
-            assertEquals(
-                listOf("Dune", "Emma"),
-                names()
-            )
+            assertEquals(listOf("Dune", "Emma"), names())
 
-            assertEquals(
-                listOf(
-                    QueryKey("rating", QueryValueKind.NUMBER)
-                ),
-                viewModel.state.value.catalog.keys
-            )
+            assertEquals(listOf(QueryKey("rating", QueryValueKind.NUMBER)), viewModel.state.value.catalog.keys)
         }
 
     @Test
@@ -68,10 +60,7 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
         viewModel.onIntent(QueryIntent.OnNotesChange(NOTES.take(1)))
         advanceUntilIdle()
 
-        assertEquals(
-            listOf("Dune", "Emma"),
-            names()
-        )
+        assertEquals(listOf("Dune", "Emma"), names())
     }
 
     @Test
@@ -96,9 +85,7 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
         show()
         val version = viewModel.state.value.notesVersion
 
-        viewModel.onIntent(
-            QueryIntent.OnCellChange(DUNE, rating("1"))
-        )
+        viewModel.onIntent(QueryIntent.OnCellChange(DUNE, rating("1")))
 
         advanceUntilIdle()
 
@@ -106,10 +93,7 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
 
         assertTrue(viewModel.state.value.notesVersion > version)
 
-        assertEquals(
-            rating("1"),
-            first.cells.single()
-        )
+        assertEquals(rating("1"), first.cells.single())
     }
 
     @Test
@@ -140,10 +124,7 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
                 .size - 1
         )
 
-        assertEquals(
-            QueryNotice.AlreadySaved(DUNE),
-            viewModel.state.value.notice
-        )
+        assertEquals(QueryNotice.AlreadySaved(DUNE), viewModel.state.value.notice)
     }
 
     @Test
@@ -203,12 +184,7 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
         advanceUntilIdle()
         val added = names()
 
-        viewModel.onIntent(
-            QueryIntent.OnFilterChange(
-                0,
-                more.copy(value = "9")
-            )
-        )
+        viewModel.onIntent(QueryIntent.OnFilterChange(0, more.copy(value = "9")))
 
         advanceUntilIdle()
         val changed = names()
@@ -219,10 +195,7 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
 
         assertEquals(emptyList(), changed)
 
-        assertEquals(
-            listOf("Dune", "Emma"),
-            names()
-        )
+        assertEquals(listOf("Dune", "Emma"), names())
     }
 
     @Test
@@ -233,18 +206,9 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
         viewModel.onIntent(QueryIntent.OnSortChange(QuerySort("rating")))
         advanceUntilIdle()
 
-        assertEquals(
-            VaultQuery(
-                sort = QuerySort("rating"),
-                columns = listOf("rating")
-            ),
-            preferences.query
-        )
+        assertEquals(VaultQuery(sort = QuerySort("rating"), columns = listOf("rating")), preferences.query)
 
-        assertEquals(
-            listOf("Emma", "Dune"),
-            names()
-        )
+        assertEquals(listOf("Emma", "Dune"), names())
     }
 
     @Test
@@ -259,10 +223,7 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
             viewModel.onIntent(QueryIntent.OnColumnToggle("author"))
             advanceUntilIdle()
 
-            assertEquals(
-                listOf("rating", "author"),
-                shown
-            )
+            assertEquals(listOf("rating", "author"), shown)
 
             assertEquals(listOf("rating"), viewModel.state.value.query.columns)
         }
@@ -278,22 +239,14 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
             viewModel.effects.collect { effects += it }
         }
 
-        val changed = NoteProperty(
-            "rating",
-            PropertyValue.Number("4")
-        )
+        val changed = NoteProperty("rating", PropertyValue.Number("4"))
 
-        viewModel.onIntent(
-            QueryIntent.OnCellChange(DUNE, changed)
-        )
+        viewModel.onIntent(QueryIntent.OnCellChange(DUNE, changed))
 
         advanceUntilIdle()
         collector.cancel()
 
-        assertEquals(
-            "---\nrating: 4\n---\nDune\n" to NoteRewritten(DUNE),
-            store.texts[DUNE] to effects.single()
-        )
+        assertEquals("---\nrating: 4\n---\nDune\n" to NoteRewritten(DUNE), store.texts[DUNE] to effects.single())
 
         assertEquals(
             changed,
@@ -310,15 +263,7 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
         show()
         val before = viewModel.state.value.result
 
-        viewModel.onIntent(
-            QueryIntent.OnCellChange(
-                DUNE,
-                NoteProperty(
-                    "rating",
-                    PropertyValue.Number("4")
-                )
-            )
-        )
+        viewModel.onIntent(QueryIntent.OnCellChange(DUNE, NoteProperty("rating", PropertyValue.Number("4"))))
 
         advanceUntilIdle()
 
@@ -338,15 +283,9 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
         val notice = viewModel.state.value.notice
         viewModel.onIntent(QueryIntent.OnNoticeDismiss)
 
-        assertEquals(
-            "Dune\n\n```query\ncolumns: [rating]\n```\n",
-            store.texts[DUNE]
-        )
+        assertEquals("Dune\n\n```query\ncolumns: [rating]\n```\n", store.texts[DUNE])
 
-        assertEquals(
-            QueryNotice.Saved(DUNE),
-            notice
-        )
+        assertEquals(QueryNotice.Saved(DUNE), notice)
 
         assertEquals(null, viewModel.state.value.notice)
     }
@@ -363,10 +302,7 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
         advanceUntilIdle()
         collector.cancel()
 
-        assertEquals(
-            listOf<QueryEffect>(QueryEffect.OpenNote(DUNE)),
-            effects
-        )
+        assertEquals(listOf<QueryEffect>(QueryEffect.OpenNote(DUNE)), effects)
     }
 
     private companion object {

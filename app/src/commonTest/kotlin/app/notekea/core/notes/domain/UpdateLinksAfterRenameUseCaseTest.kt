@@ -14,10 +14,7 @@ import kotlin.test.assertNull
 class UpdateLinksAfterRenameUseCaseTest {
     private val store = FakeNoteContentStore()
     private val updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
-        PlanLinkUpdatesUseCase(
-            store,
-            JetBrainsMarkdownLinkFinder()
-        ),
+        PlanLinkUpdatesUseCase(store, JetBrainsMarkdownLinkFinder()),
         ApplyLinkUpdatesUseCase(store)
     )
 
@@ -28,13 +25,7 @@ class UpdateLinksAfterRenameUseCaseTest {
 
         val result = rename()
 
-        assertEquals(
-            LinkUpdateResult(
-                listOf(RelativePath(WELCOME), RelativePath(JOURNAL)),
-                emptyList()
-            ),
-            result
-        )
+        assertEquals(LinkUpdateResult(listOf(RelativePath(WELCOME), RelativePath(JOURNAL)), emptyList()), result)
 
         assertEquals(
             listOf("Cook [[Arepas reina]].", "Ate [[Arepas reina]] again."),
@@ -49,10 +40,7 @@ class UpdateLinksAfterRenameUseCaseTest {
 
         assertNull(rename())
 
-        assertEquals(
-            "No links here.",
-            store.texts.getValue(RelativePath(WELCOME))
-        )
+        assertEquals("No links here.", store.texts.getValue(RelativePath(WELCOME)))
     }
 
     @Test

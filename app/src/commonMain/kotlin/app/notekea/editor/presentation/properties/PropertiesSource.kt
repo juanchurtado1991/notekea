@@ -46,9 +46,7 @@ internal fun PropertiesSource(
             PropertiesSourceField(
                 state.propertiesSource,
                 {
-                    onIntent(
-                        PropertyIntent.OnSourceEdit(path, it)
-                    )
+                    onIntent(PropertyIntent.OnSourceEdit(path, it))
                 },
                 {
                     onEditingChange(it)

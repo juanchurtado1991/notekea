@@ -124,10 +124,7 @@ internal class EntryMoves(
 
     // A rename to a name taken says so and names what is in the way, where every failure said the renamed note was
     // not found (code review 2026-12-11).
-    private fun renameProblemOf(
-        from: RelativePath,
-        error: NotesError
-    ): ActionProblem = when (error) {
+    private fun renameProblemOf(from: RelativePath, error: NotesError): ActionProblem = when (error) {
         is NotesError.NameTaken -> ActionProblem.Exists(from.folder.child(error.name))
         else -> ActionProblem.UnknownNote(from.value)
     }

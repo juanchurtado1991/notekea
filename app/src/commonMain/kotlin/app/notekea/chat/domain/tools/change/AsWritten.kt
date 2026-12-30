@@ -60,10 +60,7 @@ internal object AsWritten {
             }
         }
 
-        val step = NewNoteFolder.placed(
-            called.copy(fields = called.fields - unnamed.toSet()),
-            context
-        )
+        val step = NewNoteFolder.placed(called.copy(fields = called.fields - unnamed.toSet()), context)
 
         val tag = step[ActionField.TAG]?.let {
             MarkdownSyntax.tagNameOf(it, true)
@@ -97,10 +94,7 @@ internal object AsWritten {
         val said = context.fieldsFor(WordsQuestions.NEW_NOTE)?.values?.toList()
             ?: return NewNoteWords()
 
-        return NewNoteWords(
-            said.first().orEmpty(),
-            said.last().orEmpty()
-        )
+        return NewNoteWords(said.first().orEmpty(), said.last().orEmpty())
     }
 
     // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.

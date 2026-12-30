@@ -158,10 +158,7 @@ class PlanLinkUpdatesUseCase(
             }
 
             isUnwritableAngle -> {
-                Edit(
-                    angleSpan(text, link),
-                    angleAsEncoded(text, link, written)
-                )
+                Edit(angleSpan(text, link), angleAsEncoded(text, link, written))
             }
 
             isUnwritableWiki -> {
@@ -177,10 +174,7 @@ class PlanLinkUpdatesUseCase(
             }
 
             else -> {
-                Edit(
-                    link.targetStart until link.targetEnd,
-                    written
-                )
+                Edit(link.targetStart until link.targetEnd, written)
             }
         }
     }
@@ -221,10 +215,7 @@ class PlanLinkUpdatesUseCase(
         }
 
         // `[text](Note)` stays without `.md`, as it was written.
-        val hasExtension = link.target.endsWith(
-            RelativePath.MARKDOWN_EXTENSION,
-            true
-        )
+        val hasExtension = link.target.endsWith(RelativePath.MARKDOWN_EXTENSION, true)
 
         val kept = if (hasExtension) path else RelativePath.withoutMarkdownExtension(path)
 
@@ -268,8 +259,5 @@ class PlanLinkUpdatesUseCase(
         val hasAttachments: Boolean
     )
 
-    private class Edit(
-        val range: IntRange,
-        val replacement: String
-    )
+    private class Edit(val range: IntRange, val replacement: String)
 }

@@ -8,14 +8,9 @@ import kotlin.test.assertEquals
 class RankFusionTest {
     @Test
     fun `an item high in both rankings comes before one first in only one, and ties keep first appearance`() {
-        val merged = RankFusion.merge(
-            listOf(listOf("a", "b", "c"), listOf("b", "d", "a"))
-        )
+        val merged = RankFusion.merge(listOf(listOf("a", "b", "c"), listOf("b", "d", "a")))
 
-        assertEquals(
-            listOf("b", "a", "d", "c"),
-            merged.map { it.first }
-        )
+        assertEquals(listOf("b", "a", "d", "c"), merged.map { it.first })
     }
 
     @Test

@@ -31,17 +31,11 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
 
         rename()
 
-        assertEquals(
-            "See [[Reina]].\n",
-            viewModel.buffer.text.toString()
-        )
+        assertEquals("See [[Reina]].\n", viewModel.buffer.text.toString())
 
         typeAndSave("See [[Reina]], typed.\n")
 
-        assertEquals(
-            false to "See [[Reina]], typed.\n",
-            viewModel.state.value.hasConflict to store.texts[RENAMED]
-        )
+        assertEquals(false to "See [[Reina]], typed.\n", viewModel.state.value.hasConflict to store.texts[RENAMED])
     }
 
     @Test
@@ -53,23 +47,14 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
 
             rename()
 
-            assertEquals(
-                "See [[Reina]].\n",
-                store.texts[RENAMED]
-            )
+            assertEquals("See [[Reina]].\n", store.texts[RENAMED])
 
             // The code review of 2026-12-11: the rename's link update is carried onto edits that do not touch it.
-            assertEquals(
-                "See [[Reina]], mine.\n",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("See [[Reina]], mine.\n", viewModel.buffer.text.toString())
 
             typeAndSave("See [[Reina]], mine.\n")
 
-            assertEquals(
-                false to "See [[Reina]], mine.\n",
-                viewModel.state.value.hasConflict to store.texts[RENAMED]
-            )
+            assertEquals(false to "See [[Reina]], mine.\n", viewModel.state.value.hasConflict to store.texts[RENAMED])
         }
 
     // The code review of 2026-12-11: the buffer kept the old self-link, and the next autosave wrote it back.
@@ -92,10 +77,7 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
             rename()
             typeAndSave(viewModel.buffer.text.toString())
 
-            assertEquals(
-                "See [[Reina]].\nTyped meanwhile.\n",
-                store.texts[RENAMED]
-            )
+            assertEquals("See [[Reina]].\nTyped meanwhile.\n", store.texts[RENAMED])
         }
 
     @Test
@@ -108,10 +90,7 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
             runCurrent()
             typeAndSave("See [[Reina]], typed.\n")
 
-            assertEquals(
-                false to "See [[Reina]], typed.\n",
-                viewModel.state.value.hasConflict to store.texts[AREPAS]
-            )
+            assertEquals(false to "See [[Reina]], typed.\n", viewModel.state.value.hasConflict to store.texts[AREPAS])
         }
 
     @Test
@@ -149,10 +128,7 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
             viewModel.onIntent(EditorIntent.OnNoteRewritten(AREPAS))
             runCurrent()
 
-            assertEquals(
-                true to false,
-                asked to viewModel.state.value.hasConflict
-            )
+            assertEquals(true to false, asked to viewModel.state.value.hasConflict)
         }
 
     @Test
@@ -167,10 +143,7 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
             runCurrent()
             autosave()
 
-            assertEquals(
-                true to "Theirs, see [[Reina]].\n",
-                viewModel.state.value.hasConflict to store.texts[AREPAS]
-            )
+            assertEquals(true to "Theirs, see [[Reina]].\n", viewModel.state.value.hasConflict to store.texts[AREPAS])
         }
 
     /** The title renames the note, then the tree updates the links to it, its own included. */

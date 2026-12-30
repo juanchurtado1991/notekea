@@ -42,15 +42,10 @@ class DescribeElapsedTimeUseCaseTest {
 
     @Test
     fun `a time in the future counts as just now`() {
-        assertEquals(
-            ElapsedTime.JustNow,
-            describe(-(2.hours))
-        )
+        assertEquals(ElapsedTime.JustNow, describe(-(2.hours)))
     }
 
-    private fun describe(elapsed: Duration): ElapsedTime = describeElapsedTime(
-        now - elapsed
-    )
+    private fun describe(elapsed: Duration): ElapsedTime = describeElapsedTime(now - elapsed)
 
     companion object {
         private const val NOW_MILLIS = 1_800_000_000_000L

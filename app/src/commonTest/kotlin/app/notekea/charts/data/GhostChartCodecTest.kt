@@ -21,10 +21,7 @@ class GhostChartCodecTest {
         val paid = box("b", PAID)
         val arrow = ChartEdge("e", "a", "b", "sí")
 
-        val chart = Chart(
-            listOf(start, paid),
-            listOf(arrow)
-        )
+        val chart = Chart(listOf(start, paid), listOf(arrow))
 
         val written = codec.write(chart)
         val read = codec.read(written)
@@ -33,10 +30,7 @@ class GhostChartCodecTest {
 
     @Test
     fun `every shape a box can be given is read back as it was written`() {
-        val chart = Chart(
-            ChartShape.entries.map { box(it.written, it.name, it) },
-            emptyList()
-        )
+        val chart = Chart(ChartShape.entries.map { box(it.written, it.name, it) }, emptyList())
 
         val read = codec.read(codec.write(chart))
         assertEquals(chart, read)

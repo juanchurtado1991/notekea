@@ -39,10 +39,7 @@ class QueryRuleDraftsTest {
         assertEquals(
             listOf(true, false, false, true),
             rules.map {
-                QueryRuleDrafts.isWhole(
-                    it,
-                    QueryRuleDrafts.kindOf(it, catalog)
-                )
+                QueryRuleDrafts.isWhole(it, QueryRuleDrafts.kindOf(it, catalog))
             }
         )
     }
@@ -59,10 +56,7 @@ class QueryRuleDraftsTest {
                 QueryRuleDrafts.fits(QueryRuleDrafts.TRUE, QueryValueKind.CHECKBOX),
                 QueryRuleDrafts.fits("yes", QueryValueKind.CHECKBOX),
                 QueryRuleDrafts.fits("anything", QueryValueKind.TEXT),
-                QueryRuleDrafts.kindOf(
-                    QueryFilter(QueryCondition.IS, "author"),
-                    QueryCatalog(listOf(rating))
-                )
+                QueryRuleDrafts.kindOf(QueryFilter(QueryCondition.IS, "author"), QueryCatalog(listOf(rating)))
             )
         )
     }
@@ -82,10 +76,7 @@ class QueryRuleDraftsTest {
                 QueryRuleDrafts.withCondition(draft, QueryCondition.MORE_THAN),
                 QueryRuleDrafts.withCondition(draft, QueryCondition.IS_EMPTY),
                 QueryRuleDrafts.conditionsOf(draft, QueryValueKind.NUMBER),
-                QueryRuleDrafts.conditionsOf(
-                    QueryRuleDrafts.FOLDER_RULE,
-                    QueryValueKind.NUMBER
-                )
+                QueryRuleDrafts.conditionsOf(QueryRuleDrafts.FOLDER_RULE, QueryValueKind.NUMBER)
             )
         )
     }
@@ -97,19 +88,10 @@ class QueryRuleDraftsTest {
         assertEquals(
             listOf(true, false, true, false),
             listOf(
-                QueryRuleDrafts.isSameField(
-                    QueryRuleDrafts.ruleOn(rating),
-                    draft
-                ),
+                QueryRuleDrafts.isSameField(QueryRuleDrafts.ruleOn(rating), draft),
                 QueryRuleDrafts.isSameField(QueryRuleDrafts.FOLDER_RULE, draft),
-                QueryRuleDrafts.isSameField(
-                    QueryRuleDrafts.TAG_RULE,
-                    QueryRuleDrafts.TAG_RULE
-                ),
-                QueryRuleDrafts.isSameField(
-                    QueryRuleDrafts.TAG_RULE,
-                    QueryRuleDrafts.FOLDER_RULE
-                )
+                QueryRuleDrafts.isSameField(QueryRuleDrafts.TAG_RULE, QueryRuleDrafts.TAG_RULE),
+                QueryRuleDrafts.isSameField(QueryRuleDrafts.TAG_RULE, QueryRuleDrafts.FOLDER_RULE)
             )
         )
     }

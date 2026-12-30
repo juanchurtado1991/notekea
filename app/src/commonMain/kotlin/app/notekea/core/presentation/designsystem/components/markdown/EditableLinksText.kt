@@ -163,9 +163,7 @@ private fun linkNodes(node: ASTNode, content: String, editing: LinkEditing): Lis
 /** Where [link] leads and the text it shows; both are the address for a bare one. */
 private fun partsOf(link: ASTNode, content: String): Pair<String, String> {
     if (link.type != MarkdownElementTypes.INLINE_LINK) {
-        val alone = MarkdownPatterns.unbracketed(
-            link.getTextInNode(content).toString()
-        )
+        val alone = MarkdownPatterns.unbracketed(link.getTextInNode(content).toString())
 
         return alone to alone
     }

@@ -28,10 +28,7 @@ import kotlin.io.path.createTempDirectory
 import kotlin.io.path.deleteRecursively
 
 /** The app's own view models over a [vault] of real files, their work on [dispatcher]; [overrides] replace a port. */
-internal class VaultViewModels(
-    dispatcher: CoroutineDispatcher,
-    overrides: Module.() -> Unit = {}
-) : AutoCloseable {
+internal class VaultViewModels(dispatcher: CoroutineDispatcher, overrides: Module.() -> Unit = {}) : AutoCloseable {
     private val folder: Path = createTempDirectory(TEMP_PREFIX)
     private val created = mutableListOf<ViewModel>()
     val vault: Path = folder.resolve("Vault")

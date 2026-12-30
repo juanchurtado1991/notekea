@@ -12,10 +12,7 @@ import app.notekea.core.notes.domain.links.RewriteProblem
  * (`tag` or `Tags` too), so two tags added in a row both stay. Null when the note has the tag already; tags written in
  * a way only the source can edit are left as they are.
  */
-class AddTagUseCase(
-    private val noteContentStore: NoteContentStore,
-    private val setProperty: SetPropertyUseCase
-) {
+class AddTagUseCase(private val noteContentStore: NoteContentStore, private val setProperty: SetPropertyUseCase) {
     suspend operator fun invoke(
         vaultPath: String,
         path: RelativePath,
@@ -39,10 +36,7 @@ class AddTagUseCase(
         return setProperty.written(
             vaultPath,
             path,
-            NoteProperty(
-                KnownProperty.TAGS.key,
-                PropertyValue.Items(held + tag)
-            )
+            NoteProperty(KnownProperty.TAGS.key, PropertyValue.Items(held + tag))
         )
     }
 }

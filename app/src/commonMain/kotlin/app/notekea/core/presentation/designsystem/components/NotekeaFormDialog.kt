@@ -20,10 +20,7 @@ fun NotekeaFormDialog(
     content: @Composable ColumnScope.() -> Unit
 ) {
     NotekeaDialog(onDismiss, modifier) {
-        Column(
-            Modifier.padding(NotekeaDimensions.SpacingL),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
-        ) {
+        Column(Modifier.padding(NotekeaDimensions.SpacingL), Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
 
             explanation?.let {

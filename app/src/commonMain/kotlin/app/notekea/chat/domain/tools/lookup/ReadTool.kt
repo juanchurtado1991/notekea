@@ -26,10 +26,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         "a note's name; you get its text, with the text of the documents attached to it (a pasted PDF). " +
             "Leave section out to read it whole; with a heading of its outline, only that part of a long note."
 
-    override val arguments = listOf(
-        ToolArgument(NOTE),
-        ToolArgument(SECTION, false)
-    )
+    override val arguments = listOf(ToolArgument(NOTE), ToolArgument(SECTION, false))
 
     override val effect = ToolEffect.READS
 

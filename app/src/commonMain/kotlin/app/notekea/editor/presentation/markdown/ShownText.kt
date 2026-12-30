@@ -22,10 +22,7 @@ class ShownText(
             glyphs.forEach { shown[it.index - window.min] = it.value }
 
             hidden.asReversed().forEach {
-                shown.deleteRange(
-                    it.first - window.min,
-                    it.last + 1 - window.min
-                )
+                shown.deleteRange(it.first - window.min, it.last + 1 - window.min)
             }
         }.toString()
 
@@ -111,10 +108,7 @@ class ShownText(
         }
 
     private fun quoteAt(mark: LineMark, end: Int): ShownQuote {
-        val line = source.substring(
-            mark.quoteEnd - window.min,
-            end - window.min
-        )
+        val line = source.substring(mark.quoteEnd - window.min, end - window.min)
 
         return ShownQuote(
             mark.start,

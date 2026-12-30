@@ -48,10 +48,7 @@ class PageCitedTest {
                 "https://www.garvillo.com/es/plantas",
                 "Plantas acompañantes. No plantar hinojo cerca del pimiento: segrega fenoles."
             ),
-            ReadPage(
-                "https://kardes.org/pimiento",
-                "El cebollino ahuyenta pulgones."
-            )
+            ReadPage("https://kardes.org/pimiento", "El cebollino ahuyenta pulgones.")
         )
 
         val text = listOf(
@@ -153,10 +150,8 @@ class PageCitedTest {
             listOf(linked, fenced, sourced, table + own),
             texts.map {
                 PageCited
-                    .tablesOf(
-                        it.joinToString("\n"),
-                        listOf(kardes)
-                    ).lines()
+                    .tablesOf(it.joinToString("\n"), listOf(kardes))
+                    .lines()
             }
         )
     }
@@ -273,10 +268,7 @@ class PageCitedTest {
     // it, so "Deep Work" ended "Deep Wor" and a page about "Deep Worry" was cited; a selector takes no letter now.
     @Test
     fun `a selector after a title's last letter takes no letter with it`() {
-        val page = ReadPage(
-            "https://books.example.org",
-            "Deep Worry, and 三体 IV in stores."
-        )
+        val page = ReadPage("https://books.example.org", "Deep Worry, and 三体 IV in stores.")
 
         val other = ReadPage("https://other.example.org", "Nada que ver aquí.")
         val apart = listOf("- Deep Work️", "- 三体 II️")

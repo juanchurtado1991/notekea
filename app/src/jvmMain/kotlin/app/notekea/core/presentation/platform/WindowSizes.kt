@@ -16,18 +16,12 @@ import java.awt.HeadlessException
  * sidebar, a note at a readable width and the outline, but never larger than the screen's usable area ([usableArea]).
  * [screens] are those connected now: a window comes back only where one can show it.
  */
-class WindowSizes(
-    private val usableArea: () -> DpSize?,
-    private val screens: () -> List<DpRect> = { emptyList() }
-) {
+class WindowSizes(private val usableArea: () -> DpSize?, private val screens: () -> List<DpRect> = { emptyList() }) {
     val initial: DpSize
         get() {
             val area = usableArea() ?: return WINDOW
 
-            return DpSize(
-                minOf(WINDOW.width, area.width),
-                minOf(WINDOW.height, area.height)
-            )
+            return DpSize(minOf(WINDOW.width, area.width), minOf(WINDOW.height, area.height))
         }
 
     /**

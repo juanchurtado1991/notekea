@@ -56,10 +56,7 @@ class SmokeScenariosTest {
         scenarios.editNote("10:00:00")
         val shared = scratch.resolve("Playground Vault/Editor/Shared note.md")
 
-        assertEquals(
-            true,
-            Files.readString(shared).endsWith("\nEdited outside Notekea at 10:00:00.\n")
-        )
+        assertEquals(true, Files.readString(shared).endsWith("\nEdited outside Notekea at 10:00:00.\n"))
 
         scenarios.deleteNote()
         assertEquals(false, Files.exists(shared))

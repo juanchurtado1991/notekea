@@ -49,10 +49,7 @@ class FrameGroupsTest {
 
         assertEquals(
             listOf(emptyList(), listOf(marco, namesake)),
-            listOf(
-                FrameGroups.rivalsOf(listOf(marco, meeting)),
-                FrameGroups.rivalsOf(listOf(marco, meeting, namesake))
-            )
+            listOf(FrameGroups.rivalsOf(listOf(marco, meeting)), FrameGroups.rivalsOf(listOf(marco, meeting, namesake)))
         )
     }
 
@@ -78,10 +75,7 @@ class FrameGroupsTest {
     @Test
     fun `the notes whose names share a word the task writes are a set`() {
         assertEquals(
-            listOf(
-                listOf(castro, mendez),
-                listOf(home, work)
-            ),
+            listOf(listOf(castro, mendez), listOf(home, work)),
             listOf(
                 FrameGroups.of("what is Laura's phone?", shown),
                 FrameGroups.of("what is the total of the budget?", shown)
@@ -97,20 +91,11 @@ class FrameGroupsTest {
         val azores = candidate("Travel/Azores trip.md")
         val azoresFood = candidate("Travel/Azores food.md")
 
-        val none = FrameGroups.of(
-            "the food in the azores",
-            listOf(bank, vocabulary, azores)
-        )
+        val none = FrameGroups.of("the food in the azores", listOf(bank, vocabulary, azores))
 
-        val named = FrameGroups.of(
-            "the food in the azores",
-            listOf(bank, vocabulary, azores, azoresFood)
-        )
+        val named = FrameGroups.of("the food in the azores", listOf(bank, vocabulary, azores, azoresFood))
 
-        assertEquals(
-            listOf(null, listOf(azoresFood)),
-            listOf(none, named)
-        )
+        assertEquals(listOf(null, listOf(azoresFood)), listOf(none, named))
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: in "Chris's note", note is a word of Meeting Notes too, so the two
@@ -121,13 +106,7 @@ class FrameGroupsTest {
         val okafor = candidate("People/Chris Okafor.md")
         val minutes = candidate("Work/Meeting Notes.md")
 
-        assertEquals(
-            listOf(doyle, okafor),
-            FrameGroups.of(
-                "Chris's note",
-                listOf(doyle, okafor, minutes)
-            )
-        )
+        assertEquals(listOf(doyle, okafor), FrameGroups.of("Chris's note", listOf(doyle, okafor, minutes)))
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "JM's handover" was no set of Bed 3 JM and Bed 7 JM, as JM has
@@ -138,13 +117,7 @@ class FrameGroupsTest {
         val seven = candidate("Handover/Bed 7 JM.md")
         val five = candidate("Handover/Bed 5 RT.md")
 
-        assertEquals(
-            listOf(three, seven),
-            FrameGroups.of(
-                "JM's handover",
-                listOf(three, seven, five)
-            )
-        )
+        assertEquals(listOf(three, seven), FrameGroups.of("JM's handover", listOf(three, seven, five)))
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "the retreat" was left to the model, which picked Retreat/Bookings,
@@ -160,14 +133,8 @@ class FrameGroupsTest {
         assertEquals(
             listOf(listOf(retreat), null),
             listOf(
-                FrameGroups.of(
-                    "the retreat",
-                    listOf(bookings, retreat)
-                ),
-                FrameGroups.of(
-                    "Dr. Abernathy's letter",
-                    listOf(ruth, letters)
-                )
+                FrameGroups.of("the retreat", listOf(bookings, retreat)),
+                FrameGroups.of("Dr. Abernathy's letter", listOf(ruth, letters))
             )
         )
     }
@@ -196,10 +163,7 @@ class FrameGroupsTest {
         )
 
         // A question changes nothing: the note its words name is read.
-        assertEquals(
-            listOf(tasks),
-            FrameGroups.of("the reserve the ferry task", listOf(tasks, trip), isItem = true)
-        )
+        assertEquals(listOf(tasks), FrameGroups.of("the reserve the ferry task", listOf(tasks, trip), isItem = true))
     }
 
     // "Plan" is no "planta", and no list of endings tells it so in every language: alike opens, and settles nothing.
@@ -251,13 +215,7 @@ class FrameGroupsTest {
     // The loop's run of 2026-11-17: "the books budget" was a set of every note in Books.
     @Test
     fun `a folder's word makes no set`() {
-        assertEquals(
-            listOf(home, work),
-            FrameGroups.of(
-                "how much of the books budget is still unspent?",
-                shown
-            )
-        )
+        assertEquals(listOf(home, work), FrameGroups.of("how much of the books budget is still unspent?", shown))
     }
 
     @Test
@@ -265,18 +223,9 @@ class FrameGroupsTest {
         assertEquals(
             listOf(castro, work, null),
             listOf(
-                FrameGroups.oneNamedBy(
-                    "what is Laura Castro's email?",
-                    listOf(castro, mendez)
-                ),
-                FrameGroups.oneNamedBy(
-                    "the work budget's total",
-                    listOf(home, work)
-                ),
-                FrameGroups.oneNamedBy(
-                    "the budget's total",
-                    listOf(home, work)
-                )
+                FrameGroups.oneNamedBy("what is Laura Castro's email?", listOf(castro, mendez)),
+                FrameGroups.oneNamedBy("the work budget's total", listOf(home, work)),
+                FrameGroups.oneNamedBy("the budget's total", listOf(home, work))
             )
         )
     }
@@ -290,13 +239,7 @@ class FrameGroupsTest {
             candidate("Cosecha/Lote La Quebrada.md")
         )
 
-        assertEquals(
-            null,
-            FrameGroups.oneNamedBy(
-                "poné el status del lote como terminado",
-                lots
-            )
-        )
+        assertEquals(null, FrameGroups.oneNamedBy("poné el status del lote como terminado", lots))
     }
 
     @Test
@@ -324,33 +267,21 @@ class FrameGroupsTest {
         assertEquals(
             listOf(flat, null),
             listOf(
-                FrameGroups.oneNamedBy(
-                    "pon Jaén 9 como reservado",
-                    listOf(flat, visits)
-                ),
-                FrameGroups.oneNamedBy(
-                    "the budget 2026's total",
-                    listOf(home, work)
-                )
+                FrameGroups.oneNamedBy("pon Jaén 9 como reservado", listOf(flat, visits)),
+                FrameGroups.oneNamedBy("the budget 2026's total", listOf(home, work))
             )
         )
     }
 
     @Test
     fun `a number of one name the task writes settles the set, and a number of none does not`() {
-        val sprints = listOf(
-            candidate("Projects/Sprint 46.md"),
-            candidate("Projects/Sprint 47.md")
-        )
+        val sprints = listOf(candidate("Projects/Sprint 46.md"), candidate("Projects/Sprint 47.md"))
 
         assertEquals(
             listOf(sprints[1], null),
             listOf(
                 FrameGroups.oneNamedBy("rename sprint 47 to Sprint 47 beta", sprints),
-                FrameGroups.oneNamedBy(
-                    "add a task to the sprint for 470 users",
-                    sprints
-                )
+                FrameGroups.oneNamedBy("add a task to the sprint for 470 users", sprints)
             )
         )
     }
@@ -367,14 +298,8 @@ class FrameGroupsTest {
         assertEquals(
             listOf(lab, admin),
             listOf(
-                FrameGroups.oneNamedBy(
-                    "how much of my lab budget is paid?",
-                    listOf(lab, travel)
-                ),
-                FrameGroups.oneNamedBy(
-                    "how much of the team budget is left?",
-                    listOf(admin, hiring)
-                )
+                FrameGroups.oneNamedBy("how much of my lab budget is paid?", listOf(lab, travel)),
+                FrameGroups.oneNamedBy("how much of the team budget is left?", listOf(admin, hiring))
             )
         )
     }

@@ -13,10 +13,7 @@ import app.notekea.core.notes.domain.TextFolder
  * sobre ranas" searches "ranas", "investiga sobre X" searches "X", and a question its own
  * words. The model says it; only words of the request are taken, so a query it makes up is never shown.
  */
-class WebQuery(
-    private val llmEngine: LlmEngine,
-    private val modelJson: ModelJson
-) {
+class WebQuery(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     /** The query a request in the words [said] asks the web for, in them; null when the model's is not made of them. */
     suspend fun of(said: String): String? {
         val reply = "{\n  \"$QUERY\": \"${said.take(MOST_CHARS)}\"\n}"

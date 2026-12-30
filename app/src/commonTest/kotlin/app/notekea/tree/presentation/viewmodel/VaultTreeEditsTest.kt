@@ -90,10 +90,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         advanceUntilIdle()
         runCurrent()
 
-        assertEquals(
-            VaultTreeEffect.NotesRewritten(listOf(path("$PROJECTS/Untitled.md"))),
-            effects.last()
-        )
+        assertEquals(VaultTreeEffect.NotesRewritten(listOf(path("$PROJECTS/Untitled.md"))), effects.last())
     }
 
     @Test
@@ -127,10 +124,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         slowDisk.complete(Unit)
         closed.await()
 
-        assertEquals(
-            false to "Begin with [[Start here]].",
-            whileUpdating to contents.texts[path(ROADMAP)]
-        )
+        assertEquals(false to "Begin with [[Start here]].", whileUpdating to contents.texts[path(ROADMAP)])
     }
 
     @Test
@@ -149,10 +143,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         slowDisk.complete(Unit)
         closed.await()
 
-        assertEquals(
-            false to "Begin with [[Start here]].",
-            whileUpdating to contents.texts[path(ROADMAP)]
-        )
+        assertEquals(false to "Begin with [[Start here]].", whileUpdating to contents.texts[path(ROADMAP)])
     }
 
     // The code review of 2026-11-13: a tree read a moment before a rename put the old name back in the tree.
@@ -170,10 +161,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
         val names = viewModel.state.value.tree.notes.keys
 
-        assertEquals(
-            listOf(true, false),
-            listOf(path("Start here.md") in names, path(WELCOME) in names)
-        )
+        assertEquals(listOf(true, false), listOf(path("Start here.md") in names, path(WELCOME) in names))
     }
 
     @Test
@@ -181,9 +169,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = startedViewModel()
 
-            viewModel.onIntent(
-                VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md"))
-            )
+            viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md")))
 
             // The scan still lists the old name: it began before the rename reached the disk.
             watcher.emit(VaultChange.Overflow)
@@ -191,10 +177,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
             val names = viewModel.state.value.tree.notes.keys
 
-            assertEquals(
-                listOf(true, false),
-                listOf(path("Start here.md") in names, path(WELCOME) in names)
-            )
+            assertEquals(listOf(true, false), listOf(path("Start here.md") in names, path(WELCOME) in names))
         }
 
     // Auto-Test 1.4-04 on a Mac (2026-12-29): the row left with its name field, which took the name as typed so far.
@@ -233,10 +216,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
         val names = viewModel.state.value.tree.notes.keys
 
-        assertEquals(
-            listOf(true, false),
-            listOf(path(WELCOME) in names, renamed in names)
-        )
+        assertEquals(listOf(true, false), listOf(path(WELCOME) in names, renamed in names))
     }
 
     @Test
@@ -303,10 +283,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(path(WELCOME) to path("Start here.md")),
-            operations.moves
-        )
+        assertEquals(listOf(path(WELCOME) to path("Start here.md")), operations.moves)
 
         assertEquals(
             path("Start here.md") to null,
@@ -356,10 +333,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         slowDisk.complete(Unit)
         advanceUntilIdle()
 
-        assertEquals(
-            "Begin with [[Start here]].",
-            contents.texts[path("$PROJECTS/Plan.md")]
-        )
+        assertEquals("Begin with [[Start here]].", contents.texts[path("$PROJECTS/Plan.md")])
     }
 
     // The second rename left no trace of the name the first one's update looked for: the links stayed broken.
@@ -387,10 +361,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
             slowDisk.complete(Unit)
             advanceUntilIdle()
 
-            assertEquals(
-                "Begin with [[Start here]], then [[Goals]].",
-                contents.texts[path(ROADMAP)]
-            )
+            assertEquals("Begin with [[Start here]], then [[Goals]].", contents.texts[path(ROADMAP)])
         }
 
     @Test
@@ -422,10 +393,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         advanceUntilIdle()
 
         assertEquals(
-            "Begin with [[Start here]]." to TreeNotice.LinksUpdated(
-                listOf("Roadmap"),
-                0
-            ),
+            "Begin with [[Start here]]." to TreeNotice.LinksUpdated(listOf("Roadmap"), 0),
             contents.texts.getValue(path(ROADMAP)) to viewModel.state.value.notice
         )
     }
@@ -465,10 +433,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
         advanceUntilIdle()
 
-        assertEquals(
-            "No links here." to null,
-            contents.texts.getValue(path(ROADMAP)) to viewModel.state.value.notice
-        )
+        assertEquals("No links here." to null, contents.texts.getValue(path(ROADMAP)) to viewModel.state.value.notice)
     }
 
     @Test
@@ -483,9 +448,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         runCurrent()
 
         assertEquals(
-            listOf<VaultTreeEffect>(
-                VaultTreeEffect.EntryRenamed(path(WELCOME), path("Start here.md"))
-            ),
+            listOf<VaultTreeEffect>(VaultTreeEffect.EntryRenamed(path(WELCOME), path("Start here.md"))),
             effects
         )
     }
@@ -496,9 +459,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
 
-        viewModel.onIntent(
-            VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md"))
-        )
+        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md")))
 
         advanceUntilIdle()
 
@@ -547,15 +508,9 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(path(WELCOME), path(WELCOME)),
-            asking + trash.trashed
-        )
+        assertEquals(listOf(path(WELCOME), path(WELCOME)), asking + trash.trashed)
 
-        assertEquals(
-            TreeNotice.MovedToVaultTrash("Welcome"),
-            viewModel.state.value.notice
-        )
+        assertEquals(TreeNotice.MovedToVaultTrash("Welcome"), viewModel.state.value.notice)
     }
 
     // The code review of 2026-11-22: a second Enter trashed the entry again, and its failure was shown.
@@ -567,10 +522,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(path(WELCOME)),
-            trash.trashed.toList()
-        )
+        assertEquals(listOf(path(WELCOME)), trash.trashed.toList())
     }
 
     @Test
@@ -583,10 +535,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
         assertEquals(emptyList(), trash.trashed)
 
-        assertEquals(
-            TrashLocation.VAULT_TRASH_FOLDER,
-            (trash.outcome as Outcome.Success).value
-        )
+        assertEquals(TrashLocation.VAULT_TRASH_FOLDER, (trash.outcome as Outcome.Success).value)
     }
 
     @Test
@@ -596,9 +545,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
             viewModel.onIntent(VaultTreeIntent.OnSidebarToggle)
             val hidden = viewModel.state.value.preferences.isSidebarCollapsed
 
-            viewModel.onIntent(
-                VaultTreeIntent.OnNewFolderClick("Untitled folder")
-            )
+            viewModel.onIntent(VaultTreeIntent.OnNewFolderClick("Untitled folder"))
 
             advanceUntilIdle()
 

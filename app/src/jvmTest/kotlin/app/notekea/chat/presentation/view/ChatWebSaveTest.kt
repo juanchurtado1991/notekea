@@ -22,9 +22,7 @@ class ChatWebSaveTest {
                 NotekeaTheme(false) {
                     ChatWebSave(
                         "tomatoes in pots",
-                        listOf(
-                            ReadPage("https://example.org/tomatoes", "Tomatoes")
-                        ),
+                        listOf(ReadPage("https://example.org/tomatoes", "Tomatoes")),
                         { asked += it },
                         { closed += 1 }
                     )

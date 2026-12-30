@@ -34,9 +34,6 @@ class ChatFeedbackTest {
             onNodeWithText("Wrong note").performClick()
         }
 
-        assertEquals(
-            listOf<Any>(false, FeedbackExpected.WRONG_NOTE),
-            rated + expected
-        )
+        assertEquals(listOf<Any>(false, FeedbackExpected.WRONG_NOTE), rated + expected)
     }
 }

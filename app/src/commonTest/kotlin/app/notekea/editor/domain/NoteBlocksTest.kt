@@ -34,10 +34,7 @@ class NoteBlocksTest {
 
     @Test
     fun `in a deck, text right under a card is a block of its own`() {
-        assertEquals(
-            listOf("Q::A\n", "After\n"),
-            blocksOf("Q::A\nAfter\n", true)
-        )
+        assertEquals(listOf("Q::A\n", "After\n"), blocksOf("Q::A\nAfter\n", true))
     }
 
     @Test
@@ -85,10 +82,7 @@ class NoteBlocksTest {
             "- | a | b |\n  | - | - |\n  | 1 | 2 |\n"
         )
 
-        assertEquals(
-            tables.map { listOf(it, "---\n", "after\n") },
-            tables.map { blocksOf("$it---\nafter\n") }
-        )
+        assertEquals(tables.map { listOf(it, "---\n", "after\n") }, tables.map { blocksOf("$it---\nafter\n") })
     }
 
     @Test
@@ -104,10 +98,7 @@ class NoteBlocksTest {
         val code = "```kotlin\nval a = 1\n\nval b = 2\n```\n\n"
         val tildes = "~~~\none\n\ntwo\n~~~\n\n"
 
-        assertEquals(
-            listOf("Before\n\n", code, tildes, "After"),
-            blocksOf("Before\n\n$code${tildes}After")
-        )
+        assertEquals(listOf("Before\n\n", code, tildes, "After"), blocksOf("Before\n\n$code${tildes}After"))
     }
 
     @Test
@@ -128,10 +119,7 @@ class NoteBlocksTest {
         val tildes = "~~~\n```\n\n# not a heading\n~~~\n\n"
         val long = "````\n```\n\ntext\n````\n\n"
 
-        assertEquals(
-            listOf("Before\n\n", tildes, long, "After"),
-            blocksOf("Before\n\n$tildes${long}After")
-        )
+        assertEquals(listOf("Before\n\n", tildes, long, "After"), blocksOf("Before\n\n$tildes${long}After"))
     }
 
     @Test
@@ -152,10 +140,7 @@ class NoteBlocksTest {
             "- one\n  ```\n  code\n  ```\n- two"
         )
 
-        assertEquals(
-            texts.map { listOf(it) },
-            texts.map { blocksOf(it) }
-        )
+        assertEquals(texts.map { listOf(it) }, texts.map { blocksOf(it) })
     }
 
     @Test
@@ -172,20 +157,14 @@ class NoteBlocksTest {
     fun `an indented line after a blank one stays with the list item above it`() {
         val list = "- Buy flour\n\n    The yellow one.\n\n"
 
-        assertEquals(
-            listOf(list, "- Buy cheese\n"),
-            blocksOf("$list- Buy cheese\n")
-        )
+        assertEquals(listOf(list, "- Buy cheese\n"), blocksOf("$list- Buy cheese\n"))
     }
 
     @Test
     fun `the block of an offset is the one holding that character, and the last one at the end of the text`() {
         val blocks = NoteBlocks.of(TEXT)
 
-        assertEquals(
-            listOf(0, 0, 0, 1, 1, 2, 2),
-            listOf(0, 1, 4, 5, 9, 10, TEXT.length).map { blocks.at(it) }
-        )
+        assertEquals(listOf(0, 0, 0, 1, 1, 2, 2), listOf(0, 1, 4, 5, 9, 10, TEXT.length).map { blocks.at(it) })
     }
 
     @Test
@@ -207,10 +186,7 @@ class NoteBlocksTest {
         assertEquals(
             listOf("One\n", "One\n\nTwo\n", "Three"),
             listOf(0..0, 0..1, 2..2).map { window ->
-                TEXT.substring(
-                    blocks.start(window.first),
-                    blocks.textEnd(window)
-                )
+                TEXT.substring(blocks.start(window.first), blocks.textEnd(window))
             }
         )
     }
@@ -233,10 +209,7 @@ class NoteBlocksTest {
         val blocks = NoteBlocks.of(text, isDeck, written)
 
         return List(blocks.size) {
-            text.substring(
-                blocks.start(it),
-                blocks.end(it)
-            )
+            text.substring(blocks.start(it), blocks.end(it))
         }
     }
 

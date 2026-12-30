@@ -40,12 +40,8 @@ class OpenDailyNoteUseCaseTest {
 
         assertEquals(
             Triple(
-                Outcome.Success(
-                    FollowedLink(TODAY, true)
-                ),
-                Outcome.Success(
-                    FollowedLink(TODAY, false)
-                ),
+                Outcome.Success(FollowedLink(TODAY, true)),
+                Outcome.Success(FollowedLink(TODAY, false)),
                 setOf(RelativePath("journal"), TODAY)
             ),
             Triple(first, second, operations.existing.toSet())
@@ -81,18 +77,13 @@ class OpenDailyNoteUseCaseTest {
         store.texts[RelativePath("templates/Day.md")] =
             "# {{title}}\nWritten at {{time}} on {{date:YYYY-MM-DD}}\n"
 
-        val opened = openDailyNote(
-            VAULT,
-            CalendarDate(2026, 10, 20)
-        )
+        val opened = openDailyNote(VAULT, CalendarDate(2026, 10, 20))
 
         val path = RelativePath("Diary/2026/October/Tuesday 20.md")
 
         assertEquals(
             Triple(
-                Outcome.Success(
-                    FollowedLink(path, true)
-                ),
+                Outcome.Success(FollowedLink(path, true)),
                 setOf("Diary", "Diary/2026", "Diary/2026/October", path.value),
                 "# Tuesday 20\nWritten at 23:30 on 2026-10-20\n"
             ),
@@ -115,19 +106,11 @@ class OpenDailyNoteUseCaseTest {
         val empty = openDailyNote(VAULT)
         operations.failure = NotesError.OperationFailed("2026-10-27.md")
 
-        val refused = openDailyNote(
-            VAULT,
-            CalendarDate(2026, 10, 27)
-        )
+        val refused = openDailyNote(VAULT, CalendarDate(2026, 10, 27))
 
         assertEquals(
             Triple(
-                Outcome.Success(
-                    FollowedLink(
-                        RelativePath("2026-10-26.md"),
-                        true
-                    )
-                ),
+                Outcome.Success(FollowedLink(RelativePath("2026-10-26.md"), true)),
                 null,
                 Outcome.Failure(NotesError.OperationFailed("2026-10-27.md"))
             ),

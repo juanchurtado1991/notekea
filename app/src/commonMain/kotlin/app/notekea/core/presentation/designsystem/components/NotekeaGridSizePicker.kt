@@ -48,10 +48,7 @@ fun NotekeaGridSizePicker(
             ((y / step).toInt() + 1).coerceIn(1..rows)
     }
 
-    Column(
-        modifier,
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         Column(
             Modifier.pointerInput(columns, rows) {
                 awaitPointerEventScope {

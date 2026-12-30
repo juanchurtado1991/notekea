@@ -24,10 +24,8 @@ val embeddingModule = module {
                     LlamaTextEmbedder.MODEL_FILE
                 ).toString(),
             nativeFolder = Path
-                .of(
-                    get<PlatformConventions>().appDataDirectory,
-                    NATIVE_FOLDER
-                ).toString()
+                .of(get<PlatformConventions>().appDataDirectory, NATIVE_FOLDER)
+                .toString()
         )
     } onClose { it?.close() } bind TextEmbedder::class
 }

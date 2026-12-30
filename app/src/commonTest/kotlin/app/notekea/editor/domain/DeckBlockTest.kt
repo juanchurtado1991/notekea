@@ -16,10 +16,7 @@ class DeckBlockTest {
 
         assertEquals(
             listOf(
-                DeckBlock.PlacedCard(
-                    CardLine("Q one", "A one"),
-                    first.indices
-                ),
+                DeckBlock.PlacedCard(CardLine("Q one", "A one"), first.indices),
                 DeckBlock.PlacedCard(
                     CardLine("Q two", "A two"),
                     text.rangeOf(second),

@@ -7,10 +7,7 @@ import app.notekea.core.domain.lineEndAt
  * ([NoteCard]) and a deck's study cards are blocks of their own. A block holds the blank lines after it, so every
  * character is in one block.
  */
-class NoteBlocks private constructor(
-    private val starts: IntArray,
-    private val textLength: Int
-) {
+class NoteBlocks private constructor(private val starts: IntArray, private val textLength: Int) {
     val size: Int get() = starts.size
 
     fun start(index: Int): Int = starts[index]
@@ -32,10 +29,7 @@ class NoteBlocks private constructor(
     }
 
     /** The blocks a selection from [selectionMin] to [selectionMax] touches: the ones the editor shows as text. */
-    fun window(
-        selectionMin: Int,
-        selectionMax: Int
-    ): IntRange = at(offset = selectionMin)..at(selectionMax)
+    fun window(selectionMin: Int, selectionMax: Int): IntRange = at(offset = selectionMin)..at(selectionMax)
 
     /**
      * Where the text of [window]'s blocks ends, exclusive. The line break ending the last block's blank line stays out,
@@ -72,10 +66,7 @@ class NoteBlocks private constructor(
                 lineStart = lineEnd + 1
             }
 
-            return NoteBlocks(
-                starts.toIntArray(),
-                text.length
-            )
+            return NoteBlocks(starts.toIntArray(), text.length)
         }
     }
 }

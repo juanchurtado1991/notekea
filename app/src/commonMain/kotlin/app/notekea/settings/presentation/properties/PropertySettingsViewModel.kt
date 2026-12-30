@@ -15,9 +15,7 @@ import kotlinx.coroutines.sync.withLock
  */
 class PropertySettingsViewModel(
     private val store: PropertyPreferencesStore
-) : BaseViewModel<PropertyPreferences, PropertySettingsIntent, Nothing>(
-        PropertyPreferences()
-    ) {
+) : BaseViewModel<PropertyPreferences, PropertySettingsIntent, Nothing>(PropertyPreferences()) {
     // Changes are saved in turn, so a flush that gets its own knows the ones before it are on the disk.
     private val saves = Mutex()
 
@@ -76,10 +74,7 @@ class PropertySettingsViewModel(
             }
 
             is PropertySettingsIntent.OnCustomAdd -> {
-                val made = CustomProperty(
-                    intent.name.trim(),
-                    intent.type
-                )
+                val made = CustomProperty(intent.name.trim(), intent.type)
 
                 save {
                     if (CustomNames.isFree(made.name, it)) {

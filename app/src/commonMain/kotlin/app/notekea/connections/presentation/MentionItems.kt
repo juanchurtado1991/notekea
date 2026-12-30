@@ -65,10 +65,7 @@ fun LazyListScope.mentionItems(
     val isFailed = isLinked && state.searchFailed
     val linkFailed = state.linkFailed.takeUnless { isLinked }
 
-    item(
-        prefix + HEADER_ITEM,
-        HEADER_ITEM
-    ) {
+    item(prefix + HEADER_ITEM, HEADER_ITEM) {
         page {
             val title = if (isLinked) {
                 Res.string.connections_linked_from
@@ -76,18 +73,10 @@ fun LazyListScope.mentionItems(
                 Res.string.connections_mentioned
             }
 
-            ConnectionsHeader(
-                stringResource(title),
-                mentions.size.takeIf { it > 0 }
-            )
+            ConnectionsHeader(stringResource(title), mentions.size.takeIf { it > 0 })
 
             linkFailed?.let {
-                ConnectionsMuted(
-                    stringResource(
-                        Res.string.mentions_link_failed,
-                        it.nameWithoutExtension
-                    )
-                )
+                ConnectionsMuted(stringResource(Res.string.mentions_link_failed, it.nameWithoutExtension))
             }
 
             if (isFailed) MentionsFailed({ onIntent(NoteMentionsIntent.OnRetry) })
@@ -146,10 +135,7 @@ private fun MentionRow(
     val rowAction = if (isLinked) {
         connectionAction(beside, onBeside)
     } else {
-        connectionAction(
-            stringResource(Res.string.mentions_link),
-            onLink
-        )
+        connectionAction(stringResource(Res.string.mentions_link), onLink)
     }
 
     ConnectionMenu(onReveal, onBeside) {

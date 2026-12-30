@@ -109,10 +109,7 @@ class MemoryTurnTest {
         task = TurnTask("what is Laura's phone?"),
         vaultPath = VAULT,
         notes = notes,
-        context = ActionContext(
-            "2026-11-15",
-            notes = listOf("People/Laura Castro", "People/Laura Méndez")
-        ),
+        context = ActionContext("2026-11-15", notes = listOf("People/Laura Castro", "People/Laura Méndez")),
         openNote = null
     ).toList().filterNot {
         it is AgentStep.Routed
@@ -181,9 +178,6 @@ class MemoryTurnTest {
 
         run()
 
-        assertEquals(
-            false,
-            engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() }
-        )
+        assertEquals(false, engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() })
     }
 }

@@ -131,10 +131,7 @@ private fun SuiteBuilder.filesInObsidian() {
         click(choices.first { it.format == "YYYY-MM-DD" }.example)
         click(choices.first { it.format == "DD-MM-YYYY" }.example)
 
-        expectFile(
-            "$PLAYGROUND/.obsidian/daily-notes.json",
-            containing = "\"format\": \"DD-MM-YYYY\""
-        )
+        expectFile("$PLAYGROUND/.obsidian/daily-notes.json", containing = "\"format\": \"DD-MM-YYYY\"")
     }
 }
 

@@ -134,10 +134,7 @@ private fun hintOf(path: RelativePath): StringResource = when {
 }
 
 /** The link that opens the note at [path], as a click on a wiki link to it does. */
-internal fun noteLinkOf(path: RelativePath): ReadLink.Note = ReadLink.Note(
-    path.bare(),
-    LinkKind.WIKI
-)
+internal fun noteLinkOf(path: RelativePath): ReadLink.Note = ReadLink.Note(path.bare(), LinkKind.WIKI)
 
 internal const val SECTION_SEPARATOR = " › "
 

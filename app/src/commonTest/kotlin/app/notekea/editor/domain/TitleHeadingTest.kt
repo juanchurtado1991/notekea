@@ -17,10 +17,7 @@ class TitleHeadingTest {
             ""
         )
 
-        assertEquals(
-            listOf(10, 9, 10, null, null, null, null),
-            texts.map { TitleHeading.endOf(it, "Arepas") }
-        )
+        assertEquals(listOf(10, 9, 10, null, null, null, null), texts.map { TitleHeading.endOf(it, "Arepas") })
     }
 
     // A block runs to the next blank line or heading, so a line under the heading would be hidden with it.
@@ -28,10 +25,7 @@ class TitleHeadingTest {
     fun `only a block that is the heading alone can be hidden`() {
         val blocks = listOf("# Arepas\n", "# Arepas", "# Arepas\nMix the flour", "# Dune\n")
 
-        assertEquals(
-            listOf(true, true, false, false),
-            blocks.map { TitleHeading.isAlone(it, "Arepas") }
-        )
+        assertEquals(listOf(true, true, false, false), blocks.map { TitleHeading.isAlone(it, "Arepas") })
     }
 
     // The review of the change: the cursor put on the blank line under the heading kept the heading's block open.
@@ -40,10 +34,7 @@ class TitleHeadingTest {
         val text = "# Arepas\n\n## Ingredients\n- 2 cups of flour"
         val start = requireNotNull(TitleHeading.endOf(text, "Arepas"))
 
-        assertEquals(
-            1,
-            NoteBlocks.of(text = text).at(start)
-        )
+        assertEquals(1, NoteBlocks.of(text = text).at(start))
     }
 
     // Read by LineMarks: a heading closed by `#`, written after a tab or indented repeats the name too; `#Arepas` is

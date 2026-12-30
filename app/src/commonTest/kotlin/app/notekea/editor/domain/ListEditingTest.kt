@@ -129,10 +129,7 @@ class ListEditingTest {
     fun `an item nested in a quote is a list item, for enter and backspace too`() {
         assertEquals(
             listOf("> - a\n>   - b\n>   - |", "> - a\n>   |"),
-            listOf(
-                apply("> - a\n>   - b|", ListAction.NEW_ITEM),
-                apply("> - a\n>   - |", ListAction.REMOVE_MARKER)
-            )
+            listOf(apply("> - a\n>   - b|", ListAction.NEW_ITEM), apply("> - a\n>   - |", ListAction.REMOVE_MARKER))
         )
     }
 
@@ -166,10 +163,7 @@ class ListEditingTest {
                 result.substring(edit.selectionStart)
         } else {
             result.substring(startIndex = 0, endIndex = edit.selectionStart) + "[" +
-                result.substring(
-                    edit.selectionStart,
-                    edit.selectionEnd
-                ) + "]" +
+                result.substring(edit.selectionStart, edit.selectionEnd) + "]" +
                 result.substring(edit.selectionEnd)
         }
     }
@@ -178,10 +172,7 @@ class ListEditingTest {
         val cursor = marked.indexOf('|')
         if (cursor >= 0) return Triple(marked.removeRange(cursor..cursor), cursor, cursor)
 
-        val start = marked.indexOf(
-            '[',
-            marked.indexOf(char = '\n').coerceAtLeast(0)
-        )
+        val start = marked.indexOf('[', marked.indexOf(char = '\n').coerceAtLeast(0))
 
         val end = marked.lastIndexOf(']')
         val text = marked.removeRange(range = end..end).removeRange(start..start)

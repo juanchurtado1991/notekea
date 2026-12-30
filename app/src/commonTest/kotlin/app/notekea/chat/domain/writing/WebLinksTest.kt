@@ -34,15 +34,9 @@ class WebLinksTest {
 
     @Test
     fun `a right address keeps the marks around it, and one a page writes stays`() {
-        val texts = listOf(
-            "`$flights` y **$train**, | $flights|",
-            "Sigue en $next"
-        )
+        val texts = listOf("`$flights` y **$train**, | $flights|", "Sigue en $next")
 
-        assertEquals(
-            texts,
-            texts.map { WebLinks(pages).kept(it) }
-        )
+        assertEquals(texts, texts.map { WebLinks(pages).kept(it) })
     }
 
     @Test
@@ -332,10 +326,7 @@ class WebLinksTest {
     fun `a known address keeps its place in the page and title, and case counts but in its site`() {
         val texts = listOf("[Roses](https://Garden.org/a#March \"Roses\")", "[Roses](https://garden.org/A)")
 
-        assertEquals(
-            listOf(texts.first(), "Roses"),
-            texts.map { WebLinks(listOf(climbers)).kept(it) }
-        )
+        assertEquals(listOf(texts.first(), "Roses"), texts.map { WebLinks(listOf(climbers)).kept(it) })
     }
 
     // Four thousand spaces took 0.66 s and twenty thousand 29: read again from each of these, they would not end.

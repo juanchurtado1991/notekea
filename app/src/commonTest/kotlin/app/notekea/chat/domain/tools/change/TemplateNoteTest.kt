@@ -19,18 +19,13 @@ import kotlin.test.assertEquals
 /** A note written from a template keeps the template's properties and makes up nothing from other notes. */
 class TemplateNoteTest {
     // The change kept for a write_note from the template and another meeting, for [task]: its kind and template.
-    private suspend fun keptFor(
-        task: String,
-        notes: String = "Templates/Meeting\nMeetings/Design review"
-    ): List<Any?> {
+    private suspend fun keptFor(task: String, notes: String = "Templates/Meeting\nMeetings/Design review"): List<Any?> {
         val context = ToolContext(
             VAULT,
             NOTES.map { entry(it) },
             TurnTask(task),
             null,
-            words = SaidWords(
-                WordsQuestions.NEW_NOTE to listOf(if ("template" in task) "template" else "")
-            )
+            words = SaidWords(WordsQuestions.NEW_NOTE to listOf(if ("template" in task) "template" else ""))
         )
 
         val said = ChangeTools.writeNote.run(
@@ -56,10 +51,7 @@ class TemplateNoteTest {
 
             val unasked = keptFor("write a note about my call w marta from my meeting notes")
 
-            val named = keptFor(
-                "summarize Dune for my call w marta, use the template",
-                "Templates/Meeting\nBooks/Dune"
-            )
+            val named = keptFor("summarize Dune for my call w marta, use the template", "Templates/Meeting\nBooks/Dune")
 
             val byFolder = keptFor(
                 "summarize the notes in my Books folder, use the template",
@@ -127,10 +119,7 @@ class TemplateNoteTest {
                 )[ActionField.TEMPLATE]
             }
 
-            assertEquals(
-                listOf("Templates/Meeting", null, null),
-                kept
-            )
+            assertEquals(listOf("Templates/Meeting", null, null), kept)
         }
 
     // Held-out 20 (2026-12-12): "my call w marta tomorrow" made from the template was dated today. The day is the
@@ -152,18 +141,12 @@ class TemplateNoteTest {
             datedFor(task, phrase, isDateFirst)
         }
 
-        assertEquals(
-            listOf("2026-12-12", "2026-12-12", null, null, null),
-            dated
-        )
+        assertEquals(listOf("2026-12-12", "2026-12-12", null, null, null), dated)
     }
 
     @Test
     fun `a note from a template for a day with no year long past is dated the next one`() = runTest {
-        assertEquals(
-            "2027-01-15",
-            datedFor("make a meeting note for January 15 from the template", "January 15", true)
-        )
+        assertEquals("2027-01-15", datedFor("make a meeting note for January 15 from the template", "January 15", true))
     }
 
     // The DUE of the turn's note from the template, the date tool called with [phrase] before or after it.
@@ -177,10 +160,7 @@ class TemplateNoteTest {
             words = SaidWords(WordsQuestions.NEW_NOTE to listOf("the template"))
         )
 
-        val date = ToolCall(
-            DateTool.NAME,
-            mapOf(DateTool.PHRASE to phrase)
-        )
+        val date = ToolCall(DateTool.NAME, mapOf(DateTool.PHRASE to phrase))
 
         val note = ToolCall(
             ChangeTools.createNote.name,

@@ -14,9 +14,6 @@ data class Conversation(
     fun last(count: Int): Conversation {
         val left = (turns.size - count).coerceAtLeast(0)
 
-        return copy(
-            turns.drop(left),
-            compacted = (compacted - left).coerceAtLeast(0)
-        )
+        return copy(turns.drop(left), compacted = (compacted - left).coerceAtLeast(0))
     }
 }

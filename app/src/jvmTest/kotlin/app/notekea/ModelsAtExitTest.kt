@@ -40,16 +40,10 @@ class ModelsAtExitTest {
 
         assertFailsWith<LlmException> {
             engine
-                .generate(
-                    listOf(
-                        ChatMessage(ChatRole.USER, "hello")
-                    )
-                ).toList()
+                .generate(listOf(ChatMessage(ChatRole.USER, "hello")))
+                .toList()
         }
 
-        assertEquals(
-            listOf<Any>(0, false),
-            listOf(halts, engine.isLoaded)
-        )
+        assertEquals(listOf<Any>(0, false), listOf(halts, engine.isLoaded))
     }
 }

@@ -29,9 +29,7 @@ class WebSaveOfferTest {
     fun `the offer stands on the answer from pages, not reloaded, and goes once answered`() {
         val page = ReadPage("https://example.org/tomates", "Tomates en macetas")
 
-        val answered = asked.after(
-            AgentStep.Finished("Usa macetas grandes.", pages = listOf(page))
-        )
+        val answered = asked.after(AgentStep.Finished("Usa macetas grandes.", pages = listOf(page)))
 
         var closed = answered
 
@@ -41,10 +39,7 @@ class WebSaveOfferTest {
             {}
         )
 
-        val reloaded = ChatEntry.of(
-            answered.toTurn(),
-            1
-        )
+        val reloaded = ChatEntry.of(answered.toTurn(), 1)
 
         assertEquals(
             listOf(true, false, false),

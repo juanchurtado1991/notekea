@@ -19,10 +19,7 @@ class DateTool : ChatTool {
     override val arguments = listOf(ToolArgument(PHRASE))
     override val effect = ToolEffect.READS
 
-    override suspend fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(PHRASE)
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = call.text(PHRASE)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val phrase = call.text(PHRASE)

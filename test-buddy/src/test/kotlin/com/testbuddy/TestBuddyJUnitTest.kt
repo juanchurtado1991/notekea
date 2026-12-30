@@ -16,10 +16,7 @@ class TestBuddyJUnitTest {
     fun `each automated case becomes a test named after its ID, which fails as the case does`() {
         val tests = object : TestBuddyJUnit(suite) {}.automatedCases()
 
-        assertEquals(
-            listOf("1.1-01 Shows the button", "1.1-02 Shows a ghost"),
-            tests.map { it.displayName }
-        )
+        assertEquals(listOf("1.1-01 Shows the button", "1.1-02 Shows a ghost"), tests.map { it.displayName })
 
         tests[0].executable.execute()
 

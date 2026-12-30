@@ -66,33 +66,21 @@ class NamedApartTest {
                     "set_property: not added yet"
                 ),
                 listOf(
-                    said(
-                        "set the formalin's status to paid in the lab budget",
-                        "Lab/Budget"
-                    ),
+                    said("set the formalin's status to paid in the lab budget", "Lab/Budget"),
                     said(
                         "set the Lintora invoice's status to paid in the team budget",
                         "Admin/Budget",
                         team
                     ),
-                    said(
-                        "set the formalin's status to paid in the budget",
-                        "Lab/Budget"
-                    ),
-                    said(
-                        "set the formalin's status to paid in the lab budget",
-                        "Travel/Budget"
-                    )
+                    said("set the formalin's status to paid in the budget", "Lab/Budget"),
+                    said("set the formalin's status to paid in the lab budget", "Travel/Budget")
                 )
             )
         }
 
     @Test
     fun `a short word of a title tells no note apart, only one of a folder`() = runTest {
-        val notes = listOf(
-            titled("new/Plan.md", "Plan"),
-            titled("Old/Plan.md", "Plan and the rest")
-        )
+        val notes = listOf(titled("new/Plan.md", "Plan"), titled("Old/Plan.md", "Plan and the rest"))
 
         assertEquals(
             listOf("set_property: added", "set_property: not added yet"),

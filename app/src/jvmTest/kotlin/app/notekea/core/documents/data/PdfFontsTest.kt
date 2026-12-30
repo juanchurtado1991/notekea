@@ -30,17 +30,11 @@ class PdfFontsTest {
 
         File(vault, PDF).writeBytes(bytes)
 
-        val read = TikaDocumentReader(dispatchers = JvmAppDispatchers()).read(
-            vault.path,
-            RelativePath(PDF)
-        )
+        val read = TikaDocumentReader(dispatchers = JvmAppDispatchers()).read(vault.path, RelativePath(PDF))
 
         assertEquals(
             listOf<Any?>(true, emptyList<String>()),
-            listOf(
-                read is Outcome.Success,
-                cacheFolder.list().orEmpty().toList()
-            )
+            listOf(read is Outcome.Success, cacheFolder.list().orEmpty().toList())
         )
     }
 

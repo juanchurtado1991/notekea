@@ -89,10 +89,7 @@ internal fun MemorySettings(
         true
     }
 
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_memory),
-        modifier
-    ) {
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_memory), modifier) {
         Switch(state, onIntent, spotlight)
 
         if (!state.hasVault) {
@@ -173,9 +170,7 @@ private fun Switch(
 @Composable
 private fun About(state: MemorySettingsState, onIntent: (MemorySettingsIntent) -> Unit) {
     val commit = { field: MemoryField, value: String ->
-        onIntent(
-            MemorySettingsIntent.OnFieldCommit(field, value)
-        )
+        onIntent(MemorySettingsIntent.OnFieldCommit(field, value))
     }
 
     NotekeaSettingsGroup(
@@ -185,10 +180,7 @@ private fun About(state: MemorySettingsState, onIntent: (MemorySettingsIntent) -
             { FieldRow(Res.string.settings_memory_currency, MemoryField.CURRENCY, state, commit) },
             { FieldRow(Res.string.settings_memory_language, MemoryField.LANGUAGE, state, commit) },
             {
-                NewNotesRow(
-                    state,
-                    { commit(MemoryField.NEW_NOTES, it) }
-                )
+                NewNotesRow(state, { commit(MemoryField.NEW_NOTES, it) })
             }
         )
     )
@@ -272,13 +264,7 @@ private fun LearntRow(line: MemoryLine, isLeftOut: Boolean, onForget: () -> Unit
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
 
-    NotekeaContextMenuArea(
-        listOf(
-            listOf(
-                NotekeaMenuItem(forget, onForget, NotekeaIcons.Delete)
-            )
-        )
-    ) {
+    NotekeaContextMenuArea(listOf(listOf(NotekeaMenuItem(forget, onForget, NotekeaIcons.Delete)))) {
         Row(
             Modifier.fillMaxWidth().hoverable(interaction),
             verticalAlignment = Alignment.CenterVertically,

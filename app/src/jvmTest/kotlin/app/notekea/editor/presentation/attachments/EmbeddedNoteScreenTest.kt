@@ -54,11 +54,7 @@ class EmbeddedNoteScreenTest {
         }
 
         assertEquals(
-            listOf<EditorIntent>(
-                EditorIntent.OnLinkClick(
-                    ReadLink.Note("Editor/Shopping basics", LinkKind.WIKI)
-                )
-            ),
+            listOf<EditorIntent>(EditorIntent.OnLinkClick(ReadLink.Note("Editor/Shopping basics", LinkKind.WIKI))),
             intents
         )
     }

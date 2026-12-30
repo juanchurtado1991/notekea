@@ -18,10 +18,7 @@ class FakeNoteFileOperations : NoteFileOperations {
     /** Holds a move alone, while the other calls go on. */
     var beforeMove: suspend () -> Unit = {}
 
-    override suspend fun createFile(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<Unit, NotesError> = create(path)
+    override suspend fun createFile(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> = create(path)
 
     override suspend fun deleteEmptyFile(vaultPath: String, path: RelativePath) {
         gate.pass()
@@ -35,10 +32,7 @@ class FakeNoteFileOperations : NoteFileOperations {
         return true
     }
 
-    override suspend fun createFolder(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<Unit, NotesError> = create(path)
+    override suspend fun createFolder(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> = create(path)
 
     override suspend fun exists(vaultPath: String, path: RelativePath): Boolean {
         gate.pass()
@@ -50,9 +44,8 @@ class FakeNoteFileOperations : NoteFileOperations {
         val places = existing.flatMap { listOf(it) + it.ancestors }.toSet()
 
         return path.value
-            .split(
-                RelativePath.SEPARATOR
-            ).filter { it.isNotEmpty() }
+            .split(RelativePath.SEPARATOR)
+            .filter { it.isNotEmpty() }
             .fold(RelativePath.ROOT) { place, name ->
                 val given = place.child(name)
                 if (given in

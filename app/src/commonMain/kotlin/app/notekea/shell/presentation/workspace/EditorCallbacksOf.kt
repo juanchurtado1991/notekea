@@ -39,27 +39,17 @@ internal fun editorCallbacksOf(
         },
         { workspace.onIntent(WorkspaceIntent.OnOpen(it)) },
         { tag ->
-            viewModels.onSwitcher(
-                QuickSwitcherIntent.OnOpen(
-                    QuickSwitcherMode.CONTENT,
-                    TAG_MARK + tag
-                )
-            )
+            viewModels.onSwitcher(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.CONTENT, TAG_MARK + tag))
         },
         {
             viewModels.onSwitcher(
-                QuickSwitcherIntent.OnOpen(
-                    QuickSwitcherMode.NOTES,
-                    purpose = QuickSwitcherPurpose.LINK
-                )
+                QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES, purpose = QuickSwitcherPurpose.LINK)
             )
         },
         { query -> viewModels.onTagPicker(TagPickerIntent.OnOpen(query)) },
         onBookmarkToggle = { tree.onIntent(BookmarkIntent.OnToggle(it)) },
         onRequestTemplate = {
-            viewModels.onTemplatePicker(
-                TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote)
-            )
+            viewModels.onTemplatePicker(TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote))
         },
         onPropertySettings = { onDialog(WindowDialog.PROPERTIES) },
         onDayStep = { tree.onIntent(VaultTreeIntent.OnDayStep(it)) },

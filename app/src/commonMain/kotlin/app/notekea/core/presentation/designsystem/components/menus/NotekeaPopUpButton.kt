@@ -59,10 +59,7 @@ fun NotekeaPopUpButton(
             border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
         ) {
             Row(
-                Modifier.padding(
-                    NotekeaDimensions.SpacingS,
-                    end = ARROW_INSET_DP.dp
-                ),
+                Modifier.padding(NotekeaDimensions.SpacingS, end = ARROW_INSET_DP.dp),
                 Arrangement.spacedBy(NotekeaDimensions.SpacingS),
                 Alignment.CenterVertically
             ) {
@@ -87,10 +84,7 @@ private fun PopUpArrows() {
     Box(
         Modifier
             .size(size = ARROW_BOX_DP.dp)
-            .background(
-                MaterialTheme.colorScheme.primary,
-                RoundedCornerShape(ARROW_RADIUS_DP.dp)
-            ),
+            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(ARROW_RADIUS_DP.dp)),
         Alignment.Center
     ) {
         Icon(

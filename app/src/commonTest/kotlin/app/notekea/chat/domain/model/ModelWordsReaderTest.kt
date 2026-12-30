@@ -37,9 +37,6 @@ class ModelWordsReaderTest {
         val asked = engine.generated.size
         engine.reply = { """{"tag":"din""" }
 
-        assertEquals(
-            listOf(1, null),
-            listOf(asked, tagIn("tag it dinner"))
-        )
+        assertEquals(listOf(1, null), listOf(asked, tagIn("tag it dinner")))
     }
 }

@@ -37,10 +37,7 @@ class EditorHandOverTest : EditorViewModelTestBase() {
                 viewModel.onIntent(EditorIntent.OnOpen(WELCOME))
                 runCurrent()
 
-                assertEquals(
-                    "Typed just before the move\n",
-                    destination.buffer.text.toString()
-                )
+                assertEquals("Typed just before the move\n", destination.buffer.text.toString())
 
                 advanceTimeBy(TWO_SECONDS_MILLIS)
                 runCurrent()

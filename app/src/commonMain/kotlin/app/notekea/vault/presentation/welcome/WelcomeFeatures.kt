@@ -31,10 +31,7 @@ private val FEATURES = listOf(
 /** What Notekea is, shown under the actions while there is no recent vault. */
 @Composable
 internal fun WelcomeFeatures(modifier: Modifier = Modifier) {
-    Column(
-        modifier,
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         FEATURES.forEach { (icon, title) -> Feature(icon, title) }
     }
 }
@@ -52,9 +49,6 @@ private fun Feature(icon: ImageVector, title: StringResource) {
             MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        NotekeaMutedText(
-            stringResource(title),
-            style = MaterialTheme.typography.bodyMedium
-        )
+        NotekeaMutedText(stringResource(title), style = MaterialTheme.typography.bodyMedium)
     }
 }

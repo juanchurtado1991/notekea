@@ -18,10 +18,7 @@ class BuildQueryCatalogUseCase {
             .groupBy { PropertyKeys.nameOf(it.key) }
 
         val keys = spellings.values.map { found ->
-            QueryKey(
-                mostOf(found.map { it.key }),
-                mostOf(found.map { kindOf(it.value) })
-            )
+            QueryKey(mostOf(found.map { it.key }), mostOf(found.map { kindOf(it.value) }))
         }
 
         return QueryCatalog(

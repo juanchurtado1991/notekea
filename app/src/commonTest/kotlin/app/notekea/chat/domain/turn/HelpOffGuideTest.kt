@@ -22,16 +22,12 @@ class HelpOffGuideTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())
 
-    private val guide = HelpGuide.of(
-        "# Create a note\nPress {newNote}.\n"
-    )
+    private val guide = HelpGuide.of("# Create a note\nPress {newNote}.\n")
 
     private val turn = loopTurn(
         engine,
         cache,
-        Toolsets(
-            mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()))
-        ),
+        Toolsets(mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()))),
         helpGuide = { guide }
     )
 
@@ -103,15 +99,9 @@ class HelpOffGuideTest {
     // search the web in Notekea.
     @Test
     fun `a how-to that asks the web in its own words is searched, not help`() = runTest {
-        val first = firstOf(
-            "Busca en internet: como arreglo un iphone",
-            "Busca en internet"
-        )
+        val first = firstOf("Busca en internet: como arreglo un iphone", "Busca en internet")
 
-        assertEquals(
-            AgentStep.Routed(WorkKind.WEB),
-            first
-        )
+        assertEquals(AgentStep.Routed(WorkKind.WEB), first)
     }
 
     private companion object {

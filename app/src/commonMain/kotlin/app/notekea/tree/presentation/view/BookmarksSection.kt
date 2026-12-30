@@ -112,9 +112,7 @@ private fun BookmarkRow(
             index,
             count,
             { from, to ->
-                onIntent(
-                    BookmarkIntent.OnMove(from, to)
-                )
+                onIntent(BookmarkIntent.OnMove(from, to))
             }
         )
     ) {
@@ -161,10 +159,7 @@ private fun Modifier.bookmarkDrag(
         .graphicsLayer { translationY = dragged }
         .pointerInput(Unit) {
             fun drop() {
-                val target = (currentIndex + (dragged / rowHeight).roundToInt()).coerceIn(
-                    0,
-                    currentCount - 1
-                )
+                val target = (currentIndex + (dragged / rowHeight).roundToInt()).coerceIn(0, currentCount - 1)
 
                 dragged = 0f
                 if (target != currentIndex) currentOnMove(currentIndex, target)

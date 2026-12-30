@@ -22,9 +22,7 @@ internal fun CaseScope.openFormatting() {
 }
 
 /** The open note's text field, Formatting practice unless [part] says another. */
-internal fun CaseScope.editor(part: String = FORMATTING_TEXT): SemanticsNodeInteraction = noteText(
-    part
-)
+internal fun CaseScope.editor(part: String = FORMATTING_TEXT): SemanticsNodeInteraction = noteText(part)
 
 /** The open note's text as the editor holds it. */
 internal fun CaseScope.editorText(part: String = FORMATTING_TEXT): String = editor(part).editableText()
@@ -33,13 +31,7 @@ internal fun CaseScope.editorText(part: String = FORMATTING_TEXT): String = edit
 internal fun CaseScope.select(words: String, part: String = FORMATTING_TEXT) {
     val start = indexOf(words, part)
 
-    selectRange(
-        TextRange(
-            start,
-            start + words.length
-        ),
-        part
-    )
+    selectRange(TextRange(start, start + words.length), part)
 }
 
 /** Puts the cursor right after [words] in the note, or before them with [before]. */
@@ -50,18 +42,12 @@ internal fun CaseScope.cursorAt(
 ) {
     val start = indexOf(words, part)
 
-    selectRange(
-        TextRange(if (before) start else start + words.length),
-        part
-    )
+    selectRange(TextRange(if (before) start else start + words.length), part)
 }
 
 /** Puts the cursor at the very end of the note. */
 internal fun CaseScope.cursorAtEnd(part: String = FORMATTING_TEXT) {
-    selectRange(
-        TextRange(editorText(part).length),
-        part
-    )
+    selectRange(TextRange(editorText(part).length), part)
 }
 
 /** Waits until the note's text holds [text], as the editor shows it. */
@@ -75,9 +61,7 @@ internal fun CaseScope.expectInNote(text: String, part: String = FORMATTING_TEXT
     }.isSuccess
 
     if (!holds) {
-        throw CaseFailure(
-            "expected the note to hold \"$text\", it reads \"${editorText(part)}\""
-        )
+        throw CaseFailure("expected the note to hold \"$text\", it reads \"${editorText(part)}\"")
     }
 }
 

@@ -43,31 +43,22 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
     )
 
     @Test
-    fun `opening a note finds its related notes, and another note starts again`() = runTest(
-        testDispatcher
-    ) {
+    fun `opening a note finds its related notes, and another note starts again`() = runTest(testDispatcher) {
         indexed()
         val viewModel = viewModel()
 
-        viewModel.onIntent(
-            RelatedNotesIntent.OnNoteChange("Tomatoes and basil.", GARDEN)
-        )
+        viewModel.onIntent(RelatedNotesIntent.OnNoteChange("Tomatoes and basil.", GARDEN))
 
         advanceUntilIdle()
 
         val garden = viewModel.state.value.related
             .map { it.path }
 
-        viewModel.onIntent(
-            RelatedNotesIntent.OnNoteChange("Quartz counters.", KITCHEN)
-        )
+        viewModel.onIntent(RelatedNotesIntent.OnNoteChange("Quartz counters.", KITCHEN))
 
         val afterwards = viewModel.state.value.related
 
-        assertEquals(
-            SOUP,
-            garden.first()
-        )
+        assertEquals(SOUP, garden.first())
 
         assertEquals(emptyList(), afterwards)
     }
@@ -77,27 +68,20 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
         indexed()
         val viewModel = viewModel()
 
-        viewModel.onIntent(
-            RelatedNotesIntent.OnNoteChange("Tomatoes", GARDEN)
-        )
+        viewModel.onIntent(RelatedNotesIntent.OnNoteChange("Tomatoes", GARDEN))
 
         advanceUntilIdle()
         val before = embedder.embedded.size
 
         listOf("Tomatoes a", "Tomatoes an", "Tomatoes and basil").forEach {
-            viewModel.onIntent(
-                RelatedNotesIntent.OnNoteChange(it, GARDEN)
-            )
+            viewModel.onIntent(RelatedNotesIntent.OnNoteChange(it, GARDEN))
 
             advanceTimeBy(300)
         }
 
         advanceUntilIdle()
 
-        assertEquals(
-            1,
-            embedder.embedded.size - before
-        )
+        assertEquals(1, embedder.embedded.size - before)
     }
 
     @Test
@@ -108,9 +92,7 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
 
         val viewModel = viewModel()
 
-        viewModel.onIntent(
-            RelatedNotesIntent.OnNoteChange("Tomatoes.", GARDEN)
-        )
+        viewModel.onIntent(RelatedNotesIntent.OnNoteChange("Tomatoes.", GARDEN))
 
         advanceUntilIdle()
 
@@ -118,14 +100,10 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the end of an indexing run searches again, and a failing model is told`() = runTest(
-        testDispatcher
-    ) {
+    fun `the end of an indexing run searches again, and a failing model is told`() = runTest(testDispatcher) {
         val viewModel = viewModel()
 
-        viewModel.onIntent(
-            RelatedNotesIntent.OnNoteChange("Tomatoes.", GARDEN)
-        )
+        viewModel.onIntent(RelatedNotesIntent.OnNoteChange("Tomatoes.", GARDEN))
 
         advanceUntilIdle()
 

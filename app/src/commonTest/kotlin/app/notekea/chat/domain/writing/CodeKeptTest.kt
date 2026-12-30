@@ -76,18 +76,12 @@ class CodeKeptTest {
         val pages = listOf(ReadPage("https://www.example.org/api/v1/users", "Users"))
         val code = "```\nexample.org\nhttps://www.example.org/api/v1/user\n```"
 
-        assertEquals(
-            listOf(code, code),
-            listOf(SiteLinks.of(code, pages), WebLinks(pages).kept(code))
-        )
+        assertEquals(listOf(code, code), listOf(SiteLinks.of(code, pages), WebLinks(pages).kept(code)))
     }
 
     @Test
     fun `words in brackets in a block of code are no slot`() {
-        assertEquals(
-            false,
-            Placeholders.isIn("Run it:\n\n```\n(insert your name here)\n```", emptyList())
-        )
+        assertEquals(false, Placeholders.isIn("Run it:\n\n```\n(insert your name here)\n```", emptyList()))
     }
 
     @Test

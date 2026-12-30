@@ -26,12 +26,7 @@ class LinksToolScopeTest {
         val notes = listOf(soup, lease).map { entry(it.value) }
 
         val runner = FakeActionRunner().apply {
-            found = FoundNotes(
-                rows = listOf(
-                    FoundRow(soup, listOf("Tacos")),
-                    FoundRow(lease, listOf("Deposit"))
-                )
-            )
+            found = FoundNotes(rows = listOf(FoundRow(soup, listOf("Tacos")), FoundRow(lease, listOf("Deposit"))))
         }
 
         val links = LinksTool(

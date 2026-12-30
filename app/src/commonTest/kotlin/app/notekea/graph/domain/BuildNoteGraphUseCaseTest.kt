@@ -18,9 +18,7 @@ class BuildNoteGraphUseCaseTest {
     private val store = FakeNoteContentStore()
 
     @Test
-    fun `each pair of linked notes is one edge, and each note counts its links`() = runTest(
-        dispatcher
-    ) {
+    fun `each pair of linked notes is one edge, and each note counts its links`() = runTest(dispatcher) {
         store.texts[AREPAS] = "[[Soup]] and [[Soup]] again, [[Arepas]] itself, and [[Nowhere]]."
         store.texts[SOUP] = "Back to [[Arepas]]."
         store.texts[LONE] = "No links."
@@ -31,20 +29,11 @@ class BuildNoteGraphUseCaseTest {
             FakeAppDispatchers(dispatcher)
         )
 
-        val graph = build(
-            VAULT,
-            listOf(AREPAS, SOUP, LONE).map { entry(it.value) }
-        )
+        val graph = build(VAULT, listOf(AREPAS, SOUP, LONE).map { entry(it.value) })
 
-        assertEquals(
-            listOf(GraphEdge.between(AREPAS, SOUP)),
-            graph.edges
-        )
+        assertEquals(listOf(GraphEdge.between(AREPAS, SOUP)), graph.edges)
 
-        assertEquals(
-            listOf(1, 1, 0),
-            graph.nodes.map { it.links }
-        )
+        assertEquals(listOf(1, 1, 0), graph.nodes.map { it.links })
     }
 
     private companion object {

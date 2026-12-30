@@ -34,10 +34,7 @@ class FuzzyMatcher {
             .filter {
                 target[it] == pattern[0]
             }.forEach { j ->
-                scores[0][j] = MATCH + bonusAt(
-                    text,
-                    j
-                ) - minOf(j, MAX_LEADING_GAP) * LEADING_GAP
+                scores[0][j] = MATCH + bonusAt(text, j) - minOf(j, MAX_LEADING_GAP) * LEADING_GAP
             }
 
         for (i in 1 until pattern.length) {
@@ -69,10 +66,7 @@ class FuzzyMatcher {
             .toList()
             .reversed()
 
-        return FuzzyMatch(
-            finalScores.getValue(end),
-            runsOf(matched)
-        )
+        return FuzzyMatch(finalScores.getValue(end), runsOf(matched))
     }
 
     /** Letter [row] of the pattern after the one before it: adjacent, or after a gap. */

@@ -45,8 +45,5 @@ internal object WelcomePreviewData {
         DOCUMENTS_PATH
     )
 
-    fun state(): WelcomeState = WelcomeState(
-        platformConventions,
-        false
-    )
+    fun state(): WelcomeState = WelcomeState(platformConventions, false)
 }

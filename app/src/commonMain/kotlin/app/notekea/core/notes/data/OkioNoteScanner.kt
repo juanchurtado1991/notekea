@@ -19,13 +19,8 @@ import kotlin.time.Instant
 /**
  * The vault folder must be listable; an unlistable subfolder shows empty. Symbolic links are neither folders nor notes.
  */
-class OkioNoteScanner(
-    private val fileSystem: FileSystem,
-    private val dispatchers: AppDispatchers
-) : NoteScanner {
-    override suspend fun scan(vaultPath: String): Outcome<VaultListing, NotesError> = withContext(
-        dispatchers.io
-    ) {
+class OkioNoteScanner(private val fileSystem: FileSystem, private val dispatchers: AppDispatchers) : NoteScanner {
+    override suspend fun scan(vaultPath: String): Outcome<VaultListing, NotesError> = withContext(dispatchers.io) {
         listRoot(vaultPath = vaultPath).map { listingOf(it) }
     }
 
@@ -83,9 +78,8 @@ class OkioNoteScanner(
     }
 
     private fun listOrEmpty(folder: Path): List<Path> = fileSystem
-        .listOrNull(
-            folder
-        ).orEmpty()
+        .listOrNull(folder)
+        .orEmpty()
 
     private fun listRoot(vaultPath: String): Outcome<List<Path>, NotesError> = try {
         val root = resolvedRoot(vaultPath)

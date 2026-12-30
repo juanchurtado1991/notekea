@@ -5,10 +5,7 @@ package app.notekea.chat.presentation.view
  * An empty range (a word only added, or only taken out) is the place where it was.
  */
 internal object LineDiff {
-    class Change(
-        val old: IntRange,
-        val new: IntRange
-    )
+    class Change(val old: IntRange, val new: IntRange)
 
     fun of(old: String, new: String): Change {
         val oldWords = wordsOf(old)
@@ -28,10 +25,7 @@ internal object LineDiff {
             .takeWhile { (a, b) -> a.value == b.value }
             .size
 
-        return Change(
-            rangeOf(old, oldWords, start, end),
-            rangeOf(new, newWords, start, end)
-        )
+        return Change(rangeOf(old, oldWords, start, end), rangeOf(new, newWords, start, end))
     }
 
     private val WORD = Regex("\\S+")
@@ -40,10 +34,7 @@ internal object LineDiff {
 
     // The characters from the first changed word's start to the last one's end; empty where none changed.
     private fun rangeOf(text: String, words: List<MatchResult>, start: Int, end: Int): IntRange {
-        val changed = words.subList(
-            start,
-            words.size - end
-        )
+        val changed = words.subList(start, words.size - end)
 
         val at = words.getOrNull(start)?.range?.first ?: text.length
 

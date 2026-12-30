@@ -98,9 +98,7 @@ internal class ChatAsking(
         if (failed.error == ChatError.Clip) return work.track(siteSearch.clip(id))
 
         host.reduce { current ->
-            current.copy(
-                current.entries.filterNot { it.id == id }
-            )
+            current.copy(current.entries.filterNot { it.id == id })
         }
 
         askAfter(failed, failed.task, failed.question, failed.follows, failed.untickedSources)

@@ -64,10 +64,7 @@ class CountFolderTest {
                 "count: 1 notes in Projects/Mobile.",
                 "count: 5 notes in the whole vault, which has no \"jects/Mobile\"."
             ),
-            listOf(
-                said("Projects/Mobile"),
-                said("jects/Mobile")
-            )
+            listOf(said("Projects/Mobile"), said("jects/Mobile"))
         )
     }
 }

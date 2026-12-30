@@ -38,10 +38,7 @@ class RouterFailureTest {
                 }
         }
 
-        assertEquals(
-            List(3) { routes.first() },
-            routes
-        )
+        assertEquals(List(3) { routes.first() }, routes)
     }
 
     private companion object {

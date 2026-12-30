@@ -18,10 +18,7 @@ class EmbedFinder {
         val embeds = mutableListOf<Embed>()
 
         text.forEachLineOutsideCode { start, end ->
-            embeds += embedsOf(
-                text.substring(start, end),
-                start
-            )
+            embeds += embedsOf(text.substring(start, end), start)
         }
 
         return embeds.filter {

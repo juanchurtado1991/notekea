@@ -38,10 +38,7 @@ internal object ToldPrompt {
     /** The question of the [answer] to [task]; [isUnchanged] when the turn changed nothing of what it was asked to. */
     fun of(task: String, answer: String, isUnchanged: Boolean = false): List<ChatMessage> {
         val shown = EXAMPLES.flatMap { (asked, given, told) ->
-            listOf(
-                askedOf(asked, given),
-                ChatMessage(ChatRole.ASSISTANT, """{"$TOLD":"$told"}""")
-            )
+            listOf(askedOf(asked, given), ChatMessage(ChatRole.ASSISTANT, """{"$TOLD":"$told"}"""))
         }
 
         return listOf(

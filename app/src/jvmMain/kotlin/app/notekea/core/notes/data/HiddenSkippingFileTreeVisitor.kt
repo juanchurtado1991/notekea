@@ -33,10 +33,7 @@ class HiddenSkippingFileTreeVisitor : FileTreeVisitor {
         Files.walkFileTree(
             file,
             object : SimpleFileVisitor<Path>() {
-                override fun preVisitDirectory(
-                    dir: Path,
-                    attrs: BasicFileAttributes
-                ): FileVisitResult {
+                override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
                     if (dir != file && isHidden(dir)) return FileVisitResult.SKIP_SUBTREE
                     onDirectory.call(dir)
                     return FileVisitResult.CONTINUE
@@ -47,10 +44,7 @@ class HiddenSkippingFileTreeVisitor : FileTreeVisitor {
                     return FileVisitResult.CONTINUE
                 }
 
-                override fun visitFileFailed(
-                    file: Path,
-                    exc: IOException
-                ): FileVisitResult = FileVisitResult.CONTINUE
+                override fun visitFileFailed(file: Path, exc: IOException): FileVisitResult = FileVisitResult.CONTINUE
             }
         )
     }

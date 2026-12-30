@@ -249,13 +249,7 @@ private fun Making() {
 
 @Composable
 private fun Buttons(shown: ShownCard, onIntent: (StudyIntent) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        Arrangement.spacedBy(
-            NotekeaDimensions.SpacingS,
-            Alignment.CenterHorizontally
-        )
-    ) {
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingS, Alignment.CenterHorizontally)) {
         when {
             shown.chosen != null -> {
                 NotekeaButton(

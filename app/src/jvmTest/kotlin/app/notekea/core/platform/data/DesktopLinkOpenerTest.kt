@@ -33,10 +33,7 @@ class DesktopLinkOpenerTest {
         val success = Outcome.Success(Unit)
         val failed = Outcome.Failure(LinkProblem.FAILED)
 
-        assertEquals(
-            List(4) { success } + Outcome.Failure(LinkProblem.LOCAL) + List(3) { failed },
-            outcomes
-        )
+        assertEquals(List(4) { success } + Outcome.Failure(LinkProblem.LOCAL) + List(3) { failed }, outcomes)
 
         assertEquals(
             listOf(

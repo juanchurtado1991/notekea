@@ -28,9 +28,7 @@ import kotlin.test.assertEquals
 class WorkspaceStartScreenTest {
     private val notes = listOf("Welcome.md", "Ideas.md").map { RelativePath(it) }
     private val tree = notes.fold(VaultTree.EMPTY) { tree, path ->
-        tree.withNote(
-            NoteEntry(file(path.value), NoteMetadata.NONE)
-        )
+        tree.withNote(NoteEntry(file(path.value), NoteMetadata.NONE))
     }
 
     @Test
@@ -58,10 +56,7 @@ class WorkspaceStartScreenTest {
             }
         }
 
-        assertEquals(
-            listOf(SEARCH, TODAY, NEW, FIND),
-            chosen
-        )
+        assertEquals(listOf(SEARCH, TODAY, NEW, FIND), chosen)
     }
 
     @Test
@@ -80,10 +75,7 @@ class WorkspaceStartScreenTest {
             }
         }
 
-        assertEquals(
-            1,
-            descriptions.count { it == UNSAVED }
-        )
+        assertEquals(1, descriptions.count { it == UNSAVED })
     }
 
     private fun scene(

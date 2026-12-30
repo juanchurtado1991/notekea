@@ -24,26 +24,14 @@ class NextTipTest {
 
         assertEquals(
             listOf(null, Tip.LINK_NOTES),
-            listOf(
-                NextTip.of(shown, TODAY),
-                NextTip.of(
-                    shown,
-                    TODAY.plusDays(1)
-                )
-            )
+            listOf(NextTip.of(shown, TODAY), NextTip.of(shown, TODAY.plusDays(1)))
         )
     }
 
     @Test
     fun `a tip shown since an earlier day stays while it is not learnt`() {
-        val shown = SuggestionPreferences(
-            tip = Tip.TAGS.name,
-            tipSince = TODAY.plusDays(-3)
-        )
+        val shown = SuggestionPreferences(tip = Tip.TAGS.name, tipSince = TODAY.plusDays(-3))
 
-        assertEquals(
-            Tip.TAGS,
-            NextTip.of(shown, TODAY)
-        )
+        assertEquals(Tip.TAGS, NextTip.of(shown, TODAY))
     }
 }

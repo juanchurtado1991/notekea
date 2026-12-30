@@ -84,13 +84,7 @@ class FilesSettingsViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(FilesSettingsIntent.OnTemplatesFolderChange("Templates"))
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(
-                "app.json attachmentFolderPath=files",
-                "templates.json folder=Templates"
-            ),
-            writer.written
-        )
+        assertEquals(listOf("app.json attachmentFolderPath=files", "templates.json folder=Templates"), writer.written)
     }
 
     @Test

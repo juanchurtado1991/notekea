@@ -117,10 +117,7 @@ class CardLinksTest {
     @Test
     fun `the words of a made-up link are still added`() = runTest {
         val step = stepOf(
-            stepOn(
-                ActionKind.APPEND_TEXT,
-                ActionField.TEXT to "- [Dune](https://made.up/a): a desert planet"
-            )
+            stepOn(ActionKind.APPEND_TEXT, ActionField.TEXT to "- [Dune](https://made.up/a): a desert planet")
         )
         assertEquals("- Dune: a desert planet", only(step).text)
     }

@@ -114,10 +114,7 @@ internal fun KanbanBoard(
                 }
             }
 
-            NotekeaHorizontalScrollbar(
-                scroll,
-                Modifier.fillMaxWidth()
-            )
+            NotekeaHorizontalScrollbar(scroll, Modifier.fillMaxWidth())
         }
 
         Lifted(drag, area)
@@ -159,10 +156,7 @@ private fun Lifted(drag: KanbanDrag, area: Rect) {
         Modifier
             .zIndex(zIndex = LIFTED_Z)
             .offset {
-                IntOffset(
-                    topLeft.x.roundToInt(),
-                    topLeft.y.roundToInt()
-                )
+                IntOffset(topLeft.x.roundToInt(), topLeft.y.roundToInt())
             }.width(width = width)
             .shadow(LIFTED_DP.dp, MaterialTheme.shapes.small)
     )
@@ -204,10 +198,7 @@ private fun ColumnView(
             )
         }
 
-        Column(
-            Modifier.verticalScroll(rememberScrollState()),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
+        Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             column.cards.forEach { card ->
                 key(card.path) {
                     KanbanCard(

@@ -21,10 +21,7 @@ class TasksContentTest {
 
         setContent {
             NotekeaTheme(false) {
-                TasksContent(
-                    TasksPreviewData.state,
-                    { intents += it }
-                )
+                TasksContent(TasksPreviewData.state, { intents += it })
             }
         }
 
@@ -33,10 +30,7 @@ class TasksContentTest {
         waitForIdle()
 
         assertEquals(
-            listOf(
-                TasksIntent.OnTaskOpen(TasksPreviewData.row),
-                TasksIntent.OnGroupingChange(TaskGrouping.DATE)
-            ),
+            listOf(TasksIntent.OnTaskOpen(TasksPreviewData.row), TasksIntent.OnGroupingChange(TaskGrouping.DATE)),
             intents
         )
     }

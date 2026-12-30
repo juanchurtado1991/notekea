@@ -63,10 +63,7 @@ class CardFormatTest {
         val due = CalendarDate(2027, 1, 5)
 
         val written = cards.fold(text) { current, card ->
-            CardFormat.scheduled(
-                current,
-                card.copy(due = due, interval = 7, ease = 270)
-            )
+            CardFormat.scheduled(current, card.copy(due = due, interval = 7, ease = 270))
         }
 
         assertEquals(
@@ -130,22 +127,11 @@ class CardFormatTest {
 
         val read = CardFormat.cardsOf(note, text).single()
 
-        val scheduled = CardFormat.scheduled(
-            text,
-            read.copy(
-                due = CalendarDate(2026, 11, 14),
-                interval = 3
-            )
-        )
+        val scheduled = CardFormat.scheduled(text, read.copy(due = CalendarDate(2026, 11, 14), interval = 3))
 
         val edited = CardFormat
-            .cardsOf(
-                note,
-                text.replace(
-                    "The capital of Peru is Lima.",
-                    "Lima is the capital."
-                )
-            ).single()
+            .cardsOf(note, text.replace("The capital of Peru is Lima.", "Lima is the capital."))
+            .single()
 
         assertEquals(
             listOf<Any?>(
@@ -175,10 +161,7 @@ class CardFormatTest {
             "About flashcards in general.\n\nCapital of Peru::Lima"
         )
 
-        assertEquals(
-            listOf(1, 1, 1, 0),
-            texts.map { CardFormat.cardsOf(note, it).size }
-        )
+        assertEquals(listOf(1, 1, 1, 0), texts.map { CardFormat.cardsOf(note, it).size })
     }
 
     // A card written by hand from the editor: a deck's first card brings the cards' heading and tag, a later one comes
@@ -208,10 +191,8 @@ class CardFormatTest {
         }
 
         val read = CardFormat
-            .cardsOf(
-                note = RelativePath("Deck.md"),
-                text = text
-            ).map { it.question }
+            .cardsOf(note = RelativePath("Deck.md"), text = text)
+            .map { it.question }
 
         assertEquals(questions, read)
     }
@@ -232,10 +213,7 @@ class CardFormatTest {
                 .question
         }
 
-        assertEquals(
-            List(3) { with.question },
-            read
-        )
+        assertEquals(List(3) { with.question }, read)
     }
 
     private fun hand(text: String, question: String, answer: String): String =

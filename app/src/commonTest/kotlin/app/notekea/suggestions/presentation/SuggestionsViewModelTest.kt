@@ -49,19 +49,13 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
     private val viewModel by lazy {
         SuggestionsViewModel(
             VAULT,
-            FindSuggestionsUseCase(
-                JetBrainsMarkdownLinkFinder(),
-                JetBrainsMarkdownMentionFinder()
-            ),
+            FindSuggestionsUseCase(JetBrainsMarkdownLinkFinder(), JetBrainsMarkdownMentionFinder()),
             MoveTasksToTodayUseCase(
                 contents,
                 ApplyLinkUpdatesUseCase(contents),
                 TodayNote { null }
             ),
-            LinkMentionUseCase(
-                contents,
-                ApplyLinkUpdatesUseCase(contents)
-            ),
+            LinkMentionUseCase(contents, ApplyLinkUpdatesUseCase(contents)),
             ModelLooks(
                 FactLines(JetBrainsMarkdownLinkFinder()),
                 FactCheck(FakeLlmEngine()),
@@ -82,9 +76,7 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
         texts.forEach { (path, text) -> contents.texts[RelativePath(path)] = text }
         val notes = texts.map { NoteFixtures.entry(it.first) }
 
-        viewModel.onIntent(
-            SuggestionsIntent.OnVaultChange(notes, emptyList())
-        )
+        viewModel.onIntent(SuggestionsIntent.OnVaultChange(notes, emptyList()))
 
         advanceUntilIdle()
     }
@@ -100,10 +92,7 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
         val after = ids()
 
-        assertEquals(
-            listOf(LINK, LINK),
-            before + after
-        )
+        assertEquals(listOf(LINK, LINK), before + after)
     }
 
     @Test
@@ -127,15 +116,9 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(SuggestionsIntent.OnAct(LINK))
         advanceUntilIdle()
 
-        val made = SuggestionsEffect.CreateNote(
-            RelativePath("Arepas.md"),
-            "Hogao"
-        )
+        val made = SuggestionsEffect.CreateNote(RelativePath("Arepas.md"), "Hogao")
 
-        assertEquals(
-            made,
-            effect.await()
-        )
+        assertEquals(made, effect.await())
     }
 
     @Test

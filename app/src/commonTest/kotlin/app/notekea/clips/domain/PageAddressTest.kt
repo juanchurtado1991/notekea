@@ -15,10 +15,7 @@ class PageAddressTest {
 
         assertEquals(
             listOf(setOf("site.com/docs/setup"), "/Docs/Setup"),
-            listOf(
-                written.map { PageAddress.keyOf(it) }.toSet(),
-                PageAddress.keyOf("/Docs/Setup/index.html", true)
-            )
+            listOf(written.map { PageAddress.keyOf(it) }.toSet(), PageAddress.keyOf("/Docs/Setup/index.html", true))
         )
     }
 

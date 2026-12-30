@@ -86,8 +86,6 @@ object WebClipNote {
 
         append(ORIGINAL).append("\n\n")
 
-        append(
-            clip.article.text.trim()
-        ).append('\n')
+        append(clip.article.text.trim()).append('\n')
     }
 }

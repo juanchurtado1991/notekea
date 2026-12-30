@@ -23,10 +23,7 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
             type("Plain, typed\n")
             autosave()
 
-            assertEquals(
-                "---\ntitle: x\n---\nPlain, typed\n",
-                store.texts[TASKS]
-            )
+            assertEquals("---\ntitle: x\n---\nPlain, typed\n", store.texts[TASKS])
         }
 
     @Test
@@ -44,10 +41,7 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
             runCurrent()
             autosave()
 
-            assertEquals(
-                "---\ntitle: x\n---\nPlain\n",
-                store.texts[TASKS]
-            )
+            assertEquals("---\ntitle: x\n---\nPlain\n", store.texts[TASKS])
         }
 
     @Test
@@ -55,12 +49,7 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
         runViewModelTest(::viewModel) {
             open(AREPAS)
 
-            viewModel.onIntent(
-                PropertyIntent.OnSourceEdit(
-                    AREPAS,
-                    "tags: [recipe]\n---\nkept: yes"
-                )
-            )
+            viewModel.onIntent(PropertyIntent.OnSourceEdit(AREPAS, "tags: [recipe]\n---\nkept: yes"))
 
             autosave()
             Snapshot.sendApplyNotifications()
@@ -68,10 +57,7 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
             type("${text()}More\n")
             autosave()
 
-            assertEquals(
-                "---\ntags: [recipe]\n---\nkept: yes\n---\n# Arepas\nMore\n",
-                store.texts[AREPAS]
-            )
+            assertEquals("---\ntags: [recipe]\n---\nkept: yes\n---\n# Arepas\nMore\n", store.texts[AREPAS])
         }
 
     @Test
@@ -88,10 +74,7 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
         runCurrent()
         autosave()
 
-        assertEquals(
-            AREPAS_TEXT,
-            store.texts[AREPAS]
-        )
+        assertEquals(AREPAS_TEXT, store.texts[AREPAS])
     }
 
     // The code review of 2026-12-11: a body with no line break was read back as `\n`, and so was every later save.
@@ -105,10 +88,7 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
         type("ab\nc")
         autosave()
 
-        assertEquals(
-            "ab\r\nc",
-            store.texts[TASKS]
-        )
+        assertEquals("ab\r\nc", store.texts[TASKS])
     }
 
     private fun text(): String = viewModel.buffer.text.toString()

@@ -8,14 +8,8 @@ import app.notekea.charts.domain.ChartNode
 import app.notekea.core.domain.Point
 
 /** How the canvas shows on screen: its point at the screen's [offset], drawn [scale] times its size. */
-internal data class ChartView(
-    val offset: Offset,
-    val scale: Float
-) {
-    fun screenOf(x: Float, y: Float): Offset = Offset(
-        offset.x + x * scale,
-        offset.y + y * scale
-    )
+internal data class ChartView(val offset: Offset, val scale: Float) {
+    fun screenOf(x: Float, y: Float): Offset = Offset(offset.x + x * scale, offset.y + y * scale)
 
     /** Where [node]'s frame is on screen. */
     fun rectOf(node: ChartNode): Rect = Rect(
@@ -23,10 +17,7 @@ internal data class ChartView(
         Size(node.width * scale, node.height * scale)
     )
 
-    fun canvasOf(screen: Offset): Point = Point(
-        (screen.x - offset.x) / scale,
-        (screen.y - offset.y) / scale
-    )
+    fun canvasOf(screen: Offset): Point = Point((screen.x - offset.x) / scale, (screen.y - offset.y) / scale)
 
     companion object {
         /**
@@ -50,10 +41,7 @@ internal data class ChartView(
             val left = (size.width - width * scale) / 2 - frame.left * scale
             val top = (size.height - height * scale) / 2 - frame.top * scale
 
-            return ChartView(
-                Offset(left, top),
-                scale
-            )
+            return ChartView(Offset(left, top), scale)
         }
     }
 }

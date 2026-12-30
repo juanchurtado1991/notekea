@@ -49,14 +49,8 @@ fun LargeFilesDialog(files: List<RelativePath>, onDismiss: () -> Unit) {
             files.forEach { Text(it.value, style = MaterialTheme.typography.bodyMedium) }
         }
 
-        Row(
-            Modifier.fillMaxWidth(),
-            Arrangement.End
-        ) {
-            NotekeaButton(
-                stringResource(Res.string.sync_large_ok),
-                onDismiss
-            )
+        Row(Modifier.fillMaxWidth(), Arrangement.End) {
+            NotekeaButton(stringResource(Res.string.sync_large_ok), onDismiss)
         }
     }
 }

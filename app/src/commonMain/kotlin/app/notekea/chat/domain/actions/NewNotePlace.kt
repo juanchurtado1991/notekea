@@ -61,10 +61,7 @@ object NewNotePlace {
 
         if (!isIndex || folder.isRoot) return null
 
-        return NoteDraft(
-            NoteFileName.indexIn(folder),
-            retitled(draft.text, old.name, folder.name)
-        )
+        return NoteDraft(NoteFileName.indexIn(folder), retitled(draft.text, old.name, folder.name))
     }
 
     // [text] with its first title heading that says [old] saying [new]; as it is with none.
@@ -91,10 +88,7 @@ object NewNotePlace {
      * The vault's root, then every folder that holds one of [notes] or is among [known] (the vault's folders, those
      * holding only charts or nothing too), by path.
      */
-    fun foldersOf(
-        notes: Collection<NoteEntry>,
-        known: Collection<RelativePath> = emptyList()
-    ): List<RelativePath> {
+    fun foldersOf(notes: Collection<NoteEntry>, known: Collection<RelativePath> = emptyList()): List<RelativePath> {
         val folders = known.filterNot { it.isRoot }.mapTo(sortedSetOf()) { it.value }
 
         notes.forEach { note ->

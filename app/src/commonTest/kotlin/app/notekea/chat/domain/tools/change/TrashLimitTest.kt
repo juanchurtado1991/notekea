@@ -23,13 +23,7 @@ class TrashLimitTest {
         )
 
         calls.forEach { names ->
-            ChangeTools.trash.run(
-                ToolCall(
-                    ChangeTools.trash.name,
-                    mapOf("notes" to names.joinToString("\n"))
-                ),
-                context
-            )
+            ChangeTools.trash.run(ToolCall(ChangeTools.trash.name, mapOf("notes" to names.joinToString("\n"))), context)
         }
 
         return context.work.changes.sumOf { it.notes.size }
@@ -70,13 +64,7 @@ class TrashLimitTest {
         notes.chunked(size = 6).forEach { part ->
             val names = part.joinToString("\n") { it.removeSuffix(".md") }
 
-            ChangeTools.trash.run(
-                ToolCall(
-                    ChangeTools.trash.name,
-                    mapOf("notes" to names)
-                ),
-                context
-            )
+            ChangeTools.trash.run(ToolCall(ChangeTools.trash.name, mapOf("notes" to names)), context)
         }
 
         assertEquals(

@@ -50,13 +50,9 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
             viewModel.onIntent(WorkspaceIntent.OnOpen(BROKEN))
             viewModel.onIntent(WorkspaceIntent.OnSplitRight)
 
-            viewModel.onIntent(
-                WorkspaceIntent.OnCardShown(AREPAS, COVER_SIZE)
-            )
+            viewModel.onIntent(WorkspaceIntent.OnCardShown(AREPAS, COVER_SIZE))
 
-            viewModel.onIntent(
-                WorkspaceIntent.OnCardShown(WELCOME, COVER_SIZE)
-            )
+            viewModel.onIntent(WorkspaceIntent.OnCardShown(WELCOME, COVER_SIZE))
 
             advanceUntilIdle()
             val state = viewModel.state.value
@@ -84,10 +80,7 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
 
             viewModel.onIntent(WorkspaceIntent.OnCardHidden(paths.first()))
 
-            assertEquals(
-                paths.toSet() to paths.drop(1).toSet(),
-                inView to viewModel.state.value.covers.keys
-            )
+            assertEquals(paths.toSet() to paths.drop(1).toSet(), inView to viewModel.state.value.covers.keys)
         }
 
     @Test
@@ -124,10 +117,7 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
         val read = viewModel.state.value.previews.keys
         viewModel.onIntent(WorkspaceIntent.OnOpen(WELCOME))
 
-        assertEquals(
-            setOf(PLATE) to emptySet(),
-            read to viewModel.state.value.previews.keys
-        )
+        assertEquals(setOf(PLATE) to emptySet(), read to viewModel.state.value.previews.keys)
     }
 
     @Test

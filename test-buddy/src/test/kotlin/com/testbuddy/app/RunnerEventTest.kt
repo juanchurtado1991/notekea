@@ -17,9 +17,7 @@ class RunnerEventTest {
         val events = listOf(
             RunnerEvent.Started("1.6-03"),
             RunnerEvent.Step("Type “a\tb”"),
-            RunnerEvent.Ended(
-                CaseResult.Passed("1.6-03", 1_200.milliseconds)
-            ),
+            RunnerEvent.Ended(CaseResult.Passed("1.6-03", 1_200.milliseconds)),
             RunnerEvent.Ended(CaseResult.Skipped("1.6-04")),
             RunnerEvent.Ended(
                 CaseResult.Failed(
@@ -33,10 +31,7 @@ class RunnerEventTest {
             RunnerEvent.Done
         )
 
-        assertEquals(
-            events,
-            events.map { RunnerEvent.parse(it.line()) }
-        )
+        assertEquals(events, events.map { RunnerEvent.parse(it.line()) })
 
         assertEquals(null, RunnerEvent.parse("Info: (Vault) loaded 12 notes"))
     }
@@ -77,10 +72,7 @@ class RunnerEventTest {
         assertEquals(RunnerEvent.Step("Expect “Save later”"), events[1])
         assertIs<CaseResult.Passed>((events[2] as RunnerEvent.Ended).result)
 
-        assertEquals(
-            listOf("Expect “Ghost”"),
-            ((events[5] as RunnerEvent.Ended).result as CaseResult.Failed).steps
-        )
+        assertEquals(listOf("Expect “Ghost”"), ((events[5] as RunnerEvent.Ended).result as CaseResult.Failed).steps)
 
         assertEquals(RunnerEvent.Done, events.last())
     }

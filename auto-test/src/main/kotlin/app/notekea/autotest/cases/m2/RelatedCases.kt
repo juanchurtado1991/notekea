@@ -25,10 +25,7 @@ fun SuiteBuilder.relatedCases() {
 }
 
 private fun SuiteBuilder.linkedLeftOut() {
-    automated(
-        "2.4-01",
-        "The notes a note links are under Already linked, not among its cards"
-    ) {
+    automated("2.4-01", "The notes a note links are under Already linked, not among its cards") {
         openVault(SAMPLE, "Recipes")
         expectText(SAMPLE_READY)
         openNote("Weekly menu", "Monday")
@@ -87,9 +84,7 @@ private fun SuiteBuilder.rowActions() {
     manual("2.4-04", ManualReason.EYES) {
         prepare(SAMPLE)
 
-        title(
-            "Una fila relacionada abre su nota, la abre al lado o inserta un enlace a ella"
-        )
+        title("Una fila relacionada abre su nota, la abre al lado o inserta un enlace a ella")
 
         steps(
             "$OPEN_AREPAS\n3. Pon el puntero sobre la primera fila y haz clic en su último " +

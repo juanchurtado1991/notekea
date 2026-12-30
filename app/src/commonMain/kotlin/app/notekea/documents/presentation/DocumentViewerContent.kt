@@ -61,15 +61,9 @@ fun DocumentViewerContent(
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxSize()) {
-        Header(
-            state.name,
-            { onIntent(DocumentViewerIntent.OnOpenInApp) }
-        )
+        Header(state.name, { onIntent(DocumentViewerIntent.OnOpenInApp) })
 
-        Box(
-            Modifier.weight(1f).fillMaxWidth(),
-            Alignment.TopCenter
-        ) {
+        Box(Modifier.weight(1f).fillMaxWidth(), Alignment.TopCenter) {
             when {
                 state.isLoading -> {
                     NotekeaProgressIndicator(
@@ -79,10 +73,7 @@ fun DocumentViewerContent(
                 }
 
                 state.isPaged -> {
-                    Pages(
-                        state,
-                        { onIntent(DocumentViewerIntent.OnPageShown(it)) }
-                    )
+                    Pages(state, { onIntent(DocumentViewerIntent.OnPageShown(it)) })
                 }
 
                 state.error != null -> {
@@ -100,10 +91,7 @@ fun DocumentViewerContent(
 @Composable
 private fun Header(name: String, onOpen: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(
-            NotekeaDimensions.SpacingL,
-            NotekeaDimensions.SpacingS
-        ),
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingL, NotekeaDimensions.SpacingS),
         Arrangement.spacedBy(NotekeaDimensions.SpacingM),
         Alignment.CenterVertically
     ) {
@@ -146,10 +134,7 @@ private fun Pages(state: DocumentViewerState, onPageShown: (Int) -> Unit) {
 
             val marks = if (shown?.page == page) shown.marks else emptyList()
 
-            Page(
-                marks,
-                state.pages[page]
-            )
+            Page(marks, state.pages[page])
         }
     }
 }
@@ -180,14 +165,8 @@ private fun Page(marks: List<PageMark>, image: androidx.compose.ui.graphics.Imag
             marks.forEach { mark ->
                 drawRect(
                     markColor,
-                    Offset(
-                        mark.left * size.width,
-                        mark.top * size.height
-                    ),
-                    Size(
-                        mark.width * size.width,
-                        mark.height * size.height
-                    )
+                    Offset(mark.left * size.width, mark.top * size.height),
+                    Size(mark.width * size.width, mark.height * size.height)
                 )
             }
         }

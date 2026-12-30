@@ -45,10 +45,7 @@ class VaultScopeScreenTest {
             }
         }
 
-        assertEquals(
-            listOf(SAVED, LEFT, CLEARED),
-            events
-        )
+        assertEquals(listOf(SAVED, LEFT, CLEARED), events)
     }
 
     @Test

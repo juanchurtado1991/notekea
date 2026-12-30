@@ -45,10 +45,7 @@ class LlamaTextEmbedderRealModelTest {
 
         val (question, recipe, vendor) = (embedder.embed(texts = texts) as Outcome.Success).value
 
-        assertEquals(
-            listOf(384, 384, 384),
-            listOf(question.size, recipe.size, vendor.size)
-        )
+        assertEquals(listOf(384, 384, 384), listOf(question.size, recipe.size, vendor.size))
 
         assertTrue(
             listOf(question, recipe, vendor).all {
@@ -56,22 +53,14 @@ class LlamaTextEmbedderRealModelTest {
             }
         )
 
-        assertTrue(
-            dot(question, recipe) > dot(question, vendor) + MARGIN,
-            "${dot(question, recipe)}"
-        )
+        assertTrue(dot(question, recipe) > dot(question, vendor) + MARGIN, "${dot(question, recipe)}")
     }
 
     @Test
     fun `a text longer than the model reads is refused with its size, never cut`() = runBlocking {
         val embedder = embedder()
 
-        val outcome = embedder.embed(
-            listOf(
-                "short",
-                List(size = 600) { "word" }.joinToString(" ")
-            )
-        )
+        val outcome = embedder.embed(listOf("short", List(size = 600) { "word" }.joinToString(" ")))
 
         val error = (outcome as Outcome.Failure).error
 
@@ -118,12 +107,7 @@ class LlamaTextEmbedderRealModelTest {
     fun `a missing model file is named`() = runBlocking {
         val embedder = embedder("/no/model.gguf")
 
-        assertEquals(
-            Outcome.Failure(
-                EmbeddingError.ModelMissing("/no/model.gguf")
-            ),
-            embedder.embed(listOf("anything"))
-        )
+        assertEquals(Outcome.Failure(EmbeddingError.ModelMissing("/no/model.gguf")), embedder.embed(listOf("anything")))
     }
 
     @Test
@@ -137,10 +121,7 @@ class LlamaTextEmbedderRealModelTest {
             while (embedder.isLoaded) delay(POLL_MILLIS)
         }
 
-        assertEquals(
-            listOf(true, false),
-            listOf(loadedAfterUse, embedder.isLoaded)
-        )
+        assertEquals(listOf(true, false), listOf(loadedAfterUse, embedder.isLoaded))
     }
 
     // Audit: the idle timer was started only by a call that returned, so a cancelled one kept the model loaded for
@@ -174,10 +155,7 @@ class LlamaTextEmbedderRealModelTest {
 
         embedder.close()
 
-        assertEquals(
-            listOf(true, false),
-            listOf(loadedAfterUse, embedder.isLoaded)
-        )
+        assertEquals(listOf(true, false), listOf(loadedAfterUse, embedder.isLoaded))
     }
 
     // 2.9: the model was never freed in java-llama.cpp 4.2.0: every load and let go kept about 275 MB for good.
@@ -198,10 +176,7 @@ class LlamaTextEmbedderRealModelTest {
 
         val growth = resident.last() - resident.first()
 
-        assertTrue(
-            growth < MAX_GROWTH_MB,
-            "$resident"
-        )
+        assertTrue(growth < MAX_GROWTH_MB, "$resident")
     }
 
     // 2.9: llama.cpp's default log level writes every embedded text to stderr, and with it the words of the notes.

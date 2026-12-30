@@ -26,10 +26,7 @@ data class FrontmatterBlocks(
     fun blockNamed(key: String): Block? = blocks.firstOrNull { it.isNamed(key) }
 
     /** One top-level property ([key] as written), or lines of none (null key). */
-    data class Block(
-        val lines: List<String>,
-        val key: String?
-    ) {
+    data class Block(val lines: List<String>, val key: String?) {
         /** Whether [key] is read from this property. */
         fun isNamed(key: String): Boolean = this.key?.let { PropertyKeys.isSame(it, key) } == true
 
@@ -123,18 +120,14 @@ data class FrontmatterBlocks(
 
             val windows = StringPatterns.WINDOWS_NEW_LINE
 
-            val text = header.removePrefix(prefix = prefix).replace(
-                windows,
-                StringPatterns.NEW_LINE
-            )
+            val text = header.removePrefix(prefix = prefix).replace(windows, StringPatterns.NEW_LINE)
 
             if (!text.startsWith(DELIMITER)) return null
             val endsWithLineBreak = text.endsWith(StringPatterns.NEW_LINE)
 
             val lines = text
-                .removeSuffix(
-                    suffix = StringPatterns.NEW_LINE
-                ).split(StringPatterns.NEW_LINE)
+                .removeSuffix(suffix = StringPatterns.NEW_LINE)
+                .split(StringPatterns.NEW_LINE)
 
             val lineBreak = if (header.contains(windows)) {
                 windows
@@ -143,9 +136,7 @@ data class FrontmatterBlocks(
             }
 
             return FrontmatterBlocks(
-                blocksOf(
-                    lines.subList(1, lines.lastIndex)
-                ),
+                blocksOf(lines.subList(1, lines.lastIndex)),
                 prefix,
                 lineBreak,
                 endsWithLineBreak
@@ -199,13 +190,7 @@ data class FrontmatterBlocks(
             val kept = block.lines.dropLastWhile { isNote(it, isScalar) }
             if (kept.size == block.lines.size) return listOf(block)
 
-            return listOf(
-                block.copy(kept),
-                Block(
-                    block.lines.drop(kept.size),
-                    null
-                )
-            )
+            return listOf(block.copy(kept), Block(block.lines.drop(kept.size), null))
         }
 
         private fun isNote(line: String, isScalar: Boolean): Boolean {

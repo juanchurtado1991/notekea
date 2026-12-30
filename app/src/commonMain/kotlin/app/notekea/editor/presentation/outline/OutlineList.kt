@@ -90,10 +90,7 @@ internal fun OutlineList(
             Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = label }
-                .outlineInput(
-                    focusRequester,
-                    onFocusChange
-                ) { event ->
+                .outlineInput(focusRequester, onFocusChange) { event ->
                     outlineKey(event, focused, outline.size, {
                         focused = it
                     }, { onHeadingClick(focused) }, onLeave)
@@ -132,13 +129,7 @@ private fun OutlineRow(
     goTo: String,
     onClick: () -> Unit
 ) {
-    NotekeaContextMenuArea(
-        listOf(
-            listOf(
-                NotekeaMenuItem(goTo, onClick)
-            )
-        )
-    ) {
+    NotekeaContextMenuArea(listOf(listOf(NotekeaMenuItem(goTo, onClick)))) {
         NotekeaTreeItem(
             heading.text,
             icon = null,
@@ -201,12 +192,7 @@ private fun outlineKey(
     }
 
     move?.let {
-        onMove(
-            it.coerceIn(
-                0,
-                count - 1
-            )
-        )
+        onMove(it.coerceIn(0, count - 1))
     }
 
     action?.invoke()

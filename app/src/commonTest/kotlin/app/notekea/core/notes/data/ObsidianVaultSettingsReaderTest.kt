@@ -20,27 +20,19 @@ class ObsidianVaultSettingsReaderTest {
     private val disk = FakeFileSystem()
 
     @Test
-    fun `a settings file that is not JSON falls back to the default`() = runTest(
-        testDispatcher
-    ) {
+    fun `a settings file that is not JSON falls back to the default`() = runTest(testDispatcher) {
         disk.createDirectories(FOLDER)
 
         disk.write(FOLDER / "app.json") { writeUtf8("{ not json") }
 
-        assertEquals(
-            null,
-            reader(disk).attachmentFolderPath(VAULT)
-        )
+        assertEquals(null, reader(disk).attachmentFolderPath(VAULT))
     }
 
     @Test
     fun `a disk that fails falls back to the default`() = runTest(testDispatcher) {
         val failing = failing(IOException("disk"))
 
-        assertEquals(
-            null,
-            reader(failing).attachmentFolderPath(VAULT)
-        )
+        assertEquals(null, reader(failing).attachmentFolderPath(VAULT))
     }
 
     @Test
@@ -57,9 +49,7 @@ class ObsidianVaultSettingsReaderTest {
         FakeAppDispatchers(testDispatcher)
     )
 
-    private fun failing(exception: Exception): FileSystem = object : ForwardingFileSystem(
-        disk
-    ) {
+    private fun failing(exception: Exception): FileSystem = object : ForwardingFileSystem(disk) {
         override fun metadataOrNull(path: Path): FileMetadata? = throw exception
     }
 

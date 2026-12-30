@@ -77,10 +77,7 @@ class FieldsBeforeCloseScreenTest {
         val isClosedEarly = closeWindow { disk.complete(Unit) }
         query.viewModelScope.cancel()
 
-        assertEquals(
-            false to "---\nrating: 4\n---\n",
-            isClosedEarly to store.texts[QueryTestData.DUNE]
-        )
+        assertEquals(false to "---\nrating: 4\n---\n", isClosedEarly to store.texts[QueryTestData.DUNE])
     }
 
     @Test

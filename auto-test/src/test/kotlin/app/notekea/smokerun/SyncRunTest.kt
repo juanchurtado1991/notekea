@@ -72,10 +72,7 @@ class SyncRunTest {
         )
     }
 
-    private fun awaitStatus(
-        sync: app.notekea.sync.domain.VaultSync,
-        isReached: (SyncStatus) -> Boolean
-    ) {
+    private fun awaitStatus(sync: app.notekea.sync.domain.VaultSync, isReached: (SyncStatus) -> Boolean) {
         repeat(STATUS_TRIES) {
             if (isReached(sync.status.value)) return
             Thread.sleep(STATUS_EVERY_MILLIS)

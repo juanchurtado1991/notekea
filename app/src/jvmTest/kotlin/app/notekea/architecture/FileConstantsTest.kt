@@ -10,10 +10,7 @@ class FileConstantsTest {
     @Test
     fun `a constant of another file is known by every name a file reads it by`() {
         val missed = USES.filter { code ->
-            GrammarCopies(
-                "package app.notekea.z\n$code",
-                CONSTANTS
-            ).copies().isEmpty()
+            GrammarCopies("package app.notekea.z\n$code", CONSTANTS).copies().isEmpty()
         }
 
         assertEquals(emptyList(), missed)
@@ -33,10 +30,7 @@ class FileConstantsTest {
             // `Twice.Second.MARK`'s key and is not read (a limit the review's document lists).
             "import app.notekea.d.Twice\nfun f(l: String) = l.startsWith(Twice.First.MARK)"
         ).filter { code ->
-            GrammarCopies(
-                "package app.notekea.z\n$code",
-                CONSTANTS
-            ).copies().isNotEmpty()
+            GrammarCopies("package app.notekea.z\n$code", CONSTANTS).copies().isNotEmpty()
         }
 
         assertEquals(emptyList(), flagged)

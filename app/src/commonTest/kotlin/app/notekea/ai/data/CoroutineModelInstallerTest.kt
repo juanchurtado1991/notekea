@@ -52,9 +52,7 @@ class CoroutineModelInstallerTest {
     }
 
     @Test
-    fun `an installed model becomes the one in use, and the installation ends`() = runTest(
-        testDispatcher
-    ) {
+    fun `an installed model becomes the one in use, and the installation ends`() = runTest(testDispatcher) {
         installer.start(ModelCatalogs.medium)
         advanceUntilIdle()
         assertEquals(ModelSize.STANDARD, activeModelStore.kept.value)
@@ -62,9 +60,7 @@ class CoroutineModelInstallerTest {
     }
 
     @Test
-    fun `a paused installation keeps its bytes and resumes from them`() = runTest(
-        testDispatcher
-    ) {
+    fun `a paused installation keeps its bytes and resumes from them`() = runTest(testDispatcher) {
         storage.installed += ModelCatalogs.reranker.fileName
         downloader.held += ModelCatalogs.small.file.fileName
         installer.start(ModelCatalogs.small)
@@ -85,18 +81,13 @@ class CoroutineModelInstallerTest {
             paused
         )
 
-        assertEquals(
-            listOf("compact.gguf" to 0L, "compact.gguf" to 50L),
-            downloader.calls
-        )
+        assertEquals(listOf("compact.gguf" to 0L, "compact.gguf" to 50L), downloader.calls)
 
         assertEquals(ModelSize.COMPACT, activeModelStore.kept.value)
     }
 
     @Test
-    fun `cancelling deletes what the model downloaded and ends the installation`() = runTest(
-        testDispatcher
-    ) {
+    fun `cancelling deletes what the model downloaded and ends the installation`() = runTest(testDispatcher) {
         storage.installed += ModelCatalogs.reranker.fileName
         downloader.held += ModelCatalogs.small.file.fileName
         installer.start(ModelCatalogs.small)
@@ -137,10 +128,7 @@ class CoroutineModelInstallerTest {
         installer.start(ModelCatalogs.medium)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(null, ModelSize.STANDARD),
-            listOf(cancelled, activeModelStore.kept.value)
-        )
+        assertEquals(listOf(null, ModelSize.STANDARD), listOf(cancelled, activeModelStore.kept.value))
     }
 
     @Test
@@ -153,10 +141,7 @@ class CoroutineModelInstallerTest {
         installer.start(ModelCatalogs.small)
         advanceUntilIdle()
 
-        assertEquals(
-            InstallProgress.Failed(DownloadError.Network),
-            failed
-        )
+        assertEquals(InstallProgress.Failed(DownloadError.Network), failed)
 
         assertNull(installer.session.value)
     }
@@ -168,10 +153,7 @@ class CoroutineModelInstallerTest {
         installer.start(ModelCatalogs.small)
         advanceUntilIdle()
 
-        assertEquals(
-            InstallProgress.Failed(DownloadError.Storage),
-            installer.session.value?.progress
-        )
+        assertEquals(InstallProgress.Failed(DownloadError.Storage), installer.session.value?.progress)
     }
 
     @Test
@@ -195,9 +177,7 @@ class CoroutineModelInstallerTest {
     }
 
     @Test
-    fun `a resumed installation keeps its total after the reranker finished`() = runTest(
-        testDispatcher
-    ) {
+    fun `a resumed installation keeps its total after the reranker finished`() = runTest(testDispatcher) {
         downloader.held += ModelCatalogs.small.file.fileName
         installer.start(ModelCatalogs.small)
         advanceUntilIdle()
@@ -207,15 +187,9 @@ class CoroutineModelInstallerTest {
         installer.start(ModelCatalogs.small)
         advanceUntilIdle()
 
-        assertEquals(
-            InstallProgress.Downloading(90, 140),
-            paused
-        )
+        assertEquals(InstallProgress.Downloading(90, 140), paused)
 
-        assertEquals(
-            InstallProgress.Downloading(115, 140),
-            installer.session.value?.progress
-        )
+        assertEquals(InstallProgress.Downloading(115, 140), installer.session.value?.progress)
     }
 
     @Test
@@ -235,10 +209,7 @@ class CoroutineModelInstallerTest {
             installer.cancel()
             advanceUntilIdle()
 
-            assertEquals(
-                listOf("compact.gguf", "reranker.gguf"),
-                firstCancel
-            )
+            assertEquals(listOf("compact.gguf", "reranker.gguf"), firstCancel)
 
             assertEquals(listOf("compact.gguf"), storage.deleted)
 

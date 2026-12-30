@@ -21,10 +21,7 @@ class RewrittenAppendTest {
 
         assertEquals(
             listOf(first, null),
-            listOf(
-                ChangeChecks.corrected(again, listOf(first)),
-                ChangeChecks.corrected(other, listOf(first))
-            )
+            listOf(ChangeChecks.corrected(again, listOf(first)), ChangeChecks.corrected(other, listOf(first)))
         )
     }
 
@@ -41,16 +38,10 @@ class RewrittenAppendTest {
         )
 
         val replaced = pairs.map { (one, other) ->
-            ChangeChecks.corrected(
-                appended(other),
-                listOf(appended(one))
-            )
+            ChangeChecks.corrected(appended(other), listOf(appended(one)))
         }
 
-        assertEquals(
-            listOf(null, null, null, null),
-            replaced
-        )
+        assertEquals(listOf(null, null, null, null), replaced)
     }
 
     // Two lines of small letters that differ in one word were taken for one said again, and the first was lost.
@@ -115,16 +106,10 @@ class RewrittenAppendTest {
         )
 
         val replaced = pairs.map { (one, other) ->
-            ChangeChecks.corrected(
-                appended(other),
-                listOf(appended(one))
-            )
+            ChangeChecks.corrected(appended(other), listOf(appended(one)))
         }
 
-        assertEquals(
-            listOf(null, null, null, null, null, null),
-            replaced
-        )
+        assertEquals(listOf(null, null, null, null, null, null), replaced)
     }
 
     // The review of 2026-12-20: a box with no space after it and a link left open stopped counting as items.
@@ -138,16 +123,10 @@ class RewrittenAppendTest {
         )
 
         val replaced = pairs.map { (one, other) ->
-            ChangeChecks.corrected(
-                appended(other),
-                listOf(appended(one))
-            )
+            ChangeChecks.corrected(appended(other), listOf(appended(one)))
         }
 
-        assertEquals(
-            listOf(null, null),
-            replaced
-        )
+        assertEquals(listOf(null, null), replaced)
     }
 
     // Review of #240: links, times, dates and a one-word label are each their own line.
@@ -161,16 +140,10 @@ class RewrittenAppendTest {
         )
 
         val replaced = pairs.map { (one, other) ->
-            ChangeChecks.corrected(
-                appended(other),
-                listOf(appended(one))
-            )
+            ChangeChecks.corrected(appended(other), listOf(appended(one)))
         }
 
-        assertEquals(
-            listOf(null, null, null, null),
-            replaced
-        )
+        assertEquals(listOf(null, null, null, null), replaced)
     }
 
     private companion object {

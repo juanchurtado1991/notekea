@@ -26,9 +26,7 @@ class TemplatePickerViewModel(
     private val vaultSettings: VaultSettingsReader,
     private val createTemplatesFolder: CreateTemplatesFolderUseCase,
     private val fuzzyMatcher: FuzzyMatcher
-) : BaseViewModel<TemplatePickerState, TemplatePickerIntent, TemplatePickerEffect>(
-        TemplatePickerState()
-    ) {
+) : BaseViewModel<TemplatePickerState, TemplatePickerIntent, TemplatePickerEffect>(TemplatePickerState()) {
     private val templates = Templates()
     private var tree = VaultTree.EMPTY
     private var settings = TemplateSettings.DEFAULT
@@ -130,22 +128,14 @@ class TemplatePickerViewModel(
         logger.w(throwable) { UNEXPECTED_MESSAGE }
 
         reduce {
-            it.copy(
-                isCreating = false,
-                error = NotesError.OperationFailed(settings.folder)
-            )
+            it.copy(isCreating = false, error = NotesError.OperationFailed(settings.folder))
         }
     }
 
     private fun choose(index: Int) {
         val row = state.value.rows.getOrNull(index) ?: return
 
-        close(
-            TemplatePickerEffect.TemplateChosen(
-                row.path,
-                state.value.target
-            )
-        )
+        close(TemplatePickerEffect.TemplateChosen(row.path, state.value.target))
     }
 
     private fun close(effect: TemplatePickerEffect) {
@@ -165,10 +155,7 @@ class TemplatePickerViewModel(
         val listing = templates.listing(tree, settings)
 
         val found = (listing as? TemplateListing.Found)?.templates.orEmpty().map {
-            TemplatePickerRow(
-                it,
-                templates.nameOf(it, settings)
-            )
+            TemplatePickerRow(it, templates.nameOf(it, settings))
         }
 
         val rows = found
@@ -187,10 +174,7 @@ class TemplatePickerViewModel(
         )
     }
 
-    private fun createdNote(path: RelativePath): NoteEntry = NoteEntry(
-        NoteFile(path, null, null),
-        NoteMetadata.NONE
-    )
+    private fun createdNote(path: RelativePath): NoteEntry = NoteEntry(NoteFile(path, null, null), NoteMetadata.NONE)
 
     companion object {
         private const val UNEXPECTED_MESSAGE = "The template picker failed unexpectedly"

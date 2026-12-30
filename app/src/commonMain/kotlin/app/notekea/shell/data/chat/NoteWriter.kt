@@ -161,9 +161,7 @@ internal class NoteWriter(
 
             val after = placed(before, text)
 
-            val written = rewritten(
-                NoteRewrite(path, before, after)
-            )
+            val written = rewritten(NoteRewrite(path, before, after))
 
             if (written is Outcome.Failure) return written
         }
@@ -189,10 +187,7 @@ internal class NoteWriter(
         if (isForgotten && before == null) return Outcome.Success(Unit)
 
         val after = if (isForgotten) {
-            MemoryEdit.forgotten(
-                before.orEmpty(),
-                line
-            )
+            MemoryEdit.forgotten(before.orEmpty(), line)
         } else {
             MemoryEdit.remembered(
                 before.orEmpty(),
@@ -208,9 +203,7 @@ internal class NoteWriter(
 
         if (after == before) return Outcome.Success(Unit)
 
-        return rewritten(
-            NoteRewrite(path, before, after)
-        )
+        return rewritten(NoteRewrite(path, before, after))
     }
 
     // The note's tasks as they are now, not as the plan's index saw them: a task added before is found.
@@ -260,9 +253,7 @@ internal class NoteWriter(
             )
         } ?: return unknown
 
-        return rewritten(
-            NoteRewrite(path, before, after)
-        )
+        return rewritten(NoteRewrite(path, before, after))
     }
 
     /**
@@ -284,9 +275,7 @@ internal class NoteWriter(
 
         val after = document.copy(body = body).toText()
 
-        return rewritten(
-            NoteRewrite(path, before, after)
-        )
+        return rewritten(NoteRewrite(path, before, after))
     }
 
     /** A chart drawn again, written over its file as the card showed it: never over a change made since. */
@@ -309,10 +298,7 @@ internal class NoteWriter(
         step.notes.forEach { path ->
             val name = path.nameWithoutExtension
 
-            noteContentStore.read(
-                vaultPath,
-                path
-            ) ?: return Outcome.Failure(ActionProblem.UnknownNote(name))
+            noteContentStore.read(vaultPath, path) ?: return Outcome.Failure(ActionProblem.UnknownNote(name))
 
             val written = finder.setProperty(vaultPath, step, path)
 
@@ -330,10 +316,7 @@ internal class NoteWriter(
     private suspend fun rewritten(
         rewrite: NoteRewrite,
         name: String = rewrite.path.nameWithoutExtension
-    ): Outcome<Unit, ActionProblem> = recorded(
-        applyLinkUpdates.writeIfUnchanged(vaultPath, rewrite),
-        name
-    )
+    ): Outcome<Unit, ActionProblem> = recorded(applyLinkUpdates.writeIfUnchanged(vaultPath, rewrite), name)
 
     /** A write's result as the plan's: what was written kept for Undo, or why the note [name] was not. */
     private suspend fun recorded(

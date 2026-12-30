@@ -14,19 +14,12 @@ import kotlin.test.assertEquals
 /** The window's zoom comes back, is kept, and a failing store breaks nothing. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class UiZoomViewModelTest : ViewModelTestBase() {
-    private val store = SettingsUiZoomStore(
-        MapSettings(),
-        FakeAppDispatchers(testDispatcher)
-    )
+    private val store = SettingsUiZoomStore(MapSettings(), FakeAppDispatchers(testDispatcher))
 
-    private fun viewModel(
-        uiZoomStore: UiZoomStore = store
-    ) = UiZoomViewModel(uiZoomStore)
+    private fun viewModel(uiZoomStore: UiZoomStore = store) = UiZoomViewModel(uiZoomStore)
 
     @Test
-    fun `the zoom starts where it was left, moves a step at a time and is kept`() = runTest(
-        testDispatcher
-    ) {
+    fun `the zoom starts where it was left, moves a step at a time and is kept`() = runTest(testDispatcher) {
         store.setScale(1.3f)
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -42,10 +35,7 @@ class UiZoomViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(UiZoomIntent.OnReset)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(1.3f, 1.4f, 1.2f, 1f),
-            listOf(kept, larger, smaller, store.scale())
-        )
+        assertEquals(listOf(1.3f, 1.4f, 1.2f, 1f), listOf(kept, larger, smaller, store.scale()))
     }
 
     // The code review of 2026-11-22: the kept zoom, read late, was put over the one just chosen.
@@ -58,16 +48,11 @@ class UiZoomViewModelTest : ViewModelTestBase() {
             viewModel.onIntent(UiZoomIntent.OnLarger)
             advanceUntilIdle()
 
-            assertEquals(
-                listOf(1.1f, 1.1f),
-                listOf(viewModel.state.value, store.scale())
-            )
+            assertEquals(listOf(1.1f, 1.1f), listOf(viewModel.state.value, store.scale()))
         }
 
     @Test
-    fun `a zoom that cannot be read or kept still changes the window`() = runTest(
-        testDispatcher
-    ) {
+    fun `a zoom that cannot be read or kept still changes the window`() = runTest(testDispatcher) {
         val viewModel = viewModel(FailingStore())
         advanceUntilIdle()
         viewModel.onIntent(UiZoomIntent.OnLarger)

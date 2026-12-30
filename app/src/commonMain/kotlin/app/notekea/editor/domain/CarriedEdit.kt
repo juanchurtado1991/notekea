@@ -75,10 +75,7 @@ object CarriedEdit {
         return Change(
             prefix,
             before.length - suffix,
-            after.substring(
-                prefix,
-                after.length - suffix
-            )
+            after.substring(prefix, after.length - suffix)
         )
     }
 }

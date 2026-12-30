@@ -95,13 +95,7 @@ object FoundAnswerPrompt {
         val seen = found.joinToString("\n\n")
 
         return listOf(
-            ChatMessage(
-                ChatRole.SYSTEM,
-                answerOf(
-                    AnswerLinks.ADDRESS.containsMatchIn("$task\n$seen"),
-                    language
-                )
-            ),
+            ChatMessage(ChatRole.SYSTEM, answerOf(AnswerLinks.ADDRESS.containsMatchIn("$task\n$seen"), language)),
             ChatMessage(
                 ChatRole.USER,
                 "Task: $task\n\nFound:\n$seen" +

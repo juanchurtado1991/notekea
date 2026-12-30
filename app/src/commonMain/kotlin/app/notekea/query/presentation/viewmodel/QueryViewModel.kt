@@ -178,9 +178,7 @@ class QueryViewModel(
 
             is QueryIntent.OnFilterRemove -> {
                 change(true) { query ->
-                    query.copy(
-                        query.filters.filterIndexed { i, _ -> i != intent.index }
-                    )
+                    query.copy(query.filters.filterIndexed { i, _ -> i != intent.index })
                 }
             }
 
@@ -360,15 +358,10 @@ class QueryViewModel(
                 return@launchGuarded
             }
 
-            val property = NoteProperty(
-                groupBy,
-                PropertyValue.Text(value)
-            )
+            val property = NoteProperty(groupBy, PropertyValue.Text(value))
 
             // Opened all the same: the note exists, and a failed write says so (finishWrite's notice).
-            finishWrite(
-                noteWrites.withLock { setProperty(vaultPath, path, property) }
-            )
+            finishWrite(noteWrites.withLock { setProperty(vaultPath, path, property) })
 
             emit(QueryEffect.OpenNote(path))
         }

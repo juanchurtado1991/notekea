@@ -62,10 +62,7 @@ class ClipEndsTest : ViewModelTestBase() {
             val viewModel = withSites()
             val clipped = clipped(viewModel)
 
-            assertEquals(
-                TurnOutcome.FAILED to ChatError.Model(LlmError.EngineFailed),
-                clipped.outcome to clipped.error
-            )
+            assertEquals(TurnOutcome.FAILED to ChatError.Model(LlmError.EngineFailed), clipped.outcome to clipped.error)
         }
 
     @Test
@@ -75,10 +72,7 @@ class ClipEndsTest : ViewModelTestBase() {
             val viewModel = withSites()
             clipped(viewModel)
 
-            assertEquals(
-                ModelReadiness.of(LlmError.EngineFailed),
-                viewModel.state.value.model
-            )
+            assertEquals(ModelReadiness.of(LlmError.EngineFailed), viewModel.state.value.model)
         }
 
     @Test

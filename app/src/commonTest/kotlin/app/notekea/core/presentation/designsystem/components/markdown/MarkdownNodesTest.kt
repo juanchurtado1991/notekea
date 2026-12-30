@@ -24,10 +24,7 @@ class MarkdownNodesTest {
             contents.map { content ->
                 val tree = parser.buildMarkdownTreeFromString(content as CharSequence)
 
-                val list = nodesOf(
-                    tree,
-                    setOf(MarkdownElementTypes.UNORDERED_LIST)
-                ).last()
+                val list = nodesOf(tree, setOf(MarkdownElementTypes.UNORDERED_LIST)).last()
 
                 blankLinesBefore(list, content)
             }

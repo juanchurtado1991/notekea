@@ -12,10 +12,7 @@ import kotlin.math.roundToInt
  * Draws [bitmap] at [size], which Markdown renderers read as the image's own size to place it inline
  * (`![[photo.png|80]]`).
  */
-class ScaledBitmapPainter(
-    private val bitmap: ImageBitmap,
-    private val size: Size
-) : Painter() {
+class ScaledBitmapPainter(private val bitmap: ImageBitmap, private val size: Size) : Painter() {
     override val intrinsicSize: Size get() = size
 
     override fun DrawScope.onDraw() {
@@ -23,10 +20,7 @@ class ScaledBitmapPainter(
             bitmap,
             IntOffset.Zero,
             IntSize(bitmap.width, bitmap.height),
-            dstSize = IntSize(
-                this.size.width.roundToInt(),
-                this.size.height.roundToInt()
-            )
+            dstSize = IntSize(this.size.width.roundToInt(), this.size.height.roundToInt())
         )
     }
 

@@ -10,10 +10,7 @@ import kotlin.test.assertEquals
 
 class LinkNotesUseCaseTest {
     private val store = FakeNoteContentStore()
-    private val linkNotes = LinkNotesUseCase(
-        store,
-        ApplyLinkUpdatesUseCase(store)
-    )
+    private val linkNotes = LinkNotesUseCase(store, ApplyLinkUpdatesUseCase(store))
 
     @Test
     fun `the link goes after the body, and the frontmatter stays`() = runTest {
@@ -21,10 +18,7 @@ class LinkNotesUseCaseTest {
 
         linkNotes(VAULT, SOURCE, TARGET, listOf(SOURCE, TARGET))
 
-        assertEquals(
-            "---\ntag: food\n---\nSome text.\n\n[[Salsa]]\n",
-            store.texts[SOURCE]
-        )
+        assertEquals("---\ntag: food\n---\nSome text.\n\n[[Salsa]]\n", store.texts[SOURCE])
     }
 
     @Test
@@ -33,10 +27,7 @@ class LinkNotesUseCaseTest {
 
         linkNotes(VAULT, SOURCE, TARGET, listOf(SOURCE, TARGET))
 
-        assertEquals(
-            "[[Salsa]]\n",
-            store.texts[SOURCE]
-        )
+        assertEquals("[[Salsa]]\n", store.texts[SOURCE])
     }
 
     @Test
@@ -50,10 +41,7 @@ class LinkNotesUseCaseTest {
             listOf(SOURCE, TARGET, RelativePath("Other/Salsa.md"))
         )
 
-        assertEquals(
-            "Text\n\n[[Sauces/Salsa]]\n",
-            store.texts[SOURCE]
-        )
+        assertEquals("Text\n\n[[Sauces/Salsa]]\n", store.texts[SOURCE])
     }
 
     // Bug hunt 2026-11-17 (G4): `[[C# notes]]` was written, which leads to the heading "notes" of a note "C".
@@ -64,18 +52,12 @@ class LinkNotesUseCaseTest {
 
         linkNotes(VAULT, SOURCE, target, listOf(SOURCE, target))
 
-        assertEquals(
-            "Text\n\n[C# notes](../Code/C%23%20notes.md)\n",
-            store.texts[SOURCE]
-        )
+        assertEquals("Text\n\n[C# notes](../Code/C%23%20notes.md)\n", store.texts[SOURCE])
     }
 
     @Test
     fun `a note that cannot be read changes nothing`() = runTest {
-        assertEquals(
-            null,
-            linkNotes(VAULT, SOURCE, TARGET, listOf(SOURCE, TARGET))
-        )
+        assertEquals(null, linkNotes(VAULT, SOURCE, TARGET, listOf(SOURCE, TARGET)))
     }
 
     private companion object {

@@ -20,19 +20,13 @@ sealed interface VaultTreeIntent {
     data object OnDeleteCancel : VaultTreeIntent
 
     /** A copy of the note [path] is made beside it, named with [suffix] (the localized "copy"). */
-    data class OnDuplicate(
-        val path: RelativePath,
-        val suffix: String
-    ) : VaultTreeIntent
+    data class OnDuplicate(val path: RelativePath, val suffix: String) : VaultTreeIntent
 
     /**
      * The entry [path] was dragged in the tree and dropped on [folder] (the vault's root for the empty part); with it,
      * the other entries chosen when it is one of them.
      */
-    data class OnMoveInto(
-        val path: RelativePath,
-        val folder: RelativePath
-    ) : VaultTreeIntent
+    data class OnMoveInto(val path: RelativePath, val folder: RelativePath) : VaultTreeIntent
 
     data object OnDeleteConfirm : VaultTreeIntent
 
@@ -45,16 +39,10 @@ sealed interface VaultTreeIntent {
     data class OnDelete(val path: RelativePath) : VaultTreeIntent
 
     /** The note editor renamed [from] to [to]: the tabs, the bookmarks and the links to it follow. */
-    data class OnEntryRenamed(
-        val from: RelativePath,
-        val to: RelativePath
-    ) : VaultTreeIntent
+    data class OnEntryRenamed(val from: RelativePath, val to: RelativePath) : VaultTreeIntent
 
     /** The chat moved [from] to [to], its links and bookmarks already with it: the tree follows. */
-    data class OnMovedByChat(
-        val from: RelativePath,
-        val to: RelativePath
-    ) : VaultTreeIntent
+    data class OnMovedByChat(val from: RelativePath, val to: RelativePath) : VaultTreeIntent
 
     /** The chat trashed [path], its bookmarks already gone: the tree lets it go. */
     data class OnTrashedByChat(val path: RelativePath) : VaultTreeIntent
@@ -107,20 +95,14 @@ sealed interface VaultTreeIntent {
     data object OnUnexpectedError : VaultTreeIntent
 
     /** The editor kept what it could not save of [note]: in [copy], or apart when even that failed (null). */
-    data class OnUnsavedKept(
-        val note: RelativePath,
-        val copy: RelativePath?
-    ) : VaultTreeIntent
+    data class OnUnsavedKept(val note: RelativePath, val copy: RelativePath?) : VaultTreeIntent
 
     data object OnRenameCancel : Selection
 
     data object OnRenameConfirm : Selection
 
     /** Renames [path] to a [name] already typed outside the tree (a chart, in its tab). */
-    data class OnRename(
-        val path: RelativePath,
-        val name: String
-    ) : Selection
+    data class OnRename(val path: RelativePath, val name: String) : Selection
 
     data class OnRenameRequest(val path: RelativePath? = null) : Selection
 
@@ -131,10 +113,7 @@ sealed interface VaultTreeIntent {
     data class OnRevealRequest(val path: RelativePath) : Selection
 
     /** A row was clicked: it is selected and opens in a tab, behind the current one when [inBackground]. */
-    data class OnRowClick(
-        val path: RelativePath,
-        val inBackground: Boolean = false
-    ) : Selection
+    data class OnRowClick(val path: RelativePath, val inBackground: Boolean = false) : Selection
 
     /** Enter on the selected row: it opens in a tab, as a click does. */
     data object OnOpenSelected : Selection

@@ -148,9 +148,7 @@ class ArchiveInstallerTest {
 
     private fun programOf(
         zip: ByteArray,
-        sha256: String = sha256Of(
-            zip
-        ),
+        sha256: String = sha256Of(zip),
         size: Long = zip.size.toLong()
     ): ArchivedProgram {
         val server = RangeFileServer(zip).also { servers += it }

@@ -24,10 +24,7 @@ class ChartNamedTest {
         )
 
         val result = ChangeTools.append.run(
-            ToolCall(
-                ChangeTools.append.name,
-                mapOf("note" to "Cómo preparar Arepas", "text" to "Servir con queso")
-            ),
+            ToolCall(ChangeTools.append.name, mapOf("note" to "Cómo preparar Arepas", "text" to "Servir con queso")),
             context
         )
 
@@ -43,22 +40,13 @@ class ChartNamedTest {
     // A chart is moved, renamed or linked as a file: told to draw it again, the model drew a second one (review).
     @Test
     fun `a chart named with its folder is told the same, and a move of it is not`() = runTest {
-        val appended = runOf(
-            ChangeTools.append,
-            mapOf("text" to "Servir con queso")
-        )
+        val appended = runOf(ChangeTools.append, mapOf("text" to "Servir con queso"))
 
-        val moved = runOf(
-            ChangeTools.move,
-            mapOf("target" to "Archive")
-        )
+        val moved = runOf(ChangeTools.move, mapOf("target" to "Archive"))
 
         val chart = "is a chart, not a note"
 
-        assertEquals(
-            true to false,
-            (chart in appended) to (chart in moved)
-        )
+        assertEquals(true to false, (chart in appended) to (chart in moved))
     }
 
     // The first of the two was named, and drawn again over whichever the person meant.

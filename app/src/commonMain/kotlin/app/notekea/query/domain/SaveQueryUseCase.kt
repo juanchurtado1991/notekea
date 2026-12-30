@@ -22,10 +22,7 @@ class SaveQueryUseCase(
         path: RelativePath,
         query: VaultQuery
     ): QuerySave {
-        val original = noteContentStore.read(
-            vaultPath,
-            path
-        ) ?: return QuerySave.Failed
+        val original = noteContentStore.read(vaultPath, path) ?: return QuerySave.Failed
 
         val document = NoteDocument.fromText(original)
         val block = blockOf(query)

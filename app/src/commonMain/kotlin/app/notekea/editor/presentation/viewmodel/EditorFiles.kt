@@ -134,10 +134,8 @@ internal class EditorFiles(
 
             // The text being edited only has `\n` breaks, as [app.notekea.core.notes.domain.NoteDocument] says.
             text
-                ?.replace(
-                    WINDOWS_NEW_LINE,
-                    NEW_LINE
-                )?.let { insertPasted(it, place) }
+                ?.replace(WINDOWS_NEW_LINE, NEW_LINE)
+                ?.let { insertPasted(it, place) }
         }
     }
 

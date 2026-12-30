@@ -29,10 +29,7 @@ class ChartLayoutTest {
                 .indexOf(node.y)
         }
 
-        assertEquals(
-            listOf(0, 1, 2, 2),
-            rows
-        )
+        assertEquals(listOf(0, 1, 2, 2), rows)
     }
 
     @Test

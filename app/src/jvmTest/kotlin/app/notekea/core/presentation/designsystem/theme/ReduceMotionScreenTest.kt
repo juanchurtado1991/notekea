@@ -45,10 +45,7 @@ class ReduceMotionScreenTest {
             isReduced
         }
 
-        assertEquals(
-            listOf(false, true, true),
-            reduced
-        )
+        assertEquals(listOf(false, true, true), reduced)
     }
 
     @Test

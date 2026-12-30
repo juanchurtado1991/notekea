@@ -67,9 +67,7 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
             }
 
             pages != null && pages.isEmpty() -> {
-                NotekeaMutedText(
-                    replyString(Res.string.chat_site_none, siteOf(entry.sites))
-                )
+                NotekeaMutedText(replyString(Res.string.chat_site_none, siteOf(entry.sites)))
             }
 
             pages != null -> {
@@ -98,10 +96,7 @@ internal fun ChatWebLines(entry: ChatEntry) {
 @Composable
 internal fun ChatStoppedClip(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-        NotekeaMutedText(
-            replyString(Res.string.chat_stopped),
-            style = MaterialTheme.typography.bodyMedium
-        )
+        NotekeaMutedText(replyString(Res.string.chat_stopped), style = MaterialTheme.typography.bodyMedium)
 
         Pages(
             entry,
@@ -124,9 +119,7 @@ private fun Pages(entry: ChatEntry, pages: List<SourcePage>, onIntent: (ChatInte
             NotekeaLabeledCheckbox(
                 page.url in entry.pickedPages,
                 {
-                    onIntent(
-                        ChatIntent.OnSitePageToggle(entry.id, page.url)
-                    )
+                    onIntent(ChatIntent.OnSitePageToggle(entry.id, page.url))
                 },
                 page.about,
                 Modifier.fillMaxWidth()

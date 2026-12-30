@@ -38,18 +38,12 @@ internal fun ChatSources(
     onSourceClick: (AnswerSource) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier.fillMaxWidth(),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
+    Column(modifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         if (sources.isNotEmpty()) {
             GroupLabel(replyString(Res.string.chat_from_notes))
 
             sources.forEach { source ->
-                SourceLine(
-                    source,
-                    { onSourceClick(source) }
-                )
+                SourceLine(source, { onSourceClick(source) })
             }
         }
 
@@ -59,10 +53,7 @@ internal fun ChatSources(
             GroupLabel(replyString(Res.string.chat_from_web))
 
             pages.forEach { page ->
-                PageLine(
-                    page,
-                    { openLink(page.address) }
-                )
+                PageLine(page, { openLink(page.address) })
             }
         }
     }
@@ -87,10 +78,7 @@ private fun PageLine(page: ReadPage, onClick: () -> Unit) {
             .clip(shape = MaterialTheme.shapes.small)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(
-                NotekeaDimensions.SpacingXs / 2,
-                NotekeaDimensions.SpacingXs / 2
-            ),
+            .padding(NotekeaDimensions.SpacingXs / 2, NotekeaDimensions.SpacingXs / 2),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.primary,
         maxLines = 1,

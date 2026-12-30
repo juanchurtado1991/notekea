@@ -47,10 +47,7 @@ class ListEditing {
         } ?: return null
 
         return edit.takeUnless {
-            isInCode(
-                text,
-                lineIndexOf(text, start)
-            )
+            isInCode(text, lineIndexOf(text, start))
         }
     }
 
@@ -59,9 +56,7 @@ class ListEditing {
 
         val lineEnd = text.lineEndAt(cursor)
 
-        val line = ListLine.of(
-            text.substring(lineStart, lineEnd)
-        )
+        val line = ListLine.of(text.substring(lineStart, lineEnd))
 
         val markerEnd = lineStart + line.prefix.length + line.marker.length
         val isBeforeContent = (!line.isItem && !line.isQuote) || cursor < markerEnd
@@ -87,9 +82,7 @@ class ListEditing {
 
         val lineEnd = text.lineEndAt(cursor)
 
-        val line = ListLine.of(
-            text.substring(lineStart, lineEnd)
-        )
+        val line = ListLine.of(text.substring(lineStart, lineEnd))
 
         val markerStart = lineStart + line.prefix.length
         val isOffMarker = !line.isItem || cursor != markerStart + line.marker.length
@@ -120,15 +113,9 @@ class ListEditing {
         val firstItem = ListLine.of(lines[items.first()])
 
         val target = if (isIndent) {
-            childIndent(
-                lines,
-                items.first()
-            )
+            childIndent(lines, items.first())
         } else {
-            parentIndent(
-                lines,
-                items.first()
-            )
+            parentIndent(lines, items.first())
         } ?: firstItem.indent
 
         val step = target - firstItem.indent
@@ -146,10 +133,8 @@ class ListEditing {
         val lastEnd = lineStartOf(lines = lines, index = last) + lines[last].length
 
         val replacement = shifted
-            .subList(
-                fromIndex = first,
-                toIndex = last + 1
-            ).joinToString(NEW_LINE)
+            .subList(fromIndex = first, toIndex = last + 1)
+            .joinToString(NEW_LINE)
 
         val newStart = mapOffset(
             text,
@@ -178,10 +163,7 @@ class ListEditing {
     private fun childIndent(lines: List<String>, index: Int): Int? {
         val item = ListLine.of(lines[index])
 
-        val above = itemsAbove(
-            lines = lines,
-            index = index
-        ).firstOrNull { it.indent <= item.indent } ?: return null
+        val above = itemsAbove(lines = lines, index = index).firstOrNull { it.indent <= item.indent } ?: return null
 
         return if (above.indent == item.indent) above.indent + above.textOffset else null
     }
@@ -190,10 +172,7 @@ class ListEditing {
     private fun parentIndent(lines: List<String>, index: Int): Int {
         val item = ListLine.of(lines[index])
 
-        return itemsAbove(
-            lines = lines,
-            index = index
-        ).firstOrNull { it.indent < item.indent }?.indent ?: 0
+        return itemsAbove(lines = lines, index = index).firstOrNull { it.indent < item.indent }?.indent ?: 0
     }
 
     /** The items above [index] of the same list, nearest first; the list ends at a line that is not an item. */
@@ -234,10 +213,7 @@ class ListEditing {
             moved
         }
 
-        return lineStartOf(
-            lines = shifted,
-            index = index
-        ) + bounded.coerceIn(0..shifted[index].length)
+        return lineStartOf(lines = shifted, index = index) + bounded.coerceIn(0..shifted[index].length)
     }
 
     private fun lineIndexOf(text: String, offset: Int): Int = text.lineNumberAt(offset) - 1

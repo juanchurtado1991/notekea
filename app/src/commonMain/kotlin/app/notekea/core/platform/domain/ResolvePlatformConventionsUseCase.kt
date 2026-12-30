@@ -71,10 +71,7 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
         key: ShortcutKey,
         modifier: ShortcutModifier,
         extra: ShortcutModifier?
-    ): Shortcut = Shortcut(
-        key,
-        setOfNotNull(modifier, extra)
-    )
+    ): Shortcut = Shortcut(key, setOfNotNull(modifier, extra))
 
     private fun appDataDirectoryFor(operatingSystem: OperatingSystem): String = when (operatingSystem) {
         OperatingSystem.LINUX -> {
@@ -138,9 +135,8 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
     }
 
     private fun nonBlankVariable(name: String): String? = systemEnvironment
-        .environmentVariable(
-            name
-        )?.takeIf { it.isNotBlank() }
+        .environmentVariable(name)
+        ?.takeIf { it.isNotBlank() }
 
     private fun primaryModifierFor(operatingSystem: OperatingSystem): ShortcutModifier = when (operatingSystem) {
         OperatingSystem.MACOS -> ShortcutModifier.COMMAND

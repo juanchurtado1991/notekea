@@ -9,25 +9,16 @@ class ActionContextTest {
     @Test
     fun `a folder that holds only folders is one a step may name`() {
         val folders = ActionContext.foldersOf(
-            listOf(
-                RelativePath("Projects/Garden/Tomato plan.md"),
-                RelativePath("Home.md")
-            )
+            listOf(RelativePath("Projects/Garden/Tomato plan.md"), RelativePath("Home.md"))
         )
 
-        assertEquals(
-            listOf("Projects", "Projects/Garden"),
-            folders
-        )
+        assertEquals(listOf("Projects", "Projects/Garden"), folders)
     }
 
     // "agrégale un paso" to a flowchart the chat drew appended to a note of its name, refused (dogfood 2026-12-08).
     @Test
     fun `the last answer's charts are said apart from its notes, as charts changed by drawing them again`() {
-        val context = ActionContext(
-            "2026-12-08",
-            lastNotes = listOf("Recipes/Arepas", "Cómo preparar Arepas.canvas")
-        )
+        val context = ActionContext("2026-12-08", lastNotes = listOf("Recipes/Arepas", "Cómo preparar Arepas.canvas"))
 
         val described = context.described().lines()
 

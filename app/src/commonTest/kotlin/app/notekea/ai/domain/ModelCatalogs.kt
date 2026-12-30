@@ -32,10 +32,7 @@ object ModelCatalogs {
         8,
         300
     )
-    val catalog = ModelCatalog(
-        listOf(small, medium, large),
-        reranker
-    )
+    val catalog = ModelCatalog(listOf(small, medium, large), reranker)
 
     private fun model(
         size: ModelSize,

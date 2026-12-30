@@ -1,7 +1,4 @@
 package app.notekea.tree.presentation.tags
 
 /** One choice of the tag picker: a tag of the vault, or the typed text as a new tag ([isNew]). */
-data class TagPickerRow(
-    val name: String,
-    val isNew: Boolean = false
-)
+data class TagPickerRow(val name: String, val isNew: Boolean = false)

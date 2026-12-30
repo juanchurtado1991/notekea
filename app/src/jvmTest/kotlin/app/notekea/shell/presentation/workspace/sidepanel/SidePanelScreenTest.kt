@@ -43,10 +43,7 @@ class SidePanelScreenTest {
             }
         }
 
-        assertEquals(
-            listOf(true, false, true),
-            listOf(CHAT_TEXT in texts, "Note info" in texts, hidden == 1)
-        )
+        assertEquals(listOf(true, false, true), listOf(CHAT_TEXT in texts, "Note info" in texts, hidden == 1))
     }
 
     companion object {

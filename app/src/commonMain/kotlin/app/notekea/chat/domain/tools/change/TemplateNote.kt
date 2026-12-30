@@ -37,10 +37,7 @@ internal object TemplateNote {
             it in KEPT
         }
 
-        return PlannedStep(
-            ActionKind.CREATE_NOTE,
-            kept + (ActionField.TEMPLATE to template)
-        )
+        return PlannedStep(ActionKind.CREATE_NOTE, kept + (ActionField.TEMPLATE to template))
     }
 
     // The template the proposal makes this same new note from: written again without it, the note would lose its

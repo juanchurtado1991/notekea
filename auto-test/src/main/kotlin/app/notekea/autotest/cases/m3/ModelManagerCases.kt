@@ -19,10 +19,7 @@ fun SuiteBuilder.modelManagerCases() {
 }
 
 private fun SuiteBuilder.recommendedSize() {
-    automated(
-        "3.1-01",
-        "Settings → AI model recommends a size, with the others folded under it"
-    ) {
+    automated("3.1-01", "Settings → AI model recommends a size, with the others folded under it") {
         openPlayground()
         clickIcon("Settings")
         click("AI model")
@@ -38,10 +35,7 @@ private fun SuiteBuilder.recommendedSize() {
 }
 
 private fun SuiteBuilder.startPauseAndCancel() {
-    automated(
-        "3.1-05",
-        "A download shows its progress, pauses and is cancelled, leaving nothing behind"
-    ) {
+    automated("3.1-05", "A download shows its progress, pauses and is cancelled, leaving nothing behind") {
         openPlayground()
         clickIcon("Settings")
         click("AI model")

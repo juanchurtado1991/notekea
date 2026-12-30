@@ -15,10 +15,8 @@ import kotlinx.coroutines.launch
  * The browser web pages are read with, in a case: the [real] one of this computer, until the case takes it away with
  * [remove]; its download is then done at once, with nothing downloaded.
  */
-class StandInBrowser(
-    private val real: BrowserInstaller,
-    dispatchers: AppDispatchers
-) : BrowserInstaller by real,
+class StandInBrowser(private val real: BrowserInstaller, dispatchers: AppDispatchers) :
+    BrowserInstaller by real,
     AutoCloseable {
     private val scope = CoroutineScope(dispatchers.default)
     private val shown = MutableStateFlow(real.state.value)

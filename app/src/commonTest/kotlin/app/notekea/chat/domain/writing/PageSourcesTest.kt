@@ -72,10 +72,7 @@ class PageSourcesTest {
             GhostTextNotesReader()
         )
 
-        val page = ReadPage(
-            "https://example.org/arepas",
-            "Arepas\nCorn flour and salt."
-        )
+        val page = ReadPage("https://example.org/arepas", "Arepas\nCorn flour and salt.")
 
         val written = compose(
             ActionStep(ActionKind.WRITE_FROM_NOTES, pages = listOf(page), title = "Arepas"),
@@ -105,10 +102,7 @@ class PageSourcesTest {
         val prose = "Hi.\n\n## Sources\nWhat I found on the trains."
 
         assertEquals(
-            listOf(
-                "$listing\n- [rome2rio.com]($train)",
-                "$prose\n\n## Sources\n- [rome2rio.com]($train)"
-            ),
+            listOf("$listing\n- [rome2rio.com]($train)", "$prose\n\n## Sources\n- [rome2rio.com]($train)"),
             listOf(
                 listed(listing, untitled, "write a note on Sintra"),
                 listed(prose, untitled, "write a note on Sintra")

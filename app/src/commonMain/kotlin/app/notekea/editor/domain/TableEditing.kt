@@ -113,10 +113,7 @@ class TableEditing {
             }
 
             TableAction.DELETE_ROW -> {
-                copy(
-                    cells = cells.without(row),
-                    row = minOf(row, cells.size - 2)
-                ).takeIf { cells.size > 1 }
+                copy(cells = cells.without(row), row = minOf(row, cells.size - 2)).takeIf { cells.size > 1 }
             }
 
             TableAction.DELETE_COLUMN -> {
@@ -138,13 +135,7 @@ class TableEditing {
             return lines.joinToString(StringPatterns.NEW_LINE) { TableRow.written(it) }
         }
 
-        private fun withRow(at: Int): Grid = copy(
-            cells.with(
-                at,
-                List(alignments.size) { "" }
-            ),
-            row = at
-        )
+        private fun withRow(at: Int): Grid = copy(cells.with(at, List(alignments.size) { "" }), row = at)
 
         private fun withColumn(at: Int): Grid = copy(
             cells.map { it.with(at, "") },

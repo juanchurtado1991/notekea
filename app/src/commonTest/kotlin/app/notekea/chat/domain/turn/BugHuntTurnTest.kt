@@ -38,9 +38,7 @@ import kotlin.test.assertEquals
 class BugHuntTurnTest {
     private val engine = FakeLlmEngine()
 
-    private val cache = NoteTextCache(
-        FakeNoteContentStore()
-    )
+    private val cache = NoteTextCache(FakeNoteContentStore())
 
     private val searched = mutableListOf<String>()
 
@@ -101,10 +99,7 @@ class BugHuntTurnTest {
             TurnTask(task),
             VAULT,
             paths.map { entry(it) },
-            ActionContext(
-                "2026-11-17",
-                notes = paths.map { it.removeSuffix(".md") }
-            ),
+            ActionContext("2026-11-17", notes = paths.map { it.removeSuffix(".md") }),
             null
         ).toList()
     }
@@ -128,10 +123,7 @@ class BugHuntTurnTest {
             )
         )
 
-        assertEquals(
-            true,
-            steps.last() is AgentStep.Asked
-        )
+        assertEquals(true, steps.last() is AgentStep.Asked)
     }
 
     // L5: "the work budget" with Home/Budget 2026 and Work/Budget 2026 was told to ask which.
@@ -241,10 +233,7 @@ class BugHuntTurnTest {
 
         assertEquals(
             listOf(true, emptyList<String>()),
-            listOf(
-                "a person's phone, address or email is never looked up" in engine.loopTasks()[1],
-                searched
-            )
+            listOf("a person's phone, address or email is never looked up" in engine.loopTasks()[1], searched)
         )
     }
 

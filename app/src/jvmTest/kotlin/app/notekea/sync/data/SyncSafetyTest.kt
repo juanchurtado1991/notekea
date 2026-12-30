@@ -36,14 +36,9 @@ class SyncSafetyTest {
 
     @Test
     fun `an error never shows the token an address was written with`() {
-        val error = JGitErrors.of(
-            IllegalStateException("https://ghp_secret123@github.com/me/notes.git: not found")
-        )
+        val error = JGitErrors.of(IllegalStateException("https://ghp_secret123@github.com/me/notes.git: not found"))
 
-        assertEquals(
-            SyncError.Failed("https://github.com/me/notes.git: not found"),
-            error
-        )
+        assertEquals(SyncError.Failed("https://github.com/me/notes.git: not found"), error)
     }
 
     // Bug hunt, 2026-11-17: a conflict copy whose move failed stayed where it was, and the next was written over it.
@@ -57,10 +52,7 @@ class SyncSafetyTest {
             FreeFile.moveBeside(copy, unreachable)
         }.isFailure
 
-        assertEquals(
-            true to "The first conflict.",
-            isThrown to copy.readText()
-        )
+        assertEquals(true to "The first conflict.", isThrown to copy.readText())
     }
 
     // Bug hunt, 2026-11-17: a "401" in the address made any error a refused token, and the token was deleted.
@@ -104,10 +96,7 @@ class SyncSafetyTest {
                 left to git.status().call().untracked
             }
 
-        assertEquals(
-            listOf("Big [1].mp4") to setOf("Note.md"),
-            untracked
-        )
+        assertEquals(listOf("Big [1].mp4") to setOf("Note.md"), untracked)
     }
 
     // The review of 2026-11-23: a host that took a file that large takes it again; leaving it out deleted it from
@@ -159,10 +148,7 @@ class SyncSafetyTest {
 
         val repository = JGitRepository(JvmAppDispatchers(), Clock.System, NoteLocks())
 
-        assertEquals(
-            listOf(RelativePath("Plan.md")),
-            runBlocking { repository.conflicts(folder.path) }
-        )
+        assertEquals(listOf(RelativePath("Plan.md")), runBlocking { repository.conflicts(folder.path) })
     }
 
     private companion object {

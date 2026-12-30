@@ -14,27 +14,16 @@ class SettingsGraphPreferencesStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
 ) : GraphPreferencesStore {
-    override suspend fun read(vaultPath: String): GraphPreferences = withContext(
-        dispatchers.io
-    ) {
+    override suspend fun read(vaultPath: String): GraphPreferences = withContext(dispatchers.io) {
         val folders = settings.getLines(keyOf(vaultPath))
         GraphPreferences(folders.toSet())
     }
 
-    override suspend fun write(
-        vaultPath: String,
-        preferences: GraphPreferences
-    ) = withContext(dispatchers.io) {
-        settings.putLinesOrRemove(
-            keyOf(vaultPath),
-            preferences.excludedFolders.toList()
-        )
+    override suspend fun write(vaultPath: String, preferences: GraphPreferences) = withContext(dispatchers.io) {
+        settings.putLinesOrRemove(keyOf(vaultPath), preferences.excludedFolders.toList())
     }
 
-    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        KEY_PREFIX,
-        vaultPath
-    )
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(KEY_PREFIX, vaultPath)
 
     private companion object {
         const val KEY_PREFIX = "graph."

@@ -37,10 +37,7 @@ class MoveAndDuplicateTest {
 
         val target = RelativePath("Recipes/Welcome.md")
 
-        assertEquals(
-            listOf<Any>(Outcome.Success(target), listOf(note to target)),
-            listOf<Any>(moved, operations.moves)
-        )
+        assertEquals(listOf<Any>(Outcome.Success(target), listOf(note to target)), listOf<Any>(moved, operations.moves))
     }
 
     @Test
@@ -84,10 +81,7 @@ class MoveAndDuplicateTest {
         contents.texts[arepas] = "# Arepas\n\nTwo cups of flour."
         operations.existing += RelativePath("Recipes/Arepas copy.md")
 
-        val duplicate = DuplicateNoteUseCase(
-            operations,
-            contents
-        )
+        val duplicate = DuplicateNoteUseCase(operations, contents)
 
         val copy = duplicate(VAULT, arepas, "copy")
 

@@ -25,9 +25,6 @@ class ChartLinkEmbedTest {
             )
         )
 
-        assertEquals(
-            "# Qwen 4\n\n![[Ecosistema Qwen.canvas]]\n",
-            fixture.store.texts[note]
-        )
+        assertEquals("# Qwen 4\n\n![[Ecosistema Qwen.canvas]]\n", fixture.store.texts[note])
     }
 }

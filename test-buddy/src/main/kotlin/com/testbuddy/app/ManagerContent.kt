@@ -38,9 +38,7 @@ internal fun ManagerContent(
 
         Tabs(state.tab, actions.onTab)
 
-        Box(
-            Modifier.fillMaxSize().padding(14.dp, end = 14.dp, bottom = 12.dp)
-        ) {
+        Box(Modifier.fillMaxSize().padding(14.dp, end = 14.dp, bottom = 12.dp)) {
             when (state.tab) {
                 ManagerTab.AUTOMATIC -> {
                     AutomaticTab(suite.automated, state, actions)
@@ -75,10 +73,7 @@ private fun TitleBar(title: String, subtitle: String) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(size = 22.dp).background(
-                AutoTestColors.Running,
-                RoundedCornerShape(6.dp)
-            ),
+            Modifier.size(size = 22.dp).background(AutoTestColors.Running, RoundedCornerShape(6.dp)),
             Alignment.Center
         ) { Text("TB", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold) }
 

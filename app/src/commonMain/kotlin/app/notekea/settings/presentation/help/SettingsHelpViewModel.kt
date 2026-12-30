@@ -21,9 +21,7 @@ class SettingsHelpViewModel(
     private val helper: SettingsHelpSource,
     private val findSetting: FindSettingUseCase,
     modelReadiness: ModelReadinessSource
-) : BaseViewModel<SettingsHelpState, SettingsHelpIntent, Nothing>(
-        SettingsHelpState()
-    ) {
+) : BaseViewModel<SettingsHelpState, SettingsHelpIntent, Nothing>(SettingsHelpState()) {
     private var answer: Job? = null
 
     init {
@@ -52,10 +50,7 @@ class SettingsHelpViewModel(
 
         reduce {
             it.copy(
-                history + SettingsHelpExchange(
-                    question,
-                    ""
-                ),
+                history + SettingsHelpExchange(question, ""),
                 "",
                 true,
                 null
@@ -82,18 +77,14 @@ class SettingsHelpViewModel(
 
     private fun written(text: String) {
         reduce {
-            it.copy(
-                it.exchanges.dropLast(n = 1) + it.exchanges.last().copy(reply = text)
-            )
+            it.copy(it.exchanges.dropLast(n = 1) + it.exchanges.last().copy(reply = text))
         }
     }
 
     /** [place] is the setting of the last question, and is shown. */
     private fun shown(place: SettingsPlace) {
         reduce {
-            it.copy(
-                it.exchanges.dropLast(n = 1) + it.exchanges.last().copy(place = place)
-            )
+            it.copy(it.exchanges.dropLast(n = 1) + it.exchanges.last().copy(place = place))
         }
 
         spotlight(place)
@@ -101,12 +92,7 @@ class SettingsHelpViewModel(
 
     private fun spotlight(place: SettingsPlace) {
         reduce {
-            it.copy(
-                spotlight = SettingsSpotlight(
-                    place,
-                    (it.spotlight?.serial ?: 0) + 1
-                )
-            )
+            it.copy(spotlight = SettingsSpotlight(place, (it.spotlight?.serial ?: 0) + 1))
         }
     }
 

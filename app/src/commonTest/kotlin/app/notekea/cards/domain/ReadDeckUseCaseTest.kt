@@ -21,14 +21,8 @@ class ReadDeckUseCaseTest {
             it.copy(metadata = it.metadata.copy(textTags = listOf("flashcards/spanish")))
         }
 
-        val deck = ReadDeckUseCase(noteContentStore = store)(
-            "/vault",
-            listOf(tagged)
-        )
+        val deck = ReadDeckUseCase(noteContentStore = store)("/vault", listOf(tagged))
 
-        assertEquals(
-            listOf("Perro"),
-            deck.map { it.question }
-        )
+        assertEquals(listOf("Perro"), deck.map { it.question })
     }
 }

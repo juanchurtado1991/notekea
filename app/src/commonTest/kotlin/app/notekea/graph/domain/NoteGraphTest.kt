@@ -17,29 +17,17 @@ class NoteGraphTest {
     fun `depths count the links away, and stop where asked`() {
         assertEquals(
             listOf(mapOf(A to 0, B to 1), mapOf(A to 0, B to 1, C to 2)),
-            listOf(
-                graph.depthsFrom(A, 1),
-                graph.depthsFrom(A, 2)
-            )
+            listOf(graph.depthsFrom(A, 1), graph.depthsFrom(A, 2))
         )
     }
 
     @Test
     fun `an edge has no direction, and related notes never replace a link`() {
-        val related = graph.withRelated(
-            A,
-            listOf(B, D)
-        )
+        val related = graph.withRelated(A, listOf(B, D))
 
-        assertEquals(
-            GraphEdge.between(A, B),
-            GraphEdge.between(B, A)
-        )
+        assertEquals(GraphEdge.between(A, B), GraphEdge.between(B, A))
 
-        assertEquals(
-            listOf(GraphEdge(A, D, true)),
-            related.edges.filter { it.isRelated }
-        )
+        assertEquals(listOf(GraphEdge(A, D, true)), related.edges.filter { it.isRelated })
     }
 
     @Test
@@ -48,15 +36,9 @@ class NoteGraphTest {
 
         assertTrue(GraphEdge.between(A, D) in linked.edges)
 
-        assertEquals(
-            2,
-            linked.nodes.first { it.path == A }.links
-        )
+        assertEquals(2, linked.nodes.first { it.path == A }.links)
 
-        assertEquals(
-            graph,
-            linked.withoutLink(D, A)
-        )
+        assertEquals(graph, linked.withoutLink(D, A))
     }
 
     @Test
@@ -81,17 +63,11 @@ class NoteGraphTest {
 
         val points = GraphLayout().rings(around, depths)
 
-        assertEquals(
-            Point(0f, 0f),
-            points[A]
-        )
+        assertEquals(Point(0f, 0f), points[A])
 
         assertTrue(distance(points.getValue(C)) > distance(points.getValue(B)))
 
-        assertEquals(
-            points,
-            GraphLayout().rings(around, depths)
-        )
+        assertEquals(points, GraphLayout().rings(around, depths))
     }
 
     @Test
@@ -103,10 +79,7 @@ class NoteGraphTest {
         val depths = mapOf(hub to 0, far to 2) + near.associateWith { 1 }
 
         val points = GraphLayout().rings(
-            NoteGraph(
-                (listOf(hub, far) + near).map { GraphNode(it, 1) },
-                emptyList()
-            ),
+            NoteGraph((listOf(hub, far) + near).map { GraphNode(it, 1) }, emptyList()),
             depths
         )
 
@@ -143,12 +116,7 @@ class NoteGraphTest {
         val first = points.getValue(one)
         val second = points.getValue(other)
 
-        return distance(
-            Point(
-                first.x - second.x,
-                first.y - second.y
-            )
-        )
+        return distance(Point(first.x - second.x, first.y - second.y))
     }
 
     private companion object {

@@ -98,10 +98,7 @@ class VaultActionFinderTest {
             note.metadata.tasks
         )
 
-        assertEquals(
-            "- [ ] \n- [ ] Pay\n- [x] Pay rent\n",
-            store.texts[home]
-        )
+        assertEquals("- [ ] \n- [ ] Pay\n- [x] Pay rent\n", store.texts[home])
     }
 
     @Test
@@ -111,10 +108,7 @@ class VaultActionFinderTest {
         val note = entry(
             home.value,
             metadata = NoteMetadata.NONE.copy(
-                tasks = listOf(
-                    task(3, 14, "Buy milk"),
-                    task(18, 52, "Buy milk and eggs")
-                )
+                tasks = listOf(task(3, 14, "Buy milk"), task(18, 52, "Buy milk and eggs"))
             )
         )
 
@@ -128,10 +122,7 @@ class VaultActionFinderTest {
             note.metadata.tasks
         )
 
-        assertEquals(
-            "- [ ] Buy milk\n- [x] Buy milk and eggs 📅 2027-01-05\n",
-            store.texts[home]
-        )
+        assertEquals("- [ ] Buy milk\n- [x] Buy milk and eggs 📅 2027-01-05\n", store.texts[home])
     }
 
     @Test
@@ -146,10 +137,7 @@ class VaultActionFinderTest {
             )
         }
 
-        assertEquals(
-            "---\ntags: [x, a, b]\n---\n# Home\n",
-            store.texts[home]
-        )
+        assertEquals("---\ntags: [x, a, b]\n---\n# Home\n", store.texts[home])
     }
 
     @Test
@@ -158,17 +146,11 @@ class VaultActionFinderTest {
 
         val found = finder.find(
             VAULT,
-            ActionStep(
-                ActionKind.FIND_NOTES,
-                request = "projects that still have open tasks"
-            ),
+            ActionStep(ActionKind.FIND_NOTES, request = "projects that still have open tasks"),
             listOf(entry(home.value))
         )
 
-        assertEquals(
-            Outcome.Failure(ActionProblem.UnknownQuery(null)),
-            found
-        )
+        assertEquals(Outcome.Failure(ActionProblem.UnknownQuery(null)), found)
     }
 
     @Test
@@ -177,17 +159,11 @@ class VaultActionFinderTest {
 
         val found = finder.find(
             vaultPath = VAULT,
-            step = ActionStep(
-                ActionKind.FIND_NOTES,
-                request = "projects with no priority"
-            ),
+            step = ActionStep(ActionKind.FIND_NOTES, request = "projects with no priority"),
             notes = listOf(entry("Work/Projects/Garden.md"), entry(home.value))
         ) as Outcome.Success
 
-        assertEquals(
-            listOf("Work/Projects/Garden.md"),
-            found.value.rows.map { it.note.value }
-        )
+        assertEquals(listOf("Work/Projects/Garden.md"), found.value.rows.map { it.note.value })
     }
 
     // The 12B's blind pool, 2026-11-29: "socios con status activo" found none, as no socio's note has status, and
@@ -291,17 +267,11 @@ class VaultActionFinderTest {
         val done = finder.completeTask(
             VAULT,
             ActionStep(ActionKind.COMPLETE_TASK, listOf(home), text = "call"),
-            listOf(
-                task(3, 14, "Call mom"),
-                task(18, 33, "Call dentist")
-            )
+            listOf(task(3, 14, "Call mom"), task(18, 33, "Call dentist"))
         )
 
         assertEquals(
-            listOf<Any?>(
-                Outcome.Failure(ActionProblem.UnknownTask("call")),
-                "- [ ] Call mom\n- [ ] Call dentist\n"
-            ),
+            listOf<Any?>(Outcome.Failure(ActionProblem.UnknownTask("call")), "- [ ] Call mom\n- [ ] Call dentist\n"),
             listOf(done, store.texts[home])
         )
     }

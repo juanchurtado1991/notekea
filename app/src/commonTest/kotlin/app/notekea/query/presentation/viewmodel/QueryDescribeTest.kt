@@ -177,10 +177,7 @@ internal class QueryDescribeTest : QueryViewModelTestBase() {
         advanceUntilIdle()
         val failure = failureOf(viewModel.state.value.notice) as? QueryTranslation.UnknownFolder
 
-        assertEquals(
-            (emptyList<QueryFilter>() to false) to "Bookz",
-            stopped to failure?.folder
-        )
+        assertEquals((emptyList<QueryFilter>() to false) to "Bookz", stopped to failure?.folder)
     }
 
     private fun repliedWith(condition: String, property: String, value: String) =

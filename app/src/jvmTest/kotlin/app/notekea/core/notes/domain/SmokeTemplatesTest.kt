@@ -24,10 +24,7 @@ import kotlin.test.assertEquals
  */
 class SmokeTemplatesTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val reader = ObsidianVaultSettingsReader(
-        FileSystem.SYSTEM,
-        FakeAppDispatchers(testDispatcher)
-    )
+    private val reader = ObsidianVaultSettingsReader(FileSystem.SYSTEM, FakeAppDispatchers(testDispatcher))
     private val templates = Templates()
     private val moment = LocalMoment(
         CalendarDate(2026, 10, 27),
@@ -41,10 +38,7 @@ class SmokeTemplatesTest {
             assertEquals(
                 null to TemplateListing.NoFolder,
                 reader.templates(vaultPath = PERSONAL_NOTES) to
-                    templates.listing(
-                        treeOf(PERSONAL_NOTES),
-                        TemplateSettings.DEFAULT
-                    )
+                    templates.listing(treeOf(PERSONAL_NOTES), TemplateSettings.DEFAULT)
             )
         }
 
@@ -53,10 +47,7 @@ class SmokeTemplatesTest {
         runTest(testDispatcher) {
             val settings = reader.templates(vaultPath = TEMPLATES_VAULT)!!
 
-            val listing = templates.listing(
-                treeOf(TEMPLATES_VAULT),
-                settings
-            )
+            val listing = templates.listing(treeOf(TEMPLATES_VAULT), settings)
 
             val note = NoteDocument.fromText(read("Projects/Kickoff notes.md"))
 
@@ -80,9 +71,7 @@ class SmokeTemplatesTest {
         }
 
     @Test
-    fun `1_12-03 the empty note becomes Meeting whole, titled with its name`() = runTest(
-        testDispatcher
-    ) {
+    fun `1_12-03 the empty note becomes Meeting whole, titled with its name`() = runTest(testDispatcher) {
         val settings = reader.templates(vaultPath = TEMPLATES_VAULT)!!
 
         val result = insert(
@@ -91,10 +80,7 @@ class SmokeTemplatesTest {
             settings
         )
 
-        assertEquals(
-            "---\ntags: [meeting]\ntype: meeting\n---\n" to "# Empty note\n\n$MEETING_BODY",
-            result
-        )
+        assertEquals("---\ntags: [meeting]\ntype: meeting\n---\n" to "# Empty note\n\n$MEETING_BODY", result)
     }
 
     /** Meeting filled in for [title] at 14:05 on Tuesday, October 27th 2026, inserted at the end of [note]. */

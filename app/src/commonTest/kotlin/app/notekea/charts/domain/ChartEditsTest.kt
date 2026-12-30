@@ -61,10 +61,7 @@ class ChartEditsTest {
         val arrows = chart.edges.map { "${it.from}>${it.to}" }
         val expected = listOf("c1 0,0", "c2 0,170", "c4 20,20", "c5 20,190", "c1>c2", "c4>c5")
 
-        assertEquals(
-            expected,
-            boxes + arrows
-        )
+        assertEquals(expected, boxes + arrows)
     }
 
     @Test

@@ -35,10 +35,7 @@ internal fun SwitchVaultDialog(
 
 /** The rail's Open another vault: it asks first ([SwitchVaultDialog]), and only its confirm calls [onSwitchVault]. */
 @Composable
-internal fun switchVaultAsked(
-    vaultName: String,
-    onSwitchVault: () -> Unit
-): () -> Unit {
+internal fun switchVaultAsked(vaultName: String, onSwitchVault: () -> Unit): () -> Unit {
     var isAsked by remember { mutableStateOf(false) }
 
     if (isAsked) {

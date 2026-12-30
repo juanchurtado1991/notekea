@@ -18,15 +18,9 @@ sealed interface ChatVaultChange {
     ) : ChatVaultChange
 
     /** The text of the note at [path] was written again, or taken back. */
-    data class Rewritten(
-        override val vaultPath: String,
-        val path: RelativePath
-    ) : ChatVaultChange
+    data class Rewritten(override val vaultPath: String, val path: RelativePath) : ChatVaultChange
 
-    data class Trashed(
-        override val vaultPath: String,
-        val path: RelativePath
-    ) : ChatVaultChange
+    data class Trashed(override val vaultPath: String, val path: RelativePath) : ChatVaultChange
 
     /** The saved bookmarks changed: a list shown is read again. */
     data class BookmarksChanged(override val vaultPath: String) : ChatVaultChange

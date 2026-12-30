@@ -23,10 +23,7 @@ internal object JGitCommit {
         val status = git.status().call()
         if (status.isClean) return
 
-        LargeFiles.leaveOut(
-            git,
-            status.untracked + status.modified + status.changed + status.added
-        )
+        LargeFiles.leaveOut(git, status.untracked + status.modified + status.changed + status.added)
 
         NestedRepositories.leaveOut(git, status.untracked)
 

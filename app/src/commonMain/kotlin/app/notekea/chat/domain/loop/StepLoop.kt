@@ -118,10 +118,7 @@ internal class StepLoop(
             val isApproved = WebAsked.pagesOf(state.task).isNotEmpty()
 
             if (web.isWaiting && !isApproved) {
-                return cardOr(
-                    AgentStep.SourcesFound(web.found, web.omitted),
-                    state
-                )
+                return cardOr(AgentStep.SourcesFound(web.found, web.omitted), state)
             }
         }
 

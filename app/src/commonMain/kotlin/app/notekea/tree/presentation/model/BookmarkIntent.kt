@@ -6,10 +6,7 @@ sealed interface BookmarkIntent : VaultTreeIntent {
     /** Bookmarks [path] (a note, a folder or another file), or removes its bookmark when it has one. */
     data class OnToggle(val path: RelativePath) : BookmarkIntent
 
-    data class OnMove(
-        val from: Int,
-        val to: Int
-    ) : BookmarkIntent
+    data class OnMove(val from: Int, val to: Int) : BookmarkIntent
 
     /** Remove on a bookmark whose entry is gone, or on any bookmark's menu. */
     data class OnRemove(val path: RelativePath) : BookmarkIntent

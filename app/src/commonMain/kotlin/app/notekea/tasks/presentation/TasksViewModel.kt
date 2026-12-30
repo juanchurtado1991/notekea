@@ -74,10 +74,7 @@ class TasksViewModel(
     }
 
     private fun openEffectOf(row: TaskRow): TasksEffect {
-        return TasksEffect.OpenNote(
-            row.path,
-            row.task.textStart until row.task.endIndex
-        )
+        return TasksEffect.OpenNote(row.path, row.task.textStart until row.task.endIndex)
     }
 
     private fun change(update: (TaskView) -> TaskView) {

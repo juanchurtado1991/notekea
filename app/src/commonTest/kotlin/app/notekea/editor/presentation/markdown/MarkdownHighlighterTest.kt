@@ -8,18 +8,9 @@ class MarkdownHighlighterTest {
 
     @Test
     fun `a heading line takes its level's size and mutes its marker`() {
-        assertEquals(
-            listOf("# Title" to HighlightKind.HEADING_1, "# " to HighlightKind.SYNTAX),
-            shown("# Title")
-        )
+        assertEquals(listOf("# Title" to HighlightKind.HEADING_1, "# " to HighlightKind.SYNTAX), shown("# Title"))
 
-        assertEquals(
-            listOf(
-                "### Deep" to HighlightKind.HEADING_3,
-                "### " to HighlightKind.SYNTAX
-            ),
-            shown("### Deep")
-        )
+        assertEquals(listOf("### Deep" to HighlightKind.HEADING_3, "### " to HighlightKind.SYNTAX), shown("### Deep"))
 
         assertEquals(
             listOf("#hashtag" to HighlightKind.TAG),
@@ -154,10 +145,7 @@ class MarkdownHighlighterTest {
             "[[unclosed link"
         )
 
-        assertEquals(
-            plain.map { emptyList<Pair<String, HighlightKind>>() },
-            plain.map { shown(it) }
-        )
+        assertEquals(plain.map { emptyList<Pair<String, HighlightKind>>() }, plain.map { shown(it) })
     }
 
     @Test
@@ -182,10 +170,7 @@ class MarkdownHighlighterTest {
     fun `a fence indented four spaces is code, not the end of the block`() {
         val text = "```\n    ```\n```"
 
-        assertEquals(
-            listOf(0..text.lastIndex),
-            MarkdownHighlighter().codeBlocks(text)
-        )
+        assertEquals(listOf(0..text.lastIndex), MarkdownHighlighter().codeBlocks(text))
     }
 
     @Test
@@ -210,9 +195,8 @@ class MarkdownHighlighterTest {
     }
 
     private fun shown(text: String): List<Pair<String, HighlightKind>> = highlighter
-        .highlight(
-            text = text
-        ).map {
+        .highlight(text = text)
+        .map {
             text.substring(startIndex = it.start, endIndex = it.end) to it.kind
         }
 }

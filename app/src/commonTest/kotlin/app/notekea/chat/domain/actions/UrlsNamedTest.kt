@@ -48,10 +48,7 @@ class UrlsNamedTest {
         }
 
         assertEquals(
-            listOf(
-                listOf<String?>("https://x.com/a", "https://x.com/a"),
-                listOf<String?>("https://x.com/b", null)
-            ),
+            listOf(listOf<String?>("https://x.com/a", "https://x.com/a"), listOf<String?>("https://x.com/b", null)),
             clipped
         )
     }

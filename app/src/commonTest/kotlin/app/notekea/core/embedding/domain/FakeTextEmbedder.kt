@@ -35,9 +35,7 @@ class FakeTextEmbedder(
                 .toList()
 
             if (words.size > maxTokens) {
-                return Outcome.Failure(
-                    EmbeddingError.TextTooLong(words.size)
-                )
+                return Outcome.Failure(EmbeddingError.TextTooLong(words.size))
             }
 
             embedded += text

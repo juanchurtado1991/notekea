@@ -93,12 +93,7 @@ class TurnVerifierTest {
         val laura = RelativePath("People/Laura Castro.md")
 
         frames += TaskFrame(
-            listOf(
-                FrameTarget(
-                    laura,
-                    entriesOf("- Email: laura@example.com", "- Lives in Madrid.")
-                )
-            ),
+            listOf(FrameTarget(laura, entriesOf("- Email: laura@example.com", "- Lives in Madrid."))),
             FrameCount.ONE,
             listOf(laura),
             isOfLine = true
@@ -111,26 +106,17 @@ class TurnVerifierTest {
                 work = "organize"
             )
 
-            return run(
-                task,
-                notes + entry(laura.value)
-            ).last()
+            return run(task, notes + entry(laura.value)).last()
         }
 
-        val tagged = ended(
-            "tag Laura's note friend",
-            """{"tool":"add_tag","notes":["Laura Castro"],"tag":"friend"}"""
-        )
+        val tagged = ended("tag Laura's note friend", """{"tool":"add_tag","notes":["Laura Castro"],"tag":"friend"}""")
 
         val written = ended(
             "change Laura's phone to 600 123 987",
             """{"tool":"append","note":"Laura Castro","text":"Phone: 600 123 987"}"""
         )
 
-        assertEquals(
-            listOf(true, true),
-            listOf(tagged is AgentStep.Proposed, written is AgentStep.Asked)
-        )
+        assertEquals(listOf(true, true), listOf(tagged is AgentStep.Proposed, written is AgentStep.Asked))
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: told to ask between two notes with their titles, the model wrote
@@ -155,10 +141,7 @@ class TurnVerifierTest {
             notes = notes + lauras.map { entry(it.value) }
         ).last() as AgentStep.Asked
 
-        assertEquals(
-            listOf("People/Laura Castro (Book club)", "People/Laura Méndez"),
-            asked.options
-        )
+        assertEquals(listOf("People/Laura Castro (Book club)", "People/Laura Méndez"), asked.options)
     }
 
     // An entry left open is asked about by the code, whichever way the turn ends: by a call or by one unread.
@@ -204,14 +187,7 @@ class TurnVerifierTest {
     private val books = listOf("4" to "Books/Dune.md", "3" to "Books/Sapiens.md").map { (rating, path) ->
         entry(
             path,
-            metadata = NoteMetadata.NONE.copy(
-                properties = listOf(
-                    NoteProperty(
-                        "rating",
-                        PropertyValue.Number(rating)
-                    )
-                )
-            )
+            metadata = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("rating", PropertyValue.Number(rating))))
         )
     }
 
@@ -224,10 +200,7 @@ class TurnVerifierTest {
             marks = marks
         )
 
-        val steps = run(
-            "tag the books I rated 4 with later",
-            notes + books
-        )
+        val steps = run("tag the books I rated 4 with later", notes + books)
 
         return steps.last() as AgentStep.Proposed
     }
@@ -250,20 +223,14 @@ class TurnVerifierTest {
             .last()
             .text
 
-        assertEquals(
-            listOf(listOf("Dune"), true),
-            listOf(tagged, "N1 Dune: rating: 4\nN2 Sapiens: rating: 3" in shown)
-        )
+        assertEquals(listOf(listOf("Dune"), true), listOf(tagged, "N1 Dune: rating: 4\nN2 Sapiens: rating: 3" in shown))
     }
 
     @Test
     fun `marks that say nothing, every note no or a reply cut short, leave the change as it was`() = runTest {
         assertEquals(
             List(2) { listOf("Dune", "Sapiens") },
-            listOf(
-                taggedWith("""{"N1":"no","N2":"no"}"""),
-                taggedWith("""{"N1":"n""")
-            )
+            listOf(taggedWith("""{"N1":"no","N2":"no"}"""), taggedWith("""{"N1":"n"""))
         )
     }
 
@@ -273,10 +240,7 @@ class TurnVerifierTest {
         runTest {
             assertEquals(
                 listOf("", SUMMARY),
-                listOf(
-                    cardWith("""{"N1":"yes","N2":"no"}""").summary,
-                    cardWith("""{"N1":"yes","N2":"yes"}""").summary
-                )
+                listOf(cardWith("""{"N1":"yes","N2":"no"}""").summary, cardWith("""{"N1":"yes","N2":"yes"}""").summary)
             )
         }
 

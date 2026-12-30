@@ -134,18 +134,12 @@ class DirectoryWatcherFileWatcherTest {
             }
         }
 
-        assertEquals(
-            List(2) { VaultChange.Overflow },
-            withTimeout(TIMEOUT) { List(2) { changes.receive() } }
-        )
+        assertEquals(List(2) { VaultChange.Overflow }, withTimeout(TIMEOUT) { List(2) { changes.receive() } })
 
         collection.cancel()
     }
 
-    private suspend fun awaitChange(
-        changes: Channel<VaultChange>,
-        matches: (VaultChange) -> Boolean
-    ) {
+    private suspend fun awaitChange(changes: Channel<VaultChange>, matches: (VaultChange) -> Boolean) {
         withTimeout(TIMEOUT) {
             while (!matches(changes.receive())) {
                 // Skip the events of earlier steps until the expected one arrives.

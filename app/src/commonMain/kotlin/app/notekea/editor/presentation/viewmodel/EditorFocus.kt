@@ -11,10 +11,7 @@ import app.notekea.editor.presentation.model.EditorEffect
  * its cursor back when it opens again in this pane, and a mention or passage chosen elsewhere is selected once its note
  * opens.
  */
-internal class EditorFocus(
-    private val host: EditorHost,
-    private val textEdits: EditorTextEdits
-) {
+internal class EditorFocus(private val host: EditorHost, private val textEdits: EditorTextEdits) {
     // Where the cursor was in each note left in this pane, so going back to its tab puts it there again.
     private val selections = mutableMapOf<RelativePath, TextRange>()
 
@@ -47,10 +44,7 @@ internal class EditorFocus(
             val length = host.buffer.text.length
 
             host.buffer.edit {
-                selection = TextRange(
-                    kept.start.coerceAtMost(length),
-                    kept.end.coerceAtMost(length)
-                )
+                selection = TextRange(kept.start.coerceAtMost(length), kept.end.coerceAtMost(length))
             }
         }
     }

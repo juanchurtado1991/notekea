@@ -33,10 +33,7 @@ fun NotekeaSegmentedControl(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier.selectableGroup().segmentTrack(MaterialTheme.colorScheme),
-        Arrangement.spacedBy(SEGMENT_GAP_DP.dp)
-    ) {
+    Row(modifier.selectableGroup().segmentTrack(MaterialTheme.colorScheme), Arrangement.spacedBy(SEGMENT_GAP_DP.dp)) {
         segments.forEachIndexed { index, segment ->
             Segment(
                 segment,
@@ -57,10 +54,7 @@ private fun Segment(segment: NotekeaSegment, isSelected: Boolean, onClick: () ->
             .clickable(role = Role.Tab, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .semantics { selected = isSelected }
-            .padding(
-                NotekeaDimensions.SpacingS,
-                SEGMENT_VERTICAL_PADDING_DP.dp
-            ),
+            .padding(NotekeaDimensions.SpacingS, SEGMENT_VERTICAL_PADDING_DP.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {

@@ -46,20 +46,13 @@ fun ErrorBanner(
         colors.surface,
         colors.error
     ) {
-        BoxWithConstraints(
-            Modifier.padding(
-                NotekeaDimensions.SpacingM,
-                NotekeaDimensions.SpacingS
-            )
-        ) {
+        BoxWithConstraints(Modifier.padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS)) {
             val buttons: @Composable () -> Unit = {
                 BannerButtons(onDismiss, action)
             }
 
             if (maxWidth < STACKED_BELOW_DP.dp) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
                     BannerMessage(message, Modifier)
 
                     if (action != null || onDismiss != null) {
@@ -68,10 +61,7 @@ fun ErrorBanner(
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    BannerMessage(
-                        message,
-                        Modifier.weight(1f)
-                    )
+                    BannerMessage(message, Modifier.weight(1f))
 
                     buttons()
                 }

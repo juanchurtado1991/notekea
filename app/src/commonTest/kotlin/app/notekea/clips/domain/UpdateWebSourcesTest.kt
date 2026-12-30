@@ -46,9 +46,7 @@ class UpdateWebSourcesTest {
         onFetch(url)
 
         if (url in articles) {
-            Outcome.Success(
-                FetchedPage(url, links, url !in stillLoading)
-            )
+            Outcome.Success(FetchedPage(url, links, url !in stillLoading))
         } else {
             Outcome.Failure(PageProblem.REFUSED)
         }
@@ -150,9 +148,7 @@ class UpdateWebSourcesTest {
                 "My own line." in index && "clipped: 2026-11-13" in index,
                 index.trimEnd().endsWith("$ORIGINAL\n\nIntro, rewritten this week."),
                 "- [[docs/Axiom|Axiom]]\n- [[docs/Datadog|Datadog]] ([page](https://x.com/docs/datadog))" in index,
-                WebSourceNote.originalOf(
-                    textOf("web sources/docs/Datadog.md")
-                ),
+                WebSourceNote.originalOf(textOf("web sources/docs/Datadog.md")),
                 WebSourceNote.originalOf(textOf("Recipes/Arepas.md"))
             )
         )
@@ -166,10 +162,7 @@ class UpdateWebSourcesTest {
 
         val done = update("/vault", clipped, "2026-11-13").toList().last()
 
-        assertEquals(
-            listOf<Any?>(UpdateStep.Done(unchanged = 1), written),
-            listOf(done, contents.texts[clipped])
-        )
+        assertEquals(listOf<Any?>(UpdateStep.Done(unchanged = 1), written), listOf(done, contents.texts[clipped]))
     }
 
     @Test
@@ -349,10 +342,7 @@ class UpdateWebSourcesTest {
 
         val done = update("/vault", path, "2026-11-13").toList().last()
 
-        assertEquals(
-            listOf<Any?>(UpdateStep.Done(unchanged = 1), own),
-            listOf(done, contents.texts[path])
-        )
+        assertEquals(listOf<Any?>(UpdateStep.Done(unchanged = 1), own), listOf(done, contents.texts[path]))
     }
 
     private fun clippedSleep(original: String): RelativePath {
@@ -389,9 +379,7 @@ class UpdateWebSourcesTest {
 
         assertEquals(
             listOf<Any?>(
-                listOf(
-                    UpdateStep.Reading(0, 1, "https://y.com/sleep")
-                ),
+                listOf(UpdateStep.Reading(0, 1, "https://y.com/sleep")),
                 UpdateStep.Done(listOf(RelativePath("web sources/Sleep.md"))),
                 UpdateStep.Done(failed = 1),
                 "Kept as it is."
@@ -423,10 +411,7 @@ class UpdateWebSourcesTest {
 
         val text = contents.texts.getValue(path)
 
-        assertEquals(
-            listOf(true, true),
-            listOf("Written meanwhile." in text, "Sleep sorts what was learned." in text)
-        )
+        assertEquals(listOf(true, true), listOf("Written meanwhile." in text, "Sleep sorts what was learned." in text))
     }
 
     @Test
@@ -455,10 +440,7 @@ class UpdateWebSourcesTest {
         ).toList().last() as UpdateStep.Done
 
         assertEquals(
-            listOf<Any>(
-                "My own note on Datadog.",
-                listOf(RelativePath("web sources/docs/Datadog 2.md"))
-            ),
+            listOf<Any>("My own note on Datadog.", listOf(RelativePath("web sources/docs/Datadog 2.md"))),
             listOf(contents.texts.getValue(mine), done.added)
         )
     }
@@ -522,10 +504,7 @@ class UpdateWebSourcesTest {
 
         val done = update("/vault", path, "2026-11-13").toList().last()
 
-        assertEquals(
-            listOf<Any?>(UpdateStep.Done(failed = 1), saved),
-            listOf(done, contents.texts[path])
-        )
+        assertEquals(listOf<Any?>(UpdateStep.Done(failed = 1), saved), listOf(done, contents.texts[path]))
     }
 
     @Test
@@ -554,10 +533,7 @@ class UpdateWebSourcesTest {
             ).toList().last()
         }
 
-        assertEquals(
-            List(2) { UpdateStep.Done(unchanged = 2) },
-            runs
-        )
+        assertEquals(List(2) { UpdateStep.Done(unchanged = 2) }, runs)
     }
 
     @Test
@@ -581,10 +557,7 @@ class UpdateWebSourcesTest {
                     rewritten,
                 "clipped: 2026-11-13\r\n" in rewritten,
                 "\n" in rewritten.replace("\r\n", ""),
-                WebSourceNote.looksGone(
-                    "## Original text\n\n$long",
-                    "Accept our cookies to go on."
-                )
+                WebSourceNote.looksGone("## Original text\n\n$long", "Accept our cookies to go on.")
             )
         )
     }
@@ -617,10 +590,7 @@ class UpdateWebSourcesTest {
 
         val done = update("/vault", RelativePath("web sources"), "2026-11-13").toList().last() as UpdateStep.Done
 
-        assertEquals(
-            listOf<Any>(emptyList<RelativePath>(), false),
-            listOf(done.added, refused in operations.existing)
-        )
+        assertEquals(listOf<Any>(emptyList<RelativePath>(), false), listOf(done.added, refused in operations.existing))
     }
 
     // The words were split without folding accents: "integración" missed the address's "integracion".

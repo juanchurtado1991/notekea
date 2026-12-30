@@ -52,9 +52,7 @@ private val MODIFIER_ORDER = listOf(
     ShortcutModifier.COMMAND
 )
 
-fun Shortcut.label(operatingSystem: OperatingSystem): String = keys(
-    operatingSystem = operatingSystem
-).joinToString(
+fun Shortcut.label(operatingSystem: OperatingSystem): String = keys(operatingSystem = operatingSystem).joinToString(
     if (operatingSystem == OperatingSystem.MACOS) "" else KEY_SEPARATOR
 )
 

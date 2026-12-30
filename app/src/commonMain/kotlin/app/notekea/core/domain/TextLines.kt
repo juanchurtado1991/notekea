@@ -4,10 +4,7 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.FenceTracker
 
 /** Where the line holding [index] starts: just after the newline before it, or 0. */
-fun CharSequence.lineStartAt(index: Int): Int = lastIndexOf(
-    char = NEW_LINE_CHAR,
-    startIndex = index - 1
-) + 1
+fun CharSequence.lineStartAt(index: Int): Int = lastIndexOf(char = NEW_LINE_CHAR, startIndex = index - 1) + 1
 
 /** Where the line holding [index] ends: at its newline, or at the end of the text. */
 fun CharSequence.lineEndAt(index: Int): Int = indexOf(

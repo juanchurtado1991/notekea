@@ -152,9 +152,7 @@ private fun ThemedMarkdown(
         padding = padding,
         annotator = annotator,
         inlineContent = markdownInlineContent(inlineContent),
-        extendedSpans = markdownExtendedSpans(
-            remember(marks) { marks?.spans() }
-        ),
+        extendedSpans = markdownExtendedSpans(remember(marks) { marks?.spans() }),
         components = remember(isDark, hasTaskClicks, linkClicks, isAsWritten) {
             val taskClicks: (Int, Int) -> Unit = { index, count ->
                 if (isRead) currentOnTaskClick?.invoke(index, count)

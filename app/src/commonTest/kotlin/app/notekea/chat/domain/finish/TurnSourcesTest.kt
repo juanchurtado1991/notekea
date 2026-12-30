@@ -33,10 +33,7 @@ class TurnSourcesTest {
         )
 
         assertEquals(
-            listOf(
-                Triple(1, soup, IntRange.EMPTY),
-                Triple(2, arepas, 10..40)
-            ),
+            listOf(Triple(1, soup, IntRange.EMPTY), Triple(2, arepas, 10..40)),
             sources.map { Triple(it.number, it.note, it.range) }
         )
     }
@@ -87,27 +84,14 @@ class TurnSourcesTest {
     fun `only the tables with a row the answer names show under it`() {
         val named = FoundNotes(rows = listOf(FoundRow(soup)))
 
-        val corrected = FoundNotes(
-            rows = listOf(
-                FoundRow(lease, listOf("rated 4"))
-            )
-        )
+        val corrected = FoundNotes(rows = listOf(FoundRow(lease, listOf("rated 4"))))
 
-        assertEquals(
-            listOf(named),
-            TurnSources.tablesOf(
-                "The Soup note serves 4.",
-                listOf(corrected, named, named)
-            )
-        )
+        assertEquals(listOf(named), TurnSources.tablesOf("The Soup note serves 4.", listOf(corrected, named, named)))
     }
 
     @Test
     fun `the not found reply has no sources`() {
-        assertEquals(
-            emptyList(),
-            TurnSources.of("", listOf(passage), listOf(arepas))
-        )
+        assertEquals(emptyList(), TurnSources.of("", listOf(passage), listOf(arepas)))
     }
 
     // Suite 28 (2026-12-15): "what's still open for the lisbon trip?" listed the vault's 18 open tasks, twice over.
@@ -116,10 +100,7 @@ class TurnSourcesTest {
         val own = FoundRow(soup, listOf("Buy the leeks"))
         val other = FoundRow(lease, listOf("Sign the lease"))
 
-        val week = FoundNotes(
-            rows = listOf(other, own),
-            isTasks = true
-        )
+        val week = FoundNotes(rows = listOf(other, own), isTasks = true)
 
         val leeks = "Buy the leeks, for the Soup."
 
@@ -140,9 +121,6 @@ class TurnSourcesTest {
 
         val all = listOf(other, own)
 
-        assertEquals(
-            listOf(listOf(listOf(own)), listOf(all), listOf(all, all), listOf(all)),
-            shown
-        )
+        assertEquals(listOf(listOf(listOf(own)), listOf(all), listOf(all, all), listOf(all)), shown)
     }
 }

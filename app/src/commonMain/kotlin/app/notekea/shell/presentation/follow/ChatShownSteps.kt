@@ -37,12 +37,7 @@ internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels) {
         }
 
         ActionKind.SEARCH -> {
-            viewModels.onSwitcher(
-                QuickSwitcherIntent.OnOpen(
-                    QuickSwitcherMode.CONTENT,
-                    step.text.orEmpty()
-                )
-            )
+            viewModels.onSwitcher(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.CONTENT, step.text.orEmpty()))
         }
 
         ActionKind.SHOW_PANEL -> {
@@ -63,9 +58,7 @@ internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels) {
                 ?.active
                 ?.takeIf { it >= 0 } ?: return
 
-            workspace.onIntent(
-                WorkspaceIntent.OnCloseOthers(pane, tab)
-            )
+            workspace.onIntent(WorkspaceIntent.OnCloseOthers(pane, tab))
         }
 
         ActionKind.TOGGLE_SOURCE -> {

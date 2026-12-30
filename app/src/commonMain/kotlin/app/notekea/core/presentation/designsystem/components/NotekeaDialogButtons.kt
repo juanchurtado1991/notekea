@@ -14,22 +14,13 @@ import app.notekea.core.presentation.platform.LocalPlatformConventions
  * (Windows) they show reversed.
  */
 @Composable
-fun NotekeaDialogButtons(
-    buttons: List<@Composable () -> Unit>,
-    modifier: Modifier = Modifier
-) {
+fun NotekeaDialogButtons(buttons: List<@Composable () -> Unit>, modifier: Modifier = Modifier) {
     val shown = when (LocalPlatformConventions.current.dialogButtonOrder) {
         DialogButtonOrder.CANCEL_THEN_PRIMARY -> buttons
         DialogButtonOrder.PRIMARY_THEN_CANCEL -> buttons.asReversed()
     }
 
-    Row(
-        modifier,
-        Arrangement.spacedBy(
-            NotekeaDimensions.SpacingS,
-            Alignment.End
-        )
-    ) {
+    Row(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingS, Alignment.End)) {
         shown.forEach { it() }
     }
 }

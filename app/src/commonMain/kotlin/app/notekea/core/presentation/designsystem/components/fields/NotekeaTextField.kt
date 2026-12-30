@@ -24,10 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-private val FIELD_PADDING = PaddingValues(
-    NotekeaDimensions.SpacingM,
-    NotekeaDimensions.SpacingXs
-)
+private val FIELD_PADDING = PaddingValues(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs)
 private val TEXT_MIN_HEIGHT = NotekeaDimensions.ControlHeight - NotekeaDimensions.SpacingXs * 2
 
 /**
@@ -108,10 +105,7 @@ private fun FieldDecoration(
     OutlinedTextFieldDefaults.DecorationBox(
         value,
         {
-            Box(
-                Modifier.heightIn(TEXT_MIN_HEIGHT),
-                Alignment.CenterStart
-            ) { innerField() }
+            Box(Modifier.heightIn(TEXT_MIN_HEIGHT), Alignment.CenterStart) { innerField() }
         },
         true,
         singleLine,

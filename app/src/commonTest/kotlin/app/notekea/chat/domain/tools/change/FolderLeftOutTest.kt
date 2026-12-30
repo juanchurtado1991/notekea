@@ -34,29 +34,14 @@ class FolderLeftOutTest {
 
         val context = contextOf()
 
-        ChangeTools.createNote.run(
-            ToolCall(
-                ChangeTools.createNote.name,
-                mapOf("title" to "Note Overview")
-            ),
-            context
-        )
+        ChangeTools.createNote.run(ToolCall(ChangeTools.createNote.name, mapOf("title" to "Note Overview")), context)
 
         val beside = createdFolder(context)
 
         // A folder the person asks for without its name is still asked about, beside the note.
-        val asked = contextOf(
-            "make a note of that and put it in a new subfolder",
-            "in a new subfolder"
-        )
+        val asked = contextOf("make a note of that and put it in a new subfolder", "in a new subfolder")
 
-        ChangeTools.createNote.run(
-            ToolCall(
-                ChangeTools.createNote.name,
-                mapOf("title" to "Note Overview")
-            ),
-            asked
-        )
+        ChangeTools.createNote.run(ToolCall(ChangeTools.createNote.name, mapOf("title" to "Note Overview")), asked)
 
         val askedFolder = createdFolder(asked)
 

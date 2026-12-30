@@ -56,9 +56,7 @@ class SampleVaultTest {
 
     @Test
     fun `the vault shows every callout type and reads every note's properties`() {
-        val callouts = Regex(
-            pattern = "\\[!(\\w+)]"
-        ).findAll(input = notes.values.joinToString()).map {
+        val callouts = Regex(pattern = "\\[!(\\w+)]").findAll(input = notes.values.joinToString()).map {
             it.groupValues[1]
         }
 
@@ -66,9 +64,7 @@ class SampleVaultTest {
 
         val invalid = notes
             .filter { (_, text) ->
-                reader.read(
-                    header = NoteDocument.fromText(text).header
-                ) is FrontmatterContent.Invalid
+                reader.read(header = NoteDocument.fromText(text).header) is FrontmatterContent.Invalid
             }.keys
 
         assertEquals(
@@ -83,10 +79,7 @@ class SampleVaultTest {
     @Test
     fun `its Obsidian settings put attachments, daily notes and templates in their folders`() =
         runTest(testDispatcher) {
-            val settings = ObsidianVaultSettingsReader(
-                FileSystem.SYSTEM,
-                FakeAppDispatchers(testDispatcher)
-            )
+            val settings = ObsidianVaultSettingsReader(FileSystem.SYSTEM, FakeAppDispatchers(testDispatcher))
 
             val path = vault.path
 

@@ -32,10 +32,7 @@ fun SuggestionSettings(
     onIntent: (SuggestionSettingsIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_suggestions),
-        modifier
-    ) {
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_suggestions), modifier) {
         NotekeaSettingsGroup(
             header = stringResource(Res.string.settings_suggestions_kinds),
             rows = SuggestionKind.entries.map { kind ->

@@ -28,10 +28,7 @@ class DocumentViewerViewModel(
     private val fileOpener: FileOpener,
     private val dispatchers: AppDispatchers
 ) : BaseViewModel<DocumentViewerState, DocumentViewerIntent, Nothing>(
-        DocumentViewerState(
-            path.name,
-            DocumentFormat.of(path)
-        )
+        DocumentViewerState(path.name, DocumentFormat.of(path))
     ) {
     private var text: DocumentText? = null
     private var file: NoteFile? = null
@@ -41,10 +38,7 @@ class DocumentViewerViewModel(
     override fun handleIntent(intent: DocumentViewerIntent) {
         when (intent) {
             is DocumentViewerIntent.OnReveal -> {
-                launchLogged(
-                    FAILED_MESSAGE,
-                    Severity.Warn
-                ) { reveal(intent.range, intent.count) }
+                launchLogged(FAILED_MESSAGE, Severity.Warn) { reveal(intent.range, intent.count) }
             }
 
             is DocumentViewerIntent.OnPageShown -> {
@@ -56,10 +50,7 @@ class DocumentViewerViewModel(
             }
 
             DocumentViewerIntent.OnOpenInApp -> {
-                launchLogged(
-                    FAILED_MESSAGE,
-                    Severity.Warn
-                ) { fileOpener.open(vaultPath, path) }
+                launchLogged(FAILED_MESSAGE, Severity.Warn) { fileOpener.open(vaultPath, path) }
             }
         }
     }
@@ -151,10 +142,7 @@ class DocumentViewerViewModel(
             ?.number
             ?.minus(1)
 
-        val passage = read.text.substring(
-            range.first.coerceAtLeast(0),
-            (range.last + 1).coerceAtMost(read.text.length)
-        )
+        val passage = read.text.substring(range.first.coerceAtLeast(0), (range.last + 1).coerceAtMost(read.text.length))
 
         val marks = page
             ?.let {
@@ -162,9 +150,7 @@ class DocumentViewerViewModel(
             }.orEmpty()
 
         reduce {
-            it.copy(
-                shown = ShownPassage(range, page = page, marks = marks, count = count)
-            )
+            it.copy(shown = ShownPassage(range, page = page, marks = marks, count = count))
         }
     }
 
@@ -208,10 +194,7 @@ class DocumentViewerViewModel(
         if (isShown) return
 
         reduce {
-            it.copy(
-                isLoading = false,
-                error = DocumentError.Unreadable(throwable.message.orEmpty())
-            )
+            it.copy(isLoading = false, error = DocumentError.Unreadable(throwable.message.orEmpty()))
         }
     }
 

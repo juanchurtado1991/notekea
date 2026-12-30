@@ -36,10 +36,7 @@ class CitedOnceTest {
         val page = listOf("[https://a.org](https://a.org)")
         val cited = listOf(notes, page)
 
-        assertEquals(
-            listOf(written, written),
-            cited.map { CitedOnce.of(written, it) }
-        )
+        assertEquals(listOf(written, written), cited.map { CitedOnce.of(written, it) })
     }
 
     @Test
@@ -74,9 +71,6 @@ class CitedOnceTest {
 
         val kept = text.replace(" [[arepas]]", "")
 
-        assertEquals(
-            "$kept\n\n[[Arepas]]",
-            CitedOnce.of(text, listOf("[[Arepas]]"))
-        )
+        assertEquals("$kept\n\n[[Arepas]]", CitedOnce.of(text, listOf("[[Arepas]]")))
     }
 }

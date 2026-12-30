@@ -54,10 +54,7 @@ private fun SuiteBuilder.embedsInEdit() {
 }
 
 private fun SuiteBuilder.attachmentFiles() {
-    automated(
-        "1.8-12",
-        "The attachments folder lists every file, each opening in a tab"
-    ) {
+    automated("1.8-12", "The attachments folder lists every file, each opening in a tab") {
         openPlayground()
 
         clickInTree("attachments")
@@ -105,9 +102,6 @@ private fun SuiteBuilder.embeddedNotes() {
 
         click("Shopping basics › Dairy")
 
-        ui.waitUntilAtLeastOneExists(
-            hasSetTextAction() and hasText("Shopping basics"),
-            waitMillis
-        )
+        ui.waitUntilAtLeastOneExists(hasSetTextAction() and hasText("Shopping basics"), waitMillis)
     }
 }

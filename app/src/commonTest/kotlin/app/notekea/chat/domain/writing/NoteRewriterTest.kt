@@ -19,10 +19,7 @@ class NoteRewriterTest {
     private val engine = FakeLlmEngine()
     private val cv = RelativePath("CV Daniela.md")
 
-    private val rewriter = NoteRewriter(
-        engine,
-        NoteTextCache(store)
-    )
+    private val rewriter = NoteRewriter(engine, NoteTextCache(store))
 
     private val step = ActionStep(
         ActionKind.REWRITE_NOTE,
@@ -63,10 +60,7 @@ class NoteRewriterTest {
         val kept = "## Perfil\n\nDaniela Pérez. ^perfil\n\n![[foto.png|240]]\n\nVer [[Proyectos]]."
         val lost = "## Perfil\n\nDaniela Pérez.\n\n!240 Ver Proyectos."
 
-        assertEquals(
-            listOf<Any>("$kept\n", ActionProblem.NotKept),
-            listOf(rewritten(kept), rewritten(lost))
-        )
+        assertEquals(listOf<Any>("$kept\n", ActionProblem.NotKept), listOf(rewritten(kept), rewritten(lost)))
     }
 
     // The user suite of 2026-12-09: the summary of Dune formatted as a table left out its "#Dune" and "[[Dune]]",
@@ -75,10 +69,7 @@ class NoteRewriterTest {
     fun `lines that are only a link or a tag, left out, are put back at the end`() = runTest {
         store.texts[cv] = "# Dune\n\nRated 5.\n\n#Dune\n\n[[Dune]]"
 
-        assertEquals(
-            "| Rating | 5 |\n\n#Dune\n[[Dune]]\n",
-            rewritten("| Rating | 5 |")
-        )
+        assertEquals("| Rating | 5 |\n\n#Dune\n[[Dune]]\n", rewritten("| Rating | 5 |"))
     }
 
     // A block id alone is its paragraph's: put at the end it would be another's, so the rewrite still fails.
@@ -99,10 +90,7 @@ class NoteRewriterTest {
 
         engine.reply = { it.last().text.substringAfter("The note:\n") }
 
-        assertEquals(
-            listOf<Any>("$first\n\n$second\n", 2),
-            listOf(written(), engine.generated.size)
-        )
+        assertEquals(listOf<Any>("$first\n\n$second\n", 2), listOf(written(), engine.generated.size))
     }
 
     // The review of 2026-12-11: a part that came back empty or cut short was joined to the others, its text lost.
@@ -207,10 +195,7 @@ class NoteRewriterTest {
             rewritten(it)
         }
 
-        assertEquals(
-            listOf<Any>(ActionProblem.NotKept, "- [ ] Bread\n- [ ] Milk\n"),
-            ticked
-        )
+        assertEquals(listOf<Any>(ActionProblem.NotKept, "- [ ] Bread\n- [ ] Milk\n"), ticked)
     }
 
     // "ordena mi lista de lectura alfabeticamente" (practice, 2026-12-17): its boxes came back all ticked.

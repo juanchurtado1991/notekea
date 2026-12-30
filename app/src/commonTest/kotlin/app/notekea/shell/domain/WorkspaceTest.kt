@@ -19,26 +19,11 @@ class WorkspaceTest {
 
         assertEquals(
             listOf(
-                listOf(
-                    EditorPane(listOf(arepas), 0),
-                    EditorPane(listOf(welcome), 0)
-                ) to
+                listOf(EditorPane(listOf(arepas), 0), EditorPane(listOf(welcome), 0)) to
                     1,
-                listOf(
-                    EditorPane(listOf(arepas), 0),
-                    EditorPane(
-                        listOf(welcome, plate),
-                        1
-                    )
-                ) to
+                listOf(EditorPane(listOf(arepas), 0), EditorPane(listOf(welcome, plate), 1)) to
                     1,
-                listOf(
-                    EditorPane(listOf(arepas), 0),
-                    EditorPane(
-                        listOf(welcome, plate),
-                        1
-                    )
-                ) to
+                listOf(EditorPane(listOf(arepas), 0), EditorPane(listOf(welcome, plate), 1)) to
                     0
             ),
             listOf(beside, back, again).map {
@@ -83,18 +68,9 @@ class WorkspaceTest {
 
         assertEquals(
             listOf(
-                EditorPane(
-                    listOf(arepas, plate, welcome),
-                    1
-                ),
-                EditorPane(
-                    listOf(arepas, plate, welcome),
-                    2
-                ),
-                EditorPane(
-                    listOf(arepas, plate, welcome, today),
-                    2
-                )
+                EditorPane(listOf(arepas, plate, welcome), 1),
+                EditorPane(listOf(arepas, plate, welcome), 2),
+                EditorPane(listOf(arepas, plate, welcome, today), 2)
             ),
             listOf(opened, again, background).map { it.panes.single() }
         )
@@ -109,18 +85,9 @@ class WorkspaceTest {
 
         assertEquals(
             listOf(
-                EditorPane(
-                    listOf(arepas, plate),
-                    1
-                ),
-                EditorPane(
-                    listOf(arepas, welcome),
-                    1
-                ),
-                EditorPane(
-                    listOf(welcome, plate),
-                    1
-                ),
+                EditorPane(listOf(arepas, plate), 1),
+                EditorPane(listOf(arepas, welcome), 1),
+                EditorPane(listOf(welcome, plate), 1),
                 EditorPane(listOf(welcome), 0),
                 EditorPane()
             ),
@@ -160,21 +127,9 @@ class WorkspaceTest {
             .open(welcome)
             .splitRight()
 
-        assertEquals(
-            Workspace(
-                listOf(
-                    EditorPane(listOf(arepas), 0),
-                    EditorPane(listOf(welcome), 0)
-                ),
-                1
-            ),
-            split
-        )
+        assertEquals(Workspace(listOf(EditorPane(listOf(arepas), 0), EditorPane(listOf(welcome), 0)), 1), split)
 
-        assertEquals(
-            split,
-            split.splitRight()
-        )
+        assertEquals(split, split.splitRight())
     }
 
     @Test
@@ -188,31 +143,9 @@ class WorkspaceTest {
 
         val emptied = split.move(welcome, 0, 0)
 
-        assertEquals(
-            Workspace(
-                listOf(
-                    EditorPane(
-                        listOf(welcome, arepas, plate),
-                        1
-                    )
-                ),
-                0
-            ),
-            moved
-        )
+        assertEquals(Workspace(listOf(EditorPane(listOf(welcome, arepas, plate), 1)), 0), moved)
 
-        assertEquals(
-            Workspace(
-                listOf(
-                    EditorPane(
-                        listOf(welcome, arepas),
-                        0
-                    )
-                ),
-                0
-            ),
-            emptied
-        )
+        assertEquals(Workspace(listOf(EditorPane(listOf(welcome, arepas), 0)), 0), emptied)
     }
 
     @Test
@@ -227,15 +160,7 @@ class WorkspaceTest {
 
         val closed = split.close(1, 0)
 
-        assertEquals(
-            1 to Workspace(
-                listOf(
-                    EditorPane(listOf(arepas), 0)
-                ),
-                0
-            ),
-            reopened.activePane to closed
-        )
+        assertEquals(1 to Workspace(listOf(EditorPane(listOf(arepas), 0)), 0), reopened.activePane to closed)
     }
 
     @Test
@@ -245,10 +170,7 @@ class WorkspaceTest {
             .open(path = welcome)
             .open(plate)
 
-        val renamed = workspace.renamed(
-            RelativePath("Recipes"),
-            RelativePath("Food")
-        )
+        val renamed = workspace.renamed(RelativePath("Recipes"), RelativePath("Food"))
 
         val deleted = workspace.without(RelativePath("attachments"))
         val missing = workspace.keepingOnly(setOf(welcome))

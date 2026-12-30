@@ -14,9 +14,6 @@ object SmokeCaseList {
         .map { line ->
             val cells = line.split(cellSeparator)
 
-            SmokeCase(
-                cells[1].trim(),
-                cells[cells.size - CHECKED_BY_FROM_END].trim()
-            )
+            SmokeCase(cells[1].trim(), cells[cells.size - CHECKED_BY_FROM_END].trim())
         }
 }
