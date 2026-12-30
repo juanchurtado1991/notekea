@@ -1317,7 +1317,8 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   not saved.
 - **What Auto-Test 1.12-04 found in it on slow computers:** a renamed note took its old name back. The title now follows
   its value a moment after it changes, and if the focus left it in between, the old name counted as typed. Only a text
-  that differs from the last value the title showed is saved now.
+  that differs from the last value the title showed is saved now. A property typed in and put back as it was had the
+  same gap, when the editor asked its fields to save in the frame its value changed, and follows the same rule.
 
 ### The chat's review 2026-12-30
 
