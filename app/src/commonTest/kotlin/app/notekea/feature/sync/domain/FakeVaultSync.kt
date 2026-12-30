@@ -7,12 +7,22 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeVaultSync : VaultSync {
     override val status = MutableStateFlow<SyncStatus>(SyncStatus.NotConfigured)
     override val leftOut = MutableStateFlow<List<RelativePath>>(emptyList())
+    override val isTokenUnkept = MutableStateFlow(false)
     val calls = mutableListOf<String>()
     var connectFailure: SyncError? = null
 
     override suspend fun acknowledgeLeftOut() {
         calls += "acknowledge"
         leftOut.value = emptyList()
+    }
+
+    override fun acknowledgeToken() {
+        calls += "acknowledge token"
+        isTokenUnkept.value = false
+    }
+
+    override suspend fun settleGone(notes: List<RelativePath>, choice: GoneChoice) {
+        calls += "settle gone ${notes.joinToString { it.value }} $choice"
     }
 
     override fun start() {

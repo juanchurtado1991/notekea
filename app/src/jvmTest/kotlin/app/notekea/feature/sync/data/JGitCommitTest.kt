@@ -102,7 +102,7 @@ class JGitCommitTest {
     }
 
     @Test
-    fun `a file already committed that grows past the limit leaves the repository and stays in the vault`() =
+    fun `a file already committed that grows past the limit stays in the repository as it was, and in the vault as it is`() =
         runBlocking {
             started()
             val film = File(vault, "Film.mp4")
@@ -114,12 +114,11 @@ class JGitCommitTest {
 
             RandomAccessFile(film, "rw").use { it.setLength(FileLimits.MAX_SYNCED_BYTES + 1) }
 
-            commit()
-            val left = head()
-            commit()
+            val before = head()
+            repeat(2) { commit() }
 
             assertEquals(
-                listOf<Any?>(true, false, true, left),
+                listOf<Any?>(true, true, true, before),
                 listOf(
                     wasCommitted,
                     committed("Film.mp4"),

@@ -10,6 +10,7 @@ data class SyncSettingsState(
     val url: String = "",
     val token: String = "",
     val hasToken: Boolean = false,
+    val isTokenUnkept: Boolean = false,
     val isAuto: Boolean = true,
     val intervalMinutes: Int = SyncSettings.DEFAULT_INTERVAL_MINUTES,
     val isConnected: Boolean = false,

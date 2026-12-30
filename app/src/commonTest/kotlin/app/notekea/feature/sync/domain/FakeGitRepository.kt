@@ -10,6 +10,7 @@ class FakeGitRepository : GitRepository {
     val calls = mutableListOf<String>()
     var connectError: SyncError? = null
     var tried: String? = null
+    var commitError: SyncError? = null
     var pullError: SyncError? = null
     val pushErrors = ArrayDeque<SyncError>()
     var conflictsAfterPull: List<RelativePath> = emptyList()
@@ -47,7 +48,7 @@ class FakeGitRepository : GitRepository {
     override suspend fun commitAll(vaultPath: String, message: String): Outcome<Unit, SyncError> {
         delay(1)
         calls += "commit"
-        return Outcome.Success(Unit)
+        return commitError?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit)
     }
 
     override suspend fun leftOut(vaultPath: String): List<RelativePath> = waiting
@@ -98,6 +99,16 @@ class FakeGitRepository : GitRepository {
 
         unfinished = null
 
+        return Outcome.Success(Unit)
+    }
+
+    override suspend fun settleGone(
+        vaultPath: String,
+        notes: List<RelativePath>,
+        choice: GoneChoice
+    ): Outcome<Unit, SyncError> {
+        calls += "settle gone ${notes.joinToString { it.value }} $choice"
+        commitError = null
         return Outcome.Success(Unit)
     }
 

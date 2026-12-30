@@ -14,6 +14,8 @@ internal class VaultAside(private val vault: File) {
         !it.exists()
     }
 
+    fun freeFile(name: String): File = FreeFile.beside(File(vault, "$TRASH/$name")).also { it.parentFile.mkdirs() }
+
     /** A path already there with other content is kept beside it, never overwritten. */
     fun keep(paths: Collection<String>, folder: File) {
         paths

@@ -45,6 +45,7 @@ import app.notekea.resources.sync_error_auth
 import app.notekea.resources.sync_error_failed
 import app.notekea.resources.sync_error_interrupted
 import app.notekea.resources.sync_error_offline
+import app.notekea.resources.sync_gone_connecting
 import app.notekea.resources.sync_interval
 import app.notekea.resources.sync_intro
 import app.notekea.resources.sync_minutes
@@ -54,8 +55,10 @@ import app.notekea.resources.sync_repository_group
 import app.notekea.resources.sync_token_hint
 import app.notekea.resources.sync_token_label
 import app.notekea.resources.sync_token_saved
+import app.notekea.resources.sync_token_unkept
 import app.notekea.resources.sync_too_large
 import app.notekea.resources.sync_too_large_title
+import app.notekea.resources.sync_unreadable_banner
 import app.notekea.resources.sync_url_hint
 import app.notekea.resources.sync_url_label
 import org.jetbrains.compose.resources.pluralStringResource
@@ -133,7 +136,11 @@ private fun Form(
 
 @Composable
 private fun Token(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Unit) {
-    val saved = stringResource(resource = Res.string.sync_token_saved).takeIf { state.hasToken }
+    val saved = when {
+        !state.hasToken -> null
+        state.isTokenUnkept -> stringResource(Res.string.sync_token_unkept)
+        else -> stringResource(Res.string.sync_token_saved)
+    }
 
     NotekeaSettingsRow(stringResource(Res.string.sync_token_label), detail = saved) {
         NotekeaTextField(
@@ -232,6 +239,8 @@ private fun messageOf(error: SyncError): String = when (error) {
     SyncError.Offline -> stringResource(Res.string.sync_error_offline)
     SyncError.BadAddress -> stringResource(Res.string.sync_error_address)
     SyncError.Interrupted -> stringResource(Res.string.sync_error_interrupted)
+    is SyncError.FolderUnreadable -> stringResource(Res.string.sync_unreadable_banner, error.folder.value)
+    is SyncError.NotesGone -> stringResource(Res.string.sync_gone_connecting)
     is SyncError.Failed -> stringResource(resource = Res.string.sync_error_failed, error.message)
 }
 

@@ -1062,7 +1062,25 @@
     <string name="sync_repair_changed">Changed on this computer: %1$s</string>
     <string name="sync_repair_later">Not now</string>
     <string name="sync_large_title">Files too large to sync</string>
-    <string name="sync_large_explain">These files are over 100 MB, more than any Git host takes. They stay on this computer and are no longer synced. One that was synced before leaves your other devices at their next sync.</string>
+    <string name="sync_large_kept">These files are over 100 MB, more than any Git host takes. They stay on this computer and are not synced. If one was synced before it grew, your other devices keep the last version that fitted.</string>
+    <string name="sync_status_unreadable">Sync stopped: a folder cannot be read</string>
+    <string name="sync_status_gone">Sync is waiting for you</string>
+    <string name="sync_unreadable_banner">Sync stopped because the folder “%1$s” cannot be read. Nothing was deleted from your other devices. It goes on once the folder can be opened.</string>
+    <plurals name="sync_gone_banner">
+        <item quantity="one">%1$d file is no longer in this vault’s folder. Nothing syncs until you say what to do.</item>
+        <item quantity="other">%1$d files are no longer in this vault’s folder. Nothing syncs until you say what to do.</item>
+    </plurals>
+    <plurals name="sync_gone_title">
+        <item quantity="one">%1$d file is missing</item>
+        <item quantity="other">%1$d files are missing</item>
+    </plurals>
+    <string name="sync_gone_explain">These files were synced and are no longer in the vault’s folder, and it was not Notekea that deleted them. Your other devices still have them.</string>
+    <string name="sync_gone_bring_back">Bring them back</string>
+    <string name="sync_gone_bring_back_hint">Put them in this vault again, as they were at the last sync.</string>
+    <string name="sync_gone_delete">Delete them on every device</string>
+    <string name="sync_gone_delete_hint">Choose this if you deleted them yourself.</string>
+    <string name="sync_gone_connecting">Several files are missing from this vault’s folder. Answer the question shown above your notes, then connect again.</string>
+    <string name="sync_token_unkept">This computer’s keychain did not save the sync token. Sync works until you close Notekea; the next time, type the token again in Settings → Sync.</string>
     <string name="sync_large_ok">OK</string>
     <string name="sync_status_tooltip">Sync: click for Settings → Sync</string>
     <string name="sync_conflict_banner">Changed here and on another computer: %1$s</string>

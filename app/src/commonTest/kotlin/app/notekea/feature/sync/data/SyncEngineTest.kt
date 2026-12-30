@@ -6,6 +6,7 @@ import app.notekea.feature.sync.domain.ConflictChoice
 import app.notekea.feature.sync.domain.FakeGitRepository
 import app.notekea.feature.sync.domain.FakeSyncSettingsStore
 import app.notekea.feature.sync.domain.FakeTokenStore
+import app.notekea.feature.sync.domain.GoneChoice
 import app.notekea.feature.sync.domain.RemoteAddress
 import app.notekea.feature.sync.domain.RepairChoice
 import app.notekea.feature.sync.domain.SyncError
@@ -423,6 +424,54 @@ class SyncEngineTest {
         assertEquals(
             listOf<Any?>(true, SyncStatus.NotConfigured, emptyList<String>()),
             listOf(thrown.isFailure, engine.status.value, repository.calls.toList())
+        )
+    }
+
+    @Test
+    fun `a token the keychain did not keep is told until it is read`() = runTest {
+        val engine = engine()
+        tokens.isRefusing = true
+        engine.connect(RemoteAddress(URL, TOKEN))
+        val told = engine.isTokenUnkept.value
+
+        engine.acknowledgeToken()
+
+        assertEquals(true to false, told to engine.isTokenUnkept.value)
+    }
+
+    @Test
+    fun `files gone without the app stop the sync until the person answers, and then it goes on`() = runTest {
+        val engine = engine()
+        settings.settings[VAULT] = SyncSettings(URL, isAuto = false)
+        repository.commitError = SyncError.NotesGone(listOf(PLAN, FILM))
+        engine.syncNow()
+        val asked = engine.status.value
+        val before = repository.calls.toList()
+
+        engine.settleGone(listOf(PLAN, FILM), GoneChoice.BRING_BACK)
+
+        assertEquals(
+            listOf<Any?>(
+                SyncStatus.NotesGone(listOf(PLAN, FILM)),
+                listOf("commit"),
+                listOf("settle gone Plan.md, Film.mp4 BRING_BACK", "commit", "pull null", "push"),
+                UP_TO_DATE
+            ),
+            listOf(asked, before, repository.calls.drop(before.size), engine.status.value)
+        )
+    }
+
+    @Test
+    fun `a folder that cannot be read stops the sync, and it is named`() = runTest {
+        val engine = engine()
+        settings.settings[VAULT] = SyncSettings(URL)
+        repository.commitError = SyncError.FolderUnreadable(RelativePath("Trips"))
+
+        engine.syncNow()
+
+        assertEquals(
+            SyncStatus.FolderUnreadable(RelativePath("Trips")) to listOf("commit"),
+            engine.status.value to repository.calls.toList()
         )
     }
 

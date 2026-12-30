@@ -20,5 +20,11 @@ sealed interface SyncStatus {
 
     data class Interrupted(val changedHere: List<RelativePath>) : SyncStatus
 
+    /** Nothing is sent, as its notes would count as deleted. */
+    data class FolderUnreadable(val folder: RelativePath) : SyncStatus
+
+    /** Synced files that left the vault's folder without the app: nothing syncs until the person says what to do. */
+    data class NotesGone(val notes: List<RelativePath>) : SyncStatus
+
     data class Failed(val message: String) : SyncStatus
 }

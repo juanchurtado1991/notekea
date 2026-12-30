@@ -31,6 +31,12 @@ interface GitRepository {
 
     suspend fun repair(vaultPath: String, choice: RepairChoice): Outcome<Unit, SyncError>
 
+    suspend fun settleGone(
+        vaultPath: String,
+        notes: List<RelativePath>,
+        choice: GoneChoice
+    ): Outcome<Unit, SyncError>
+
     suspend fun conflicts(vaultPath: String): List<RelativePath>
 
     suspend fun resolve(

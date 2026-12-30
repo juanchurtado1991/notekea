@@ -5,6 +5,7 @@ import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.ui.mvi.ViewModelTestBase
 import app.notekea.feature.sync.domain.ConflictChoice
 import app.notekea.feature.sync.domain.FakeVaultSync
+import app.notekea.feature.sync.domain.GoneChoice
 import app.notekea.feature.sync.domain.SyncStatus
 import app.notekea.feature.sync.domain.VaultSyncs
 import kotlin.test.Test
@@ -80,6 +81,50 @@ class SyncStatusViewModelTest : ViewModelTestBase() {
                 listOf(shown, viewModel.state.value.leftOut, sync.calls)
             )
         }
+
+    @Test
+    fun `the files gone stay on the banner while the vault syncs again, and the answer is for those shown`() =
+        runTest(testDispatcher) {
+            val viewModel = SyncStatusViewModel(VAULT, VaultSyncs { sync }, store)
+
+            sync.status.value = SyncStatus.NotesGone(listOf(PLAN, FILM))
+            advanceUntilIdle()
+            viewModel.onIntent(SyncStatusIntent.OnGoneShow)
+            sync.status.value = SyncStatus.Syncing
+            advanceUntilIdle()
+            val whileSyncing = viewModel.state.value
+
+            viewModel.onIntent(SyncStatusIntent.OnGoneChoose(GoneChoice.DELETE))
+            sync.status.value = SyncStatus.UpToDate
+            advanceUntilIdle()
+            val after = viewModel.state.value
+
+            assertEquals(
+                listOf<Any?>(
+                    listOf(PLAN, FILM) to true,
+                    emptyList<RelativePath>() to false,
+                    listOf("start", "settle gone Plan.md, Videos/Film.mp4 DELETE")
+                ),
+                listOf(
+                    whileSyncing.gone to whileSyncing.isGoneShown,
+                    after.gone to after.isGoneShown,
+                    sync.calls
+                )
+            )
+        }
+
+    @Test
+    fun `a longer list of files gone closes the question, which was about the shorter one`() = runTest(testDispatcher) {
+        val viewModel = SyncStatusViewModel(VAULT, VaultSyncs { sync }, store)
+        sync.status.value = SyncStatus.NotesGone(listOf(PLAN, FILM))
+        advanceUntilIdle()
+        viewModel.onIntent(SyncStatusIntent.OnGoneShow)
+
+        sync.status.value = SyncStatus.NotesGone(listOf(PLAN, FILM, RelativePath("Other.md")))
+        advanceUntilIdle()
+
+        assertEquals(3 to false, viewModel.state.value.gone.size to viewModel.state.value.isGoneShown)
+    }
 
     private companion object {
         const val VAULT = "/vaults/Notes"

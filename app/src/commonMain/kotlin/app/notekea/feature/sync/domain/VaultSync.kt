@@ -12,6 +12,11 @@ interface VaultSync {
 
     suspend fun acknowledgeLeftOut()
 
+    /** The system's keychain refused the token, which is known only until the app closes. */
+    val isTokenUnkept: StateFlow<Boolean>
+
+    fun acknowledgeToken()
+
     fun start()
 
     fun stop()
@@ -29,6 +34,8 @@ interface VaultSync {
     suspend fun change(settings: SyncSettings)
 
     suspend fun resolve(note: RelativePath, choice: ConflictChoice)
+
+    suspend fun settleGone(notes: List<RelativePath>, choice: GoneChoice)
 
     suspend fun repair(choice: RepairChoice)
 }

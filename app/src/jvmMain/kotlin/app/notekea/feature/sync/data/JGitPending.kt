@@ -9,7 +9,7 @@ import org.eclipse.jgit.treewalk.CanonicalTreeParser
 import org.eclipse.jgit.treewalk.EmptyTreeIterator
 
 internal object JGitPending {
-    fun of(git: Git): Int = namesOf(git).size
+    fun of(git: Git): Int = (uncommitted(git) - JGitExclude.leftOut(git) + unpushed(git, git.repository.branch)).size
 
     fun namesOf(git: Git, branch: String = git.repository.branch): Set<String> =
         uncommitted(git) + unpushed(git, branch)

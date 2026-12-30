@@ -1,5 +1,6 @@
 package app.notekea.feature.sync.data
 
+import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.sync.domain.SyncError
 import java.net.ConnectException
 import java.net.NoRouteToHostException
@@ -23,6 +24,8 @@ internal object JGitErrors {
 
     fun of(throwable: Throwable): SyncError {
         val causes = generateSequence(throwable) { it.cause }.toList()
+
+        causes.firstNotNullOfOrNull(::stopOf)?.let { return it }
 
         val messages = causes.mapNotNull {
             it.message?.lowercase()?.replace(ADDRESS, "")
@@ -55,6 +58,12 @@ internal object JGitErrors {
                 SyncError.Failed((throwable.message ?: throwable::class.simpleName.orEmpty()).replace(SECRET, "://"))
             }
         }
+    }
+
+    private fun stopOf(cause: Throwable): SyncError? = when (cause) {
+        is FolderUnreadable -> SyncError.FolderUnreadable(RelativePath(cause.folder))
+        is NotesGone -> SyncError.NotesGone(cause.notes.map(::RelativePath))
+        else -> null
     }
 
     private fun isRefusal(message: String): Boolean {
