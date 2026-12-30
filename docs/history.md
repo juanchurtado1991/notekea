@@ -1209,6 +1209,12 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   note the disk refused was called missing; a conflict undone outside went on asking; a choice of Settings, Files not
   saved stayed on screen; a number's start value took `1e5` and `NaN`; the scroll was tied to the path, so a rename went
   to the top; a click could be placed with the text of one moment and the layout of another.
+- **What an independent review found in it:** a character typed and taken back still counted as typed, so a change from
+  outside was written over when the field was left; a reload with changes above and below a held piece was taken for one
+  change that held it, so its dialog said it was gone (it is now found when it is written once, checked with 3,000
+  random notes); "Remove link" on a piece that was gone emptied the dialog; and a reading that broke was told as a note
+  not saved.
+
 ### The chat's review 2026-12-30
 
 `fix/review-chat`: what the review of the chat before the release found that needs no measuring. The causes:

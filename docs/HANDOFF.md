@@ -25,11 +25,14 @@
 **2026-12-30, the rest of the review of the screens (`fix/review-screens-2`):** causes in `docs/history.md`. To know:
 what a dialog edits is held with `EditorTextEdits.hold` and read with `rangeOf`, never by the offsets it opened with; a
 new shortcut shows a letter, a digit, `+` or `-` (`PLATFORM_GUIDELINES.md` §3), its other keys go in `alternates`, and
-`AboutShortcutsTest` fails if two clash; a flow collected for as long as a screen lives uses `collectGuarded`. **Left:**
-on a French keyboard `Ctrl+-` is the 6 key, so zooming out needs the number pad there; an older IBus may take
-Ctrl+Shift+E for emoji, where `Ctrl+\` still works; a date's calendar is still for the mouse (the date can be typed); a
-note renamed while it is not the open one loses its remembered cursor and scroll; a query's number filter still takes
-`1e5` on purpose, as a query already written with it would lose that rule; none of it tried by hand yet.
+`AboutShortcutsTest` fails if two clash; a flow collected for as long as a screen lives uses `collectGuarded`. What is
+only read for the note (embeds, outline, dates) tells its failure with `EditorState.hasReadingFailed`, never
+`saveError`, which means that text is not on disk. **Left:** on a French keyboard `Ctrl+-` is the 6 key, so zooming out
+needs the number pad there; an older IBus may take Ctrl+Shift+E for emoji, where `Ctrl+\` still works; a date's calendar
+is still for the mouse (the date can be typed); a note renamed while it is not the open one loses its remembered cursor
+and scroll; a query's number filter still takes `1e5` on purpose, as a query already written with it would lose that
+rule; a piece written twice word for word, with changes above and below it at once, is told as gone while its dialog is
+open (nothing is lost); none of it tried by hand yet.
 
 **2026-12-30, the final review of the screens (`fix/review-screens`):** causes in `docs/history.md`. To know:
 `MarkEdit.on` is the only place that turns a change with hidden marks into text and cursor, and `MarkedText` is for the
