@@ -125,13 +125,13 @@ private fun SuiteBuilder.appDataFolder() {
             throw CaseFailure("expected the app data folder to end with $expected, it is $resolved")
         }
 
-        val before = filesIn(folders.data.resolve(PERSONAL_NOTES))
+        val before = filesIn(file(PERSONAL_NOTES))
 
         openPersonalNotes()
 
         expectAppDataFile()
 
-        if (filesIn(folder = folders.data.resolve(PERSONAL_NOTES)) != before) {
+        if (filesIn(folder = file(PERSONAL_NOTES)) != before) {
             throw CaseFailure("expected nothing written inside the vault")
         }
     }

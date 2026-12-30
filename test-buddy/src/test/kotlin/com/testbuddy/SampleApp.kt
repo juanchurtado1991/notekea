@@ -52,7 +52,7 @@ internal fun SampleApp(folders: CaseFolders) {
 
 @Composable
 private fun SampleColumn(folders: CaseFolders) {
-    val note = folders.data.resolve("notes/draft.txt")
+    val note = folders.resolve("notes/draft.txt")
 
     var text by remember { mutableStateOf(Files.readString(note)) }
 

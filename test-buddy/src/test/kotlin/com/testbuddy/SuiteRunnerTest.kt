@@ -17,6 +17,31 @@ class SuiteRunnerTest {
     private val workFolder = Files.createTempDirectory("suite-runner-test")
 
     @Test
+    fun `a case has only the folders of data it asks for`() {
+        val source = Files.createTempDirectory("sources")
+
+        listOf("notes", "other").forEach {
+            Files.writeString(Files.createDirectories(source.resolve(it)).resolve("draft.txt"), it)
+        }
+
+        val had = mutableListOf<String>()
+
+        val suite = testBuddy("Sample", "1.0") {
+            launch {}
+            data(source)
+
+            automated("1.1-01", "Asks for one") {
+                expectFile("notes/draft.txt", content = "notes")
+                Files.list(folders.data).use { files -> files.forEach { had += it.fileName.toString() } }
+            }
+        }
+
+        val results = SuiteRunner(suite, Files.createTempDirectory("work")).run()
+
+        assertEquals(listOf(true) to listOf("notes"), results.map { it is CaseResult.Passed } to had)
+    }
+
+    @Test
     fun `each case gets fresh copies of the data and its own app data folder, deleted after it`() {
         val seen = mutableListOf<String>()
 

@@ -114,9 +114,9 @@ private fun SuiteBuilder.movedVault() {
         openAnother("Movable Vault", WELCOME)
 
         relaunch {
-            Files.move(folders.data.resolve("Movable Vault"), folders.data.resolve("Moved Vault"))
+            Files.move(file("Movable Vault"), file("Moved Vault"))
 
-            Files.move(folders.data.resolve(PERSONAL_NOTES), folders.data.resolve("Personal Notes moved"))
+            Files.move(file(PERSONAL_NOTES), file("Personal Notes moved"))
         }
 
         expectText(NOT_FOUND)
@@ -125,7 +125,7 @@ private fun SuiteBuilder.movedVault() {
 
         expectNoText("Movable Vault")
 
-        notekea().folderPicker.nextPick = folders.data.resolve("Personal Notes moved").toString()
+        notekea().folderPicker.nextPick = file("Personal Notes moved").toString()
 
         click("Locate…")
         expectText(WELCOME)
@@ -157,7 +157,7 @@ private fun SuiteBuilder.badVaultName() {
     automated("1.3-08", "A vault name that cannot be used is explained") {
         click(CREATE)
 
-        notekea().folderPicker.nextPick = folders.data.resolve("New Vault Location").toString()
+        notekea().folderPicker.nextPick = file("New Vault Location").toString()
 
         click("Change…")
         click(CREATE_CONFIRM)
