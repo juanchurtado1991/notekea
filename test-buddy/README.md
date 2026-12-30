@@ -41,7 +41,7 @@ compose.desktop.application { mainClass = "com.example.qa.QaMainKt" /* + nativeD
 val notesSuite = testBuddy(appName = "Notes", version = "1.0") {
     // How an automated case shows the app: on folders of its own, never the real ones.
     launch { folders -> NotesApp(appDataDir = folders.appData, vaults = folders.data) }
-    data(from = Path.of("smoke-data/vaults"))       // copied fresh for every case, and for each manual case
+    data(from = Path.of("smoke-data/vaults"))       // a case gets a fresh copy of a folder when it asks for it
     window(width = 1280, height = 800)
     diagnostics { lastLogLines() }                   // ends the report
 
@@ -140,7 +140,8 @@ minimizes it.
 3. **Report:** the report to copy, and the Report folder with the screenshots, `output.txt` (everything the app
    printed) and a copy of the report.
 
-Everything is kept in `<Documents>/<app> QA` (`AutoTestFolders`): `Test data`, `Report` and Test Buddy's own
+Everything is kept in `<app> QA` in the home folder (`AutoTestFolders`), and not in Documents, which macOS guards and
+OneDrive uploads: `Test data`, `Report` and Test Buddy's own
 `.auto-test`. The last two have a folder for each version of the app, so a new version starts clean. The app can close or
 restart, and the manager goes on where it was.
 

@@ -280,14 +280,16 @@ class ManagerSessionTest {
     }
 
     @Test
-    fun `the default folder is named after the app's QA build`() {
-        assertEquals(
-            "Sample QA",
-            AutoTestFolders
-                .default("Sample", "rc1")
-                .root.fileName
-                .toString()
-        )
+    fun `the default folder is in the home folder, not in Documents, which macOS and OneDrive guard`() {
+        val home = Files.createDirectories(root.resolve("ana"))
+        Files.createDirectories(home.resolve("Documents"))
+        val real = System.setProperty("user.home", home.toString())
+
+        try {
+            assertEquals(home.resolve("Sample QA"), AutoTestFolders.default("Sample", "rc1").root)
+        } finally {
+            System.setProperty("user.home", real)
+        }
     }
 
     private var onEnd: (Int) -> Unit = {}
