@@ -168,6 +168,8 @@ m1-rc1, the testers' guides are back (`docs/qa/`) and so is `GUIDELINES.md` §8.
   chat against main, as it changes what the chat reads.
 - **Never run yet:** the publishing half of `release.yml`, and the nightly's upgrade, whose Windows and macOS halves can
   only run on GitHub. Start the nightly by hand once this is merged.
+- **The nightly looks for `licenses/LICENSES.txt`** in the installed app: it is red until the pull request that writes it
+  (`feat/notices-and-readme-2`) is merged too.
 - **When m5-rc1 is published,** the nightly's `OLDEST_RELEASE` can stay m1-rc1, the oldest data there is.
 
 **2026-12-29, `chore/less-lines` (one pull request into `main`, for the developer to review):** the same app in fewer
@@ -1552,7 +1554,8 @@ pasted documentation page asks its question in the chat again.
    `ROADMAP.md` decided the toolbar takes no focus.
 5. **After 2.9:** check on the nightly that the fork loads on Windows and macOS, then measure memory there.
 6. **Intermittent Auto-Test failures on CI:** the known ones have their cause (`docs/history.md`, "Tests that check" and
-   "Ready to release"). Not explained: 1.1-07 and 1.4-05 on Windows and 1.14-09 on Ubuntu, once each, none since.
+   "Ready to release"). Not explained, none since: 1.8-03 (six times to 9 December), 1.1-07 (Windows
+   and Ubuntu, to 8 December), 1.4-05 on Windows and 1.14-09 on Ubuntu (once each).
 7. **The 3.0 bench** (a Java server and Python scripts, outside the repository) is in the developer's
    `~/.cache/notekea-spike`, with every model and result; 3.4 can reuse its 30 actions and its unanswerable questions,
    the answer quality spike's expected facts and trap questions (`bench/facts.json`) and manual grades
