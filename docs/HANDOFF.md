@@ -672,6 +672,9 @@ To know to go on:
   answer (`AnswerBeside.on`), and the history keeps it with the figures nothing backs and why the web gave nothing.
 - A task is its messages apart, the sources ticked under one with it (`TaskPart.GoesOn.pages`): `TurnTask.given`, the
   text of a new note, is never another message.
+- What was pasted in the field is marked as it goes in (`NotekeaPromptField.onPaste`, `TurnTask.pasted`), so the
+  person's words (`TurnTask.words`) are every paragraph they typed, not only the first. A turn stored before, or asked
+  with no mark, is read as it was: its first paragraph alone. **Limit:** text brought in by dragging it is not marked.
 
 Left open:
 

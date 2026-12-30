@@ -14,7 +14,7 @@ internal object TurnAskedMappers {
         asked.task.pages,
         asked.task.after.map { part ->
             when (part) {
-                is TaskPart.GoesOn -> StoredTaskPart(part.message, pages = part.pages)
+                is TaskPart.GoesOn -> StoredTaskPart(part.message, pages = part.pages, pasted = part.pasted)
 
                 is TaskPart.Answered -> StoredTaskPart(
                     null,
@@ -28,7 +28,8 @@ internal object TurnAskedMappers {
         },
         asked.options,
         asked.choices.map { (option, chosen) -> chosenOf(option, chosen) },
-        asked.remembered
+        asked.remembered,
+        asked.task.pasted
     )
 
     fun toDomain(stored: StoredTurnAsked): TurnAsked = TurnAsked(
@@ -37,14 +38,15 @@ internal object TurnAskedMappers {
             kept = stored.kept,
             pages = stored.pages,
             after = stored.after.map { part ->
-                part.message?.let { TaskPart.GoesOn(it, part.pages) } ?: TaskPart.Answered(
+                part.message?.let { TaskPart.GoesOn(it, part.pages, part.pasted) } ?: TaskPart.Answered(
                     part.question,
                     part.answer,
                     part.options,
                     part.chosen?.let { chosenOf(it) },
                     part.offered.map { chosenOf(it) }
                 )
-            }
+            },
+            pasted = stored.pasted
         ),
         stored.options,
         stored.choices.associate { it.option to chosenOf(it) },

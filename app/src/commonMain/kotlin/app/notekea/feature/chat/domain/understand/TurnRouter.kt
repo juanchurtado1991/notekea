@@ -30,7 +30,7 @@ class TurnRouter(private val llmEngine: LlmEngine, private val modelJson: ModelJ
             saysYes(RouterQuestions.followsOf(task.text, earlier.text), FOLLOWS)
         }
 
-        return if (isFollowing) earlier.goingOn(task.text) else task
+        return if (isFollowing) earlier.goingOn(task) else task
     }
 
     suspend fun answeredOf(task: TurnTask, reply: TaskPart.Answered): TurnTask {
