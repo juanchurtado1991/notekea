@@ -30,7 +30,7 @@ fun SuiteBuilder.chatCases() {
 private fun SuiteBuilder.chatShortcut() {
     automated("3.3-01", "Mod+L shows the hidden chat panel from the note") {
         openPlaygroundNote("Arepas", AREPAS_FLOUR)
-        press(Mod + Shift + Key.Backslash)
+        press(Mod + Shift + Key.L)
         expectNoSidePanel()
         press(Mod + Key.L)
         expectSidePanel()

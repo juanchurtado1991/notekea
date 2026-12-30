@@ -23,6 +23,7 @@ private const val ENTER_NAME = "Enter"
 private const val EQUALS_NAME = "="
 private const val COMMA_NAME = ","
 private const val MINUS_NAME = "-"
+private const val PLUS_NAME = "+"
 private const val KEY_SEPARATOR = "+"
 private const val DIGIT_PREFIX = "DIGIT_"
 private const val DOWN_ARROW = "↓"
@@ -75,7 +76,10 @@ fun Shortcut.matches(event: KeyEvent): Boolean = event.type == KeyEventType.KeyD
 fun Shortcut.matches(
     key: Key,
     pressedModifiers: Set<ShortcutModifier>
-): Boolean = key == this.key.composeKey() && pressedModifiers == modifiers
+): Boolean {
+    val isShown = key == this.key.composeKey() && pressedModifiers == modifiers
+    return isShown || alternates.any { it.matches(key, pressedModifiers) }
+}
 
 private fun KeyEvent.pressedModifiers(): Set<ShortcutModifier> = buildSet {
     if (isAltPressed) add(ShortcutModifier.ALT)
@@ -115,8 +119,12 @@ internal fun ShortcutKey.composeKey(): Key = when (this) {
     ShortcutKey.LEFT -> Key.DirectionLeft
     ShortcutKey.MINUS -> Key.Minus
     ShortcutKey.N -> Key.N
+    ShortcutKey.NUMPAD_0 -> Key.NumPad0
+    ShortcutKey.NUMPAD_ADD -> Key.NumPadAdd
+    ShortcutKey.NUMPAD_SUBTRACT -> Key.NumPadSubtract
     ShortcutKey.O -> Key.O
     ShortcutKey.P -> Key.P
+    ShortcutKey.PLUS -> Key.Plus
     ShortcutKey.Q -> Key.Q
     ShortcutKey.RIGHT -> Key.DirectionRight
     ShortcutKey.S -> Key.S
@@ -136,6 +144,7 @@ private val KEY_NAMES = mapOf(
     ShortcutKey.DOWN to DOWN_ARROW,
     ShortcutKey.LEFT to LEFT_ARROW,
     ShortcutKey.MINUS to MINUS_NAME,
+    ShortcutKey.PLUS to PLUS_NAME,
     ShortcutKey.RIGHT to RIGHT_ARROW,
     ShortcutKey.TAB to TAB_NAME
 )
