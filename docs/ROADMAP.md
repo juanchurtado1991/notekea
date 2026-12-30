@@ -367,7 +367,9 @@ Release with checksums. Since 2026-12-29 (`chore/ready-to-release`):
   is installed, that its vault and settings are there, and that the licenses are in the installed app;
 - since 2026-12-30 (`fix/review-build`) the `.deb` asks only for what the app itself needs, whatever system builds it,
   so that it installs from Ubuntu 22.04 and Debian 12 on, and the nightly installs and starts it on both, on Ubuntu
-  24.04 and 26.04 and on Debian 13. The machines of GitHub are named by version, never `latest`, but in `ci.yml`.
+  24.04 and 26.04 and on Debian 13. The machines of GitHub are named by version, never `latest`, but in `ci.yml`;
+- since the same day (`fix/review-build-2`) the installers carry only files that Git holds, and Notekea QA only the
+  vaults its cases use.
 
 - **Unsigned builds:** the MVP is not code-signed, to keep it free of paid certificates (an Apple Developer account
   and a Windows code-signing certificate cost about 300 USD a year together). Linux needs no signature.
