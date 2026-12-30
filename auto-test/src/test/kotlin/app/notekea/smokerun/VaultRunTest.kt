@@ -4,10 +4,10 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
+import com.testbuddy.sendClick
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,7 +20,7 @@ class VaultRunTest {
         openVault(app, SAMPLE_VAULT, HOME)
         leaveVault()
         waitForText(RECENT)
-        onNode(hasText(SAMPLE_VAULT)).performClick()
+        onNode(hasText(SAMPLE_VAULT)).sendClick()
         waitForText(HOME)
     }
 
@@ -43,7 +43,7 @@ class VaultRunTest {
     fun `a folder opens in the tree, and notes open in tabs that close`() = smokeRun("tree-and-tabs") { app ->
         openVault(app, SAMPLE_VAULT, HOME)
 
-        onNode(hasText(RECIPES)).performClick()
+        onNode(hasText(RECIPES)).sendClick()
         waitForText(PANCAKES)
 
         openNote(AREPAS, INGREDIENTS)

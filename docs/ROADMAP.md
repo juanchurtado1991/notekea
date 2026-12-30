@@ -263,7 +263,8 @@ Built in #142:
 - **What the model could say in fixed forms, left out (2026-12-25, `fix/races-and-refusals`):** days as codes, a reply's
   language named by the model and sources cited by number were built, measured against main and lost, so the chat stays
   as it was (the figures are in `docs/HANDOFF.md`). From that work, a note changed on disk right as it opens is noticed,
-  and two races of the Auto-Test are fixed (cases 1.15-01 and 2.11-01).
+  and two races of the Auto-Test are fixed (cases 1.15-01 and 2.11-01). A third, on 2026-12-30: its gestures are sent
+  from the UI thread, as a person's are (case 1.11-15).
 - **What was just changed is kept on closing (2026-12-26, `fix/flaky-tests`,
   [notekea#334](https://github.com/juanchurtado1991/notekea/pull/334)):** closing the window or the vault waits for the
   sort, the side panel and the tabs to be saved, a tab renamed by the close itself too. A drawn Markdown text stays on

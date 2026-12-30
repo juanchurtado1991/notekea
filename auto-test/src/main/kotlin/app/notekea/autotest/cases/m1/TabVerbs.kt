@@ -9,8 +9,6 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.rightClick
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.left
@@ -20,6 +18,8 @@ import com.testbuddy.CaseScope
 import com.testbuddy.HostSystem
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.nodes
+import com.testbuddy.sendKeys
+import com.testbuddy.sendMouse
 import com.testbuddy.shownNodes
 
 private const val DRAG_STEPS = 12
@@ -54,7 +54,7 @@ internal fun CaseScope.expectNoTab(name: String) {
 }
 
 internal fun CaseScope.middleClick(node: SemanticsNodeInteraction) {
-    node.performMouseInput {
+    node.sendMouse {
         moveTo(center)
         press(MouseButton.Tertiary)
         release(MouseButton.Tertiary)
@@ -62,18 +62,18 @@ internal fun CaseScope.middleClick(node: SemanticsNodeInteraction) {
 }
 
 internal fun CaseScope.rightClickTab(name: String) {
-    tab(name = name).performMouseInput { this.rightClick() }
+    tab(name = name).sendMouse { this.rightClick() }
 }
 
 internal fun CaseScope.modClick(node: SemanticsNodeInteraction) {
     val mod = if (system == HostSystem.MACOS) Key.MetaLeft else Key.CtrlLeft
-    node.performKeyInput { keyDown(mod) }
-    node.performMouseInput { this.click() }
-    node.performKeyInput { keyUp(mod) }
+    node.sendKeys { keyDown(mod) }
+    node.sendMouse { this.click() }
+    node.sendKeys { keyUp(mod) }
 }
 
 internal fun CaseScope.closeTabWithX(name: String) {
-    tab(name = name).performMouseInput { moveTo(center) }
+    tab(name = name).sendMouse { moveTo(center) }
 
     val closes = ui.onAllNodes(hasContentDescription("Close tab"))
     ui.waitUntil(timeoutMillis = waitMillis) { closes.fetchSemanticsNodes().isNotEmpty() }
@@ -83,11 +83,11 @@ internal fun CaseScope.closeTabWithX(name: String) {
         kotlin.math.abs(bounds.left - tabBounds.right)
     }
 
-    close.performMouseInput { this.click() }
+    close.sendMouse { this.click() }
 }
 
 internal fun CaseScope.dragTab(name: String, by: Offset) {
-    tab(name = name).performMouseInput {
+    tab(name = name).sendMouse {
         moveTo(center)
         press()
         repeat(DRAG_STEPS) { moveBy(by / DRAG_STEPS.toFloat()) }

@@ -2207,6 +2207,8 @@ one with a test that fails without its fix.
     taller than its lines in the field.
   - Test Buddy's `scrollTo` and `clickWords` look for the node that draws a text, and scroll lazy lists to it: the
     window's field says the whole note but draws only its blocks.
+  - Test Buddy's gestures are `sendClick`, `sendMouse` and `sendKeys`, never Compose's `performClick` and the like, which
+    lay the window out on the test's thread while the app writes on its own (`UiArchitectureTest` checks it).
   - Auto-Test case 1.15-05: an embed shows its frame, also with the cursor on it (2026-12-18).
   - A list cannot be scrolled while it measures: what follows state the list writes waits a frame first
     (`showCursor` in `EditorListEffects`).

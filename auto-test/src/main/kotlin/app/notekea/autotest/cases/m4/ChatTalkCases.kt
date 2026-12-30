@@ -3,7 +3,6 @@ package app.notekea.autotest.cases.m4
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.performClick
 import app.notekea.autotest.ChatModels
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m3.MODEL_CASE_TIMEOUT
@@ -17,6 +16,7 @@ import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
+import com.testbuddy.sendClick
 
 private const val WATER_ES = "¿cuánta agua llevan las arepas?"
 private const val REST_FOLLOW_UP = "¿y cuánto reposa la masa?"
@@ -98,7 +98,7 @@ private fun SuiteBuilder.memoryRing() {
             filled.zipWithNext().all { (before, after) -> after > before }
         ) { "expected the ring to fill with each reply, it read $filled" }
 
-        ui.onNode(hasContentDescription(MORE)).performClick()
+        ui.onNode(hasContentDescription(MORE)).sendClick()
         click(COMPACT)
 
         val compacted = ringPercent()

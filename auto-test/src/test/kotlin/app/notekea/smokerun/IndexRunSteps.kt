@@ -5,7 +5,7 @@ package app.notekea.smokerun
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performClick
+import com.testbuddy.sendClick
 import java.io.File
 
 private const val INDEX_MILLIS = 240_000L
@@ -55,7 +55,7 @@ internal fun ComposeUiTest.measureIndexing(
 
     SmokeRunReport.sample(run, "vault-closed")
 
-    onNode(hasText(vault)).performClick()
+    onNode(hasText(vault)).sendClick()
 
     waitForText(READY, true, INDEX_MILLIS)
 

@@ -1,7 +1,6 @@
 package app.notekea.autotest.cases.m1
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import app.notekea.autotest.SmokeScenarios
@@ -14,6 +13,7 @@ import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder
+import com.testbuddy.sendKeys
 import java.nio.file.Files
 
 private const val SHARED = "Shared note"
@@ -155,7 +155,7 @@ private fun CaseScope.renameFromTitle(name: String, newName: String) {
     }
 
     // The field is drawn anew with the new text, so it is found again to confirm it.
-    titleField(name = newName).performKeyInput { pressKey(Key.Enter) }
+    titleField(name = newName).sendKeys { pressKey(Key.Enter) }
 }
 
 private fun CaseScope.scenarios() = SmokeScenarios(folders.data, folders.data)

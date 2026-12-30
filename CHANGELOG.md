@@ -205,6 +205,8 @@ Everything done so far, in detail.
 
 ### Fixed
 
+- An automated case of Notekea QA no longer fails now and then with "Index 5, size 5" while it clicks or drags. The fault
+  was in how the case moved the mouse, not in Notekea.
 - Reading a page on Windows no longer leaves the temporary files of its browser on the disk until you close Notekea.
 - The Linux installer brings the library with which the chat uses a graphics card, on systems that lack it.
 - The installers no longer carry files left in the sample vault of the computer that builds them.

@@ -5,8 +5,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import com.testbuddy.sendClick
 import java.io.File
 import java.time.LocalDate
 import kotlin.test.Test
@@ -38,7 +38,7 @@ class NotesRunTest {
     fun `today makes today's daily note in the vault's daily notes folder`() = smokeRun("daily-notes") { app ->
         openVault(app, SAMPLE_VAULT, HOME)
 
-        onNode(hasContentDescription(TODAY)).performClick()
+        onNode(hasContentDescription(TODAY)).sendClick()
 
         waitUntil(timeoutMillis = WAIT_MILLIS) {
             File(app.vaultPath(SAMPLE_VAULT), DAILY_FOLDER + LocalDate.now() + MARKDOWN).exists()

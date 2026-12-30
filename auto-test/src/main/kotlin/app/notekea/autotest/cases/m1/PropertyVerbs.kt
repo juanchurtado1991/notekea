@@ -7,13 +7,13 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.isShown
 import com.testbuddy.nodes
+import com.testbuddy.sendKeys
 import com.testbuddy.shownNodes
 import kotlin.math.abs
 
@@ -50,7 +50,7 @@ internal fun CaseScope.editField(current: String, text: String) {
     // A field can show its value differently while edited (a date as 2026-11-02), so use the focused one.
     val focused = ui.onNode(isFocused() and hasSetTextAction())
     focused.performTextReplacement(text)
-    focused.performKeyInput { pressKey(Key.Enter) }
+    focused.sendKeys { pressKey(Key.Enter) }
 }
 
 internal fun CaseScope.onRowOf(

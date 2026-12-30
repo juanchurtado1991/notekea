@@ -13,12 +13,12 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
+import com.testbuddy.sendClick
+import com.testbuddy.sendKeys
+import com.testbuddy.sendMouse
 
 private const val CLOSE_TAB = "Close tab"
 private const val END_MILLIS = 10_000L
@@ -71,7 +71,7 @@ internal fun ComposeUiTest.measureVault(
 
     SmokeRunReport.sample(run, "vault-closed")
 
-    onNode(hasText(vault)).performClick()
+    onNode(hasText(vault)).sendClick()
     waitForIdle()
 
     waitUntil(timeoutMillis = openMillis) {
@@ -90,7 +90,7 @@ internal fun ComposeUiTest.searchText(word: String, result: String) {
 
     waitForText(result, true, SEARCH_MILLIS)
 
-    onNode(matcher = hasSetTextAction() and hasText(word)).performKeyInput {
+    onNode(matcher = hasSetTextAction() and hasText(word)).sendKeys {
         pressKey(Key.Escape)
     }
 
@@ -126,7 +126,7 @@ private fun ComposeUiTest.scrollDownTo(end: String) {
 }
 
 private fun ComposeUiTest.scrollDown() {
-    window().performMouseInput {
+    window().sendMouse {
         moveTo(Offset(width * 0.6f, height * 0.5f))
 
         scroll(SCROLL_TICKS)
@@ -143,7 +143,7 @@ internal fun ComposeUiTest.closeAllTabs() {
             return
         }
 
-        closeButtons().onFirst().performClick()
+        closeButtons().onFirst().sendClick()
         waitForIdle()
     }
 

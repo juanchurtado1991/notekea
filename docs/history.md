@@ -1320,6 +1320,16 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   that differs from the last value the title showed is saved now. A property typed in and put back as it was had the
   same gap, when the editor asked its fields to save in the frame its value changed, and follows the same rule.
 
+### The crash of Auto-Test 1.11-15, 2026-12-30
+
+`fix/auto-test-ui-thread`: seen once on GitHub's macOS, "Index 5, size 5" while a tab was dragged. The list was the
+note's (`EditorList`), whose items follow the editor's text. Compose asks a lazy list for its items twice in one layout,
+and the list grew in between: the view model wrote the text of the note just opened. In the app both happen on the UI
+thread, one after the other, so a person cannot meet it. In the Auto-Test the view models write on that thread too, but
+Compose's test library sends the mouse and the keys, and lays the window out for them, on the test's own. The gestures
+are now sent from the UI thread (`Gestures.kt` of Test Buddy). No view model or holder of the app was found writing what
+the screen reads from another thread.
+
 ### The chat's review 2026-12-30
 
 `fix/review-chat`: what the review of the chat before the release found that needs no measuring. The causes:

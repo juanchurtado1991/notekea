@@ -8,8 +8,6 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import app.notekea.autotest.SmokeScenarios
@@ -29,6 +27,8 @@ import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.ShortcutModifier.Shift
 import com.testbuddy.SuiteBuilder
+import com.testbuddy.sendKeys
+import com.testbuddy.sendMouse
 import com.testbuddy.shownNodes
 import java.nio.file.Files
 import java.nio.file.Path
@@ -100,7 +100,7 @@ private fun SuiteBuilder.bookmarksReorder() {
             .fetchSemanticsNode()
             .boundsInRoot.center.y + DRAG_MARGIN
 
-        ideas.performMouseInput {
+        ideas.sendMouse {
             moveTo(center)
             press()
 
@@ -139,7 +139,7 @@ private fun SuiteBuilder.bookmarksFollow() {
             performTextReplacement("Start here")
         }
 
-        titleField(name = "Start here").performKeyInput { pressKey(Key.Enter) }
+        titleField(name = "Start here").sendKeys { pressKey(Key.Enter) }
 
         expectBookmarkOrder(listOf("Start here", "Cooking", PLATE, "Ideas"))
 
