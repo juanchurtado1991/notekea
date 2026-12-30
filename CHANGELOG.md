@@ -227,7 +227,8 @@ Everything done so far, in detail.
 - The shortcuts shown work on Spanish, German and French keyboards. Files is Ctrl+Shift+E (Cmd+Shift+E on macOS), the
   side panel Ctrl+Shift+L and zoom in Ctrl++. The old ones still work, and the number pad's keys zoom too.
 - After a template that could not be read, the next format goes where the cursor is.
-- What you are typing in a note's title or a property stays when the note is renamed or changed from outside.
+- What you are typing in a note's title or a property stays when the note is renamed or changed from outside,
+  and a title you did not touch never puts the old name back.
 - Typing without a pause is saved every 5 seconds, not only once you stop.
 - The graph says when it is empty because of the folders you hid, and no longer takes the keyboard from the title.
 - A property's status and its Remove button are reached with the keyboard.
