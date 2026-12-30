@@ -1,14 +1,23 @@
 package app.notekea.feature.sync.data
 
 import app.notekea.feature.sync.domain.SyncError
+import co.touchlab.kermit.Logger
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.nio.file.FileSystemException
+import javax.net.ssl.SSLException
 import org.eclipse.jgit.api.errors.InvalidRemoteException
 import org.eclipse.jgit.api.errors.TransportException
+import org.eclipse.jgit.errors.LockFailedException
+import org.eclipse.jgit.errors.NoRemoteRepositoryException
 
 internal object JGitErrors {
+    private const val LOG_TAG = "JGitErrors"
+    private const val CAUSED_BY = " < "
+    private val logger = Logger.withTag(LOG_TAG)
+
     private val AUTH_WORDS = listOf(
         "not authorized",
         "authentication",
@@ -37,9 +46,35 @@ internal object JGitErrors {
 
         val isAuth = throwable is TransportException && messages.any { isRefusal(it) }
 
+        logger.w { "Git failed: ${causes.joinToString(CAUSED_BY) { it::class.simpleName.orEmpty() }}" }
+
         return when {
             isOffline -> {
                 SyncError.Offline
+            }
+
+            causes.any { it is SSLException } -> {
+                SyncError.NotSecure
+            }
+
+            throwable is SameNamesException -> {
+                SyncError.SameNames(throwable.names)
+            }
+
+            throwable is PushRefusedException && !throwable.hasRemoteMoved -> {
+                SyncError.Refused(shown(throwable))
+            }
+
+            causes.any { it is NoRemoteRepositoryException } -> {
+                SyncError.NotFound
+            }
+
+            causes.any { it is LockFailedException } -> {
+                SyncError.Busy
+            }
+
+            causes.any { it is FileSystemException } -> {
+                SyncError.FilesBlocked
             }
 
             isAuth -> {
@@ -51,11 +86,14 @@ internal object JGitErrors {
             }
 
             else -> {
-                // An address written with its token ("https://token@host") must never be shown nor logged.
-                SyncError.Failed((throwable.message ?: throwable::class.simpleName.orEmpty()).replace(SECRET, "://"))
+                SyncError.Failed(shown(throwable))
             }
         }
     }
+
+    // An address written with its token ("https://token@host") must never be shown nor logged.
+    private fun shown(throwable: Throwable): String =
+        (throwable.message ?: throwable::class.simpleName.orEmpty()).replace(SECRET, "://")
 
     private fun isRefusal(message: String): Boolean {
         val isSaid = AUTH_WORDS.any {

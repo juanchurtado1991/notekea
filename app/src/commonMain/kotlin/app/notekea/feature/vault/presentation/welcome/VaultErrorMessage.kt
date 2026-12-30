@@ -12,6 +12,7 @@ import app.notekea.resources.error_vault_invalid_name
 import app.notekea.resources.error_vault_permission_denied
 import app.notekea.resources.error_vault_repository_address
 import app.notekea.resources.error_vault_repository_failed
+import app.notekea.resources.error_vault_repository_not_found
 import app.notekea.resources.error_vault_repository_offline
 import app.notekea.resources.error_vault_repository_refused
 import org.jetbrains.compose.resources.stringResource
@@ -55,8 +56,12 @@ internal fun vaultErrorMessage(error: VaultError, platformConventions: PlatformC
             stringResource(Res.string.error_vault_repository_offline)
         }
 
-        is VaultError.RepositoryFailed -> {
-            stringResource(Res.string.error_vault_repository_failed, error.message)
+        VaultError.RepositoryNotFound -> {
+            stringResource(Res.string.error_vault_repository_not_found)
+        }
+
+        VaultError.RepositoryFailed -> {
+            stringResource(Res.string.error_vault_repository_failed)
         }
     }
 }

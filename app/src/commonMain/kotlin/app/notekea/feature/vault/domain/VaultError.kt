@@ -17,5 +17,7 @@ sealed interface VaultError {
 
     data object RepositoryOffline : VaultError
 
-    data class RepositoryFailed(val message: String) : VaultError
+    data object RepositoryNotFound : VaultError
+
+    data object RepositoryFailed : VaultError
 }

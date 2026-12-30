@@ -346,7 +346,7 @@ class SyncEngineTest {
         engine.repair(RepairChoice.KEEP_MINE)
 
         assertEquals(
-            SyncStatus.Failed(message = LOCKED) to listOf("repair KEEP_MINE"),
+            SyncStatus.Failed(SyncError.Failed(LOCKED)) to listOf("repair KEEP_MINE"),
             engine.status.value to repository.calls.toList()
         )
     }
