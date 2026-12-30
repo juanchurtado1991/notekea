@@ -1198,6 +1198,12 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   told no page answered. The memory's failure was only logged.
 - **A model half here.** The state "in use" asked for the model's file and the chat for that and the search part's.
   Stopping the download of the missing part deleted the model, as if the download had brought it.
-- **Memory by a list.** The sizes were the usual ones of one module, so 38.9 GB was told as 48.
+- **Memory by a list.** The sizes were the usual ones of one module, so 38.9 GB was told as 48. All the pairs of modules
+  were tried first and were worse: they make 28 and 56 too, so a computer of 32 GB whose graphics take 4 was told 28 and
+  lost the Standard model. What is seen cannot say what is installed; udev's record of the modules and Windows do.
+- **What the second reading found in these same changes.** The notice of too many notes counted the folder and not the
+  card. The value before was that of a step the person could untick. Any error in the search of a site blamed the
+  browser. Stop on one answer ended another's search. A quick Cancel deleted an installed model, as nothing was known
+  yet of what was missing. The plan's own Undo could fail and nobody was told.
 - **Decided before, and changed:** `ChatActionCardRewriteTest` held that a new note's card showed its first lines alone.
   `ModelManagerViewModelTest` had a model in use without its search part, which cannot answer.
