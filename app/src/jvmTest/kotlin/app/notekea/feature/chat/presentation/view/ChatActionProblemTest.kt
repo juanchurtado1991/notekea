@@ -209,7 +209,7 @@ class ChatActionProblemTest {
             }
         }
 
-        listOf(NOTHING_CHANGED, STAYED, MISSING).forEach { onNodeWithText(it).assertExists() }
+        listOf(NOTHING_CHANGED, STAYED, TRASHED, MISSING).forEach { onNodeWithText(it).assertExists() }
     }
 
     private companion object {
@@ -219,8 +219,8 @@ class ChatActionProblemTest {
             "I could not finish this, nor take back all that was already done. Look at what stayed changed: Trip, Home"
 
         const val MISSING =
-            "There are more notes there than I can read one by one, so some that should be on this card may be " +
-                "missing."
+            "There are more notes in that folder than I can read one by one, so some that should be on this card " +
+                "may be missing."
 
         const val UNREVIEWED =
             "There are too many notes here for me to check one by one that each is what you asked for. Look through " +

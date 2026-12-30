@@ -14,12 +14,14 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.feature.chat.domain.actions.ActionContext
 import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.frame.FrameCount
 import app.notekea.feature.chat.domain.frame.FrameSource
 import app.notekea.feature.chat.domain.frame.TaskFrame
 import app.notekea.feature.chat.domain.loop.Toolsets
 import app.notekea.feature.chat.domain.tools.change.ChangeTools
 import app.notekea.feature.chat.domain.tools.change.ProposeTool
+import app.notekea.feature.chat.domain.tools.reading.ListTool
 import app.notekea.feature.chat.domain.tools.work.AskUserTool
 import app.notekea.feature.chat.domain.turn.AgentStep
 import app.notekea.feature.chat.domain.turn.RouteReply
@@ -45,8 +47,10 @@ class ConditionMembersTest {
         "the clients who owe"
     )
 
-    private fun script(tagged: String) {
-        val calls = ArrayDeque(listOf(tagged, PROPOSE))
+    private val tools = listOf(ListTool(FakeActionRunner()), ChangeTools.addTag, AskUserTool(), ProposeTool())
+
+    private fun script(vararg made: String) {
+        val calls = ArrayDeque(made.toList() + PROPOSE)
 
         engine.reply = { messages ->
             val asked = messages.first().text
@@ -67,7 +71,7 @@ class ConditionMembersTest {
     private suspend fun endOf(notes: List<NoteEntry> = clients.map { entry(it.value) }): AgentStep = loopTurn(
         engine = engine,
         cache = cache,
-        toolsets = Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ChangeTools.addTag, AskUserTool(), ProposeTool()))),
+        toolsets = Toolsets(mapOf(WorkKind.ORGANIZE to tools)),
         frames = FrameSource { _, _, _, _, _, _, _, _ -> every }
     )(
         TurnTask("tag the clients who owe me money with #owes"),
@@ -159,6 +163,25 @@ class ConditionMembersTest {
                 toldOf(inFolder = 4, onCard = 2)
             )
         )
+    }
+
+    @Test
+    fun `a card of just the notes a list told by their tag misses none`() = runTest {
+        val late = NoteMetadata.NONE.copy(tags = listOf("late"))
+
+        val folder = List(size = 30) { index ->
+            entry("Clients/Client $index.md", metadata = if (index < 2) late else NoteMetadata.NONE)
+        }
+
+        val listed = """{"tool":"list","tag":"late"}"""
+
+        val leftOut = listOf(listOf("Client 0", "Client 1"), listOf("Client 0")).map { names ->
+            val named = names.joinToString { "\"Clients/$it\"" }
+            script(listed, """{"tool":"add_tag","notes":[$named],"tag":"owes"}""")
+            (endOf(folder) as AgentStep.Proposed).leftOut
+        }
+
+        assertEquals(listOf(emptyList(), listOf(ActionProblem.MembersUnread)), leftOut)
     }
 
     @Test
