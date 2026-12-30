@@ -22,6 +22,15 @@
 - **The architecture tests do not see `buildSrc`:** Konsist leaves it out of every scope, though `allCodeScope` asks for
   it.
 
+**2026-12-30, the rest of the review of the screens (`fix/review-screens-2`):** causes in `docs/history.md`. To know:
+what a dialog edits is held with `EditorTextEdits.hold` and read with `rangeOf`, never by the offsets it opened with; a
+new shortcut shows a letter, a digit, `+` or `-` (`PLATFORM_GUIDELINES.md` §3), its other keys go in `alternates`, and
+`AboutShortcutsTest` fails if two clash; a flow collected for as long as a screen lives uses `collectGuarded`. **Left:**
+on a French keyboard `Ctrl+-` is the 6 key, so zooming out needs the number pad there; an older IBus may take
+Ctrl+Shift+E for emoji, where `Ctrl+\` still works; a date's calendar is still for the mouse (the date can be typed); a
+note renamed while it is not the open one loses its remembered cursor and scroll; a query's number filter still takes
+`1e5` on purpose, as a query already written with it would lose that rule; none of it tried by hand yet.
+
 **2026-12-30, the final review of the screens (`fix/review-screens`):** causes in `docs/history.md`. To know:
 `MarkEdit.on` is the only place that turns a change with hidden marks into text and cursor, and `MarkedText` is for the
 edits that do not go through the field; a new one that takes a selection's place uses `EditorTextEdits.removal` or
