@@ -1,11 +1,13 @@
 package app.notekea.feature.meetings.data
 
 import app.notekea.core.platform.data.JvmSystemEnvironment
+import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
 import app.notekea.feature.meetings.di.soundSystemOf
 import app.notekea.feature.meetings.domain.MeetingVoice
 import java.io.IOException
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Assume.assumeNoException
 
@@ -22,6 +24,10 @@ class SoundSystemHereTest {
         } catch (exception: IOException) {
             // A Linux without a sound server, as those of the tests are.
             assumeNoException(exception)
+        } catch (error: UnsatisfiedLinkError) {
+            // Or without its library. Windows and macOS always have theirs.
+            assertEquals(OperatingSystem.LINUX, operatingSystem, error.message)
+            assumeNoException(error)
         }
     }
 }
