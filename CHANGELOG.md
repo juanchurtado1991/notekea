@@ -295,11 +295,17 @@ Everything done so far, in detail.
     sets it aside under another name, and a first connection that fails puts the files Git ignores back.
   - A sync no longer stays stuck because of a file too large to sync that was renamed, a note whose name is now an empty
     folder, or a lock left when the app was closed. A repository that is on no branch is not synced, and it says so.
-  - What the vault's `.gitignore` keeps on this computer stays here when another device changes that file: Notekea keeps
-    it out and names it. Two versions of `.gitignore` are joined, so what either one kept out still is. A private note
+  - What the vault's `.gitignore` keeps on this computer stays here when that file is shortened, replaced or deleted,
+    on any device: Notekea names what it covered and asks whether to sync it. The list is read as Git reads it, also
+    when Notepad saved it or its capitals are others. Two versions of `.gitignore` are joined, so what either one kept out still is. A private note
     that meets one of the same name stays private under its new name, and the conflict says that Keep mine shares it.
   - The vault's trash is never shared, whatever the `.gitignore` says.
   - Repairing a sync left half way keeps what another program saves at that moment, and is finished if it is cut short.
+  - Repairing a sync puts whatever it replaces in the vault's trash, and brings back what Git had set aside. What Notekea
+    does not know how to finish, such as a bisect, it leaves as it is, and says so.
+  - A file marked as read-only no longer stops the sync.
+  - Sync sends to the address in Settings, whatever other the vault's Git has for sending, and leaves the vault's Git
+    settings for signing and fetching as they were.
   - Another Git command at work in the vault, even a long one, is waited for and never disturbed, and two Notekeas open
     on one vault take turns. Conflict marks left by another Git are never sent.
   - A change that cannot be brought no longer stops your own from being saved for syncing, and missing notes that cannot

@@ -1024,11 +1024,14 @@ vaults and a remote that failed.
     person's, and the next sync took it from every device. `refs/notekea/returning` now remembers the answer.
   - "Keep mine" copied the other version to the trash and then wrote over it, losing what was saved between the two. The
     note itself now goes to the trash.
-- **Found by a third review (2026-12-30), which used ordinary `.gitignore` files and the person's own Git:**
+- **Found by a second review from outside (2026-12-30), which used ordinary `.gitignore` files and the person's own Git:**
   - Four places named a conflict copy and only one knew of private notes, so an ignored note was shared under its new
     name. There is one place now (`VaultBeside`).
   - `.gitignore` was settled like a note: theirs won, ours went to a copy Git does not read, and all it kept out was
     pushed. It is joined, and before a move the notes that would stop being ignored are written down as private.
+  - A pull that failed between two `.gitignore` files, or between the old one and the new, left the vault with rules that
+    were neither side's, and the next commit shared an ignored note (random seed 380843). Privacy was judged by the start
+    and the end of a move only. It is judged at each commit now, against the lists of the last one.
   - `info/exclude` loses to the vault's own `.gitignore`: with one that lists what to sync, the trash was pushed.
   - Locks older than five minutes were taken for forgotten. A long `git checkout` is not, and a vault half switched was
     committed, which deleted a note on every device. Age says nothing; that the one who made it is dead does.
@@ -1037,6 +1040,19 @@ vaults and a remote that failed.
   - Recovery ran before every operation and any failure in it blocked all of them, commits of new notes included.
   - A merge the person's Git stopped during a fetch was committed with its marks: that is now looked at with the index
     held.
+- **Found by a third review from outside (2026-12-30).** Each family was closed with one rule in place of a case more:
+  - Git's library did not read a `.gitignore` as Git does: one saved by Notepad, with a byte order mark, lost its first
+    line, and `private/` did not cover `Private/` where Git says it does. A private name that ended in a space, or held
+    a line break, was written wrong. One reader answers every question now (`IgnoreReader`).
+  - A `.gitignore` deleted or shortened by the person, their Git or a repair shared all it had covered.
+  - A repair forgot what Git sets aside for a merge with `--autostash`, and replaced a note settled by hand earlier in a
+    rebase. It worked out whose each version was; now all it replaces goes to the trash. It also undid a bisect and a
+    row of picked commits, which it now leaves to Git.
+  - A file the system marks as read-only could not leave the room on Windows, and from then on nothing was committed. A
+    file with the name of a note's folder did the same.
+  - An index in use when the vault was opened made Notekea forget the move it had to finish.
+  - The push went to `pushurl`, which may be another repository, and connecting replaced the person's `fetch` lines and
+    turned the signing of their commits off.
 - **What a commit costs** (mini PC, one edit): with 1 GB of images and videos, 157 s before this work and 50 s when each
   commit read everything; 0.02 s now. With 5,000 notes, 1.9 s, 0.8 s and 0.07 s. The first look after a commit reads
   once more what was committed: 4.3 s for 1 GB. To trust the time a file shows was refused, as a copy, a restored backup

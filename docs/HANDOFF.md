@@ -291,12 +291,29 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
   a plain move, which looks first). Opening a vault and leaving it empty the room.
 - **`VaultBeside` is the one place that puts a version beside its note.** It takes the path and carries its privacy: a
   private one is written in `info/exclude` under its new name before anything has that name.
-- **Never rely on Git's ignore rules for what must not be shared.** The vault's `.gitignore` comes before `info/exclude`,
-  so `JGitCommit` also asks `NeverShared`, the app's own list with the paths kept private. `MovePrivacy` writes down,
-  before a move, what is ignored now and would not be after it. Those paths stay private until the person renames them.
+- **"Is this private?" is asked in one place** (`NeverShared.shareableOf`), and never of Git's library: it reads a list
+  that begins with a byte order mark, or whose capitals are not the file's, as if the line were not there. `IgnoreReader`
+  reads the lists as Git itself does, and `NeverShared` adds the app's own list and the paths kept private, as the
+  vault's `.gitignore` comes before `info/exclude`.
+- **A `.gitignore` that shrinks or goes shares nothing without a question,** whoever changed it. `SeenRules` compares, at
+  each commit, with the lists of the last commit Notekea made or brought (`refs/notekea/seen`). `MovePrivacy` does it
+  before a move, with what is on the disk. What they uncover is written in `info/exclude` and asked about
+  (`KeptHereDialog`): Sync them takes the lines out, Keep here leaves them.
+- **A repair replaces nothing without a copy** in the trash, unless its bytes are the ones it writes, and it repairs only
+  what it knows whole (`UnfinishedMerge`): a merge, a rebase, one commit picked or reverted, with what Git set aside to
+  begin (`MERGE_AUTOSTASH`, the rebase's `autostash`). Anything else (a bisect, several commits picked, `git am`, notes
+  marked `assume-unchanged` or `skip-worktree`, a clash with no merge, a linked worktree) is `SyncError.LeftByGit`: nothing is touched, and
+  it is to be finished in Git. To refuse loses nothing, so a rare state gets a refusal and not more code.
+- **What `MoveRoom` cannot put back stops nothing.** It waits in a folder of its own, is not taken for deleted, and is
+  named with the files that could not be read.
+- **The person's Git settings are theirs.** A push goes to the remote's `url`, never its `pushurl`, and what a sync brings
+  and sends is told each time instead of written in the configuration. Only `core.autocrlf` is set, for this vault. The
+  commit hooks of the vault do not run.
+- **A version of Git's leaves `MoveRoom` only when the one that replaces it is in the vault,** so a full disk leaves one
+  of the two and never none.
 - **What decides about a text reads the text:** `VaultFiles`, never Git's index, which trusts lengths and times. A commit
   does not read again a file whose identity and change time, the system's own, are those of its last reading
-  (`SeenFiles`); a move always reads. Only the count of pending changes trusts the index.
+  (`SeenFiles`); a move always reads, and so does the count of pending changes.
 - **One operation at a time over a vault, among programs too:** `VaultHold`, a lock of the system on `.git/notekea-lock`.
   Whoever holds it knows an earlier Notekea is dead, so its locks are cleared by what it wrote down (`HeldIndex`,
   `LeftLocks`), never by their age. A disk without such locks, as some shared over a network, clears nothing.
@@ -317,7 +334,9 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
   apply` leaves in a note are committed like any text, as Git says nothing of an operation half done, and so are those
   of a note renamed in the middle of a merge. A vault whose
   repository gains a `.gitattributes` with line ends has its notes shared with those ends, so a note edited elsewhere at
-  that moment is kept in both versions. The token's notice is not shown again after a restart: the sync then says its
+  that moment is kept in both versions. A vault cloned by a Git with `core.autocrlf`, as the installer for Windows sets,
+  has other line ends on the disk than in the repository, so its first sync shares every note with the new ones; to
+  tell them apart, each file would have to be read twice. The token's notice is not shown again after a restart: the sync then says its
   sign-in failed. **Not run:** Windows (its file identity, the files OneDrive keeps online), and the smoke test by hand.
 
 **2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
