@@ -1556,6 +1556,7 @@ pasted documentation page asks its question in the chat again.
 6. **Intermittent Auto-Test failures on CI:** the known ones have their cause (`docs/history.md`, "Tests that check" and
    "Ready to release"). Not explained, none since: 1.8-03 (six times to 9 December), 1.1-07 (Windows
    and Ubuntu, to 8 December), 1.4-05 on Windows and 1.14-09 on Ubuntu (once each).
+   `EditorCursorMoveTest` threw on Windows on 30 December: read the whole trace in the log if it does again.
 7. **The 3.0 bench** (a Java server and Python scripts, outside the repository) is in the developer's
    `~/.cache/notekea-spike`, with every model and result; 3.4 can reuse its 30 actions and its unanswerable questions,
    the answer quality spike's expected facts and trap questions (`bench/facts.json`) and manual grades
