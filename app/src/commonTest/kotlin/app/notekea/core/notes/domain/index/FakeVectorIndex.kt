@@ -8,6 +8,9 @@ class FakeVectorIndex : VectorIndex {
     val puts = mutableListOf<RelativePath>()
     var isBusy = false
 
+    /** Until it is cleared, as the real one. */
+    var isDamaged = false
+
     override suspend fun put(
         vaultPath: String,
         note: RelativePath,
@@ -21,17 +24,21 @@ class FakeVectorIndex : VectorIndex {
     override suspend fun vectorsOf(
         vaultPath: String,
         note: RelativePath
-    ): Outcome<Map<Int, FloatArray>, IndexError> = Outcome.Success(
-        notes[vaultPath]?.get(note).orEmpty().associate { (chunk, vector) -> chunk.index to vector }
-    )
+    ): Outcome<Map<Int, FloatArray>, IndexError> = if (isDamaged) {
+        Outcome.Failure(IndexError.Damaged)
+    } else {
+        Outcome.Success(notes[vaultPath]?.get(note).orEmpty().associate { (chunk, vector) -> chunk.index to vector })
+    }
 
     override suspend fun remove(
         vaultPath: String,
         note: RelativePath
     ): Outcome<Unit, IndexError> = change { notes[vaultPath]?.remove(key = note) }
 
-    override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = change {
-        notes.remove(vaultPath)
+    override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> {
+        isDamaged = isDamaged && isBusy
+
+        return change { notes.remove(vaultPath) }
     }
 
     override suspend fun nearest(
@@ -109,6 +116,7 @@ class FakeVectorIndex : VectorIndex {
 
     private fun change(block: () -> Unit): Outcome<Unit, IndexError> {
         if (isBusy) return Outcome.Failure(IndexError.Busy)
+        if (isDamaged) return Outcome.Failure(IndexError.Damaged)
         block()
         return Outcome.Success(Unit)
     }

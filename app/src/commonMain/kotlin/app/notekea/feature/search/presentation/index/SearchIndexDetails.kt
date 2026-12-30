@@ -25,6 +25,7 @@ import app.notekea.feature.search.domain.index.SkipReason
 import app.notekea.feature.search.domain.index.SkippedNote
 import app.notekea.resources.Res
 import app.notekea.resources.search_index_error_busy
+import app.notekea.resources.search_index_error_damaged
 import app.notekea.resources.search_index_error_model
 import app.notekea.resources.search_index_failed
 import app.notekea.resources.search_index_last_run
@@ -118,6 +119,7 @@ private fun ErrorText(error: IndexRunError) {
     val message = when (error) {
         IndexRunError.Model -> stringResource(Res.string.search_index_error_model)
         IndexRunError.Index -> stringResource(Res.string.search_index_error_busy)
+        IndexRunError.Damaged -> stringResource(Res.string.search_index_error_damaged)
     }
 
     Text(

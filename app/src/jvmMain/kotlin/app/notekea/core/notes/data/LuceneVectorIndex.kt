@@ -10,8 +10,11 @@ import app.notekea.core.notes.domain.index.SearchHit
 import app.notekea.core.notes.domain.index.VectorIndex
 import app.notekea.core.platform.data.Sha256
 import co.touchlab.kermit.Logger
+import java.io.EOFException
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -22,8 +25,11 @@ import org.apache.lucene.document.KnnFloatVectorField
 import org.apache.lucene.document.StoredField
 import org.apache.lucene.document.StringField
 import org.apache.lucene.document.TextField
+import org.apache.lucene.index.CorruptIndexException
 import org.apache.lucene.index.DirectoryReader
 import org.apache.lucene.index.IndexFileNames
+import org.apache.lucene.index.IndexFormatTooNewException
+import org.apache.lucene.index.IndexFormatTooOldException
 import org.apache.lucene.index.IndexReader
 import org.apache.lucene.index.IndexWriter
 import org.apache.lucene.index.IndexWriterConfig
@@ -305,15 +311,24 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
     } catch (_: LockObtainFailedException) {
         Outcome.Failure(IndexError.Busy)
     } catch (exception: IOException) {
-        unavailable(exception)
+        logger.w(exception) { UNAVAILABLE_MESSAGE }
+        Outcome.Failure(if (isDamage(exception)) IndexError.Damaged else IndexError.Unavailable)
     } catch (exception: RuntimeException) {
         // Lucene says so what a damaged index holds, or vectors of another length than the ones there.
-        unavailable(exception)
+        logger.w(exception) { UNAVAILABLE_MESSAGE }
+        Outcome.Failure(IndexError.Damaged)
     }
 
-    private fun unavailable(exception: Exception): Outcome.Failure<IndexError> {
-        logger.w(exception) { UNAVAILABLE_MESSAGE }
-        return Outcome.Failure(IndexError.Unavailable)
+    // Its files say something else than Lucene wrote, end too soon or are missing.
+    private fun isDamage(exception: IOException): Boolean = when (exception) {
+        is CorruptIndexException,
+        is IndexFormatTooOldException,
+        is IndexFormatTooNewException,
+        is EOFException,
+        is FileNotFoundException,
+        is NoSuchFileException -> true
+
+        else -> false
     }
 
     private fun folderOf(vaultPath: String): Path {
