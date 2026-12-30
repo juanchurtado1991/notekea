@@ -26,9 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -47,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.designsystem.TestTags
 import app.notekea.core.designsystem.theme.NotekeaDimensions
 
+private val TAB_DIRECTIONS = setOf(FocusDirection.Next, FocusDirection.Previous)
 private const val PALETTE_WIDTH_DP = 560
 private const val PALETTE_TOP_DP = 72
 private const val SCRIM_ALPHA = 0.32f
@@ -65,10 +68,15 @@ fun NotekeaPalette(
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // What is under an open palette may ask for the keyboard late, as the editor of a note just opened does.
-    val holdingKeyboard = Modifier.focusProperties { onExit = { cancelFocusChange() } }.focusGroup()
+    val field = remember { FocusRequester() }
+    var isTyping by remember { mutableStateOf(false) }
 
-    Box(modifier.fillMaxSize().then(holdingKeyboard)) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .onPreviewKeyEvent { handlePaletteKey(it, isTyping, onMove, onConfirm, onDismiss, onTab) }
+            .holdKeyboard(field)
+    ) {
         Scrim(onDismiss)
 
         PaletteCard(Modifier.align(Alignment.TopCenter)) {
@@ -78,16 +86,10 @@ fun NotekeaPalette(
                 query,
                 onQueryChange,
                 placeholder,
-                Modifier.onPreviewKeyEvent { event ->
-                    handlePaletteKey(
-                        event,
-                        onMove,
-                        onConfirm,
-                        onDismiss,
-                        onTab
-                    )
-                }
+                Modifier.focusRequester(field).onFocusChanged { isTyping = it.isFocused }
             )
+
+            LaunchedEffect(field) { field.requestFocus() }
 
             HorizontalDivider(
                 Modifier.padding(vertical = NotekeaDimensions.SpacingS),
@@ -99,6 +101,13 @@ fun NotekeaPalette(
     }
 }
 
+/** What is under an open palette may ask for the keyboard late, as the editor of a note just opened does. */
+private fun Modifier.holdKeyboard(field: FocusRequester): Modifier = focusProperties {
+    onExit = {
+        if (requestedFocusDirection in TAB_DIRECTIONS) field.requestFocus() else cancelFocusChange()
+    }
+}.focusGroup()
+
 @Composable
 private fun Scrim(onDismiss: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -107,6 +116,7 @@ private fun Scrim(onDismiss: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colorScheme.scrim.copy(SCRIM_ALPHA))
+            .focusProperties { canFocus = false }
             .clickable(
                 interactionSource,
                 null,
@@ -149,8 +159,6 @@ private fun PaletteField(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    val focusRequester = remember { FocusRequester() }
-
     var field by remember {
         mutableStateOf(TextFieldValue(query, TextRange(query.length)))
     }
@@ -158,8 +166,6 @@ private fun PaletteField(
     if (field.text != query) {
         field = TextFieldValue(query, TextRange(query.length))
     }
-
-    LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
 
     fun changeField(changed: TextFieldValue) {
         field = changed
@@ -171,7 +177,6 @@ private fun PaletteField(
         { changeField(it) },
         modifier
             .fillMaxWidth()
-            .focusRequester(focusRequester = focusRequester)
             .semantics { contentDescription = placeholder },
         textStyle = paletteTextStyle().copy(colors.onSurface),
         singleLine = true,
@@ -201,6 +206,7 @@ private fun PaletteField(
 
 private fun handlePaletteKey(
     event: KeyEvent,
+    isTyping: Boolean,
     onMove: (Int) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -213,6 +219,9 @@ private fun handlePaletteKey(
         event.isShiftPressed,
         onTab != null
     )
+
+    // On a row, the row answers its own keys.
+    if (!isTyping && action != PaletteKeyAction.DISMISS) return false
 
     when (action) {
         PaletteKeyAction.MOVE_DOWN -> onMove(1)

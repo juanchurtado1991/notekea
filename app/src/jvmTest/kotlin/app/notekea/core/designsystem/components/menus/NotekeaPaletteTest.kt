@@ -15,6 +15,7 @@ import androidx.compose.ui.use
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import java.awt.event.KeyEvent as AwtKeyEvent
 import javax.swing.JPanel
 import kotlin.test.Test
@@ -29,7 +30,7 @@ class NotekeaPaletteTest {
         val queries = mutableListOf<String>()
 
         UiThread.run {
-            ImageComposeScene(
+            headlessScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
                 density = Density(DENSITY)
@@ -79,7 +80,7 @@ class NotekeaPaletteTest {
         val note = FocusRequester()
 
         UiThread.run {
-            ImageComposeScene(WINDOW_WIDTH, WINDOW_HEIGHT, Density(DENSITY)) {
+            headlessScene(WINDOW_WIDTH, WINDOW_HEIGHT, Density(DENSITY)) {
                 NotekeaTheme(false) {
                     BasicTextField(rememberTextFieldState(), Modifier.focusRequester(note))
 
@@ -95,6 +96,35 @@ class NotekeaPaletteTest {
         }
 
         assertEquals(1, confirms)
+    }
+
+    @Test
+    fun `Tab reaches the rows and comes back to where one types, and Escape closes from a row`() {
+        val typed = mutableListOf<String>()
+        var confirms = 0
+        var dismissals = 0
+
+        UiThread.run {
+            headlessScene(WINDOW_WIDTH, WINDOW_HEIGHT, Density(DENSITY)) {
+                NotekeaTheme(false) {
+                    NotekeaPalette("", {}, PLACEHOLDER, {}, { confirms++ }, { dismissals++ }) {
+                        NotekeaPaletteItem("Row", { typed += "row" })
+                    }
+                }
+            }.use { scene ->
+                clock.settle(scene)
+
+                listOf(Key.Tab, Key.Enter, Key.Escape, Key.Tab, Key.Enter).forEach { press(scene, it) }
+            }
+        }
+
+        assertEquals(Triple(listOf("row"), 1, 1), Triple(typed, confirms, dismissals))
+    }
+
+    @OptIn(InternalComposeUiApi::class)
+    private fun press(scene: ImageComposeScene, key: Key) {
+        listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach { scene.sendKeyEvent(KeyEvent(key, it)) }
+        clock.render(scene)
     }
 
     companion object {
