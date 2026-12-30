@@ -87,6 +87,7 @@ fun VaultWindow(
     val switcher: QuickSwitcherViewModel = vaultViewModel(vaultPath)
     val tagPicker: TagPickerViewModel = vaultViewModel(vaultPath)
     val templatePicker: TemplatePickerViewModel = vaultViewModel(vaultPath)
+    val palettes = remember(switcher, tagPicker, templatePicker) { Palettes(switcher, tagPicker, templatePicker) }
     val searchIndex: SearchIndexViewModel = vaultViewModel(vaultPath)
     val related: RelatedNotesViewModel = vaultViewModel(vaultPath)
     val mentions: NoteMentionsViewModel = vaultViewModel(vaultPath)
@@ -94,7 +95,7 @@ fun VaultWindow(
     val modelDownload: ModelDownloadViewModel = vaultViewModel(vaultPath)
     val sync: SyncStatusViewModel = vaultViewModel(vaultPath)
     val clip: ClipViewModel = vaultViewModel(vaultPath)
-    val viewModels = workspaceViewModels(vaultPath, tree, switcher, tagPicker, templatePicker, clip)
+    val viewModels = workspaceViewModels(vaultPath, tree, palettes, clip)
 
     val state by tree.state.collectAsState()
     val workspaceState by viewModels.workspace.state.collectAsState()
@@ -142,9 +143,7 @@ fun VaultWindow(
             workspaceState,
             tree,
             viewModels.editors,
-            switcher,
-            tagPicker,
-            templatePicker
+            palettes
         )
     }
 }
@@ -153,9 +152,7 @@ fun VaultWindow(
 private fun workspaceViewModels(
     vaultPath: String,
     tree: VaultTreeViewModel,
-    switcher: QuickSwitcherViewModel,
-    tagPicker: TagPickerViewModel,
-    templatePicker: TemplatePickerViewModel,
+    palettes: Palettes,
     clip: ClipViewModel
 ): WorkspaceViewModels {
     val graph: GraphViewModel = vaultViewModel(vaultPath)
@@ -177,9 +174,9 @@ private fun workspaceViewModels(
             charts,
             tree,
             PaneEditors(workspace, editors),
-            switcher::onIntent,
-            tagPicker::onIntent,
-            templatePicker::onIntent,
+            palettes::onSwitcher,
+            palettes::onTags,
+            palettes::onTemplates,
             { clip.onIntent(ClipIntent.OnOpen) }
         )
     }
@@ -294,23 +291,21 @@ private fun Pickers(
     workspaceState: WorkspaceState,
     tree: VaultTreeViewModel,
     editors: PaneEditors,
-    switcher: QuickSwitcherViewModel,
-    tagPicker: TagPickerViewModel,
-    templatePicker: TemplatePickerViewModel
+    palettes: Palettes
 ) {
     val editor = editors.active
 
     FollowQuickSwitcher(
-        switcher,
+        palettes.switcher,
         tree,
         editors,
         state.tree.notes
     )
 
-    FollowTagPicker(tagPicker, editor, state.tree.notes.values)
+    FollowTagPicker(palettes.tags, editor, state.tree.notes.values)
 
     FollowTemplatePicker(
-        templatePicker,
+        palettes.templates,
         tree,
         editor,
         state
@@ -320,21 +315,21 @@ private fun Pickers(
         state.platformConventions,
         workspaceState,
         editor,
-        templatePicker::onIntent
+        palettes::onTemplates
     )
 
-    val switcherState by switcher.state.collectAsState()
-    val tagPickerState by tagPicker.state.collectAsState()
-    val templatePickerState by templatePicker.state.collectAsState()
+    val switcherState by palettes.switcher.state.collectAsState()
+    val tagPickerState by palettes.tags.state.collectAsState()
+    val templatePickerState by palettes.templates.state.collectAsState()
 
-    QuickSwitcherContent(switcherState, switcher::onIntent)
+    QuickSwitcherContent(switcherState, palettes::onSwitcher)
 
-    TagPickerContent(tagPickerState, tagPicker::onIntent)
+    TagPickerContent(tagPickerState, palettes::onTags)
 
     TemplatePickerContent(
         templatePickerState,
         state.platformConventions,
-        templatePicker::onIntent
+        palettes::onTemplates
     )
 }
 

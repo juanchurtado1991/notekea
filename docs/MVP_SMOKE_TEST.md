@@ -305,6 +305,7 @@ and Linux: Mod+T is ⌘T or Ctrl+T, Mod+Z is ⌘Z or Ctrl+Z.
 | 1.12-06 | Open Projects/Kickoff notes and press Mod+T, then Escape; select "Goals" and press Mod+T, choose Work/Weekly review; press Mod+Z | Mod+T opens the template picker; Escape closes the picker and gives the keyboard back to the text, the selection kept; the template replaces "Goals"; Mod+Z undoes the whole template in one step | 1.12 | Auto-Test | `EditorTemplatesTest` | | | |
 | 1.12-07 | Open the Templates Vault in Obsidian and run "Templates: Insert template" in Projects/Kickoff notes (Templates core plugin on) | Obsidian lists the same templates of Snippets and fills in the date and time in the same formats as Notekea | 1.12 | Manual (system) | manual | | | |
 | 1.12-08 | Run `smoke.sh first-launch` (`smoke.ps1 first-launch` on Windows), launch Notekea and open `smoke-data/scratch/Playground Vault` with a note open; compare the sidebar and the outline panel; drag the sidebar's edge, quit and relaunch; then run `smoke.sh restore-settings` | Both panels open 340 dp wide, the note between them; the width set by dragging stays after relaunch (1.12 smoke request) | 1.12 | Auto-Test | `SettingsTreePreferencesStoreTest` | | | |
+| 1.12-09 | In the Templates Vault, open Projects/Empty note; press Mod+P, then Mod+T; press Enter on Meeting | The templates take the place of the quick switcher, and the empty note becomes the template: no other note opens | 1.12 | Auto-Test | `NotekeaPaletteTest` | | | |
 
 ### 1.13 Bookmarks
 
