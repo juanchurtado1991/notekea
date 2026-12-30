@@ -74,7 +74,7 @@ primary modifier and resolved per platform.
 | Insert template | `Cmd+T` | `Ctrl+T` |
 | Bookmark the active note, folder or file | `Cmd+Shift+B` | `Ctrl+Shift+B` |
 | Zoom in / zoom out / actual size (the whole window, remembered) | `Cmd+=` / `Cmd+-` / `Cmd+0` | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` |
-| Settings (from 5.2; until then the tool rail's Settings) | `Cmd+,` | `Ctrl+,` |
+| Settings | `Cmd+,` | `Ctrl+,` |
 | Close tab | `Cmd+W` | `Ctrl+W` |
 | Next / previous tab | `Ctrl+Tab` / `Ctrl+Shift+Tab` | `Ctrl+Tab` / `Ctrl+Shift+Tab` |
 | Go to tab 1…8, last tab | `Cmd+1`…`Cmd+8`, `Cmd+9` | `Ctrl+1`…`Ctrl+8`, `Ctrl+9` |
@@ -120,8 +120,7 @@ of the platform as keycaps, so a new shortcut is added there too (`AboutShortcut
 
 ## 7. System integration
 
-- Tray icon (optional, off by default) via Compose's `Tray`, available on the three platforms.
-- Notifications through the tray API, only for events the user asked for (e.g. sync conflicts).
+- No tray icon and no system notifications: what Notekea has to say, it says in its window.
 - Application data in the platform's standard location (macOS `~/Library/Application Support/Notekea`,
   Windows `%APPDATA%\Notekea`, Linux `$XDG_DATA_HOME/notekea`), never next to the executable.
 - Pasting images: Java's clipboard works on Windows, macOS and Linux on X11. On Linux Wayland desktops (GNOME, KDE,
