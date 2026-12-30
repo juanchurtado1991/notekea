@@ -23,7 +23,7 @@ class TurnItemMappersTest {
 
         assertEquals(
             said,
-            TurnItemMappers.toDomain(TurnItemMappers.toDto(said))
+            TurnItemMappers.toDomain(TurnItemMappers.toStored(said))
         )
     }
 
@@ -39,7 +39,7 @@ class TurnItemMappersTest {
             assumed = listOf("1.250 = 1250")
         )
 
-        assertEquals(said, TurnItemMappers.toDomain(TurnItemMappers.toDto(said)))
+        assertEquals(said, TurnItemMappers.toDomain(TurnItemMappers.toStored(said)))
     }
 
     @Test
@@ -58,7 +58,7 @@ class TurnItemMappersTest {
 
         assertEquals(
             proposed,
-            TurnItemMappers.toDomain(TurnItemMappers.toDto(proposed))
+            TurnItemMappers.toDomain(TurnItemMappers.toStored(proposed))
         )
     }
 }

@@ -15,9 +15,9 @@ internal object TurnItemMappers {
     private const val TEXT = "text"
     private const val PROPOSAL = "proposal"
 
-    fun toDto(item: TurnItem): TurnItemDto = when (item) {
+    fun toStored(item: TurnItem): StoredTurnItem = when (item) {
         is TurnItem.Call -> {
-            TurnItemDto(
+            StoredTurnItem(
                 CALL,
                 item.name,
                 item.target,
@@ -26,11 +26,11 @@ internal object TurnItemMappers {
         }
 
         is TurnItem.Text -> {
-            TurnItemDto(
+            StoredTurnItem(
                 TEXT,
                 text = item.text,
                 sources = item.sources.map { source ->
-                    AnswerSourceDto(
+                    StoredAnswerSource(
                         source.number,
                         source.note.value,
                         headingPath = source.headingPath,
@@ -39,7 +39,7 @@ internal object TurnItemMappers {
                         text = source.text
                     )
                 },
-                pages = item.pages.map { ReadPageDto(it.address, it.title) },
+                pages = item.pages.map { StoredReadPage(it.address, it.title) },
                 unbacked = item.unbacked,
                 webProblem = item.webProblem?.name,
                 isBeside = item.isBeside,
@@ -48,12 +48,12 @@ internal object TurnItemMappers {
         }
 
         is TurnItem.Proposal -> {
-            TurnItemDto(
+            StoredTurnItem(
                 PROPOSAL,
                 outcome = item.outcome.name,
                 problem = item.problem,
                 changes = item.changes.map { change ->
-                    ProposedChangeDto(
+                    StoredProposedChange(
                         change.kind.name,
                         change.title,
                         change.start,
@@ -68,30 +68,30 @@ internal object TurnItemMappers {
         }
     }
 
-    fun toDomain(dto: TurnItemDto): TurnItem? = when (dto.type) {
+    fun toDomain(stored: StoredTurnItem): TurnItem? = when (stored.type) {
         CALL -> {
-            TurnItem.Call(dto.name, dto.target, dto.isChange)
+            TurnItem.Call(stored.name, stored.target, stored.isChange)
         }
 
         TEXT -> {
             TurnItem.Text(
-                dto.text,
-                dto.sources.map { sourceOf(it) },
-                dto.pages.map { ReadPage(it.address, it.title) },
-                dto.unbacked,
-                WebSearchProblem.entries.firstOrNull { it.name == dto.webProblem },
-                dto.isBeside,
-                dto.assumed
+                stored.text,
+                stored.sources.map { sourceOf(it) },
+                stored.pages.map { ReadPage(it.address, it.title) },
+                stored.unbacked,
+                WebSearchProblem.entries.firstOrNull { it.name == stored.webProblem },
+                stored.isBeside,
+                stored.assumed
             )
         }
 
         PROPOSAL -> {
             TurnItem.Proposal(
-                dto.changes.mapNotNull { changeOf(it) },
+                stored.changes.mapNotNull { changeOf(it) },
                 ProposalOutcome.entries.firstOrNull {
-                    it.name == dto.outcome
+                    it.name == stored.outcome
                 } ?: ProposalOutcome.PROPOSED,
-                dto.problem
+                stored.problem
             )
         }
 
@@ -100,26 +100,26 @@ internal object TurnItemMappers {
         }
     }
 
-    fun sourceOf(dto: AnswerSourceDto): AnswerSource = AnswerSource(
-        dto.number,
-        RelativePath(dto.note),
-        dto.headingPath,
-        dto.first..dto.last,
-        dto.text
+    fun sourceOf(stored: StoredAnswerSource): AnswerSource = AnswerSource(
+        stored.number,
+        RelativePath(stored.note),
+        stored.headingPath,
+        stored.first..stored.last,
+        stored.text
     )
 
-    private fun changeOf(dto: ProposedChangeDto): ProposedChange? {
-        val kind = ActionKind.entries.firstOrNull { it.name == dto.kind } ?: return null
+    private fun changeOf(stored: StoredProposedChange): ProposedChange? {
+        val kind = ActionKind.entries.firstOrNull { it.name == stored.kind } ?: return null
 
         return ProposedChange(
             kind,
-            dto.notes.map { RelativePath(it) },
-            dto.start,
-            dto.title,
-            dto.property,
-            dto.pages,
-            dto.isGiven,
-            dto.made.map { RelativePath(it) }
+            stored.notes.map { RelativePath(it) },
+            stored.start,
+            stored.title,
+            stored.property,
+            stored.pages,
+            stored.isGiven,
+            stored.made.map { RelativePath(it) }
         )
     }
 }

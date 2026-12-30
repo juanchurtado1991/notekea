@@ -145,20 +145,14 @@ abstract class ArchitectureTestBase {
         const val SYSTEM_ENVIRONMENT_IMPLEMENTATION = "JvmSystemEnvironment"
         const val TEST_BUDDY_CRASH_MODULE_NAME = "test-buddy-crash"
         const val TEST_BUDDY_MODULE_NAME = "test-buddy"
-        const val COMPOSABLE_ANNOTATION = "Composable"
         const val MATERIAL3_PACKAGE = "androidx.compose.material3"
         const val PREVIEW_ANNOTATION = "Preview"
+        const val JSON_ANNOTATION = "GhostSerialization"
         const val ROOT_FILE = "NotekeaRoot"
-        const val FOLLOWER_PREFIX = "Follow"
+        const val CONTENT_SUFFIX = "Content"
+        const val STATE_SUFFIX = "State"
         const val THEME_PACKAGE = "app.notekea.core.presentation.designsystem.theme"
         val NON_FEATURE_PACKAGES = setOf("architecture", "core", "db", "di", "resources", "shell")
         val DESIGN_SYSTEM_PACKAGES = listOf("app.notekea.core.presentation.designsystem.components", THEME_PACKAGE)
-
-        // Theme functions, the preview helper and the developer gallery are tooling, not UI elements.
-        val PREVIEW_EXEMPT_PACKAGES = listOf(
-            THEME_PACKAGE,
-            "app.notekea.core.presentation.designsystem.gallery",
-            "app.notekea.core.presentation.designsystem.preview"
-        )
     }
 }

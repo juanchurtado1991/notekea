@@ -7,12 +7,12 @@ import com.ghost.serialization.annotations.GhostSerialization
  * [remembered] by, and the parts of the task it is of ([said] to [after]).
  */
 @GhostSerialization
-data class TurnAskedDto(
+data class StoredTurnAsked(
     val said: String,
     val kept: String? = null,
     val pages: List<String> = emptyList(),
-    val after: List<TaskPartDto> = emptyList(),
+    val after: List<StoredTaskPart> = emptyList(),
     val options: List<String> = emptyList(),
-    val choices: List<ChosenDto> = emptyList(),
+    val choices: List<StoredChosen> = emptyList(),
     val remembered: String? = null
 )

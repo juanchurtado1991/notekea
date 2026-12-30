@@ -4,7 +4,7 @@ import com.ghost.serialization.annotations.GhostSerialization
 
 /** A change of a proposal as the history keeps it; its kind by name. */
 @GhostSerialization
-data class ProposedChangeDto(
+data class StoredProposedChange(
     val kind: String,
     val title: String? = null,
     val start: String = "",
