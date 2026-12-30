@@ -16,6 +16,7 @@ import app.notekea.feature.chat.domain.model.WordsReader
 import app.notekea.feature.chat.domain.skill.Skill
 import app.notekea.feature.chat.domain.sources.SearchPlace
 import app.notekea.feature.chat.domain.sources.SourceTrust
+import app.notekea.feature.chat.domain.tools.app.DatePhrases
 import app.notekea.feature.chat.domain.tools.work.TurnWork
 import app.notekea.feature.chat.domain.turn.TurnTask
 import app.notekea.feature.chat.domain.understand.Asked
@@ -75,6 +76,8 @@ class ToolContext(
             remembered.map { it.text } +
             reads.texts +
             passages.map { it.text }
+
+    internal val phrases: DatePhrases get() = DatePhrases.spokenIn(task.spoken)
 
     private val names = VaultNames(notes, openNote)
 

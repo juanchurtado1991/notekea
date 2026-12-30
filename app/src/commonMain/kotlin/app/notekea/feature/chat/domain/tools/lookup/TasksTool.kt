@@ -11,7 +11,6 @@ import app.notekea.feature.chat.domain.tools.ToolCall
 import app.notekea.feature.chat.domain.tools.ToolContext
 import app.notekea.feature.chat.domain.tools.ToolEffect
 import app.notekea.feature.chat.domain.tools.ToolResult
-import app.notekea.feature.chat.domain.tools.app.DatePhrases
 import app.notekea.feature.chat.domain.tools.app.YearlessDay
 
 class TasksTool(actionRunner: ActionRunner) : ChatTool {
@@ -38,7 +37,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             day.takeIf { isRanged }.orEmpty()
         }
 
-        val days = daysOf(written.first(), written.last(), context.today)
+        val days = daysOf(written.first(), written.last(), context)
 
         val unread = written.filterIndexed { at, day ->
             day.isNotEmpty() && days[at] == null
@@ -79,20 +78,22 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             "with no from or to lists every one.)"
     }
 
-    private fun daysOf(from: String, to: String, today: CalendarDate?): List<CalendarDate?> {
-        if (today == null) return listOf(from, to).map { DatePhrases.whole(it, null) }
+    private fun daysOf(from: String, to: String, context: ToolContext): List<CalendarDate?> {
+        val phrases = context.phrases
+        val yearless = YearlessDay(phrases)
+        val today = context.today ?: return listOf(from, to).map { phrases.whole(it, null) }
 
-        val end = YearlessDay.aheadOf(to, today)
+        val end = yearless.aheadOf(to, today)
 
         val start = if (end == null) {
-            YearlessDay.aheadOf(from, today)
+            yearless.aheadOf(from, today)
         } else {
-            YearlessDay.startOf(from, end, today)
+            yearless.startOf(from, end, today)
         }
 
         return listOf(
-            start?.let { DatePhrases.weekOf(from, it, today)?.start ?: it },
-            end?.let { DatePhrases.weekOf(to, it, today)?.endInclusive ?: it }
+            start?.let { phrases.weekOf(from, it, today)?.start ?: it },
+            end?.let { phrases.weekOf(to, it, today)?.endInclusive ?: it }
         )
     }
 

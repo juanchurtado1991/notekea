@@ -121,7 +121,7 @@ class RunTurnUseCase(
         scope: Set<RelativePath>? = null
     ): Flow<AgentStep> = flow {
         val words = ModelWordsReader(llmEngine, modelJson)
-        val said = DictatedText(words = words).of(task)
+        val said = DictatedText(words = words).of(task).copy(language = context.language ?: task.language)
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
         val route = understanding.routeOf(

@@ -254,6 +254,7 @@ class AppToolsTest {
             ),
             phrases.map { phrase ->
                 DatePhrases
+                    .spokenIn(null)
                     .of(phrase, today)
                     ?.let { DatePhrases.written(it) }
             }
@@ -262,7 +263,7 @@ class AppToolsTest {
 
     @Test
     fun `a month on from the 31st is the month's last day, and the tool says today with the date`() = runTest {
-        val january = DatePhrases.of("in 1 month", CalendarDate(2026, 1, 31))
+        val january = DatePhrases.spokenIn(null).of("in 1 month", CalendarDate(2026, 1, 31))
 
         assertEquals(
             listOf(

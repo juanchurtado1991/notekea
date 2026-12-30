@@ -825,8 +825,8 @@ run.
 | A move's folder taken as its target | Gone | The grammar cannot write it |
 | The folder "Tags/" | Gone | A tag is read by its mark |
 | A due day no one asked for | Prevented | Left out when `add_task` is called, whatever day it is, and the model is told so before it writes its reply, and the card tells the person. It stays when the request names a day, when the person, asked back, writes it or says yes to it (`AcceptedAnswer`: the chat's question alone proves nothing, and an answer not read is no yes), or when one line writes both the task and the day (`UnaskedDue`): the request, a note or page read, a task of the vault or of the card that waits, the memory, or an earlier message of the person. Words for the day copied otherwise than they are written are unread (`CopiedWords`) and asked for apart; so twice, they name no day. A number the task's own text writes ("buy 10 eggs") proves none |
-| A year that is past for a day with none | Stays | The model still writes whole dates (`UnaskedDue`). It works only for a day over half a year past whose month is said in English or Spanish |
-| A day that tells a note or a line apart | Stays | Read by `DatePhrases`, so only in English or Spanish; a day it does not read tells none apart, and the person is asked |
+| A year that is past for a day with none | Stays | The model still writes whole dates (`UnaskedDue`). It works only for a day over half a year past whose month is said in the turn's language or in one of the app's |
+| A day that tells a note or a line apart | Stays | Read by `DatePhrases`, so in the languages of the app and that of the turn; a day it does not read tells none apart, and the person is asked |
 | A tag or property the task does not write | Stays | Told once (`UnwrittenWords`). It acted 3 times in 158 conversations |
 | Items of the last answer left out | Stays | Told once (`AnswerItemsLost`). It acted once in 158 conversations |
 | A value only an earlier request wrote | Stays | `FollowedValue`. It acted once in 158 conversations |
@@ -839,7 +839,7 @@ run.
 | Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing until the model writes one basic form for both (`SameWords`), for a note by its name, its folder or its title as for a line; with two forms it is no word of that note, so "Luisa" is not Luis, though his is open. Else the model picks the note, or the person says. A line does not write a word it has only alike: before the person is asked, the model marks which lines the request may mean (`ChangeMarks`) |
 | Words of what `count` counts | Gone | One of a list its grammar holds; a property or a word goes apart (`CountTool`) |
 | Currency signs, tools' names in an answer, headings not to suggest | Gone | Any currency sign; the heading of a listing as the code writes it; the headings the app itself writes |
-| Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
+| Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). Since 2026-12-30 the weekdays and months are Java's (`calendarNamesOf`), in the languages Notekea is translated to (`AppLanguage.TRANSLATED`) and in the turn's (`TurnTask.spoken`, one of the six of `SpokenLanguage`): a new translation adds its days. The phrases that place a day ("in 3 weeks", "last Friday") are those of the same languages, written by hand here (a test asks for them when a translation is added), so a weekday beside words not read ("letzten Freitag") is no day for the tools. Not read: "1er mai", and the Portuguese "segunda" alone, which is also "second" |
 | Words of languages (`SpokenLanguage`) | Stays | A language named by the model lost when measured (below). Six languages; the chat's own lines (a memory kept or full, which note, which country) are in English and Spanish, and in English for the rest |
 | Links the model writes, mended after it: where each may lead (`WebLinks`), a site made a link (`SiteLinks`), each line's page (`PageCited`), the one note cited once (`CitedOnce`), a text added and an answer (`AnswerCited`) | Stays, an exception | Sources cited by number, which took the place of all five, lost when measured (below): 86 right of 108, main 91 |
 | Plurals in a search (`SearchTool`, `LongNote`) | Stays | It only widens a search. Without them (`PluralForms`; the notes that write a word alike told apart), measured on 2026-12-28 and left out (#400): 781 right of 874, main 782; five of 158 conversations differ and are judged the same; 3 to 20 % slower where the word is found |
@@ -1175,8 +1175,8 @@ What to know to go on:
   day that an offered note writes in its name or its properties, that the answer writes and the rest of the request does
   not, is left out and told (`UnaskedDue`); "la del 23, para mañana" keeps tomorrow. **Limits:** a due day that is the
   note's own and is said only in the answer is left out too, and told, and so is one that is the day of another of the
-  notes offered ("Vendor, for the 23rd", with a note of the 23rd beside it); a day the answer says with no number, in a
-  language other than English and Spanish, is not known in it; and once a request names any day, another that the model
+  notes offered ("Vendor, for the 23rd", with a note of the 23rd beside it); a day the answer says with no number, by
+  a phrase in a language other than English and Spanish, is not known in it; and once a request names any day, another that the model
   makes up still passes.
 - **A due day no one asked for is not put on the task, whatever day it is** (2026-12-27): only today was taken out, so a
   task for a trip was due the day the trip starts. The day stays when one line of what the turn knows writes it and
@@ -1188,8 +1188,8 @@ What to know to go on:
   the day of a kickoff that is due for all its tasks are written alike, in a heading or a property, so nothing tells
   them apart: both are left out and told. A task worded otherwise than its line loses its day too, and is told. A day is
   known in a line by `DatePhrases` or, in any language, by its number, so another figure equal to it in the task's own
-  line passes for it. A weekday alone is read in English and Spanish only. A request that names any day keeps the one
-  the model writes. The card tells one thing left out: a whole change comes before a day.
+  line passes for it. A weekday alone is read in the app's languages and in the turn's only. A request that names any day
+  keeps the one the model writes. The card tells one thing left out: a whole change comes before a day.
 - **The country of a search costs up to three short questions**, one for each text that may name it: the query, the
   request, the memory's line of where the person lives. Each is read once a turn, and only while none names one. One
   question could hold them all and save time; it is another prompt, not tried.

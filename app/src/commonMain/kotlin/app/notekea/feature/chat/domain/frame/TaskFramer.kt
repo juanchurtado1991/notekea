@@ -76,7 +76,7 @@ class TaskFramer(llmEngine: LlmEngine, modelJson: ModelJson) {
 
         val beside = candidates
             .singleOrNull { it.path == meant.singleOrNull() }
-            ?.let { FrameGroups.othersOf(task.own, it, candidates, today) }
+            ?.let { FrameGroups.othersOf(task.own, it, candidates, today, task.spoken) }
             .orEmpty()
 
         return TaskFrame(
@@ -176,7 +176,7 @@ class TaskFramer(llmEngine: LlmEngine, modelJson: ModelJson) {
         val names = candidates.joinToString("\n") { "${it.path.bare()}\n${it.title}" }
 
         return NoteForms(reply, said, candidates) { pairs ->
-            asking.sameWordsOf(pairs.toList(), Wording(said, task.own), names)
+            asking.sameWordsOf(pairs.toList(), Wording(said, task.own, task.spoken), names)
         }
     }
 
@@ -209,7 +209,7 @@ class TaskFramer(llmEngine: LlmEngine, modelJson: ModelJson) {
     ): Pair<List<FrameTarget>, FrameReason> {
         val shown = if (isWhole) shownOf(candidates) else emptyList()
 
-        val others = FrameGroups.othersOf(task.newest.own, before, shown, today)
+        val others = FrameGroups.othersOf(task.newest.own, before, shown, today, task.spoken)
         val among = FrameOffer.of(listOf(before) + others, today, textOf = ::nameOf)
         val picked = if (others.isEmpty()) before else asking.pickOf(task.text, among, memory, today)
 

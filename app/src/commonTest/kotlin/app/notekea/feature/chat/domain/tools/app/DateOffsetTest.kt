@@ -6,8 +6,9 @@ import kotlin.test.assertEquals
 
 class DateOffsetTest {
     private val today = CalendarDate(2026, 11, 17)
+    private val phrases = DatePhrases.spokenIn(null)
 
-    private fun dayOf(phrase: String): String? = DatePhrases
+    private fun dayOf(phrase: String): String? = phrases
         .of(phrase, today)
         ?.let { DatePhrases.written(it) }
 
@@ -59,7 +60,7 @@ class DateOffsetTest {
 
         assertEquals(
             listOf("2026-12-02", "2026-11-26", "2026-11-03", "2026-12-20", null),
-            asked.map { DatePhrases.whole(it, today)?.iso }
+            asked.map { phrases.whole(it, today)?.iso }
         )
     }
 
@@ -91,9 +92,9 @@ class DateOffsetTest {
             "week of 2026-12-07"
         )
 
-        assertEquals(List(counting.size) { null }, counting.map { DatePhrases.whole(it, today) })
-        assertEquals(whole.map { DatePhrases.of(it, today) }, whole.map { DatePhrases.whole(it, today) })
-        assertEquals(false, null in whole.map { DatePhrases.whole(it, today) })
+        assertEquals(List(counting.size) { null }, counting.map { phrases.whole(it, today) })
+        assertEquals(whole.map { phrases.of(it, today) }, whole.map { phrases.whole(it, today) })
+        assertEquals(false, null in whole.map { phrases.whole(it, today) })
     }
 
     @Test

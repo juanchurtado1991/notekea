@@ -299,6 +299,9 @@ Everything done so far, in detail.
 - On Windows, "Show in File Explorer" asks for the right file when its path has commas or spaces.
 - A computer with too little memory for the AI is told so, and is no longer offered a 6 GB download it could not use.
 - An AI model that no longer fits the computer asks for a smaller one, instead of saying that the AI does not fit.
+- The chat reads the weekdays and months of a date in German, French, Italian and Portuguese too, when you write to it
+  in that language, and always in English and Spanish.
+  Phrases like "in 3 weeks" are still read in English and Spanish only.
 - Bringing a repository from the welcome screen says which names clash, that the connection is not secure, that the files
   are in use or that one cannot be read or saved, and keeps what Git said in the technical details.
 - A push the repository turns down, and a file that cannot be read, say why in the technical details.

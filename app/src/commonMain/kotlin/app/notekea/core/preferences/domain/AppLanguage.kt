@@ -6,6 +6,9 @@ enum class AppLanguage(val id: String) {
     SPANISH("es");
 
     companion object {
+        /** The languages Notekea is translated to. */
+        val TRANSLATED: List<AppLanguage> = entries - SYSTEM
+
         fun fromId(id: String?): AppLanguage = entries.firstOrNull { it.id == id } ?: SYSTEM
     }
 }

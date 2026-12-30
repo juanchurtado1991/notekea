@@ -1,10 +1,11 @@
 package app.notekea.feature.chat.domain.frame
 
+import app.notekea.feature.chat.domain.tools.app.DatePhrases
 import app.notekea.feature.chat.domain.turn.TurnTask
 
 internal class SaidThing(task: TurnTask, private val reply: FrameCountReply, today: String?) {
     private val condition = "${reply.words} ${reply.which}"
-    private val ofDay = partsOf(AskedDays(condition, today).words)
+    private val ofDay = partsOf(AskedDays(condition, DatePhrases.spokenIn(task.spoken), today).words)
     private val numbers = FrameWords.numbersOf(condition) - ofDay
     private val words = partsOf(reply.name.ifBlank { if (reply.isPointed) "" else task.own }) - ofDay
 
