@@ -6,7 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! Please do not paste private note content. For security issues, follow SECURITY.md instead.
+        Thanks for reporting! Please do not paste private note content. For security issues, follow the
+        [security policy](https://github.com/juanchurtado1991/notekea/security/policy) instead.
   - type: textarea
     id: what-happened
     attributes:
