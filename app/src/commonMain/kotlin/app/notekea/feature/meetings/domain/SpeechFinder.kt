@@ -4,8 +4,8 @@ import kotlin.math.log10
 import kotlin.math.roundToInt
 
 /**
- * Tells speech from the quiet of each recording by its own levels (Otsu's method): microphones and rooms differ too
- * much for one level to serve them all.
+ * Tells the loud from the quiet of each recording by its own levels (Otsu's method): microphones and rooms differ too
+ * much for one level to serve them all. It is a guess, good to know where to cut: a low voice can be in the quiet.
  */
 object SpeechFinder {
     /** The runs of frames louder than the quiet, from the mean energy of each frame. */
