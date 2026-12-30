@@ -26,6 +26,7 @@ import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.frontmatter.YamlValues
 import app.notekea.core.ui.text.readableDate
 import app.notekea.resources.Res
 import app.notekea.resources.properties_add_item
@@ -38,7 +39,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val ITEM_FIELD_WIDTH_DP = 120
 private const val OTHER_MAX_LINES = 2
 private const val TAG_MARK = "#"
-private val NUMBER = Regex("-?\\d+(\\.\\d+)?")
 
 @Composable
 fun PropertyValueEditor(
@@ -60,7 +60,7 @@ fun PropertyValueEditor(
             NotekeaPropertyField(
                 value.text,
                 { change(PropertyValue.Number(it)) },
-                isValid = { NUMBER.matches(it) }
+                isValid = { YamlValues.NUMBER.matches(it) }
             )
         }
 
