@@ -18,6 +18,7 @@ import app.notekea.resources.embed_create_note
 import app.notekea.resources.embed_missing_block
 import app.notekea.resources.embed_missing_heading
 import app.notekea.resources.embed_missing_note
+import app.notekea.resources.embed_read_failed
 import app.notekea.resources.embed_too_deep
 import app.notekea.resources.embed_unreadable_note
 import app.notekea.resources.embedded_note_open
@@ -60,6 +61,7 @@ internal fun EmbedNoticeBlock(
 
         EmbedProblem.MISSING_SECTION,
         EmbedProblem.UNREADABLE_NOTE,
+        EmbedProblem.READ_FAILED,
         EmbedProblem.TOO_DEEP -> stringResource(Res.string.embedded_note_open)
 
         EmbedProblem.CIRCULAR -> null
@@ -90,6 +92,10 @@ private fun messageOf(
 
     EmbedProblem.UNREADABLE_NOTE -> {
         stringResource(Res.string.embed_unreadable_note)
+    }
+
+    EmbedProblem.READ_FAILED -> {
+        stringResource(Res.string.embed_read_failed)
     }
 
     EmbedProblem.MISSING_SECTION -> {

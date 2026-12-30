@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -36,13 +35,7 @@ abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
     }
 
     protected fun launchGuarded(onError: (Throwable) -> Unit, block: suspend () -> Unit): Job = viewModelScope.launch {
-        try {
-            block()
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (throwable: Throwable) {
-            onError(throwable)
-        }
+        guarded(onError, block)
     }
 
     protected fun launchLogged(

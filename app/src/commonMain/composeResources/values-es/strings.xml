@@ -328,6 +328,7 @@
     <string name="embed_missing_note">Esta nota todavía no existe.</string>
     <string name="embed_too_deep">Demasiado profundo para mostrarse: las inserciones llegan a %1$d notas como máximo.</string>
     <string name="embed_unreadable_note">Esta nota no se puede mostrar aquí: no es texto UTF-8.</string>
+    <string name="embed_read_failed">No se pudo leer esta nota. Ábrela para intentarlo de nuevo.</string>
     <string name="file_panel_open">Abrir con su app</string>
     <string name="file_panel_unreadable">Notekea no puede mostrar este archivo aquí. Ábrelo con su app para verlo.</string>
     <string name="file_panel_image_size">Imagen · %1$d × %2$d</string>
