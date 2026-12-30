@@ -61,7 +61,7 @@ internal class VaultBeside(private val git: Git) {
     }
 
     private fun carryPrivacy(path: String, place: String) {
-        if (NeverShared(git).has(path)) {
+        if (NeverShared(git).isPrivate(path)) {
             JGitExclude.keepPrivate(git, listOf(place))
         } else {
             JGitExclude.release(git, listOf(place))

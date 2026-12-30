@@ -243,7 +243,7 @@ class JGitRepository(
     }
 
     override suspend fun isKeptHere(vaultPath: String, note: RelativePath): Boolean =
-        opened(vaultPath) { NeverShared(it).has(ConflictCopies.copyOf(note).value) }.valueOrNull() ?: false
+        opened(vaultPath) { NeverShared(it).isPrivate(ConflictCopies.copyOf(note).value) }.valueOrNull() ?: false
 
     override suspend fun resolve(
         vaultPath: String,

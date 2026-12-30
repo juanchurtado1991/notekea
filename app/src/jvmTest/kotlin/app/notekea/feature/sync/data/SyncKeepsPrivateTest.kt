@@ -149,6 +149,45 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
     }
 
     @Test
+    fun `a conflict copy the vault's rules keep out stays private when both versions are kept, and it is said`() {
+        laptop.write(".gitignore", "*(conflict)*\n")
+        laptop.write("Plan.md", "# Plan")
+        connect(laptop)
+        connect(desktop)
+        desktop.write("Plan (conflict).md", SECRET)
+        sync(desktop)
+
+        val isTold = runBlocking { git.isKeptHere(desktop.path, RelativePath("Plan.md")) }
+        resolve("Plan.md", ConflictChoice.BOTH)
+        sync(desktop)
+
+        assertEquals(
+            listOf<Any?>(true, SECRET, emptyList<String>()),
+            listOf(isTold, desktop.read("Plan (mine).md"), secrets())
+        )
+    }
+
+    @Test
+    fun `a list lost just before a move that shortens it still counts`() {
+        laptop.write(".gitignore", "Private/\n")
+        connect(laptop)
+        connect(desktop)
+        desktop.write("Private/Diary.md", SECRET)
+        runBlocking { git.commitAll(desktop.path, "before") }
+        laptop.write(".gitignore", "Other/\n")
+        sync(laptop)
+        desktop.git("fetch", remote.path, "main:refs/heads/theirs")
+        File(desktop, ".gitignore").delete()
+
+        val isKept = Git.open(desktop).use {
+            VaultMove(it).to(it.repository.resolve("refs/heads/theirs"))
+            NeverShared(it).has("Private/Diary.md")
+        }
+
+        assertEquals(true, isKept)
+    }
+
+    @Test
     fun `nothing is asked about what is no longer in the vault`() {
         laptop.write(".gitignore", "Private/\n")
         laptop.write("Private/Diary.md", SECRET)
