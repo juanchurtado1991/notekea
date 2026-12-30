@@ -23,10 +23,12 @@ internal class DeviceSound(
 
     override suspend fun listen(voice: MeetingVoice, onSamples: suspend (ByteArray) -> Unit): MeetingError =
         withContext(dispatchers.io) {
+            var device: String? = null
+
             try {
                 connect().use { system ->
-                    var device = system.deviceOf(voice)
-                    while (device != null) device = hear(system, voice, device, onSamples)
+                    device = system.deviceOf(voice)
+                    while (true) device = hear(system, voice, device ?: break, onSamples)
                     MeetingError.NoDevice(voice)
                 }
             } catch (exception: AccessDeniedException) {
@@ -34,8 +36,8 @@ internal class DeviceSound(
                 MeetingError.NotAllowed(voice)
             } catch (exception: IOException) {
                 logger.w(exception) { NOT_HEARD }
-                MeetingError.NoDevice(voice)
-            } catch (error: UnsatisfiedLinkError) {
+                if (device == null) MeetingError.NoDevice(voice) else MeetingError.NotOpen(voice)
+            } catch (error: LinkageError) {
                 logger.w(error) { NOT_HEARD }
                 MeetingError.NotSupported(voice)
             }
@@ -53,7 +55,8 @@ internal class DeviceSound(
 
         while (used == device && track.isOpen) {
             currentCoroutineContext().ensureActive()
-            track.next().forEach { onSamples(it) }
+            val heard = track.next()
+            if (heard.isNotEmpty()) onSamples(heard)
 
             if (asked.elapsedNow() >= ASK_EVERY) {
                 used = system.deviceOf(voice)

@@ -17,7 +17,7 @@ internal class FakeSoundSystem(var device: String?, private val failure: IOExcep
         return object : SoundTrack {
             override val isOpen get() = !isDeviceGone
 
-            override fun next() = listOf(device.encodeToByteArray())
+            override fun next() = device.encodeToByteArray()
 
             override fun close() {
                 calls += "close $device"

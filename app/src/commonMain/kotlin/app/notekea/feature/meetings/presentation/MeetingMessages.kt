@@ -10,6 +10,7 @@ import app.notekea.resources.meetings_error_no_microphone
 import app.notekea.resources.meetings_error_no_model
 import app.notekea.resources.meetings_error_no_speech
 import app.notekea.resources.meetings_error_not_allowed
+import app.notekea.resources.meetings_error_not_open
 import app.notekea.resources.meetings_error_not_supported
 import app.notekea.resources.meetings_error_note
 import app.notekea.resources.meetings_error_storage
@@ -22,6 +23,8 @@ internal fun meetingErrorText(error: MeetingError): String = stringResource(
             MeetingVoice.OTHERS -> Res.string.meetings_error_no_device
             MeetingVoice.YOU -> Res.string.meetings_error_no_microphone
         }
+
+        is MeetingError.NotOpen -> Res.string.meetings_error_not_open
 
         is MeetingError.NotAllowed -> Res.string.meetings_error_not_allowed
 
