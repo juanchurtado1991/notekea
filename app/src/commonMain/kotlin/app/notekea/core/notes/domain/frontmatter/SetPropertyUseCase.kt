@@ -24,10 +24,13 @@ class SetPropertyUseCase(
     suspend fun written(
         vaultPath: String,
         path: RelativePath,
-        property: NoteProperty
+        property: NoteProperty,
+        isStale: (text: String) -> Boolean = { false }
     ): Outcome<NoteRewrite, RewriteProblem> {
         val original = noteContentStore.read(vaultPath, path)
             ?: return Outcome.Failure(RewriteProblem.Changed)
+
+        if (isStale(original)) return Outcome.Failure(RewriteProblem.ValueChanged)
 
         val document = NoteDocument.fromText(original)
 
