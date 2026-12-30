@@ -5,6 +5,7 @@ import app.notekea.core.download.data.KtorFileDownloader
 import app.notekea.core.download.data.NioDownloadStorage
 import app.notekea.core.download.domain.DownloadStorage
 import app.notekea.core.download.domain.FileDownloader
+import app.notekea.core.llm.data.LlamaDevices
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.platform.data.readCommand
 import app.notekea.core.platform.domain.PlatformConventions
@@ -38,13 +39,18 @@ val jvmModelsModule = module {
         )
     }
 
-    single<HardwareProbe> {
+    single(qualifier = named(NATIVE_FOLDER)) {
+        Path.of(get<PlatformConventions>().appDataDirectory, NATIVE_FOLDER).toString()
+    }
+
+    single {
         JvmHardwareProbe(
             operatingSystem = get<PlatformConventions>().operatingSystem,
             readCommand = ::readCommand,
+            isGpuUsable = { LlamaDevices.hasGpu(nativeFolder = get(qualifier = named(NATIVE_FOLDER))) },
             dispatchers = get()
         )
-    }
+    } bind HardwareProbe::class
 
     single<ModelSetupSource> {
         InstalledModelSetupSource(
@@ -60,9 +66,7 @@ val jvmModelsModule = module {
     single {
         LlamaLlmEngine(
             setupSource = get(),
-            nativeFolder = Path
-                .of(get<PlatformConventions>().appDataDirectory, NATIVE_FOLDER)
-                .toString(),
+            nativeFolder = get(qualifier = named(NATIVE_FOLDER)),
             dispatchers = get()
         )
     } onClose { it?.close() } bind LlmEngine::class

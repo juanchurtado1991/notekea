@@ -28,7 +28,6 @@ import app.notekea.core.logging.domain.TextClipboard
 import app.notekea.core.notes.domain.files.FileOpener
 import app.notekea.core.notes.domain.files.FileRevealer
 import app.notekea.core.notes.domain.files.KnownFileOpener
-import app.notekea.core.platform.data.readCommand
 import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
@@ -207,13 +206,7 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
         } onClose { it?.close() } bind BrowserInstaller::class
 
         single {
-            StandInHardware(
-                JvmHardwareProbe(
-                    operatingSystem = get<PlatformConventions>().operatingSystem,
-                    readCommand = ::readCommand,
-                    dispatchers = get()
-                )
-            )
+            StandInHardware(real = get<JvmHardwareProbe>())
         } bind HardwareProbe::class
 
         single<PageFetcher> { StandInDocsSite(real = get<ChromiumPageFetcher>(), browser = get()) }
