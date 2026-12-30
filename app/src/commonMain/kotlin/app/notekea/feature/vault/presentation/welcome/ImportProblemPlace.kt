@@ -25,7 +25,9 @@ internal enum class ImportProblemPlace {
 
             is VaultError.CreationFailed,
             is VaultError.FolderMissing,
-            is VaultError.PermissionDenied -> LOCATION
+            is VaultError.PermissionDenied,
+            VaultError.RepositoryBusy,
+            is VaultError.RepositoryFilesBlocked -> LOCATION
         }
     }
 }

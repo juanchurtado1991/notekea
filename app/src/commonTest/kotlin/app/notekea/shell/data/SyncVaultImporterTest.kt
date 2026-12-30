@@ -51,7 +51,9 @@ class SyncVaultImporterTest {
             SyncError.Failed("not a repository"),
             SyncError.NotSecure,
             SyncError.SameNames(listOf("Ideas.md", "ideas.md")),
-            SyncError.Refused("protected branch")
+            SyncError.Refused("protected branch"),
+            SyncError.Busy,
+            SyncError.FilesBlocked("AccessDeniedException: Plan.md")
         ).map { error ->
             sync.connectFailure = error
             (import() as Outcome.Failure).error
@@ -66,7 +68,9 @@ class SyncVaultImporterTest {
                 VaultError.RepositoryFailed("not a repository"),
                 VaultError.RepositoryNotSecure,
                 VaultError.RepositorySameNames(listOf("Ideas.md", "ideas.md")),
-                VaultError.RepositoryFailed("protected branch")
+                VaultError.RepositoryFailed("protected branch"),
+                VaultError.RepositoryBusy,
+                VaultError.RepositoryFilesBlocked("AccessDeniedException: Plan.md")
             ),
             problems
         )

@@ -21,6 +21,10 @@ sealed interface VaultError {
 
     data object RepositoryNotSecure : VaultError
 
+    data object RepositoryBusy : VaultError
+
+    data class RepositoryFilesBlocked(val message: String) : VaultError
+
     data class RepositorySameNames(val names: List<String>) : VaultError
 
     /** `message` is what Git said. */
