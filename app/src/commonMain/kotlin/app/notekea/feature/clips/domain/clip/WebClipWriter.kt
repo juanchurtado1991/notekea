@@ -10,58 +10,49 @@ import app.notekea.core.notes.domain.text.createFilled
 import app.notekea.core.notes.domain.text.fillCreated
 import app.notekea.feature.clips.domain.section.SectionStep
 import app.notekea.feature.clips.domain.section.WebClipSection
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 class WebClipWriter(
     private val noteFileOperations: NoteFileOperations,
     private val noteContentStore: NoteContentStore
 ) {
-    suspend fun page(vaultPath: String, clip: WebClip, today: String): RelativePath? {
+    // Once begun it ends: a cancelled clip would leave an empty note, or pages no index lists.
+    suspend fun page(vaultPath: String, clip: WebClip, today: String): RelativePath? = withContext(NonCancellable) {
         noteFileOperations.createFolder(vaultPath, WebClipNote.FOLDER)
 
-        val path = createdUnder(vaultPath, WebClipNote.nameOf(clip.title)) ?: return null
-
-        val text = WebClipNote.textOf(clip, today)
-        val written = fillCreated(noteFileOperations, noteContentStore, vaultPath, path, text)
-        return path.takeIf { written is Outcome.Success }
+        createdUnder(vaultPath, WebClipNote.nameOf(clip.title))
+            ?.takeIf { fill(vaultPath, it, WebClipNote.textOf(clip, today)) }
     }
 
+    /** The index, or null when a note was refused; the index then lists the pages before it, and an update the rest. */
     suspend fun section(
         vaultPath: String,
         done: SectionStep.Done,
         today: String,
         levels: Int
-    ): RelativePath? {
+    ): RelativePath? = withContext(NonCancellable) {
         noteFileOperations.createFolder(vaultPath, WebClipNote.FOLDER)
 
         val index = createdUnder(
             vaultPath,
             WebClipNote.nameOf(done.main.title),
             true
-        ) ?: return null
+        ) ?: return@withContext null
 
-        val notes = WebClipSection.notesOf(
-            done,
-            today,
-            levels,
-            index.nameWithoutExtension,
-            index.folder
-        )
+        noteFileOperations.createFolder(vaultPath, WebClipSection.folderOf(index))
+        val pages = WebClipSection.pagesOf(done, index, today)
 
-        val folder = index.folder.child(index.nameWithoutExtension.lowercase())
-        noteFileOperations.createFolder(vaultPath, folder)
-
-        val isWritten = notes.all { (path, text) ->
-            val written = if (path == index) {
-                fillCreated(noteFileOperations, noteContentStore, vaultPath, path, text)
-            } else {
-                createFilled(noteFileOperations, noteContentStore, vaultPath, path, text)
-            }
-
-            written is Outcome.Success
+        val written = pages.takeWhile { page ->
+            createFilled(noteFileOperations, noteContentStore, vaultPath, page.path, page.text) is Outcome.Success
         }
 
-        return index.takeIf { isWritten }
+        val isIndexed = fill(vaultPath, index, WebClipSection.indexOf(done, written, today, levels))
+        index.takeIf { isIndexed && written.size == pages.size }
     }
+
+    private suspend fun fill(vaultPath: String, path: RelativePath, text: String): Boolean =
+        fillCreated(noteFileOperations, noteContentStore, vaultPath, path, text) is Outcome.Success
 
     private suspend fun createdUnder(
         vaultPath: String,
