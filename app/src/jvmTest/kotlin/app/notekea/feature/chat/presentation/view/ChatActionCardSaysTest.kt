@@ -42,6 +42,24 @@ class ChatActionCardSaysTest {
         assertSaid("Not in what it was written from: 4700")
     }
 
+    @Test
+    fun `a property's card says what each note has now, those alike together`() = runComposeUiTest {
+        val (plan, trip, new) = listOf("Klanten/Plan.md", "Reis/Plan.md", "Neu.md").map { RelativePath(it) }
+
+        show(
+            ActionStep(
+                ActionKind.SET_PROPERTY,
+                listOf(plan, trip, new),
+                property = "authors",
+                value = "Marta",
+                overwritten = mapOf(plan to "Ana, Luis", trip to "Ana, Luis")
+            )
+        )
+
+        assertSaid("authors: Ana, Luis → Marta\nKlanten/Plan, Reis/Plan")
+        assertSaid("authors: Marta\nNeu")
+    }
+
     private fun ComposeUiTest.show(vararg steps: ActionStep) = setContent {
         NotekeaTheme(false) { ChatActionCard(1, ChatAction(ActionStatus.PROPOSED, steps = steps.toList()), {}) }
     }

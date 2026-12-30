@@ -94,6 +94,8 @@ internal object PlanPaths {
         folder = folder?.let(placeOf),
         target = target?.let(placeOf),
         template = template?.let(placeOf),
-        content = content.map { it.copy(path = placeOf(it.path)) }
+        content = content.map { it.copy(path = placeOf(it.path)) },
+        places = places.mapKeys { placeOf(it.key) },
+        overwritten = overwritten.mapKeys { placeOf(it.key) }
     )
 }

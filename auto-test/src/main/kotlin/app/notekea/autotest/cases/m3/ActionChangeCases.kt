@@ -15,6 +15,7 @@ private const val CHECKLIST_NOTE = "$PLAYGROUND/Travel/Packing checklist.md"
 private const val ARCHIVED_NOTE = "$PLAYGROUND/Archive/Packing checklist.md"
 private const val LISBON_NOTE = "$PLAYGROUND/Travel/Lisbon trip.md"
 private const val CAFE_NOTE = "$RECIPES/Café con leche.md"
+private const val PRACTICE_NOTE = "$PLAYGROUND/Editor/Properties practice.md"
 private const val FOOD = "food"
 
 internal fun SuiteBuilder.actionChangeCases() {
@@ -23,6 +24,7 @@ internal fun SuiteBuilder.actionChangeCases() {
     shownAtOnce()
     refusedAndTrash()
     changeLine()
+    propertyNow()
 }
 
 private fun SuiteBuilder.tagFolder() {
@@ -124,6 +126,24 @@ private fun SuiteBuilder.changeLine() {
         expectFileWithout(LISBON_NOTE, "Sintra |")
         click("Undo")
         expectFile(LISBON_NOTE, containing = "| 3 | Day trip to Sintra |")
+    }
+}
+
+private fun SuiteBuilder.propertyNow() {
+    automated(
+        "3.9-10",
+        "A property's card shows the value it has now beside the new one, and Undo gives it back",
+        MODEL_CASE_TIMEOUT,
+        precondition = ChatModels.any
+    ) {
+        openChat(false)
+        val before = Files.readString(file(PRACTICE_NOTE))
+        ask("change the rating of Properties practice to 2")
+        expectText(" → 2", true)
+        click("Do it")
+        expectFile(PRACTICE_NOTE, containing = "rating: 2")
+        click("Undo")
+        expectFile(PRACTICE_NOTE, containing = before)
     }
 }
 
