@@ -1,6 +1,6 @@
 # Handoff — where Notekea stands
 
-**2026-12-30, recording meetings (`feature/meeting-recording`, `ROADMAP.md` 5.6, asked for before 1.0.0):** built, not
+**2026-12-30, recording meetings (`feature/meeting-recording-2`, `ROADMAP.md` 5.6, asked for before 1.0.0):** built, not
 merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". To know:
 
 - **`feature/meetings` has one `SoundSystem` for each operating system,** and `DeviceSound` does what they share:
@@ -9,6 +9,8 @@ merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". 
   goes to the vault that was open at the start.
 - **Never leave sound out for being quiet:** a low voice can be under another's noise. Loudness only says where to cut
   (`PlanTurnsUseCase`), and the microphone is read before the others (`WriteMeetingUseCase`).
+- **The speech model makes words up of some noises.** `HearAgainUseCase` finds them by hearing them again, and the note
+  marks them as not understood, as one may be somebody's short word. With what data it was set: `docs/history.md`.
 - **No test may record the computer it runs on.** The cases of the Auto-Test use `StandInMeetingSound` and
   `StandInSpeechReader`.
 - **`ModelTurn` keeps the chat's model and the speech model out of memory at once** where `ModelSetup` says they do not

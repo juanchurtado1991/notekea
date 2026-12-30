@@ -474,12 +474,14 @@ asked about as any note.
   data (`recordings`), about 230 MB an hour. The developer decided to keep them until the person deletes them. A crash, a
   full disk or a failed writing leaves them there, and the meeting can be written again.
 - **Writing:** Qwen3-ASR 0.6B (1.0 GB, 30 languages, which it tells apart itself), on the processor, with the engine the
-  app already ships. All that sounds is read, however low, and what has no words writes nothing. A heading every five
-  minutes keeps a long meeting in parts that search and the chat can find.
+  app already ships. All that sounds is read, however low, and what has no words writes nothing. The model makes words
+  up of some noises, so what may be one is heard again, shifted, and what it does not repeat is left as
+  "[12:34, not understood]". A heading every five minutes keeps a long meeting in parts that search and the chat can
+  find.
 - **Memory:** recording needs no model. Where the chat's model and this one do not fit at once, they take turns
   (`ModelTurn`): the chat goes first, the meeting says "Waiting for the chat" and goes on alone.
-- **Why that model:** `docs/history.md`, "Recording meetings". **Not in it:** choosing the language, telling several people in Others apart, and
-  taking the others' voice out of the microphone when there are no headphones.
+- **Why that model:** `docs/history.md`, "Recording meetings". **Not in it:** choosing the language, telling several
+  people in Others apart, and taking the others' voice out of the microphone when there are no headphones.
 - **Done when:** a real call on Windows, macOS and Linux is written with what each side said (5.6-06), in its language
   (5.6-07), and cases 5.6-01 to 5.6-05 pass.
 

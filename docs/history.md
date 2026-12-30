@@ -1432,6 +1432,22 @@ note, before 1.0.0.
   arrived at once before, all of it now). On a Mac, a device that went quiet kept Stop waiting. A recording of Others
   alone ended while macOS was still asking for permission. The second try without the system's sound library was a crash.
   An empty track, left by a crash, kept the other one from being written.
+- **A meeting of two hours** (generated voices) showed what 75 s could not: memory grew without stop, 4.2 GB after two
+  minutes, because the engine keeps each sound it read, up to 8 GB, in case it comes again. None does, so it keeps none
+  (`setCacheRamMib(0)`), and memory stays level at 2.3 GB. Of its 22,401 words, 3 % were written otherwise (2 % without
+  counting accents), no more at the end than at the start, and nothing was left out. It took 31 minutes on a mini PC's
+  processor.
+- **What is written of a noise is heard again.** In those two hours the model wrote two things nobody said, both over
+  the keys of a keyboard: a "嗯" and "Ou seja, a gente tem que ter uma visão de tudo". Given the same sound with half a
+  second of silence before it, and then after it, it writes a voice's words again and something else of a noise. So a
+  turn that is mostly quiet (`SpeechFinder`), or any of somebody whose other turns mostly have no words, keeps its words
+  only when both readings have at least half of its letters, in order (`HearAgainUseCase`). It was set with 361 noises
+  of a room and a keyboard, and 30 low voices under them: of 28 noises with words one was kept, and three voices of less
+  than a second, already wrong, were not. Then tried with 300 noises of other kinds (a fan, a hum, breath, paper,
+  knocks, ticks), which nothing was set with: of 59 with words, eight were kept, all of one syllable ("The.", "嗯"), and
+  so were all of 28 low voices. Of the two hours, only the noise of that sentence is among the 361. Leaving the quiet out again would have lost the low voices.
+  As the words taken out may be somebody's, the note says at their minute that something was not understood, once for
+  what comes in a row.
 - **Two tracks instead of a model that tells voices apart:** the computer's sound and the microphone are different
   devices, and that says who speaks for free. The price is that without headphones the microphone hears the others too,
   and they are written twice.
