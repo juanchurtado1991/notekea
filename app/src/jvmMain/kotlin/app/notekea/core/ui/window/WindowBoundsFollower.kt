@@ -9,6 +9,8 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import app.notekea.core.appearance.domain.WindowBounds
+import app.notekea.core.designsystem.platform.BeforeWindowClose
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.compose.viewmodel.koinViewModel
@@ -23,6 +25,13 @@ fun FrameWindowScope.FollowWindowBounds(state: WindowState, viewModel: WindowBou
         val minimum = WindowSizes.MINIMUM
 
         window.minimumSize = Dimension(minimum.width.value.roundToInt(), minimum.height.value.roundToInt())
+    }
+
+    BeforeWindowClose {
+        windowBoundsIntent(state.placement, state.size, state.position)?.let(viewModel::onIntent)
+        val done = CompletableDeferred<Unit>()
+        viewModel.onIntent(WindowBoundsIntent.OnFlushRequest(done))
+        done.await()
     }
 
     LaunchedEffect(state) {

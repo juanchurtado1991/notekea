@@ -3,10 +3,14 @@ package app.notekea.core.ui.window
 import app.notekea.core.appearance.domain.WindowBounds
 import app.notekea.core.appearance.domain.WindowBoundsStore
 import app.notekea.core.ui.mvi.BaseViewModel
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class WindowBoundsViewModel(
     private val windowBoundsStore: WindowBoundsStore
 ) : BaseViewModel<WindowBoundsState, WindowBoundsIntent, Nothing>(WindowBoundsState()) {
+
+    private val saves = Mutex()
 
     init {
         launchLogged(UNEXPECTED_ERROR_MESSAGE) {
@@ -16,22 +20,26 @@ class WindowBoundsViewModel(
     }
 
     override fun handleIntent(intent: WindowBoundsIntent) {
-        val bounds = when (intent) {
+        when (intent) {
             is WindowBoundsIntent.OnFloating -> {
-                intent.bounds.copy(isMaximized = false)
+                keep(intent.bounds.copy(isMaximized = false))
             }
 
             WindowBoundsIntent.OnMaximized -> {
-                state.value.bounds?.copy(isMaximized = true)
+                state.value.bounds?.let { keep(it.copy(isMaximized = true)) }
+            }
+
+            is WindowBoundsIntent.OnFlushRequest -> {
+                launchLogged(UNEXPECTED_ERROR_MESSAGE) {
+                    saves.withLock { intent.done.complete(Unit) }
+                }
             }
         }
-
-        if (bounds != null) keep(bounds)
     }
 
     private fun keep(bounds: WindowBounds) {
         reduce { it.copy(bounds) }
-        launchLogged(UNEXPECTED_ERROR_MESSAGE) { windowBoundsStore.save(bounds) }
+        launchLogged(UNEXPECTED_ERROR_MESSAGE) { saves.withLock { windowBoundsStore.save(bounds) } }
     }
 
     private companion object {
