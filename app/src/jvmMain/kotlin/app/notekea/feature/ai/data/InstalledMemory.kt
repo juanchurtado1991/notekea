@@ -3,14 +3,13 @@ package app.notekea.feature.ai.data
 import app.notekea.core.platform.domain.OperatingSystem
 import com.sun.jna.NativeLibrary
 import com.sun.jna.ptr.LongByReference
+import java.io.File
 import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.Path
 
 /** What the computer has in it, where the system says so to anyone: what Java sees lacks what the graphics take. */
 internal class InstalledMemory(
     private val operatingSystem: OperatingSystem,
-    private val dmiRecord: () -> Path = { Path.of(DMI_RECORD) },
+    private val dmiRecord: File = File(DMI_RECORD),
     private val windowsKilobytes: () -> Long? = ::kilobytesOfWindows
 ) {
     fun bytes(): Long? = when (operatingSystem) {
@@ -28,8 +27,8 @@ internal class InstalledMemory(
 
     /** What udev read of the firmware's table at boot, which only root can read by itself. */
     private fun modulesOfLinux(): Long? = try {
-        Files
-            .readAllLines(dmiRecord())
+        dmiRecord
+            .readLines()
             .mapNotNull {
                 MODULE_SIZE
                     .matchEntire(it)
@@ -43,7 +42,7 @@ internal class InstalledMemory(
     }
 
     private companion object {
-        // No valid path on Windows, so only Linux makes one of it.
+        // A Path of it cannot be made on Windows; a File there is only one that does not exist.
         const val DMI_RECORD = "/run/udev/data/+dmi:id"
         const val KERNEL = "kernel32"
         const val INSTALLED = "GetPhysicallyInstalledSystemMemory"

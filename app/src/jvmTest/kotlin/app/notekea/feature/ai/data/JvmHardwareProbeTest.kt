@@ -93,7 +93,7 @@ class JvmHardwareProbeTest {
     private fun installed(visibleGb: Double, record: String): Int {
         val dmi = drm.resolve("dmi")
         dmi.writeText(record)
-        val memory = InstalledMemory(OperatingSystem.LINUX, { dmi })
+        val memory = InstalledMemory(OperatingSystem.LINUX, dmi.toFile())
 
         return JvmHardwareProbe(OperatingSystem.LINUX, { null }, { true }, JvmAppDispatchers(), drm, memory::bytes)
             .memoryGb((visibleGb * GIBIBYTE).toLong())
