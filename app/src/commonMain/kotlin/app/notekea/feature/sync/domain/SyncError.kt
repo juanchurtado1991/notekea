@@ -13,7 +13,8 @@ sealed interface SyncError {
 
     data object Busy : SyncError
 
-    data object FilesBlocked : SyncError
+    /** `message` names the file and why. */
+    data class FilesBlocked(val message: String) : SyncError
 
     data object Interrupted : SyncError
 

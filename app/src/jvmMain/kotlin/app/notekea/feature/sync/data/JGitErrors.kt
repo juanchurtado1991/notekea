@@ -2,8 +2,8 @@ package app.notekea.feature.sync.data
 
 import app.notekea.feature.sync.domain.SyncError
 import co.touchlab.kermit.Logger
-import java.net.ConnectException
-import java.net.NoRouteToHostException
+import java.io.FileNotFoundException
+import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.nio.file.FileSystemException
@@ -39,10 +39,12 @@ internal object JGitErrors {
 
         val isOffline = causes.any {
             it is UnknownHostException ||
-                it is ConnectException ||
-                it is SocketTimeoutException ||
-                it is NoRouteToHostException
+                it is SocketException ||
+                it is SocketTimeoutException
         }
+
+        // JGit reads a note as a stream, which tells one it may not open as not found.
+        val blocked = causes.firstOrNull { it is FileSystemException || it is FileNotFoundException }
 
         val isAuth = throwable is TransportException && messages.any { isRefusal(it) }
 
@@ -62,7 +64,7 @@ internal object JGitErrors {
             }
 
             throwable is PushRefusedException && !throwable.hasRemoteMoved -> {
-                SyncError.Refused(shown(throwable))
+                SyncError.Refused(shown(causes))
             }
 
             causes.any { it is NoRemoteRepositoryException } -> {
@@ -73,8 +75,8 @@ internal object JGitErrors {
                 SyncError.Busy
             }
 
-            causes.any { it is FileSystemException } -> {
-                SyncError.FilesBlocked
+            blocked != null -> {
+                SyncError.FilesBlocked("${blocked::class.simpleName}: ${shown(listOf(blocked))}")
             }
 
             isAuth -> {
@@ -86,14 +88,17 @@ internal object JGitErrors {
             }
 
             else -> {
-                SyncError.Failed(shown(throwable))
+                SyncError.Failed(shown(causes))
             }
         }
     }
 
     // An address written with its token ("https://token@host") must never be shown nor logged.
-    private fun shown(throwable: Throwable): String =
-        (throwable.message ?: throwable::class.simpleName.orEmpty()).replace(SECRET, "://")
+    private fun shown(causes: List<Throwable>): String = causes
+        .map { it.message ?: it::class.simpleName.orEmpty() }
+        .distinct()
+        .joinToString("\n")
+        .replace(SECRET, "://")
 
     private fun isRefusal(message: String): Boolean {
         val isSaid = AUTH_WORDS.any {

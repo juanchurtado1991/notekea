@@ -32,7 +32,7 @@ class ImportVaultPanelTest {
                 VaultError.RepositoryBadAddress,
                 VaultError.RepositoryOffline,
                 VaultError.RepositoryNotFound,
-                VaultError.RepositoryFailed,
+                VaultError.RepositoryFailed("not a repository"),
                 VaultError.RepositoryRefused,
                 VaultError.InvalidName,
                 VaultError.FolderAlreadyExists(PATH),
@@ -93,6 +93,26 @@ class ImportVaultPanelTest {
             .top
 
         assertEquals(true, problem > token && problem < name)
+    }
+
+    @Test
+    fun `what Git said of an import that failed waits folded under its problem`() = runComposeUiTest {
+        setContent {
+            NotekeaTheme(false) {
+                ImportVaultPanel(
+                    WelcomePreviewData.importForm,
+                    WelcomePreviewData.platformConventions,
+                    {},
+                    VaultError.RepositoryFailed("bad pack header")
+                )
+            }
+        }
+
+        val folded = onAllNodesWithText("bad pack header").fetchSemanticsNodes().size
+        onNodeWithText("Technical details").performClick()
+        waitForIdle()
+
+        assertEquals(0 to 1, folded to onAllNodesWithText("bad pack header").fetchSemanticsNodes().size)
     }
 
     private companion object {
