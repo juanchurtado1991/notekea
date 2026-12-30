@@ -74,11 +74,14 @@ class JvmHardwareProbe(
         private const val GIBIBYTE = 1073741824.0
         private const val MEBIBYTE = 1048576L
         private val NVIDIA_QUERY = listOf("nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits")
-        private val USUAL_SIZES_GB = listOf(4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128)
+
+        // A computer holds one module or two, not always alike: 8 and 32 make 40.
+        private val MODULES_GB = listOf(2, 4, 8, 16, 24, 32, 48, 64)
+        private val SIZES_GB = (MODULES_GB + MODULES_GB.flatMap { one -> MODULES_GB.map { one + it } }).sorted()
 
         fun installedGb(visibleBytes: Long): Int {
             val visible = ceil(visibleBytes / GIBIBYTE).toInt()
-            return USUAL_SIZES_GB.firstOrNull { it >= visible } ?: visible
+            return SIZES_GB.firstOrNull { it >= visible } ?: visible
         }
     }
 }
