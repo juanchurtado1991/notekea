@@ -67,11 +67,11 @@ class CoroutineModelInstaller(
             // If cancelled just after finishing, the model is now in use and must not be deleted.
             val active = activeModelStore.observe().first()
 
-            // It was here before when only the search model was asked for.
+            // It goes only when it was being downloaded: one that was here before stays, and so when it is not known.
             val isKept =
                 model != null &&
                     storage.isInstalled(model) &&
-                    (active == size || asked?.contains(model) == false)
+                    (active == size || asked?.contains(model) != true)
 
             if (!isKept) deleteModel(size, true)
         }

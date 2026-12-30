@@ -1,5 +1,8 @@
 package app.notekea.feature.ai.data
 
+import kotlinx.coroutines.test.runCurrent
+import app.notekea.feature.ai.domain.ModelCatalogSource
+import app.notekea.feature.ai.domain.ModelCatalog
 import app.notekea.core.common.FakeAppDispatchers
 import app.notekea.core.common.FakeClock
 import app.notekea.core.download.domain.DownloadError
@@ -31,6 +34,15 @@ class CoroutineModelInstallerTest {
     private val storage = FakeDownloadStorage()
     private val downloader = FakeFileDownloader(storage)
     private val activeModelStore = FakeActiveModelStore()
+    private var catalogWait: Job? = null
+
+    private val catalogs = object : ModelCatalogSource by FakeModelCatalogSource() {
+        override suspend fun load(): ModelCatalog {
+            catalogWait?.join()
+            return FakeModelCatalogSource().load()
+        }
+    }
+
     private val installer = CoroutineModelInstaller(
         DownloadFilesUseCase(storage, downloader),
         DeleteModelUseCase(
@@ -38,7 +50,7 @@ class CoroutineModelInstallerTest {
             activeModelStore,
             FakeModelCatalogSource()
         ),
-        FakeModelCatalogSource(),
+        catalogs,
         storage,
         activeModelStore,
         FakeAppDispatchers(testDispatcher),
@@ -222,6 +234,22 @@ class CoroutineModelInstallerTest {
         installer.cancel()
         advanceUntilIdle()
 
+        assertEquals(setOf(ModelCatalogs.small.file.fileName), storage.installed)
+    }
+
+    @Test
+    fun `cancelling before it is known what is missing leaves the model that was here`() = runTest(testDispatcher) {
+        val reading = Job()
+        catalogWait = reading
+        storage.installed += ModelCatalogs.small.file.fileName
+        installer.start(ModelCatalogs.small)
+        runCurrent()
+        installer.cancel()
+        runCurrent()
+        reading.complete()
+        advanceUntilIdle()
+
+        assertEquals(emptyList(), storage.deleted)
         assertEquals(setOf(ModelCatalogs.small.file.fileName), storage.installed)
     }
 }
