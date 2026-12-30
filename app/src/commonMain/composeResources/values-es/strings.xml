@@ -1120,7 +1120,7 @@
     <string name="sync_gone_connecting">Faltan varios archivos en la carpeta de esta bóveda. Responde a la pregunta que aparece encima de tus notas y vuelve a conectar.</string>
     <string name="sync_token_unkept">El llavero de esta computadora no guardó el token de sincronización. La sincronización funciona hasta que cierres Notekea; la próxima vez, escribe el token otra vez en Ajustes → Sincronización.</string>
     <string name="sync_kept_here_title">Archivos que se quedan en esta computadora</string>
-    <string name="sync_kept_here">El archivo .gitignore de esta bóveda los dejaba fuera de la sincronización, y ya no. Notekea los sigue guardando solo en esta computadora. ¿Quieres sincronizarlos?</string>
+    <string name="sync_kept_here">El archivo .gitignore de esta bóveda ya no deja estos fuera de la sincronización. Si los dejas aquí, o cierras esta ventana, se quedan para siempre solo en esta computadora, igual que lo que escribas después en una carpeta de esta lista. Los archivos nuevos fuera de esas carpetas sí se sincronizan.</string>
     <string name="sync_kept_here_keep">Dejarlos aquí</string>
     <string name="sync_kept_here_share">Sincronizarlos</string>
     <string name="sync_unread_banner">No se pudieron leer estos archivos, así que tus otros dispositivos conservan la última versión sincronizada: %1$s. Puede que otro programa los tenga abiertos o que estén solo en OneDrive o iCloud. Todo lo demás está sincronizado.</string>

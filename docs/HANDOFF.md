@@ -344,10 +344,13 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
   with `core.autocrlf`, as the installer for Windows sets, has other line ends on the disk than in the repository, so
   its first sync shares every note with the new ones; to tell them apart, each file would have to be read twice. A list
   that named files one by one or by a pattern (`Draft*`, `Private/*`) and is lost keeps here the files there were, not
-  one written later: only a whole folder is kept with what comes later. `[[:upper:]]` in a list, where capitals do not
-  count, is not read as Git does. A file, not a folder, called `.trash` is not kept out. A push says Git is busy when
-  another program fetches at that moment. The token's notice is not shown again after a restart: the sync then says its
-  sign-in failed. **Not run:** Windows (its file identity, the files OneDrive keeps online), and the smoke test by hand.
+  one written later: only a whole folder is kept with what comes later. For after this version, a small way for the
+  commonest: read a lost `Folder/*` or `Folder/**` as `Folder/` when no `!` line follows it. A `.gitignore` never
+  committed and then deleted here is not known to `SeenRules`, so its files are shared without a question. The app has
+  no way to undo Keep here: the lines are in `.git/info/exclude`. `[[:upper:]]` in a list, where capitals do not count,
+  is not read as Git does. A file, not a folder, called `.trash` is not kept out. A push says Git is busy when another
+  program fetches at that moment. The token's notice is not shown again after a restart: the sync then says its sign-in
+  failed. **Not run:** Windows (its file identity, the files OneDrive keeps online), and the smoke test by hand.
 
 **2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
 the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is done in `fix/sync-loses-nothing`.

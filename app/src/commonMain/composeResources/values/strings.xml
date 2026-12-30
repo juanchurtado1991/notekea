@@ -1120,7 +1120,7 @@
     <string name="sync_gone_connecting">Several files are missing from this vault’s folder. Answer the question shown above your notes, then connect again.</string>
     <string name="sync_token_unkept">This computer’s keychain did not save the sync token. Sync works until you close Notekea; the next time, type the token again in Settings → Sync.</string>
     <string name="sync_kept_here_title">Files that stay on this computer</string>
-    <string name="sync_kept_here">This vault’s .gitignore file kept these out of syncing, and it no longer does. Notekea still keeps them on this computer only. Do you want to sync them?</string>
+    <string name="sync_kept_here">This vault’s .gitignore file no longer keeps these out of syncing. If you keep them here, or close this window, they stay only on this computer for good, and so does what you write later in a folder of this list. New files outside those folders are synced.</string>
     <string name="sync_kept_here_keep">Keep here</string>
     <string name="sync_kept_here_share">Sync them</string>
     <string name="sync_unread_banner">These files could not be read, so your other devices keep the last version synced: %1$s. Another program may have them open, or they may be only in OneDrive or iCloud. Everything else is synced.</string>
