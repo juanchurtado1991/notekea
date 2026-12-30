@@ -104,7 +104,8 @@ tabs. Stop and write the note makes a note in the Meetings folder with everythin
 in the language it was spoken, each voice with its minute; then you can edit it or ask this chat about it.
 "[12:34, not understood]" marks a noise or a word that was not clear: listen to that minute in Recordings. Writing
 needs a speech model, downloaded once (1.0 GB); you can record without it and write the note later. An hour of
-meeting takes from 10 minutes on a fast computer to 30 on a laptop. When the memory does not hold the speech model and
+meeting takes from 10 minutes on a fast computer to 30 on a laptop, and up to twice that with low voices or a noisy
+microphone, as what is not clear is heard again. When the memory does not hold the speech model and
 this chat's at once, they take turns: writing stops while the chat answers and goes on alone half a minute after. All
 of it runs on this computer. The sound is kept in Recordings, about 230 MB an hour, until you delete it there; the note
 stays. Wear headphones, or the microphone hears the others too and they are written twice. Several people in Others are

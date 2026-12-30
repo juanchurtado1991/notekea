@@ -11,6 +11,7 @@ merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". 
   (`PlanTurnsUseCase`), and the microphone is read before the others (`WriteMeetingUseCase`).
 - **The speech model makes words up of some noises.** `HearAgainUseCase` finds them by hearing them again, and the note
   marks them as not understood, as one may be somebody's short word. With what data it was set: `docs/history.md`.
+  It doubles the time of a recording with a low voice or a noisy microphone; one hearing instead of two lets more in.
 - **No test may record the computer it runs on.** The cases of the Auto-Test use `StandInMeetingSound` and
   `StandInSpeechReader`.
 - **`ModelTurn` keeps the chat's model and the speech model out of memory at once** where `ModelSetup` says they do not
