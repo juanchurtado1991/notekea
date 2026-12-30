@@ -81,6 +81,7 @@ class VaultActionRunner(
         reporter
     )
 
+    private val staleValues = StaleValues(noteContentStore)
     private val journals = mutableMapOf<Long, ActionJournal>()
     private var nextId = 0L
 
@@ -99,6 +100,8 @@ class VaultActionRunner(
         steps: List<ActionStep>,
         notes: Collection<NoteEntry>
     ): Outcome<DonePlan, ActionProblem> = lock.withLock {
+        staleValues.problemOf(vaultPath, steps)?.let { return@withLock Outcome.Failure(it) }
+
         val journal = ActionJournal()
 
         val writer = NoteWriter(
