@@ -6,6 +6,7 @@ import app.notekea.core.web.domain.PageProblem
 import app.notekea.feature.clips.data.ChromiumPageFetcher
 import app.notekea.feature.clips.data.LocalRefusingDns
 import app.notekea.feature.clips.domain.article.FetchedPage
+import java.io.IOException
 import java.net.InetAddress
 import java.net.Socket
 import java.net.UnknownHostException
@@ -89,7 +90,12 @@ internal class StandInWeb(pages: Map<String, StandInSite.Page>) : AutoCloseable 
     override fun close() {
         fetcher.close()
         site.close()
-        profiles.deleteRecursively()
+
+        try {
+            profiles.deleteRecursively()
+        } catch (_: IOException) {
+            // Windows holds the files of a program for a moment after it ends; the folder is a temporary one.
+        }
     }
 
     private companion object {
