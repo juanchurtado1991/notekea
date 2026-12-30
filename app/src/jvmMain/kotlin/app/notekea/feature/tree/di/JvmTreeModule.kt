@@ -5,6 +5,7 @@ import app.notekea.core.platform.data.runCommand
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.feature.tree.data.DirectoryWatcherFileWatcher
 import app.notekea.feature.tree.data.OkioNoteMetadataReader
+import app.notekea.feature.tree.data.RecordedTrash
 import app.notekea.feature.tree.data.SystemFirstTrash
 import app.notekea.feature.tree.data.VaultFolderTrash
 import app.notekea.feature.tree.domain.files.Trash
@@ -30,12 +31,14 @@ val jvmTreeModule = module {
             runCommand = ::runCommand
         )
 
-        SystemFirstTrash(
+        val trash = SystemFirstTrash(
             moveToSystemTrash = systemTrash::moveToTrash,
             fileSystem = FileSystem.SYSTEM,
             vaultTrash = VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get()),
             dispatchers = get(),
             locks = get()
         )
+
+        RecordedTrash(trash = trash, removals = get(), dispatchers = get())
     }
 }

@@ -50,6 +50,7 @@ import app.notekea.feature.settings.domain.update.PublishedVersion
 import app.notekea.feature.settings.domain.update.ReleaseSource
 import app.notekea.feature.sync.domain.VaultSync
 import app.notekea.feature.sync.domain.VaultSyncs
+import app.notekea.feature.tree.data.RecordedTrash
 import app.notekea.feature.tree.data.VaultFolderTrash
 import app.notekea.feature.tree.domain.files.Trash
 import app.notekea.feature.vault.domain.FolderPicker
@@ -211,7 +212,10 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
 
         single<PageFetcher> { StandInDocsSite(real = get<ChromiumPageFetcher>(), browser = get()) }
 
-        single<Trash> { VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get()) }
+        single<Trash> {
+            val trash = VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get())
+            RecordedTrash(trash = trash, removals = get(), dispatchers = get())
+        }
 
         if (!hasBundledModel()) {
             single<TextEmbedder> { StandInTextEmbedder() }
