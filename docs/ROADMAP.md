@@ -357,6 +357,11 @@ Built in #142:
 - **Typing over hidden marks (2026-12-30, `fix/review-screens`):** what is typed, pasted or put by a button over a
   selection with a link or part of a format goes where the selection was, and what it cuts keeps its marks whole. One
   place turns the change into text and cursor (`MarkEdit.on`), checked with 3,000 random selections in the real field.
+- **The rest of the review of the screens (2026-12-30, `fix/review-screens-2`):** a dialog open over a piece of the note
+  holds its place (`EditorTextEdits.hold`); the first steps show the welcome's errors; every box of a task is laid out
+  as an empty one; a shortcut can have `alternates` and the one shown is on every keyboard (Files Mod+Shift+E, side
+  panel Mod+Shift+L, zoom in Mod++); a field being typed in keeps its text when its value changes; the autosave waits 5
+  seconds at most; and smaller ones in the graph, the properties, the embeds, the conflict banner and Settings, Files.
 
 ### 🚧 5.3 Packaging — `feature/videos` (built, in [notekea#142](https://github.com/juanchurtado1991/notekea/pull/142): `.github/workflows/release.yml` and the README's Install and First launch)
 
