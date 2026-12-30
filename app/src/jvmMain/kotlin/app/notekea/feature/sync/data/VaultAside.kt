@@ -28,9 +28,20 @@ internal class VaultAside(private val vault: File) {
     }
 
     fun keepBeside(file: File, wanted: File) {
-        val place = FreeFile.names(wanted).first { !it.exists() || isSame(it, file) }
+        val place = placeOf(file, wanted)
         if (!place.exists()) copy(file, place)
     }
+
+    /** The file itself, with whatever a program that has it open still writes in it. */
+    fun moveBeside(file: File, wanted: File) {
+        val place = placeOf(file, wanted)
+        if (place.exists()) return Files.delete(file.toPath())
+        place.parentFile.mkdirs()
+        Files.move(file.toPath(), place.toPath())
+    }
+
+    private fun placeOf(file: File, wanted: File): File =
+        FreeFile.names(wanted).first { !it.exists() || isSame(it, file) }
 
     fun isSame(one: File, other: File): Boolean =
         one.isFile && other.isFile && Files.mismatch(one.toPath(), other.toPath()) < 0

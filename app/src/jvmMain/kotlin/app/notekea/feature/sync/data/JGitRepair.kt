@@ -5,17 +5,17 @@ import app.notekea.feature.sync.domain.RepairChoice
 import app.notekea.feature.sync.domain.UnfinishedSync
 import java.io.File
 import org.eclipse.jgit.api.Git
-import org.eclipse.jgit.api.RebaseCommand
 import org.eclipse.jgit.api.ResetCommand
 import org.eclipse.jgit.api.Status
+import org.eclipse.jgit.errors.LockFailedException
 import org.eclipse.jgit.lib.Constants
+import org.eclipse.jgit.lib.ObjectId
+import org.eclipse.jgit.lib.RefUpdate
 import org.eclipse.jgit.lib.Repository
 import org.eclipse.jgit.lib.RepositoryState
+import org.eclipse.jgit.util.FileUtils
 
-/**
- * Nothing is repaired by itself, as a hard reset would lose what was written since; either way the person's text is
- * kept.
- */
+/** Nothing is repaired by itself, as only the person knows which side they want; either way their text is kept. */
 internal class JGitRepair(private val git: Git) {
     private val repository = git.repository
     private val vault: File = repository.workTree
@@ -25,15 +25,19 @@ internal class JGitRepair(private val git: Git) {
         get() = repository.repositoryState != RepositoryState.SAFE &&
             repository.repositoryState != RepositoryState.BARE
 
+    private val rebaseFolder: File?
+        get() = REBASE_FOLDERS.map { File(repository.directory, it) }.firstOrNull { it.isDirectory }
+
     // A rebase detaches HEAD and keeps the branch's name in a file.
-    private val branch: String
-        get() = REBASE_HEAD_NAMES
-            .map { File(repository.directory, it) }
-            .firstOrNull { it.isFile }
+    private val rebasedBranch: String?
+        get() = rebaseFolder
+            ?.let { File(it, REBASED) }
+            ?.takeIf { it.isFile }
             ?.readText()
             ?.trim()
-            ?.let { Repository.shortenRefName(it) }
-            ?: repository.branch
+
+    private val branch: String
+        get() = rebasedBranch?.let(Repository::shortenRefName) ?: repository.branch
 
     fun unfinished(): UnfinishedSync? {
         if (!isUnfinished) return null
@@ -52,46 +56,15 @@ internal class JGitRepair(private val git: Git) {
         }
     }
 
-    // What was written since the merge stopped is copied to the vault's trash first, then put back.
-    private fun keepMine() {
-        val status = VaultFiles.statusOf(git)
-        val staged = stagedByPerson(status)
-        val written = (status.modified + (staged intersect status.added) - status.conflicting)
-            .filter { File(vault, it).isFile }
-
-        // Staged over a note, it may hold the marks of the merge.
-        val clashing = status.conflicting + staged - written.toSet()
-
-        if (clashing.isNotEmpty()) {
-            aside.keep(clashing, aside.freeFolder(REPAIR_FOLDER))
-        }
-
-        val folder = aside.freeFolder(REPAIR_FOLDER)
-        aside.keep(written, folder)
-
-        undo()
-
-        written.forEach {
-            aside.copy(File(folder, it), File(vault, it))
-        }
-
-        folder.deleteRecursively()
-    }
+    private fun keepMine() = undo(aside.freeFolder(REPAIR_FOLDER))
 
     // Commits not pushed are read after the rebase or merge is undone, as a cut rebase has not replayed all.
     private fun takeRemote() {
         val trash = aside.freeFolder(REPAIR_FOLDER)
-        val status = VaultFiles.statusOf(git)
-
-        aside.keep(status.modified + status.untracked + status.conflicting + stagedByPerson(status), trash)
-
-        undo()
-
+        undo(trash)
         aside.keep(JGitPending.namesOf(git), trash)
-
         val remote = repository.resolve("${JGitBranches.REMOTE_REFS}${repository.branch}") ?: return
-
-        VaultMove(git).to(remote)
+        VaultMove(git).toDiscarding(remote, JGitPending.uncommitted(git), trash)
     }
 
     // The merge itself stages what only the remote changed.
@@ -103,23 +76,54 @@ internal class JGitRepair(private val git: Git) {
         }
     }
 
-    private fun undo() {
-        if (repository.repositoryState.isRebasing) {
-            git.rebase().setOperation(RebaseCommand.Operation.ABORT).call()
-        }
+    // The files first and Git's own marks last, so one cut short is still unfinished. JGit would write over a file saved
+    // meanwhile, so all it does is the index.
+    private fun undo(trash: File) {
+        val commit = commitBefore() ?: return
+        val status = VaultFiles.statusOf(git)
+        val staged = stagedByPerson(status)
 
-        if (repository.resolve(Constants.HEAD) == null) return
+        // Staged over a note, it may hold the marks of the merge.
+        val clashing = status.conflicting + (staged - status.added - status.modified)
+        VaultMove(git).mend(GitTree.stagedFilesOf(repository) - staged, commit, clashing, trash)
 
         git
             .reset()
-            .setMode(ResetCommand.ResetType.HARD)
-            .setRef(Constants.HEAD)
+            .setMode(ResetCommand.ResetType.MIXED)
+            .setRef(commit.name)
             .call()
+
+        rebaseFolder?.let { endRebase(it, commit) }
+    }
+
+    // A rebase moves the branch only once it ends.
+    private fun commitBefore(): ObjectId? = rebasedBranch?.let { repository.resolve(it) ?: repository.readOrigHead() }
+        ?: repository.resolve(Constants.HEAD)
+
+    private fun endRebase(folder: File, commit: ObjectId) {
+        val stash = File(folder, STASH)
+            .takeIf { it.isFile }
+            ?.readText()
+            ?.trim()
+            ?.let(ObjectId::fromString)
+        if (stash != null && repository.objectDatabase.has(stash)) VaultMove(git).unstash(stash, commit)
+
+        rebasedBranch?.takeIf { it.startsWith(Constants.R_HEADS) }?.let {
+            val linked = repository.updateRef(Constants.HEAD).link(it)
+            if (linked == RefUpdate.Result.LOCK_FAILURE) throw LockFailedException(File(vault, Constants.DOT_GIT))
+        }
+
+        repository.writeCherryPickHead(null)
+        repository.writeMergeHeads(null)
+        repository.writeMergeCommitMsg(null)
+        FileUtils.delete(folder, FileUtils.RECURSIVE)
     }
 
     private companion object {
         const val REPAIR_FOLDER = "Sync repair"
+        const val REBASED = "head-name"
+        const val STASH = "autostash"
 
-        val REBASE_HEAD_NAMES = listOf("rebase-merge/head-name", "rebase-apply/head-name")
+        val REBASE_FOLDERS = listOf("rebase-merge", "rebase-apply")
     }
 }
