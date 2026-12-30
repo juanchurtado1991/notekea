@@ -27,7 +27,7 @@ data class EditorState(
     val isRevealing: Boolean = false,
     val attachments: List<AttachmentView> = emptyList(),
     val actionError: NotesError? = null,
-    val videoToolBytes: Long? = null,
+    val videoToolRequest: VideoToolRequest? = null,
     val videoCompression: VideoCompression? = null,
     val compressError: CompressError? = null,
     val outline: List<OutlineHeading> = emptyList(),

@@ -185,12 +185,13 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
             fixture.videos.steps = listOf(CompressStep.Done(SMALL_COPY))
 
             send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
-            val asked = viewModel.state.value.videoToolBytes
+            val asked = viewModel.state.value.videoToolRequest
+                ?.bytes
             val startedUnasked = fixture.videos.compressed.toList()
             send(EditorIntent.OnVideoToolAnswer(false))
 
             val refused = listOf(
-                viewModel.state.value.videoToolBytes,
+                viewModel.state.value.videoToolRequest,
                 viewModel.state.value.compressError,
                 fixture.videos.compressed.toList(),
                 viewModel.buffer.text.toString()
@@ -207,10 +208,65 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
                 listOf(
                     fixture.videos.compressed.toList(),
                     viewModel.buffer.text.toString(),
-                    viewModel.state.value.videoToolBytes
+                    viewModel.state.value.videoToolRequest
+                        ?.bytes
                 )
             )
         }
+
+    @Test
+    fun `leaving the note answers no, so a video dropped later is asked about again`() = runViewModelTest(::viewModel) {
+        open("")
+        needVideoTool(BIG_VIDEO)
+        fixture.putOnDisk(PLAIN, "")
+
+        send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
+        send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
+        send(EditorIntent.OnOpen(PLAIN))
+        val askedInTheOther = isAsking()
+        send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
+        val askedAgain = isAsking()
+        send(EditorIntent.OnVideoToolAnswer(true))
+
+        assertEquals(
+            listOf<Any>(false, true, listOf(BIG_VIDEO), "![[trip.mp4]]\n\n"),
+            listOf(
+                askedInTheOther,
+                askedAgain,
+                fixture.videos.compressed.toList(),
+                viewModel.buffer.text.toString()
+            )
+        )
+    }
+
+    @Test
+    fun `videos dropped together are asked about once, and the answer is for all of them`() =
+        runViewModelTest(::viewModel) {
+            open("")
+            needVideoTool(BIG_VIDEO, OTHER_BIG_VIDEO)
+            val dropped = EditorIntent.OnFilesDrop(listOf(BIG_VIDEO, OUTSIDE, OTHER_BIG_VIDEO))
+            fixture.attachmentStore.outside[OUTSIDE] = PDF
+
+            send(dropped)
+            send(EditorIntent.OnVideoToolAnswer(false))
+            val refused = isAsking() to viewModel.buffer.text.toString()
+
+            open("Again")
+            send(dropped)
+            send(EditorIntent.OnVideoToolAnswer(true))
+
+            assertEquals(false to "![[recipe.pdf]]\n\n", refused)
+            assertEquals(false to listOf(BIG_VIDEO, OTHER_BIG_VIDEO), isAsking() to fixture.videos.compressed.toList())
+        }
+
+    private fun isAsking(): Boolean = viewModel.state.value.videoToolRequest != null
+
+    private fun needVideoTool(vararg videos: String) {
+        videos.forEach { fixture.videos.sizes[it] = 300_000_000L }
+        fixture.attachmentStore.outside[SMALL_COPY] = PDF
+        fixture.videos.toolBytes = 26_915_834L
+        fixture.videos.steps = listOf(CompressStep.Done(SMALL_COPY))
+    }
 
     @Test
     fun `a video shown before the video tool was here gets its picture once a video was made smaller`() =

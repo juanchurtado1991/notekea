@@ -346,7 +346,8 @@ Built in #142:
   Technical details. About has Report a problem (`ReportProblem`), which copies the version and the system, never the log,
   and opens the repository's bug form. The privacy text lists every use of the network. Case 5.2-11.
 - **FFmpeg asks first (2026-12-30):** a video over 100 MB asks before the video tool is downloaded, with its size and
-  from whom; Not now adds nothing (`VideoToolQuestion`). Case 4.9-06.
+  from whom; Not now adds nothing (`VideoToolQuestion`). Videos dropped together are asked about once, and leaving the
+  note answers no. Case 4.9-06.
 - **What an independent review found (2026-12-30):** a model in use that no longer fits is told apart from a computer
   that fits none (`LlmError.ModelTooLarge`); a file that cannot be read or saved and a push turned down keep Git's words
   in the details; importing a repository says its problem as fully as Settings → Sync; the welcome says what Beta means.

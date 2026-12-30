@@ -2,6 +2,7 @@ package app.notekea.feature.editor.presentation.viewmodel
 
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.common.files.FileLimits
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.attachments.AttachmentKind
 import app.notekea.core.notes.domain.attachments.YouTubeLinks
 import app.notekea.feature.editor.domain.attachments.AttachmentSource
@@ -11,11 +12,13 @@ import app.notekea.feature.editor.domain.blocks.PieceText
 import app.notekea.feature.editor.domain.editing.FormatAction
 import app.notekea.feature.editor.presentation.attachments.AttachmentTools
 import app.notekea.feature.editor.presentation.model.VideoCompression
+import app.notekea.feature.editor.presentation.model.VideoToolRequest
 import kotlin.math.abs
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -29,10 +32,11 @@ internal class EditorVideos(
 ) {
     private var compression: Job? = null
     private val compressing = Mutex()
-    private var downloadAnswer: CompletableDeferred<Boolean>? = null
 
     fun answerDownload(isWanted: Boolean) {
-        downloadAnswer?.complete(isWanted)
+        host.reduce {
+            it.copy(videoToolRequest = it.videoToolRequest?.takeIf { isWanted }?.copy(isAccepted = true))
+        }
     }
 
     fun cancelCompression() {
@@ -103,23 +107,17 @@ internal class EditorVideos(
         return nearest
     }
 
-    suspend fun smallEnough(source: AttachmentSource): AttachmentSource? {
-        if (source !is AttachmentSource.File) return source
+    suspend fun tooBig(sources: List<AttachmentSource>): List<AttachmentSource.File> = sources
+        .filterIsInstance<AttachmentSource.File>()
+        .filter { AttachmentKind.of(nameOf(it)) == AttachmentKind.VIDEO }
+        .filter { tools.videoCompressor.isOverLimit(it.absolutePath, FileLimits.MAX_SYNCED_BYTES) }
 
-        val name = source
-            .absolutePath
-            .substringAfterLast(delimiter = '/')
-            .substringAfterLast('\\')
-
-        val isVideo = AttachmentKind.of(name = name) == AttachmentKind.VIDEO
-
-        val isOver = isVideo && tools.videoCompressor.isOverLimit(source.absolutePath, FileLimits.MAX_SYNCED_BYTES)
-
-        if (!isOver) return source
-
-        // One video at a time: Cancel only stops the newest FFmpeg.
-        return compressing.withLock { if (mayUseTool()) compressed(source, name) else null }
-    }
+    /** One drop at a time: Cancel only stops the newest FFmpeg, and the first one's tool serves the next. */
+    suspend fun <T> withTool(
+        note: RelativePath,
+        videoCount: Int,
+        work: suspend (isToolAllowed: Boolean) -> T
+    ): T = compressing.withLock { work(mayUseTool(note, videoCount)) }
 
     suspend fun discardCopy(small: AttachmentSource, source: AttachmentSource) {
         val copy = (small as? AttachmentSource.File)?.takeIf { small != source } ?: return
@@ -127,24 +125,36 @@ internal class EditorVideos(
     }
 
     /** Nothing is downloaded before the person says so. */
-    private suspend fun mayUseTool(): Boolean {
+    private suspend fun mayUseTool(note: RelativePath, videoCount: Int): Boolean {
         val bytes = tools.videoCompressor.toolDownloadBytes() ?: return true
-        val answer = CompletableDeferred<Boolean>().also { downloadAnswer = it }
-        host.reduce { it.copy(videoToolBytes = bytes, compressError = null) }
+
+        host.reduce {
+            if (it.isOpen(note)) {
+                it.copy(videoToolRequest = VideoToolRequest(bytes, videoCount), compressError = null)
+            } else {
+                it
+            }
+        }
 
         return try {
-            answer.await()
+            host.state
+                .map { it.videoToolRequest }
+                .first { it == null || it.isAccepted } != null
         } finally {
-            downloadAnswer = null
-            host.reduce { it.copy(videoToolBytes = null) }
+            host.reduce { it.copy(videoToolRequest = null) }
         }
     }
 
-    private suspend fun compressed(source: AttachmentSource.File, name: String): AttachmentSource? {
+    private fun nameOf(source: AttachmentSource.File): String = source
+        .absolutePath
+        .substringAfterLast('/')
+        .substringAfterLast('\\')
+
+    suspend fun compressed(source: AttachmentSource.File): AttachmentSource? {
         var small: AttachmentSource? = null
 
         host.reduce {
-            it.copy(videoCompression = VideoCompression(name), compressError = null)
+            it.copy(videoCompression = VideoCompression(nameOf(source)), compressError = null)
         }
 
         try {
