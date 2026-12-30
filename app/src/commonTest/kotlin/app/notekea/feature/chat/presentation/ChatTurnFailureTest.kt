@@ -1,10 +1,12 @@
 package app.notekea.feature.chat.presentation
 
+import app.notekea.core.common.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.ui.mvi.ViewModelTestBase
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.feature.chat.domain.FakeChatHistoryStore
 import app.notekea.feature.chat.domain.TurnOutcome
 import app.notekea.feature.chat.domain.sources.ClippedPage
@@ -31,7 +33,7 @@ class ChatTurnFailureTest : ViewModelTestBase() {
             vaultPath: String,
             question: String,
             onProgress: suspend (PageProgress) -> Unit
-        ): List<SourcePage> = emptyList()
+        ): Outcome<List<SourcePage>, PageProblem> = Outcome.Success(emptyList())
 
         override suspend fun clip(
             vaultPath: String,

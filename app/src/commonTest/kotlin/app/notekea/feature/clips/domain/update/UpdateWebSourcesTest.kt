@@ -612,7 +612,7 @@ class UpdateWebSourcesTest {
 
         assertEquals(
             listOf("https://x.com/docs/integracion-datadog"),
-            search.pages("/vault", "¿Cómo va la integración?").map { it.url }
+            search.pages("/vault", "¿Cómo va la integración?").valueOrNull()?.map { it.url }
         )
     }
 
@@ -705,6 +705,19 @@ class UpdateWebSourcesTest {
         val done = update("/vault", RelativePath("web sources"), "2026-12-29").toList().last() as UpdateStep.Done
         done.added.forEach { scanner.addNote(NoteFile(it, null, null)) }
         return done.added.map { it.value }
+    }
+
+    @Test
+    fun `a site that cannot be reached says why, and one with no page like the question finds none`() = runTest {
+        note("web sources/Docs.md", "https://x.com/docs", "Intro.", "## Pages\n\n- [[docs/Axiom|Axiom]]\n\n")
+        note("web sources/docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
+        val byWords = FakeTextEmbedder().apply { failure = EmbeddingError.EngineFailed }
+
+        val looked = listOf(PageFetcher { Outcome.Failure(PageProblem.OFFLINE) }, fetcher).map {
+            WebSourceSearch(notes, findSectionWith(it), byWords).pages("/vault", "zebras")
+        }
+
+        assertEquals(listOf(Outcome.Failure(PageProblem.OFFLINE), Outcome.Success(emptyList())), looked)
     }
 
     private companion object {
