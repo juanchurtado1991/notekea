@@ -3,6 +3,7 @@ package app.notekea.core.designsystem.components.menus
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.KeyEvent
@@ -63,7 +65,10 @@ fun NotekeaPalette(
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Box(modifier.fillMaxSize()) {
+    // What is under an open palette may ask for the keyboard late, as the editor of a note just opened does.
+    val holdingKeyboard = Modifier.focusProperties { onExit = { cancelFocusChange() } }.focusGroup()
+
+    Box(modifier.fillMaxSize().then(holdingKeyboard)) {
         Scrim(onDismiss)
 
         PaletteCard(Modifier.align(Alignment.TopCenter)) {
