@@ -51,8 +51,8 @@ private fun SuiteBuilder.playing() {
         )
 
         expected(
-            "La tarjeta muestra una imagen del video (nunca un cuadro negro si el video " +
-                "tiene otro). El paso 2 abre el video en una pestaña propia y lo reproduce en " +
+            "La tarjeta muestra un cuadro oscuro mientras no se haya descargado la herramienta de " +
+                "video (caso 4.9-06). El paso 2 abre el video en una pestaña propia y lo reproduce en " +
                 "toda la pestaña con su tiempo; la barra lo lleva a la mitad; el volumen y " +
                 "silenciar cambian el sonido; pantalla completa cubre la pantalla con los mismos " +
                 "controles y Esc sale. El paso 3 dice que esta computadora no puede reproducirlo " +
@@ -135,8 +135,9 @@ private fun SuiteBuilder.compressed() {
         expected(
             "Paso 2: la primera vez pregunta antes de descargar FFmpeg y dice cuánto ocupa y de " +
                 "dónde viene; Ahora no no descarga ni adjunta nada. Paso 3: descarga la herramienta, " +
-                "reduce el video y luego inserta un .mp4 de menos de 100 MB que se reproduce. El " +
-                "paso 4 se detiene y no adjunta nada. El video original no cambia."
+                "reduce el video y luego inserta un .mp4 de menos de 100 MB que se reproduce; desde " +
+                "entonces las tarjetas de los videos de la nota muestran una imagen del video (nunca " +
+                "un cuadro negro si el video tiene otro). El paso 4 se detiene y no adjunta nada. El video original no cambia."
         )
     }
 }
