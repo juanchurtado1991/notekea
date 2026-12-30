@@ -25,7 +25,11 @@ fun headlessScene(
 
     return ImageComposeScene(width, height, density, coroutineContext = dispatcher) {
         LaunchedEffect(dispatcher) {
-            while (true) withFrameNanos { dispatcher.runWaiting() }
+            try {
+                while (true) withFrameNanos { dispatcher.runWaiting() }
+            } finally {
+                dispatcher.close()
+            }
         }
 
         content()
@@ -36,10 +40,21 @@ fun headlessScene(
 private class FrameDispatcher : CoroutineDispatcher() {
     private val waiting = ConcurrentLinkedQueue<Runnable>()
 
+    @Volatile
+    private var isClosed = false
+
     override fun isDispatchNeeded(context: CoroutineContext): Boolean = !SwingUtilities.isEventDispatchThread()
 
     override fun dispatch(context: CoroutineContext, block: Runnable) {
         waiting += block
+        if (isClosed) SwingUtilities.invokeLater(::runWaiting)
+    }
+
+    // With no more frames, an effect a timer resumed would never end, nor free what it holds: a tooltip's lock is one
+    // for the whole process, and no later test would show one.
+    fun close() {
+        isClosed = true
+        runWaiting()
     }
 
     fun runWaiting() {
