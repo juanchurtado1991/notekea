@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Starts an installed Notekea and fails unless its window opens and it stays up with no crash report: the check of a
 # packaged app (ROADMAP.md 2.13), for what only a package shows, as a Java module left out. The app logs that its
-# window opened, so the same check holds on the three systems. It needs a data folder that does not exist yet: it must
-# see this start's log, and it never reads or changes a person's notes.
+# window opened, so the same check holds on the three systems. It needs a data folder with no log yet: it must see this
+# start's log, and it never starts over the data of somebody who uses the app.
 #
-# Usage: check-start.sh <path to the installed executable>
+# Usage: check-start.sh <path to the installed executable> [what the log must say, instead of the window opening]
 set -uo pipefail
 
-readonly opened="Window opened"
+readonly opened="${2:-Window opened}"
 readonly open_seconds=120
 readonly stay_seconds=20
 
@@ -20,8 +20,8 @@ esac
 log="$data/logs/notekea.log"
 output="$(mktemp)"
 
-if [ -e "$data" ]; then
-  echo "The data folder already exists: $data"
+if [ -e "$log" ]; then
+  echo "Notekea has already run here: $log"
   exit 1
 fi
 
@@ -55,6 +55,6 @@ watch_app() {
 app_pid=$!
 trap 'kill "$app_pid" 2>/dev/null' EXIT
 
-watch_app "$open_seconds" window_opened || fail "no window after $open_seconds seconds"
+watch_app "$open_seconds" window_opened || fail "the log does not say \"$opened\" after $open_seconds seconds"
 watch_app "$stay_seconds" false
-echo "Notekea opened its window and stayed up for $stay_seconds seconds."
+echo "The log says \"$opened\" and Notekea stayed up for $stay_seconds seconds."
