@@ -65,7 +65,7 @@ abstract class CheckRuntimeModulesTask : DefaultTask() {
     }
 
     private companion object {
-        /** Needed modules jdeps cannot see, as no class names them. */
-        val UNSEEN_MODULES = setOf("jdk.localedata")
+        /** Needed modules jdeps cannot see, as no class names them: Windows' Java Access Bridge, for screen readers. */
+        val UNSEEN_MODULES = setOf("jdk.accessibility", "jdk.localedata")
     }
 }
