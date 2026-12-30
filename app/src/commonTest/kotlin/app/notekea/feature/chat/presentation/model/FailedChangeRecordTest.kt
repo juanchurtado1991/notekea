@@ -1,0 +1,38 @@
+package app.notekea.feature.chat.presentation.model
+
+import app.notekea.core.common.files.RelativePath
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.ChatScope
+import app.notekea.feature.chat.domain.ChatTurn
+import app.notekea.feature.chat.domain.TurnOutcome
+import app.notekea.feature.chat.domain.conversation.TurnRecord
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class FailedChangeRecordTest {
+    private fun recordOf(problem: ActionProblem): String? {
+        val turn = ChatTurn("tag Dune", ChatScope.VAULT, TurnOutcome.ACTED, emptyList(), null)
+        val step = ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Dune.md")), tag = "scifi")
+        val action = ChatAction(ActionStatus.FAILED, steps = listOf(step), problem = problem)
+
+        return TurnRecord.of(ChatEntry.of(turn, 1).copy(action = action).toTurn())?.substringAfter("nothing up. ")
+    }
+
+    @Test
+    fun `the next turn reads in words how a change ended`() {
+        assertEquals(
+            listOf(
+                "It was not done: something in the app broke, and nothing was changed. No note was written or changed.",
+                "It was not done: rating of \"Dune\" changed after the card was made. No note was written or changed.",
+                "It was not finished, and part of it stayed done, in: Dune; Home."
+            ),
+            listOf(
+                ActionProblem.Broken,
+                ActionProblem.PropertyChanged("Dune", "rating"),
+                ActionProblem.PartStayed(listOf("Dune", "Home"))
+            ).map(::recordOf)
+        )
+    }
+}

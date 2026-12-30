@@ -55,7 +55,7 @@ internal class ChatChangeReporter(private val bookmarkStore: BookmarkStore, priv
             }.toSet()
 
         if (added.isNotEmpty()) {
-            journal.undoSteps += { path ->
+            journal.undoable(marks.joinToString { it.bare() }) { path ->
                 bookmarks(path) { Bookmarks(it.paths - added) }
                 true
             }

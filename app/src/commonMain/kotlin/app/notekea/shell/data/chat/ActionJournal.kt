@@ -9,9 +9,13 @@ internal class ActionJournal {
     val moved = mutableListOf<Pair<RelativePath, RelativePath>>()
     val trashed = mutableListOf<RelativePath>()
 
-    val undoSteps = mutableListOf<suspend (vaultPath: String) -> Boolean>()
+    val undoSteps = mutableListOf<UndoStep>()
 
     val madeTexts = mutableMapOf<RelativePath, String>()
+
+    fun undoable(name: String, takeBack: suspend (vaultPath: String) -> Boolean) {
+        undoSteps += UndoStep(name, takeBack)
+    }
 
     fun recordMove(from: RelativePath, to: RelativePath) {
         moved += from to to

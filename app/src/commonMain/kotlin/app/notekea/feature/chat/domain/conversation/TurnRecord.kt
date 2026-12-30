@@ -27,6 +27,7 @@ object TurnRecord {
             ProposalOutcome.DONE -> "The person confirmed it and it was done."
             ProposalOutcome.PROPOSED -> "I proposed it on a card; the person has not confirmed it."
             ProposalOutcome.FAILED -> proposal.problem?.let { "It was not done: $it." } ?: "It was not done."
+            ProposalOutcome.PART_DONE -> "It was not finished, and part of it stayed done, in: ${proposal.problem}."
             ProposalOutcome.CANCELLED -> "The person cancelled it."
             ProposalOutcome.UNDONE -> "It was done, then the person undid it."
         }
@@ -36,10 +37,10 @@ object TurnRecord {
 
         val written = proposal?.changes.orEmpty()
 
-        val changes = if (isWritten) {
-            written.joinToString("") { "\n- ${changeOf(it)}" }
-        } else {
-            " No note was written or changed."
+        val changes = when {
+            isWritten -> written.joinToString("") { "\n- ${changeOf(it)}" }
+            proposal?.outcome == ProposalOutcome.PART_DONE -> ""
+            else -> " No note was written or changed."
         }
 
         return "$MARK\n$looked $status$changes"
