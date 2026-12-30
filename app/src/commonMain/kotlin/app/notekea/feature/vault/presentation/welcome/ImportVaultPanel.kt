@@ -95,6 +95,8 @@ internal fun ImportVaultPanel(
                 message.takeIf { place == ImportProblemPlace.LOCATION }
             )
 
+            if (error is VaultError.RepositoryFilesBlocked) ErrorDetails(error.message)
+
             PanelButtons(
                 stringResource(Res.string.welcome_import_confirm),
                 onCancel,

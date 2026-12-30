@@ -96,23 +96,30 @@ class ImportVaultPanelTest {
     }
 
     @Test
-    fun `what Git said of an import that failed waits folded under its problem`() = runComposeUiTest {
+    fun `what Git said of an import that failed waits folded under its problem`() =
+        detailsWaitFolded(VaultError.RepositoryFailed("bad pack header"), "bad pack header")
+
+    @Test
+    fun `the file that stopped an import waits folded under its problem`() =
+        detailsWaitFolded(VaultError.RepositoryFilesBlocked("Plan.md"), "Plan.md")
+
+    private fun detailsWaitFolded(error: VaultError, details: String) = runComposeUiTest {
         setContent {
             NotekeaTheme(false) {
                 ImportVaultPanel(
                     WelcomePreviewData.importForm,
                     WelcomePreviewData.platformConventions,
                     {},
-                    VaultError.RepositoryFailed("bad pack header")
+                    error
                 )
             }
         }
 
-        val folded = onAllNodesWithText("bad pack header").fetchSemanticsNodes().size
+        val folded = onAllNodesWithText(details).fetchSemanticsNodes().size
         onNodeWithText("Technical details").performClick()
         waitForIdle()
 
-        assertEquals(0 to 1, folded to onAllNodesWithText("bad pack header").fetchSemanticsNodes().size)
+        assertEquals(0 to 1, folded to onAllNodesWithText(details).fetchSemanticsNodes().size)
     }
 
     private companion object {
