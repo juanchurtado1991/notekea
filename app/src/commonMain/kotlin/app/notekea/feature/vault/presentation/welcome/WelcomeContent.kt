@@ -38,6 +38,7 @@ import app.notekea.core.ui.shortcuts.label
 import app.notekea.feature.vault.domain.Vault
 import app.notekea.feature.vault.domain.VaultError
 import app.notekea.resources.Res
+import app.notekea.resources.obsidian_not_shown
 import app.notekea.resources.welcome_busy
 import app.notekea.resources.welcome_create_vault
 import app.notekea.resources.welcome_import_vault
@@ -233,6 +234,7 @@ private fun WelcomeStart(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit)
         null -> {
             StartActions(state, onIntent)
             StartHint(state.isBusy)
+            NotekeaMutedText(stringResource(Res.string.obsidian_not_shown))
         }
     }
 }
