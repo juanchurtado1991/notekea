@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -42,6 +43,7 @@ private const val ADDED = "+ "
 @Composable
 internal fun DraftPreview(draft: NoteDraft, lines: List<DraftLine>, isOpen: Boolean) {
     var isWhole by rememberSaveable(draft.path.value) { mutableStateOf(isOpen) }
+    var isCut by remember(lines) { mutableStateOf(lines.size > PREVIEW_LINES) }
 
     Column(
         Modifier
@@ -64,10 +66,12 @@ internal fun DraftPreview(draft: NoteDraft, lines: List<DraftLine>, isOpen: Bool
                 DraftText(lines, Modifier.fillMaxWidth().verticalScroll(scroll))
             }
         } else {
-            DraftText(lines.take(PREVIEW_LINES), maxLines = PREVIEW_LINES)
+            DraftText(lines.take(PREVIEW_LINES), maxLines = PREVIEW_LINES) {
+                isCut = lines.size > PREVIEW_LINES || it.hasVisualOverflow
+            }
         }
 
-        if (!isOpen) {
+        if (!isOpen && (isWhole || isCut)) {
             NotekeaButton(
                 replyString(if (isWhole) Res.string.chat_draft_less else Res.string.chat_draft_whole),
                 { isWhole = !isWhole },
@@ -78,7 +82,12 @@ internal fun DraftPreview(draft: NoteDraft, lines: List<DraftLine>, isOpen: Bool
 }
 
 @Composable
-private fun DraftText(lines: List<DraftLine>, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) {
+private fun DraftText(
+    lines: List<DraftLine>,
+    modifier: Modifier = Modifier,
+    maxLines: Int = Int.MAX_VALUE,
+    onLayout: (TextLayoutResult) -> Unit = {}
+) {
     val colors = MaterialTheme.colorScheme
 
     val text = remember(lines, colors) {
@@ -101,6 +110,7 @@ private fun DraftText(lines: List<DraftLine>, modifier: Modifier = Modifier, max
         colors.onSurfaceVariant,
         overflow = TextOverflow.Ellipsis,
         maxLines = maxLines,
+        onTextLayout = onLayout,
         style = MaterialTheme.typography.bodySmall
     )
 }
