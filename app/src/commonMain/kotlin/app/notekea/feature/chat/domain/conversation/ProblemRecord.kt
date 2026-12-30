@@ -6,9 +6,11 @@ import app.notekea.feature.chat.domain.actions.ActionProblem
 internal object ProblemRecord {
     private const val BROKEN = "something in the app broke, and nothing was changed"
 
+    private const val IN_TRASH = " (now in the trash)"
+
     fun of(problem: ActionProblem): String = when (problem) {
         ActionProblem.Broken -> BROKEN
-        is ActionProblem.PartStayed -> problem.names.joinToString("; ")
+        is ActionProblem.PartStayed -> (problem.changed + problem.trashed.map { "$it$IN_TRASH" }).joinToString("; ")
         is ActionProblem.PropertyChanged -> "${problem.property} of \"${problem.name}\" changed after the card was made"
         else -> problem.toString()
     }

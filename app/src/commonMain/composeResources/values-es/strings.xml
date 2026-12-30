@@ -1027,7 +1027,7 @@
     <string name="chat_found_count">%1$d notas</string>
     <string name="chat_found_tasks">%1$d tareas</string>
     <string name="chat_day_new">Una nota nueva para hoy</string>
-    <string name="chat_problem_day_unclear">Puede que hoy ya tenga su nota: %1$s. No puedo leer esa fecha con certeza, así que aún no cambié nada. ¿Cuál es la nota de hoy?</string>
+    <string name="chat_problem_day_unclear">Puede que hoy ya tenga su nota: %1$s. No puedo leer esa fecha con certeza, así que aún no escribí nada en ella. ¿Cuál es la nota de hoy?</string>
     <string name="chat_problem_note">No hay ninguna nota llamada “%1$s” en este vault.</string>
     <string name="chat_problem_folder">No hay ninguna carpeta llamada “%1$s” en este vault.</string>
     <string name="chat_problem_page">La página %1$s no se leyó en este turno, así que no se escribe nada a partir de ella.</string>
@@ -1371,7 +1371,10 @@
     <string name="chat_site_clip">Recortar y responder (%1$d)</string>
     <string name="chat_problem_cannot_undo">No se pudo deshacer todo: Notekea se cerró desde entonces, una nota o carpeta cambió, o algo fue a la papelera. Lo que no se deshizo queda como lo dejó la acción.</string>
     <string name="chat_problem_broken">Algo falló en Notekea mientras hacía esto, así que no se cambió nada. Pídemelo otra vez.</string>
-    <string name="chat_problem_part_stayed">No pude terminar esto ni deshacer todo lo que ya estaba hecho. Mira lo que quedó cambiado: %1$s</string>
+    <string name="chat_problem_part_stayed">Y no pude deshacer todo lo que ya estaba hecho.</string>
+    <string name="chat_problem_broke">Algo falló en Notekea mientras hacía esto.</string>
+    <string name="chat_problem_stayed_changed">Mira lo que quedó cambiado: %1$s.</string>
+    <string name="chat_problem_stayed_trashed">En la papelera: %1$s.</string>
     <string name="rail_suggestions">Sugerencias</string>
     <string name="tab_suggestions">Sugerencias</string>
     <string name="suggestions_for_notes">Para tus notas</string>

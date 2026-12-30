@@ -26,12 +26,12 @@ class FailedChangeRecordTest {
             listOf(
                 "It was not done: something in the app broke, and nothing was changed. No note was written or changed.",
                 "It was not done: rating of \"Dune\" changed after the card was made. No note was written or changed.",
-                "It was not finished, and part of it stayed done, in: Dune; Home."
+                "It was not finished, and part of it stayed done, in: Dune; Home (now in the trash)."
             ),
             listOf(
                 ActionProblem.Broken,
                 ActionProblem.PropertyChanged("Dune", "rating"),
-                ActionProblem.PartStayed(listOf("Dune", "Home"))
+                ActionProblem.PartStayed(listOf("Dune"), listOf("Home"), ActionProblem.Broken)
             ).map(::recordOf)
         )
     }

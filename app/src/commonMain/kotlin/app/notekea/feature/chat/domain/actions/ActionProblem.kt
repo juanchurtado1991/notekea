@@ -77,7 +77,12 @@ sealed interface ActionProblem {
 
     data object Broken : ActionProblem
 
-    data class PartStayed(val names: List<String>) : ActionProblem
+    /** [changed] could not be put back after [reason], nor [trashed] taken out of the trash. */
+    data class PartStayed(
+        val changed: List<String>,
+        val trashed: List<String>,
+        val reason: ActionProblem
+    ) : ActionProblem
 
     data class PageFailed(val reason: PageProblem, val url: String? = null) : ActionProblem
 

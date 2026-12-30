@@ -5,6 +5,7 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.files.NoteFileOperations
 import app.notekea.core.notes.domain.files.NoteScanner
+import app.notekea.core.notes.domain.files.RenameEntryUseCase
 import app.notekea.core.notes.domain.files.VaultListing
 import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
@@ -12,14 +13,13 @@ import app.notekea.feature.chat.domain.actions.ActionProblem
 import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.actions.entries
 import app.notekea.feature.chat.domain.actions.renamed
-import app.notekea.feature.editor.domain.note.RenameAndUpdateLinksUseCase
 import app.notekea.feature.tree.domain.files.MoveEntryUseCase
 import app.notekea.feature.tree.domain.files.Trash
 
 internal class EntryMoves(
     private val noteFileOperations: NoteFileOperations,
     private val noteScanner: NoteScanner,
-    private val renameAndUpdateLinks: RenameAndUpdateLinksUseCase,
+    private val renameEntry: RenameEntryUseCase,
     private val updateLinksAfterRename: UpdateLinksAfterRenameUseCase,
     private val moveEntry: MoveEntryUseCase,
     private val trash: Trash,
@@ -31,27 +31,18 @@ internal class EntryMoves(
         journal: ActionJournal
     ): Outcome<Unit, ActionProblem> {
         val from = step.renamed ?: return Outcome.Success(Unit)
-        val newName = step.title.orEmpty()
 
-        // Renaming to its own name moves nothing and leaves Undo nothing to move back.
-        val result = when (
-            val result = renameAndUpdateLinks(vaultPath, from, newName)
-        ) {
-            is Outcome.Success -> {
-                result.value
-            }
-
-            is Outcome.Failure -> {
-                return Outcome.Failure(renameProblemOf(from, result.error))
-            }
+        val before = when (val listing = noteScanner.scan(vaultPath)) {
+            is Outcome.Success -> listing.value
+            is Outcome.Failure -> return Outcome.Failure(renameProblemOf(from, listing.error))
         }
 
-        val renamed = result.path
-        if (renamed == from) return Outcome.Success(Unit)
-        journal.recordMove(from, renamed)
-        journal.undoable(renamed.bare()) { path -> movedBack(path, renamed, from) }
-        reporter.moved(vaultPath, from, renamed, result.links)
+        val renamed = when (val result = renameEntry(vaultPath, from, step.title.orEmpty())) {
+            is Outcome.Success -> result.value
+            is Outcome.Failure -> return Outcome.Failure(renameProblemOf(from, result.error))
+        }
 
+        followed(vaultPath, before, from, renamed, journal)
         return Outcome.Success(Unit)
     }
 
@@ -94,12 +85,23 @@ internal class EntryMoves(
             is Outcome.Failure -> return Outcome.Failure(problemOf(moved.error, from, folder))
         }
 
-        if (to == from) return Outcome.Success(Unit)
+        followed(vaultPath, before, from, to, journal)
+        return Outcome.Success(Unit)
+    }
+
+    // Kept before the links are updated, so a break there is taken back with the move.
+    private suspend fun followed(
+        vaultPath: String,
+        before: VaultListing,
+        from: RelativePath,
+        to: RelativePath,
+        journal: ActionJournal
+    ) {
+        if (to == from) return
         journal.recordMove(from, to)
         journal.undoable(to.bare()) { path -> movedBack(path, to, from) }
         val links = updateLinks(vaultPath, before, from, to)
         reporter.moved(vaultPath, from, to, links)
-        return Outcome.Success(Unit)
     }
 
     private fun problemOf(
