@@ -1255,7 +1255,16 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   save that reaches the disk takes longer, and 1.13-04 of the Auto-Test then lost a move once.
 - **The Recycle Bin.** `Desktop.moveToTrash` answers yes on Windows for a drive that has no bin, and the note is
   erased. A list of drive types would only guess. Windows is asked how many entries that drive's bin has, before and
-  after, and a copy is kept until the answer.
+  after, and a copy is kept until the answer. The copy was first a hidden file beside the note, to be put back: when
+  that failed, "the entry is gone" was read as "in the trash", a rule written for Linux's `gio` answering late, and the
+  only copy was a name nobody looks for. Now it is made in the vault's `.trash` under its own name, nothing has to be
+  put back, and the rule is only `gio`'s (`JvmSystemTrash`).
+- **Setting aside** moved the damaged file away before the new one came: stopped between the two, the next start saw no
+  settings and began anew over the good copy. It is copied now, and a missing file is put back from the copy.
+- **A file held for a moment** by another program was taken for damaged. Only what is read and makes no sense is.
+- **A damaged search index** was told as unavailable, which is tried again and never mended. It has its own error, also
+  found when no note changed, and is rebuilt once: one damaged again at once waits, or it would be made without end.
+- **Closing** did not wait for the zoom, the theme or the window's size, which besides waits half a second to be saved.
 - **Clipped sections.** The index was written first, with every page, and the pages' errors were not looked at.
 - **A link just made elsewhere.** Whether its note exists was asked of the tree, which learns of a file a moment later.
 - **The log.** `GUIDELINES.md` §13 forbids titles, but an error's own message was written, and a file's names its path.
@@ -1265,4 +1274,5 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
 - **"Entry missing" for everything.** `NoteContentStore.read` gives null for a note that is gone and for one that cannot
   be read; `readText` tells them apart, and duplicating and the templates use it.
 - **Attachments.** They were written under their final name, so a copy cut short passed for whole.
+  The name is taken only once all is written, so a stop leaves no empty file either.
 - **SQLite's damage** was told by words in the error's message. Its result code says it.

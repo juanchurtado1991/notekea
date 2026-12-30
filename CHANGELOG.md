@@ -260,9 +260,12 @@ Everything done so far, in detail.
 - Suggestions no longer stay "looking" when the model breaks: they say it failed, and you can try again.
 
 - A settings file damaged by a power cut no longer loses your vaults, bookmarks and preferences without a word: Notekea
-  puts back its last copy, says so, and keeps the damaged file in its data folder.
+  puts back its last copy, says so, and keeps the damaged file in its data folder. A settings file that is gone is put
+  back from that copy too.
 - On Windows, a note deleted on a drive with no Recycle Bin (a network folder, some USB drives) is no longer erased: it
-  goes to the vault's .trash folder, and Notekea says so.
+  goes to the vault's .trash folder, with its date, and Notekea says so. If the app is stopped half way, the note is
+  there too.
+- The zoom, the theme and the window's size chosen just before closing are kept.
 - Clipping the pages of a site that cannot all be written, as on a full disk, stops at the first refused. The index
   lists only the pages that are there.
 - A bookmark added or moved just before closing the window is kept.
@@ -277,7 +280,7 @@ Everything done so far, in detail.
 - The error of a note that could not be read for a moment goes away once it can.
 - An error in one search of the quick switcher is no longer shown over the results of the next.
 - A picture or file being copied into the vault is not left cut under its name if the computer goes off.
-- A damaged search index is made again instead of stopping the search's preparation.
+- A damaged search index is made again by itself, from your notes. It was only tried again every half minute, for ever.
 - On Windows, "Show in File Explorer" asks for the right file when its path has commas or spaces.
 - A computer with too little memory for the AI is told so, and is no longer offered a 6 GB download it could not use.
 - An AI model that no longer fits the computer asks for a smaller one, instead of saying that the AI does not fit.

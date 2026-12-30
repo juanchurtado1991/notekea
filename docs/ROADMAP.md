@@ -247,9 +247,10 @@ Built in #142:
   vault closes.
 - **What keeps the person's data (2026-12-30, `fix/review-data`):** every small file of Notekea's own (settings, chats,
   drafts, posters) is written by one `writeWhole`, on the disk before it takes the file's place, and one that cannot be
-  read is set aside (`setAside`), never written over. The settings keep a copy of the last save, which is read when the
-  file is damaged, and the person is told (`SettingsHealth`, `DamagedSettingsNotice`). On Windows "in the trash" is said
-  only when the Recycle Bin of that drive counts one more (`WindowsRecycleBin`); else the vault's `.trash` is used. A
+  read is set aside by copying it (`setAside`), never written over. The settings keep a copy of the last save, which is
+  read when the file is damaged or gone, and the person is told (`SettingsHealth`, `DamagedSettingsNotice`). On Windows
+  a copy goes to the vault's `.trash` first, and leaves it only when the Recycle Bin of that drive counts one more
+  (`WindowsTrash`, `WindowsRecycleBin`). A damaged search index has its own error, `Damaged`, and is rebuilt once. A
   clipped section writes its pages first and an index of those written. In the chat, a refused trash is `NotTrashed` and
   a vault that cannot be read `VaultUnread`.
 - **Leaving a vault, days, links and clips have one way (2026-12-22, `fix/main-review-3`):** a vault is left only
