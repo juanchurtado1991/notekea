@@ -4,6 +4,7 @@ import app.notekea.core.common.AppDispatchers
 import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.data.NoteLocks
+import app.notekea.core.notes.data.RecycleBinContent
 import app.notekea.core.notes.data.WindowsRecycleBin
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.feature.tree.domain.files.Trash
@@ -20,14 +21,15 @@ import kotlinx.coroutines.withContext
 
 /**
  * Windows erases, and says it worked, what its bin cannot take (no bin on the drive, too large, bin turned off). So a
- * copy waits in the vault's .trash until the bin holds one entry more: stopped at any point, the note is in one of them.
+ * copy waits in the vault's .trash until the bin has grown by just this entry: at worst the note is in both, never in
+ * none.
  */
 class WindowsTrash(
     private val askWindows: (String) -> Unit,
     private val vaultTrash: VaultFolderTrash,
     private val dispatchers: AppDispatchers,
     private val locks: NoteLocks,
-    private val entriesInBin: (File) -> Long? = WindowsRecycleBin::entriesFor
+    private val contentOfBin: (File) -> RecycleBinContent? = WindowsRecycleBin::contentFor
 ) : Trash {
     override suspend fun moveToTrash(vaultPath: String, path: RelativePath): Outcome<TrashLocation, NotesError> {
         val location = locks.moving {
@@ -45,14 +47,17 @@ class WindowsTrash(
 
     /** Null when the entry is whole where it was. */
     private fun askFor(entry: File, spare: File): TrashLocation? {
-        val before = entriesInBin(entry)
+        val before = contentOfBin(entry)
         if (before == null || !entry.exists()) return null
 
         val isCopied = isCopied(entry, spare)
         if (isCopied) askWindows(entry.path)
 
+        // Another program may recycle something in the same moment: only one entry more, with its bytes, is this one.
+        val withEntry = RecycleBinContent(before.entries + 1, before.bytes + bytesOf(spare))
+
         val location = when {
-            isCopied && !entry.exists() && (entriesInBin(entry) ?: before) > before -> TrashLocation.SYSTEM_TRASH
+            isCopied && !entry.exists() && contentOfBin(entry) == withEntry -> TrashLocation.SYSTEM_TRASH
             isCopied && !isWhole(entry, spare) -> TrashLocation.VAULT_TRASH_FOLDER
             else -> null
         }
@@ -65,6 +70,8 @@ class WindowsTrash(
 
         return location
     }
+
+    private fun bytesOf(entry: File): Long = entry.walk().filter { it.isFile }.sumOf { it.length() }
 
     private fun isWhole(entry: File, spare: File): Boolean = spare
         .walk()
