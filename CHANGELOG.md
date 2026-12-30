@@ -215,6 +215,8 @@ Everything done so far, in detail.
   once for all the videos dropped together. Opening another note answers no.
 - What you type in the quick switcher, the tag list or the template list always goes there. When a note was still
   opening, it took the keyboard back, and Enter or your words went into the note under the list.
+- Opening the quick switcher, the tag list or the template list closes the one that was open. It stayed under the new
+  one with the keyboard, and Enter opened a note you could not see. Escape also closes them from a row reached with Tab.
 - A new note or folder keeps its name field in the sidebar while another note is saved. The field could close by itself,
   taking what was typed so far as the name.
 - A web link the chat writes, in an answer or in your notes, leads to an address it has seen: in a page, in a search,

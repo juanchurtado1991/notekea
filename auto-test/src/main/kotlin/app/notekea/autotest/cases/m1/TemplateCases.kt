@@ -44,6 +44,7 @@ fun SuiteBuilder.templateCases() {
     firstTemplate()
     templatesFromSettings()
     emptyNoteBecomesTemplate()
+    templatesOverSwitcher()
     newNoteFromTemplate()
     templateForFolder()
     templateReplacesSelection()
@@ -130,6 +131,26 @@ private fun SuiteBuilder.emptyNoteBecomesTemplate() {
         listOf("meeting", "type: meeting", "# Empty note", "## Attendees").forEach {
             expectFile(note, containing = it)
         }
+    }
+}
+
+private fun SuiteBuilder.templatesOverSwitcher() {
+    automated(
+        "1.12-09",
+        "The templates opened over the quick switcher take its place, and Enter answers them",
+        window = WindowSize(WIDE_WIDTH, WIDE_HEIGHT)
+    ) {
+        openVault(TEMPLATES_VAULT, "Projects")
+        openNote("Empty note", "Empty note")
+
+        press(Mod + Key.P)
+        expectText("Find a note by name or alias")
+        press(Mod + Key.T)
+        waitForResult("Meeting")
+        expectNoText("Find a note by name or alias")
+        press(Key.Enter)
+
+        expectFile("$TEMPLATES_VAULT/Projects/Empty note.md", containing = "## Attendees")
     }
 }
 
