@@ -1,19 +1,26 @@
 # Handoff — where Notekea stands
 
-**2026-12-30, what the review found in the packages (`fix/review-build`, before the tag m5-rc1):** the causes are in
-`docs/history.md`, "The review of what ships". To know:
+**2026-12-30, what the review found in the packages (`fix/review-build`, before the tag m5-rc1, and
+`fix/review-build-2`):** the causes are in `docs/history.md`, "The review of what ships". To know:
 
-- **`DebDependencies` (`buildSrc`) says what the `.deb` asks for,** from the libraries that the installed files name. A new
-  library fails the package until it has its package there, under a name that every system supported has. The system
-  that packages does not matter: nothing is compiled there.
+- **`DebDependencies` (`buildSrc`) says what the `.deb` asks for,** from the libraries that the installed files and those
+  inside the jars name. A new library fails the package until it has its package there, under a name that every system
+  supported has. The system that packages does not matter: nothing is compiled there.
 - **`ci.yml` keeps the `-latest` machines:** `main` requires its checks by those names, so naming versions there means
   changing GitHub's rule at the same time.
 - **On Linux the chat's graphics library needs glibc 2.38** (Ubuntu 24.04, Debian 13). `LlamaDevices` asks the engine what
   it can use, so any card it cannot use, on Windows too, counts as none.
 - **A crash report has no messages.** A failure told only by its words is told by its place: throw a type of its own
   when that is not enough.
-- **Seen on GitHub (run 52753236020):** the package built on 22.04 did not install on 26.04. The mended one was resolved with
-  apt against the five systems' lists; the real installs are the nightly's.
+- **An automated case has only the vaults it names.** `CaseScope.file` (and `CaseFolders.resolve`) copies a folder of
+  the suite's data the first time it is asked for: a path made by hand on `folders.data` finds nothing there. A case in a
+  vault no case used needs it in `caseVaults` (`auto-test/build.gradle.kts`).
+- **Notekea QA keeps its data in the home folder,** `Notekea QA`, no longer in Documents.
+- **The documents of the rules name only classes that exist:** `KDocLinksTest` reads them too.
+- **Seen on GitHub (run 52758817496):** the package installs and starts on Ubuntu 22.04, 24.04 and 26.04 and on Debian
+  12 and 13. Recommending Vulkan's loader came after that run.
+- **The architecture tests do not see `buildSrc`:** Konsist leaves it out of every scope, though `allCodeScope` asks for
+  it.
 
 **2026-12-29, the app says what it needs (`feat/says-what-it-needs`, one of the release's four pull requests):** what
 changed is in `CHANGELOG.md` and why in `docs/history.md`. To know: with no model in use, a computer none fits gets

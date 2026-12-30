@@ -1144,3 +1144,20 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   `ErrorTrace` writes the same lines.
 - **"The report could not be saved"** was said of one that was: deleting an older one shared its `try`.
 - **The crash form's label** did not exist on GitHub, which drops it without a word. It uses `bug`.
+
+`fix/review-build-2`, stacked on it:
+
+- **Notekea QA copied every vault for every case,** which is hundreds of files each time, and carried vaults that only
+  the chat's evaluations read. A case now gets a folder when it asks for it, and the package holds the six vaults the
+  cases name.
+- **The run's events shared the output with everything the app prints.** A line a library left half written swallowed the
+  event after it, and a case with accents was read wrong where the console is not UTF-8. The events have the output for
+  themselves, in UTF-8; what the app prints goes with its errors, to the run's log.
+- **Notekea QA wrote in Documents before it showed a window.** macOS asks for permission there, and with a no the
+  app closed with nothing said. Its folder is in the home folder.
+- **The installers took the sample vault as it was on the disk,** with the notes a person had written there while
+  trying the app. `fromTracked` leaves out what Git does not hold.
+- **The rules named classes that never existed** (`GitSync`, `NoteRepository`), a tray icon there is not, and
+  English as the only language.
+- **Vulkan's loader was asked for by nobody,** as the library that names it is inside a jar. Without it the chat runs on the
+  processor and says so. The `.deb` recommends it, and the libraries inside the jars are read too.
