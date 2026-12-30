@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,19 +20,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-
-private const val PREVIEW_ALIAS = "Morning coffee"
-private const val PREVIEW_AREPAS = "Arepas"
-private const val PREVIEW_CAFE = "Café con leche"
-private const val PREVIEW_FOLDER = "Recipes"
-private const val PREVIEW_LONG_LINE = "Beans and corn, slowly cooked with rosemary " +
-    "until the soup is thick enough to hold a spoon."
-private const val PREVIEW_PASTA = "Pasta e fagioli"
-private const val PREVIEW_WIDTH_DP = 560
 
 /** One result of a [NotekeaPalette]; the keyboard stays in the palette's field, so items are clicked, not focused. */
 @Composable
@@ -131,37 +118,5 @@ private fun highlighted(
                     range.last + 1
                 )
             }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaPaletteItemPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaPaletteItem(
-                PREVIEW_AREPAS,
-                {},
-                titleHighlights = listOf(0..2),
-                selected = true,
-                supportingText = PREVIEW_FOLDER
-            )
-
-            NotekeaPaletteItem(
-                PREVIEW_CAFE,
-                {},
-                detailHighlights = listOf(0..6),
-                supportingText = PREVIEW_FOLDER,
-                detail = PREVIEW_ALIAS
-            )
-
-            NotekeaPaletteItem(
-                PREVIEW_PASTA,
-                {},
-                detailHighlights = listOf(10..13),
-                supportingText = PREVIEW_FOLDER,
-                detail = PREVIEW_LONG_LINE
-            )
-        }
     }
 }

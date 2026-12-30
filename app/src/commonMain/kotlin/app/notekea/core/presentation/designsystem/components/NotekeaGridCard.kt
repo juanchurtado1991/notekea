@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -31,17 +30,12 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val ASPECT_RATIO = 4f / 3f
 private const val ICON_SIZE_DP = 32
-private const val PREVIEW_NOTE = "Tomato plan"
-private const val PREVIEW_WIDTH_DP = 180
 private const val SCRIM_ALPHA = 0.7f
 private const val SCRIM_START = 0.45f
 
@@ -139,15 +133,5 @@ private fun BoxScope.CardLabel(label: String, icon: ImageVector, isOnImage: Bool
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaGridCardPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaGridCard(PREVIEW_NOTE, NotekeaIcons.Note, {})
-        }
     }
 }

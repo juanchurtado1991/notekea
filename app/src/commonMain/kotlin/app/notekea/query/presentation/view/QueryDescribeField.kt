@@ -1,23 +1,17 @@
 package app.notekea.query.presentation.view
 
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPromptField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.query_describe
 import app.notekea.resources.query_describe_fill
 import app.notekea.resources.query_describe_wait
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_WIDTH_DP = 480
 
 /**
  * "Describe what you want": a plain-words request the local model turns into the rules below, which stay to be checked
@@ -45,17 +39,4 @@ internal fun QueryDescribeField(
         modifier,
         true
     )
-}
-
-@Preview
-@Composable
-private fun QueryDescribeFieldPreview() {
-    NotekeaPreviewThemes {
-        QueryDescribeField(
-            false,
-            {},
-            {},
-            Modifier.width(PREVIEW_WIDTH_DP.dp)
-        )
-    }
 }

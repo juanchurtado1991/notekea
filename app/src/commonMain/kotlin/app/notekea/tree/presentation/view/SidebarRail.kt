@@ -2,13 +2,11 @@ package app.notekea.tree.presentation.view
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.Shortcut
 import app.notekea.core.presentation.designsystem.components.NotekeaLogo
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolRail
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolRailItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.label
 import app.notekea.resources.Res
@@ -26,7 +24,6 @@ import app.notekea.resources.tree_files
 import app.notekea.resources.tree_search
 import app.notekea.resources.tree_switch_vault
 import app.notekea.resources.tree_today
-import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import org.jetbrains.compose.resources.pluralStringResource
@@ -165,29 +162,3 @@ private fun bottomItems(actions: SidebarRailActions): List<NotekeaToolRailItem> 
         actions.onSettings
     )
 )
-
-@Preview
-@Composable
-private fun SidebarRailPreview() {
-    NotekeaPreviewThemes {
-        SidebarRail(
-            TreePreviewData.state(),
-            {},
-            SidebarRailActions(),
-            true
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun SidebarRailCollapsedPreview() {
-    NotekeaPreviewThemes {
-        SidebarRail(
-            TreePreviewData.sidebarHiddenState(),
-            {},
-            SidebarRailActions(),
-            false
-        )
-    }
-}

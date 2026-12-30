@@ -14,11 +14,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryLine
-import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialog
@@ -34,7 +32,6 @@ import app.notekea.core.presentation.designsystem.components.settings.NotekeaSet
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsSwitchRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.KeepBeforeWindowClose
@@ -297,24 +294,5 @@ private fun LearntRow(line: MemoryLine, isLeftOut: Boolean, onForget: () -> Unit
                 NotekeaIconButton(NotekeaIcons.Delete, forget, onForget)
             }
         }
-    }
-}
-
-@Preview
-@Composable
-private fun MemorySettingsPreview() {
-    NotekeaPreviewThemes {
-        MemorySettings(
-            MemorySettingsState(
-                true,
-                fields = mapOf(MemoryField.COUNTRY to "Colombia", MemoryField.CURRENCY to "COP"),
-                lines = listOf(
-                    MemoryLine(MemorySection.PEOPLE, "\"Laura\" is [[Laura Castro]]", "2026-11-15, chat: you chose"),
-                    MemoryLine(MemorySection.SOURCES, "Trusted: fao.org", "2026-11-15, chat: you said")
-                )
-            ),
-            {},
-            null
-        )
     }
 }

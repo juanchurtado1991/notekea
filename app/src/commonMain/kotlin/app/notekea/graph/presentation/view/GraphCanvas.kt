@@ -35,20 +35,16 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.GraphPalette
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.motionTween
 import app.notekea.graph.domain.GraphEdge
 import app.notekea.graph.presentation.model.GraphDot
 import app.notekea.graph.presentation.model.GraphIntent
-import app.notekea.graph.presentation.model.GraphPreviewData
 import app.notekea.graph.presentation.model.GraphScope
 import app.notekea.graph.presentation.model.GraphState
 import kotlin.math.max
@@ -368,19 +364,3 @@ private fun NoteTargets(
         )
     }
 }
-
-@Preview
-@Composable
-private fun GraphCanvasPreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.size(PREVIEW_SIZE_DP.dp)) {
-            GraphCanvas(
-                GraphPreviewData.state,
-                {},
-                Modifier.fillMaxSize()
-            )
-        }
-    }
-}
-
-private const val PREVIEW_SIZE_DP = 420

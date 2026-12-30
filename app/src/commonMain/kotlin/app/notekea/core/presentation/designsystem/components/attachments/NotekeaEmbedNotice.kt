@@ -1,7 +1,6 @@
 package app.notekea.core.presentation.designsystem.components.attachments
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -11,19 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-
-private const val PREVIEW_ACTION = "Create note"
-private const val PREVIEW_CIRCULAR = "Circular embed: this note is already shown above, so it stops here."
-private const val PREVIEW_MISSING = "This note does not exist yet."
-private const val PREVIEW_PLAN = "Tasks › Plan"
-private const val PREVIEW_TITLE = "Weekend menu"
 
 /**
  * Placeholder for an embedded note that cannot be shown, with [message] saying why; [isWarning] (a cyclic or too-deep
@@ -82,21 +73,5 @@ private fun NoticeTitle(title: String) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaEmbedNoticePreview() {
-    NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
-            NotekeaEmbedNotice(
-                PREVIEW_TITLE,
-                PREVIEW_MISSING,
-                actionLabel = PREVIEW_ACTION
-            )
-
-            NotekeaEmbedNotice(PREVIEW_PLAN, PREVIEW_CIRCULAR, isWarning = true)
-        }
     }
 }

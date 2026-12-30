@@ -37,16 +37,13 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.motionTween
 import app.notekea.core.presentation.platform.detectDragsToEnd
 import app.notekea.core.presentation.platform.onMiddleClick
@@ -295,33 +292,3 @@ private fun Modifier.tabDrag(
         }
     }
 }
-
-@Preview
-@Composable
-private fun DraggableTabPreview() {
-    NotekeaPreviewThemes {
-        DraggableTab(
-            NotekeaTabStripItem(
-                PREVIEW_KEY,
-                PREVIEW_LABEL,
-                NotekeaIcons.Note
-            ),
-            0,
-            true,
-            true,
-            false,
-            PREVIEW_CLOSE,
-            TabDropTargets(),
-            emptyList(),
-            {},
-            {},
-            {},
-            {},
-            null
-        )
-    }
-}
-
-private const val PREVIEW_CLOSE = "Close tab"
-private const val PREVIEW_KEY = "a"
-private const val PREVIEW_LABEL = "Pricing ideas"

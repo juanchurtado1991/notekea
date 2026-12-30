@@ -5,18 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.Shortcut
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolbarGroups
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.label
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.editor.presentation.view.MoreMenu
 import app.notekea.resources.Res
@@ -165,19 +162,4 @@ private fun TextGroup(
         ),
         ToolbarFormat.ITALIC in active
     )
-}
-
-@Preview
-@Composable
-private fun FormattingGroupsPreview() {
-    NotekeaPreviewThemes {
-        FormattingGroups(
-            ToolbarFit.ALL,
-            setOf(ToolbarFormat.BOLD),
-            PropertyChoices(),
-            EditorPreviewData.platformConventions,
-            {
-            }
-        )
-    }
 }

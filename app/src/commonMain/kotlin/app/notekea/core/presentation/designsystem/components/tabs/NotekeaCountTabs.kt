@@ -17,18 +17,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.fields.segmentInk
 import app.notekea.core.presentation.designsystem.components.fields.segmentThumb
 import app.notekea.core.presentation.designsystem.components.fields.segmentTrack
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val HEIGHT_DP = 26
 private const val COUNT_GAP_DP = 5
 private const val EMPTY_ALPHA = 0.5f
-private const val PREVIEW_WIDTH_DP = 300
 
 /** A compact picker whose tabs show their [counts] (none when null); a click, Tab and Enter or Space choose one. */
 @Composable
@@ -108,18 +104,4 @@ private fun TabCount(count: Int, isSelected: Boolean) {
         style = MaterialTheme.typography.labelSmall,
         color = color
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaCountTabsPreview() {
-    NotekeaPreviewThemes {
-        NotekeaCountTabs(
-            listOf("Related", "Linked", "Unlinked"),
-            listOf(5, 2, null),
-            0,
-            {},
-            Modifier.width(PREVIEW_WIDTH_DP.dp)
-        )
-    }
 }

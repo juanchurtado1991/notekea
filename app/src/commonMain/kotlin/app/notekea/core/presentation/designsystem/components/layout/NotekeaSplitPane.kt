@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,21 +31,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.motionSpring
 import app.notekea.core.presentation.platform.LocalResizePointerIcon
 
 private const val HANDLE_WIDTH_DP = 8
 private const val OVERLAY_SHADOW_DP = 8
-private const val PREVIEW_CONTENT = "Editor"
-private const val PREVIEW_HEIGHT_DP = 160
-private const val PREVIEW_PANEL = "Sidebar"
-private const val PREVIEW_PANEL_WIDTH_DP = 140
-private const val PREVIEW_WIDTH_DP = 420
 
 /**
  * A [panel] beside [content] with a draggable edge; [onPanelWidthChange] gets the width when a drag ends, and with
@@ -234,53 +226,4 @@ private fun ResizeHandle(modifier: Modifier) {
                 .background(MaterialTheme.colorScheme.outline)
         )
     }
-}
-
-@Composable
-private fun SplitPanePreviewFrame(
-    isPanelVisible: Boolean = true,
-    panelSide: PaneSide = PaneSide.START,
-    isOverlay: Boolean = false
-) {
-    NotekeaPreviewThemes {
-        NotekeaSplitPane(
-            PREVIEW_PANEL_WIDTH_DP.dp,
-            {},
-            isPanelVisible,
-            PREVIEW_PANEL_WIDTH_DP.dp,
-            PREVIEW_WIDTH_DP.dp,
-            { Text(PREVIEW_PANEL) },
-            { Text(PREVIEW_CONTENT) },
-            Modifier
-                .width(
-                    width = PREVIEW_WIDTH_DP.dp
-                ).height(PREVIEW_HEIGHT_DP.dp),
-            panelSide,
-            isOverlay
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaSplitPanePreview() {
-    SplitPanePreviewFrame()
-}
-
-@Preview
-@Composable
-private fun NotekeaSplitPaneHiddenPanelPreview() {
-    SplitPanePreviewFrame(false)
-}
-
-@Preview
-@Composable
-private fun NotekeaSplitPaneEndPreview() {
-    SplitPanePreviewFrame(panelSide = PaneSide.END)
-}
-
-@Preview
-@Composable
-private fun NotekeaSplitPaneOverlayPreview() {
-    SplitPanePreviewFrame(panelSide = PaneSide.END, isOverlay = true)
 }

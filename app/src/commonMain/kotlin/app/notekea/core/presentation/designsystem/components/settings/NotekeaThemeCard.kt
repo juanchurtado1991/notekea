@@ -30,12 +30,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.theme.ColorThemeSchemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
@@ -168,22 +164,4 @@ private fun Bar(width: Int, height: Int, color: Color) {
             .clip(shape = RoundedCornerShape((height / 2).dp))
             .background(color)
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaThemeCardPreview() {
-    NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-            listOf(ColorTheme.HARBOR, ColorTheme.PAPER).forEach { theme ->
-                NotekeaThemeCard(
-                    theme.name,
-                    ColorThemeSchemes.of(theme, false),
-                    ColorThemeSchemes.of(theme, true),
-                    theme == ColorTheme.HARBOR,
-                    {}
-                )
-            }
-        }
-    }
 }

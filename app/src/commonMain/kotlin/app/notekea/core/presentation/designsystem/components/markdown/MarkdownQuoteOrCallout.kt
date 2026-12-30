@@ -18,13 +18,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.CalloutFold
 import app.notekea.core.domain.markdown.CalloutKind
 import app.notekea.core.domain.markdown.CalloutParser
 import app.notekea.core.domain.markdown.ReadingMarkdown
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import com.mikepenz.markdown.compose.LocalMarkdownComponents
@@ -36,10 +34,6 @@ import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.getTextInNode
 import org.intellij.markdown.flavours.gfm.GFMElementTypes
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
-
-private const val PREVIEW_MARKDOWN = "> [!tip] Soak the beans\n>\n> Overnight, in plenty of water.\n\n" +
-    "> [!warning]- Hot oil\n>\n> Never add water.\n\n> A plain quote.\n"
-private const val PREVIEW_WIDTH_DP = 480
 
 /** The width of a plain quote's bar, in rendered Markdown and in the editor. */
 internal const val QUOTE_BAR_DP = 3
@@ -175,15 +169,4 @@ fun calloutIcon(kind: CalloutKind): ImageVector = when (kind) {
     CalloutKind.BUG -> NotekeaIcons.CalloutBug
     CalloutKind.EXAMPLE -> NotekeaIcons.CalloutExample
     CalloutKind.QUOTE -> NotekeaIcons.CalloutQuote
-}
-
-@Preview
-@Composable
-private fun MarkdownQuoteOrCalloutPreview() {
-    NotekeaPreviewThemes {
-        NotekeaMarkdown(
-            PREVIEW_MARKDOWN,
-            Modifier.width(PREVIEW_WIDTH_DP.dp)
-        )
-    }
 }

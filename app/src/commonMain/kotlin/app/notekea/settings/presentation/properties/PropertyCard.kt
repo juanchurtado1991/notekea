@@ -16,12 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSwitch
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -105,20 +103,5 @@ internal fun PropertyCard(
                 NotekeaMutedText(stringResource(Res.string.settings_properties_off))
             }
         }
-    }
-}
-
-@Preview
-@Composable
-private fun PropertyCardPreview() {
-    NotekeaPreviewThemes {
-        PropertyCard(
-            NotekeaIcons.PropertyText,
-            "assignee",
-            "Text",
-            true,
-            {},
-            onRemove = "Remove assignee" to {}
-        ) { Text("Juan") }
     }
 }

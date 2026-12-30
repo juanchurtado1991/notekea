@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
@@ -20,10 +19,8 @@ import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.CardLine
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val PREVIEW_LINES = 4
@@ -119,15 +116,4 @@ private fun readable(line: String): String {
         .replace(EMPHASIS, "")
         .replace(CardLine.SOURCE, "")
         .trimEnd()
-}
-
-@Preview
-@Composable
-private fun DraftPreviewPreview() {
-    NotekeaPreviewThemes {
-        DraftPreview(
-            NoteDraft(RelativePath("Recipes/Arepas.md"), ""),
-            "Arepas\nMix the flour, the water and the salt."
-        )
-    }
 }

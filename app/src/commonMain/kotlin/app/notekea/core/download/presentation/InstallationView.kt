@@ -4,12 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.download.domain.DownloadError
 import app.notekea.core.download.domain.InstallProgress
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
@@ -17,7 +14,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.formatBytes
 import app.notekea.core.presentation.formatSpeed
@@ -35,11 +31,6 @@ import app.notekea.resources.download_progress_speed
 import app.notekea.resources.download_resume
 import app.notekea.resources.download_retry
 import app.notekea.resources.download_verifying
-
-private const val PREVIEW_DONE = 1_400_000_000L
-private const val PREVIEW_TOTAL = 3_180_000_000L
-private const val PREVIEW_WIDTH_DP = 420
-private const val PREVIEW_LABEL = "Downloading"
 
 /**
  * An installation under way: its bar, what is done of it, Pause or Resume and Cancel, and why it failed. The SHA-256
@@ -148,27 +139,5 @@ fun downloadErrorMessage(error: DownloadError): String = when (error) {
             resource = Res.string.download_error_disk,
             formatBytes(error.neededBytes)
         )
-    }
-}
-
-@Preview
-@Composable
-private fun downloadErrorMessagePreview() {
-    NotekeaPreviewThemes { NotekeaMutedText(downloadErrorMessage(DownloadError.NotEnoughDisk(PREVIEW_TOTAL))) }
-}
-
-@Preview
-@Composable
-private fun InstallationViewPreview() {
-    val downloading = InstallProgress.Downloading(PREVIEW_DONE, PREVIEW_TOTAL)
-
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp), Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
-            listOf(
-                downloading,
-                InstallProgress.Verifying,
-                InstallProgress.Failed(DownloadError.Network)
-            ).forEach { InstallationView(it, false, PREVIEW_LABEL, {}, {}, {}) }
-        }
     }
 }

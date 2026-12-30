@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -20,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.AttachmentKind
@@ -28,7 +26,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaGridCard
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -43,8 +40,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val CARD_MIN_WIDTH_DP = 168
 private const val CARD_MAX_WIDTH_DP = CARD_MIN_WIDTH_DP * 2
 private const val CARD_RATIO = 4f / 3f
-private const val PREVIEW_HEIGHT_DP = 420
-private const val PREVIEW_WIDTH_DP = 720
 
 /**
  * A folder in a tab: its name, its total [fileCount] and a grid of [cards] for its direct children. Note and image
@@ -159,50 +154,4 @@ private fun iconOf(card: TreeRow): ImageVector = when (card) {
     is TreeRow.Folder -> NotekeaIcons.Folder
     is TreeRow.Note -> NotekeaIcons.Note
     is TreeRow.File -> fileIconOf(card.path)
-}
-
-@Preview
-@Composable
-private fun FolderGridPreview() {
-    NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
-            FolderGrid(
-                RelativePath("Recipes"),
-                3,
-                listOf(
-                    TreeRow.Folder(RelativePath("Recipes/Breakfast"), 0, 1, false),
-                    TreeRow.Note(RelativePath("Recipes/Arepas.md"), 0, null),
-                    TreeRow.File(RelativePath("Recipes/Menu.pdf"), 0, null)
-                ),
-                emptyMap(),
-                {},
-                { _, _ -> },
-                {},
-                { _, card -> card() }
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun FolderGridEmptyPreview() {
-    NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
-            FolderGrid(
-                RelativePath("Empty"),
-                0,
-                emptyList(),
-                emptyMap(),
-                {},
-                { _, _ -> },
-                {},
-                { _, card -> card() }
-            )
-        }
-    }
 }

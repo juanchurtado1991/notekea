@@ -34,12 +34,9 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.requestFocusWhenLaidOut
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.resources.Res
 import app.notekea.resources.outline_title
 import org.jetbrains.compose.resources.stringResource
@@ -211,21 +208,5 @@ private fun OutlineCard(
 
     LaunchedEffect(isHeld) {
         if (isHeld) requester.requestFocusWhenLaidOut(1)
-    }
-}
-
-@Preview
-@Composable
-private fun OutlineRailPreview() {
-    NotekeaPreviewThemes {
-        OutlineRail(
-            OutlineContent(
-                EditorPreviewData.outline,
-                { 1 },
-                {},
-                {}
-            ),
-            null
-        )
     }
 }

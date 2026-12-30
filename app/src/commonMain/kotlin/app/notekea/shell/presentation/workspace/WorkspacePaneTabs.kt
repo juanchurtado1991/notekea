@@ -1,23 +1,18 @@
 package app.notekea.shell.presentation.workspace
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStrip
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStripItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.LocalGraphOpener
 import app.notekea.core.presentation.platform.label
@@ -37,7 +32,6 @@ import app.notekea.resources.tab_suggestions
 import app.notekea.resources.tab_tasks
 import app.notekea.resources.tab_unsaved
 import app.notekea.shell.domain.EditorPane
-import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.tabs.TabKind
 import app.notekea.tree.presentation.filepreview.fileIconOf
 import app.notekea.tree.presentation.filepreview.fileTintOf
@@ -240,30 +234,4 @@ internal fun tabIconOf(
     TabKind.MISSING -> NotekeaIcons.MissingFile
     TabKind.FILE -> fileIconOf(path)
     null -> NotekeaIcons.OtherFile
-}
-
-@Preview
-@Composable
-private fun tabLabelOfPreview() {
-    NotekeaPreviewThemes { Text(tabLabelOf(RelativePath("Recipes/Arepas.md"), TabKind.NOTE)) }
-}
-
-@Preview
-@Composable
-private fun PaneTabsPreview() {
-    val notes = listOf("Recipes/Arepas.md", "Welcome.md").map { RelativePath(it) }
-    val workspace = notes.fold(Workspace.EMPTY) { it, path -> it.open(path) }
-
-    NotekeaPreviewThemes {
-        PaneTabs(
-            workspace.panes.first(),
-            0,
-            WorkspaceState(workspace, tree = VaultTree.EMPTY),
-            PreviewPlatformConventions.linux,
-            {},
-            {},
-            setOf(notes.last()),
-            { _, _ -> }
-        )
-    }
 }

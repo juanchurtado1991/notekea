@@ -10,19 +10,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopupCard
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val FIELD_WIDTH_DP = 132
-private const val PREVIEW_CALENDAR = "Choose a date"
-private const val PREVIEW_DISPLAY = "Oct 27, 2026"
-private const val PREVIEW_WIDTH_DP = 260
-private val PREVIEW_DATE = CalendarDate(2026, 10, 27)
 
 /**
  * A date edited as text ([onTextCommit] parses it) and shown as [displayText] while unfocused, with a calendar button
@@ -70,23 +64,6 @@ fun NotekeaDateField(
             NotekeaPopupCard({ isOpen = false }) {
                 NotekeaCalendar(date, { pick(it) }, today)
             }
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaDateFieldPreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaDateField(
-                PREVIEW_DATE,
-                PREVIEW_DATE.toString(),
-                {},
-                {},
-                PREVIEW_CALENDAR,
-                displayText = PREVIEW_DISPLAY
-            )
         }
     }
 }

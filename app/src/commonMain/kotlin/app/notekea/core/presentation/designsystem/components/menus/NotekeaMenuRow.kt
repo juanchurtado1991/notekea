@@ -43,15 +43,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-private const val PREVIEW_ROW = "Callout"
 private const val SHORTCUT_MIN_WIDTH_DP = 48
 
 /** One menu row, with the submenu its item opens beside it. */
@@ -321,26 +318,4 @@ internal fun NotekeaMenuDivider() {
             .height(height = NotekeaDimensions.BorderWidth)
             .background(MaterialTheme.colorScheme.outline)
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaMenuRowPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(IntrinsicSize.Max)) {
-            NotekeaMenuRow(
-                NotekeaMenuItem(PREVIEW_ROW, {}),
-                {},
-                SubmenuControl.NONE
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaMenuDividerPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(SHORTCUT_MIN_WIDTH_DP.dp)) { NotekeaMenuDivider() }
-    }
 }

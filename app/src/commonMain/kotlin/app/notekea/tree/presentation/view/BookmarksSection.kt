@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,8 +21,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.TestTags
@@ -33,7 +30,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaTreeItem
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaFold
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.missingEntry
@@ -45,13 +41,10 @@ import app.notekea.resources.tree_bookmarks
 import app.notekea.tree.presentation.filepreview.fileIconOf
 import app.notekea.tree.presentation.filepreview.fileTintOf
 import app.notekea.tree.presentation.model.BookmarkIntent
-import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
-
-private const val PREVIEW_WIDTH_DP = 300
 
 /**
  * The vault's bookmarks above the tree, nothing while there are none; one whose entry is gone is struck through, with a
@@ -215,25 +208,3 @@ private fun iconOf(path: RelativePath, state: VaultTreeState): ImageVector = whe
     path.isMarkdown -> NotekeaIcons.Note
     else -> fileIconOf(path)
 }
-
-@Preview
-@Composable
-private fun BookmarksSectionPreview() {
-    NotekeaPreviewThemes {
-        BookmarksSection(
-            TreePreviewData.state().let { state ->
-                state.copy(
-                    bookmarks = state
-                        .bookmarks
-                        .toggled(
-                            path = state.rows.first().path
-                        ).toggled(RelativePath(PREVIEW_MISSING))
-                )
-            },
-            {},
-            Modifier.width(PREVIEW_WIDTH_DP.dp)
-        )
-    }
-}
-
-private const val PREVIEW_MISSING = "Old plan.md"

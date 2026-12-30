@@ -1,17 +1,14 @@
 package app.notekea.settings.presentation.preferences
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.WebUpdateEvery
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsChoiceRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalWindowWebSources
 import app.notekea.resources.Res
 import app.notekea.resources.settings_web_failed
@@ -104,17 +101,6 @@ private fun LastUpdate(isUpdating: Boolean, hasFailed: Boolean, onUpdate: () -> 
             onUpdate,
             style = NotekeaButtonStyle.SECONDARY,
             enabled = !isUpdating
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun WebUpdateSettingPreview() {
-    NotekeaPreviewThemes {
-        WebUpdateSetting(
-            AppPreferences(webUpdate = WebUpdateEvery.WEEKLY),
-            {}
         )
     }
 }

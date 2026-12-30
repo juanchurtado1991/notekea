@@ -3,11 +3,9 @@ package app.notekea.core.presentation.designsystem.components.menus
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -22,28 +20,15 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import app.notekea.core.presentation.designsystem.components.LocalFocusVisibility
 import app.notekea.core.presentation.designsystem.components.followsFocusInput
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 // Past this a long item (a tab's name) ends in an ellipsis instead of widening the menu across the window.
 private const val MENU_MAX_WIDTH_DP = 360
-private const val PREVIEW_DELETE = "Delete note"
-private const val PREVIEW_DELETE_SHORTCUT = "Delete"
-private const val PREVIEW_HEIGHT_DP = 300
-private const val PREVIEW_NEW_NOTE = "New note"
-private const val PREVIEW_NEW_SHORTCUT = "Ctrl+N"
-private const val PREVIEW_RENAME = "Rename"
-private const val PREVIEW_RENAME_SHORTCUT = "F2"
-private const val PREVIEW_REVEAL = "Show in Files"
-private const val PREVIEW_ROW = "Right-click here"
-private const val PREVIEW_WIDTH_DP = 320
 
 /**
  * Wraps [content] with a context menu that opens on right click ([onOpenByPointer] runs first), Shift+F10 or the Menu
@@ -176,56 +161,6 @@ private fun Modifier.onSecondaryPress(onPress: (Offset) -> Unit): Modifier = poi
             onPress(
                 event.changes.first().position
             )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaContextMenuAreaPreview() {
-    val state = remember {
-        NotekeaContextMenuState().apply { open() }
-    }
-
-    NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
-            NotekeaContextMenuArea(
-                listOf(
-                    listOf(
-                        NotekeaMenuItem(
-                            PREVIEW_NEW_NOTE,
-                            {},
-                            NotekeaIcons.NewNote,
-                            PREVIEW_NEW_SHORTCUT
-                        )
-                    ),
-                    listOf(
-                        NotekeaMenuItem(
-                            PREVIEW_RENAME,
-                            {},
-                            NotekeaIcons.Rename,
-                            PREVIEW_RENAME_SHORTCUT
-                        ),
-                        NotekeaMenuItem(
-                            PREVIEW_REVEAL,
-                            {},
-                            NotekeaIcons.Reveal
-                        )
-                    ),
-                    listOf(
-                        NotekeaMenuItem(
-                            PREVIEW_DELETE,
-                            {},
-                            NotekeaIcons.Delete,
-                            PREVIEW_DELETE_SHORTCUT,
-                            true
-                        )
-                    )
-                ),
-                state = state
-            ) { Text(PREVIEW_ROW) }
         }
     }
 }

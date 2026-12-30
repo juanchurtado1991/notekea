@@ -15,17 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val SHADOW_DP = 6
-private const val PREVIEW_UNDO = "Undo"
-private const val PREVIEW_REDO = "Redo"
-private const val PREVIEW_DELETE = "Delete"
 
 /** A floating tool bar of [groups] separated by thin lines, vertical when [isVertical]. */
 @Composable
@@ -88,26 +81,4 @@ private fun BarDivider(isVertical: Boolean) {
     }
 
     Box(line.background(MaterialTheme.colorScheme.outline))
-}
-
-@Preview
-@Composable
-private fun NotekeaFloatingBarPreview() {
-    NotekeaPreviewThemes {
-        NotekeaFloatingBar(
-            listOf(
-                {
-                    NotekeaIconButton(NotekeaIcons.Undo, PREVIEW_UNDO, {})
-                    NotekeaIconButton(NotekeaIcons.Redo, PREVIEW_REDO, {})
-                },
-                {
-                    NotekeaIconButton(
-                        NotekeaIcons.Delete,
-                        PREVIEW_DELETE,
-                        {}
-                    )
-                }
-            )
-        )
-    }
 }

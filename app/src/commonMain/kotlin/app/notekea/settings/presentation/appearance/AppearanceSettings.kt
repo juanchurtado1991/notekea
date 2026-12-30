@@ -3,32 +3,22 @@ package app.notekea.settings.presentation.appearance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.appearance.domain.ThemeMode
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegment
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegmentedControl
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaSwitch
-import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsSwitchRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaThemeCard
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.ColorThemeSchemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -214,14 +204,3 @@ private fun nameOf(theme: ColorTheme): StringResource = when (theme) {
 }
 
 private val MODES = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
-
-@Preview
-@Composable
-private fun AppearanceSettingsPreview() {
-    NotekeaPreviewThemes {
-        AppearanceSettings(
-            AppearanceState(Appearance(ColorTheme.PAPER)),
-            {}
-        )
-    }
-}

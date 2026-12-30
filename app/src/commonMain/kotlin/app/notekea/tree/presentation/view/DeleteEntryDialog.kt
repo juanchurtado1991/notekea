@@ -1,11 +1,9 @@
 package app.notekea.tree.presentation.view
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialog
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.tree_cancel
 import app.notekea.resources.tree_delete_file
@@ -19,7 +17,6 @@ import app.notekea.resources.tree_delete_many_title
 import app.notekea.resources.tree_delete_message
 import app.notekea.resources.tree_delete_note
 import app.notekea.resources.tree_delete_note_title
-import app.notekea.tree.presentation.model.TreePreviewData
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -91,29 +88,4 @@ internal fun DeleteEntriesDialog(
         onDismiss,
         isDestructive = true
     )
-}
-
-@Preview
-@Composable
-private fun DeleteEntryDialogPreview() {
-    NotekeaPreviewThemes {
-        DeleteEntryDialog(
-            RelativePath("Projects"),
-            TreePreviewData.tree,
-            {},
-            {}
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun DeleteEntriesDialogPreview() {
-    NotekeaPreviewThemes {
-        DeleteEntriesDialog(
-            3,
-            {},
-            {}
-        )
-    }
 }

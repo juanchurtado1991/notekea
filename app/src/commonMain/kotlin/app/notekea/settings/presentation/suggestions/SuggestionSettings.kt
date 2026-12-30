@@ -2,13 +2,11 @@ package app.notekea.settings.presentation.suggestions
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsSwitchRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.resources.Res
@@ -80,12 +78,4 @@ private fun labelOf(kind: SuggestionKind): StringResource = when (kind) {
     SuggestionKind.FOLDERS -> Res.string.settings_suggestions_folders
     SuggestionKind.CARDS -> Res.string.settings_suggestions_cards
     SuggestionKind.CONTRADICTIONS -> Res.string.settings_suggestions_facts
-}
-
-@Preview
-@Composable
-private fun SuggestionSettingsPreview() {
-    NotekeaPreviewThemes {
-        SuggestionSettings(SuggestionPreferences(), {})
-    }
 }

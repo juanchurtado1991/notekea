@@ -6,19 +6,15 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.clips.domain.UpdateStep
 import app.notekea.clips.presentation.ClipDialog
-import app.notekea.clips.presentation.ClipDialogState
 import app.notekea.clips.presentation.ClipEffect
 import app.notekea.clips.presentation.ClipIntent
 import app.notekea.clips.presentation.ClipUpdateDialog
-import app.notekea.clips.presentation.ClipUpdateState
 import app.notekea.clips.presentation.ClipViewModel
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NoteLooks
 import app.notekea.core.presentation.platform.LocalChatAsker
@@ -156,34 +152,4 @@ internal fun WithVaultLocals(
         LocalVaultClips provides clip,
         content = content
     )
-}
-
-@Preview
-@Composable
-private fun WithVaultLocalsPreview() {
-    NotekeaPreviewThemes {
-        ClipUpdateDialog(ClipUpdateState(isShown = true), {})
-    }
-}
-
-@Preview
-@Composable
-private fun ClipsOfPreview() {
-    NotekeaPreviewThemes {
-        ClipDialog(
-            ClipDialogState(true),
-            {}
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun FollowAssistantsPreview() {
-    NotekeaPreviewThemes {
-        ClipDialog(
-            ClipDialogState(true, "https://example.com/sleep"),
-            {}
-        )
-    }
 }

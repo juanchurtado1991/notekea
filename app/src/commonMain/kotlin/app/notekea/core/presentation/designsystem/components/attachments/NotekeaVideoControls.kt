@@ -20,20 +20,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val TRACK_DP = 4
 private const val TRACK_TOUCH_DP = 16
 private const val VOLUME_WIDTH_DP = 72
-private const val PREVIEW_WIDTH_DP = 520
-private const val PREVIEW_PROGRESS = 0.22f
-private const val PREVIEW_VOLUME = 0.7f
-private const val PREVIEW_TIME = "0:42 / 3:10"
 
 /** A video's controls in one row; [volume] runs from 0 to 1 and [time] reads like "0:42 / 3:10". */
 @Composable
@@ -136,38 +130,6 @@ private fun VideoBar(
                 .height(height = TRACK_DP.dp)
                 .clip(shape = MaterialTheme.shapes.extraSmall)
                 .background(colors.primary)
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaVideoControlsPreview() {
-    NotekeaPreviewThemes {
-        NotekeaVideoControls(
-            true,
-            false,
-            { PREVIEW_PROGRESS },
-            { PREVIEW_TIME },
-            { PREVIEW_VOLUME },
-            VideoFrameLabels(
-                "Play",
-                "Pause",
-                "Position",
-                "Mute",
-                "Unmute",
-                "Volume",
-                "Full screen",
-                "Exit full screen"
-            ),
-            VideoControlActions(
-                {},
-                {},
-                {},
-                {},
-                {}
-            ),
-            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

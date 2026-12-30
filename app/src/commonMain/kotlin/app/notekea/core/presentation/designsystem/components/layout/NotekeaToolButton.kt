@@ -18,15 +18,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBelow
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-
-private const val PREVIEW_TEXT = "Sort"
 
 /** A toolbar button with its [icon] and [text]; [tint] marks the one that writes. */
 @Composable
@@ -65,21 +60,5 @@ fun NotekeaToolButton(
 fun NotekeaToolMenu(icon: ImageVector, text: String, sections: List<List<NotekeaMenuItem>>) {
     NotekeaMenuBelow(sections, NotekeaDimensions.CompactControlSize) { open ->
         NotekeaToolButton(icon, text, open)
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaToolButtonPreview() {
-    NotekeaPreviewThemes {
-        NotekeaToolButton(NotekeaIcons.QuerySort, PREVIEW_TEXT, {})
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaToolMenuPreview() {
-    NotekeaPreviewThemes {
-        NotekeaToolMenu(NotekeaIcons.QuerySort, PREVIEW_TEXT, emptyList())
     }
 }

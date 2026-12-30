@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,7 +24,6 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DayNeighbors
@@ -36,7 +34,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaCardTooltip
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaTooltip
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTitleField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -45,7 +42,6 @@ import app.notekea.core.presentation.platform.label
 import app.notekea.core.presentation.readableDate
 import app.notekea.editor.presentation.model.EditorHeaderData
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.editor.presentation.noteinfo.NoteInfo
@@ -305,44 +301,4 @@ internal fun NoteToolbar(
                 }
         }
     )
-}
-
-@Preview
-@Composable
-private fun EditorHeaderPreview() {
-    NotekeaPreviewThemes {
-        Column {
-            EditorHeader(
-                EditorPreviewData.state(),
-                EditorHeaderData(null, true),
-                EditorPreviewData.platformConventions,
-                {}
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun FolderPathPreview() {
-    NotekeaPreviewThemes {
-        FolderPath(RelativePath("Recipes/Venezuelan"), {})
-    }
-}
-
-@Preview
-@Composable
-private fun NoteToolbarPreview() {
-    val state = EditorPreviewData.state()
-
-    NotekeaPreviewThemes {
-        NoteToolbar(
-            false,
-            setOf(ToolbarFormat.BOLD),
-            state.propertyChoices,
-            EditorPreviewData.platformConventions,
-            {},
-            state.notePath
-        )
-    }
 }

@@ -1,10 +1,8 @@
 package app.notekea.settings.presentation.properties
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.notes.presentation.PropertyLabels
@@ -12,7 +10,6 @@ import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.properties_empty
 import app.notekea.resources.settings_properties_creation_day
@@ -121,27 +118,4 @@ private fun kindOf(property: KnownProperty): StringResource = when (property) {
     KnownProperty.CREATED, KnownProperty.DUE -> PropertyLabels.labelOf(PropertyType.DATE)
     KnownProperty.TAGS -> Res.string.settings_properties_kind_list
     KnownProperty.STATUS -> PropertyLabels.labelOf(KnownProperty.STATUS)
-}
-
-@Preview
-@Composable
-private fun KnownPropertyCardPreview() {
-    NotekeaPreviewThemes {
-        Column {
-            KnownProperty.entries.forEach {
-                KnownPropertyCard(it, PropertyPreferences(), {})
-            }
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun CustomPropertyCardPreview() {
-    NotekeaPreviewThemes {
-        CustomPropertyCard(
-            CustomProperty("assignee", PropertyType.TEXT, "Juan"),
-            {}
-        )
-    }
 }

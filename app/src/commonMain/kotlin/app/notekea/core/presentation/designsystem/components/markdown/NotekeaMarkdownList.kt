@@ -14,11 +14,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.ListGlyphs
 import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import com.mikepenz.markdown.compose.LocalMarkdownComponents
 import com.mikepenz.markdown.compose.MarkdownElement
 import org.intellij.markdown.MarkdownElementTypes
@@ -27,7 +25,6 @@ import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 
 private const val DONE_STATE = 'x'
-private const val PREVIEW_LIST = "- One\n  - Two\n- [x] Three\n"
 
 private val ITEM_MARKS = setOf(
     GFMTokenTypes.CHECK_BOX,
@@ -153,20 +150,4 @@ internal fun BlankLines(node: ASTNode, content: String, style: TextStyle) {
     if (lines == 0) return
     val height = with(LocalDensity.current) { style.lineHeight.toDp() }
     Spacer(Modifier.height(height * lines))
-}
-
-@Preview
-@Composable
-private fun NotekeaMarkdownListPreview() {
-    NotekeaPreviewThemes {
-        NotekeaMarkdown(PREVIEW_LIST, isSelectable = false, isAsWritten = true)
-    }
-}
-
-@Preview
-@Composable
-private fun BlankLinesPreview() {
-    NotekeaPreviewThemes {
-        NotekeaMarkdown("- One\n\n- Two", isSelectable = false, isAsWritten = true)
-    }
 }

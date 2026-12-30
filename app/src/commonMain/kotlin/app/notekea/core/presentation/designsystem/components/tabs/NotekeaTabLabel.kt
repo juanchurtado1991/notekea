@@ -20,17 +20,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val LABEL_MAX_WIDTH_DP = 180
-private const val PREVIEW_CLOSE = "Close tab"
-private const val PREVIEW_KEY = "a"
-private const val PREVIEW_LABEL = "Pricing ideas"
 private const val UNSAVED_DOT_DP = 8
 
 /** A tab's icon, label (ellipsized when long) and its close button or unsaved dot. */
@@ -116,22 +111,5 @@ private fun CloseOrDot(
                     .semantics { contentDescription = unsavedLabel }
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaTabLabelPreview() {
-    NotekeaPreviewThemes {
-        NotekeaTabLabel(
-            NotekeaTabStripItem(
-                PREVIEW_KEY,
-                PREVIEW_LABEL,
-                NotekeaIcons.Note
-            ),
-            TabLook(true, true, false),
-            PREVIEW_CLOSE,
-            {}
-        )
     }
 }

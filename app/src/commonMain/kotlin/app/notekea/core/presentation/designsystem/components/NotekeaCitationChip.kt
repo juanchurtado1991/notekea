@@ -6,9 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,10 +25,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaTooltip
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalReduceMotion
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.motionTween
@@ -42,7 +38,6 @@ private const val MAX_SNIPPET = 180
 private const val ELLIPSIS = "…"
 private const val CHIP_RADIUS_DP = 9
 private const val CHIP_HEIGHT_DP = 18
-private const val PREVIEW_SNIPPET = "Two cups of pre-cooked corn flour and two and a half cups of warm water."
 
 /** Hovering shows the cited [snippet]; a click runs [onClick], or the enclosing row's when null. */
 @Composable
@@ -107,15 +102,3 @@ private fun clickableOf(interactions: MutableInteractionSource, onClick: (() -> 
             onClick = onClick
         )
     }
-
-@Preview
-@Composable
-private fun NotekeaCitationChipPreview() {
-    NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-            (1..3).forEach {
-                NotekeaCitationChip(it, PREVIEW_SNIPPET, {})
-            }
-        }
-    }
-}

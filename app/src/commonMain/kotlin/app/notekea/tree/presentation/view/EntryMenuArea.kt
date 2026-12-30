@@ -1,14 +1,11 @@
 package app.notekea.tree.presentation.view
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuState
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.LocalChatAsker
 import app.notekea.core.presentation.platform.LocalGraphOpener
@@ -31,7 +28,6 @@ import app.notekea.resources.tree_rename
 import app.notekea.resources.tree_update_web
 import app.notekea.tree.domain.TreeRow
 import app.notekea.tree.presentation.model.BookmarkIntent
-import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import org.jetbrains.compose.resources.pluralStringResource
@@ -233,18 +229,4 @@ private fun duplicateItem(row: TreeRow, onIntent: (VaultTreeIntent) -> Unit): No
         },
         NotekeaIcons.Duplicate
     )
-}
-
-@Preview
-@Composable
-private fun EntryMenuAreaPreview() {
-    val state = TreePreviewData.state()
-
-    NotekeaPreviewThemes {
-        EntryMenuArea(
-            state.rows.first(),
-            { state },
-            {}
-        ) { Text(TreePreviewData.VAULT_NAME) }
-    }
 }

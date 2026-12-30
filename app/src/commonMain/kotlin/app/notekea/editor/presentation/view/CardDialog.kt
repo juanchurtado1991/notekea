@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
@@ -21,7 +20,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaDialogButtons
 import app.notekea.core.presentation.designsystem.components.NotekeaFormDialog
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledTextField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.editor.presentation.model.CardDraft
 import app.notekea.resources.Res
 import app.notekea.resources.card_dialog_add
@@ -36,7 +34,6 @@ import app.notekea.resources.piece_save
 import org.jetbrains.compose.resources.stringResource
 
 private const val DIALOG_WIDTH_DP = 440
-private const val PREVIEW_ANSWER = "650 USD"
 
 /**
  * A hand-written study card, added at the note's end with [onAdd] or saved as the note's own card; an empty field is
@@ -103,18 +100,6 @@ internal fun CardDialog(
                 { NotekeaButton(stringResource(done), submit) }
             ),
             Modifier.fillMaxWidth()
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun CardDialogPreview() {
-    NotekeaPreviewThemes {
-        CardDialog(
-            CardDraft(PREVIEW_ANSWER),
-            { _, _ -> },
-            {}
         )
     }
 }

@@ -7,19 +7,13 @@ import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-
-private const val PREVIEW_DETAIL = "Words 412 · Links 3"
-private const val PREVIEW_LINE = "Edited today · 412 words"
 
 /** [content] with a [card] below it on hover, for detail too rich for a plain tooltip. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,12 +45,4 @@ fun NotekeaCardTooltip(card: @Composable () -> Unit, content: @Composable () -> 
         hasAction = false,
         content = content
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaCardTooltipPreview() {
-    NotekeaPreviewThemes {
-        NotekeaCardTooltip({ Text(PREVIEW_DETAIL) }) { Text(PREVIEW_LINE) }
-    }
 }

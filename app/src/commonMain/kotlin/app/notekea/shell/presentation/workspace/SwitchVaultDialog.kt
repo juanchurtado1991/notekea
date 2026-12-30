@@ -1,14 +1,11 @@
 package app.notekea.shell.presentation.workspace
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialog
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.switch_vault_confirm
 import app.notekea.resources.switch_vault_message
@@ -53,30 +50,4 @@ internal fun switchVaultAsked(
     }
 
     return { isAsked = true }
-}
-
-@Preview
-@Composable
-private fun SwitchVaultDialogPreview() {
-    NotekeaPreviewThemes {
-        SwitchVaultDialog(
-            "Playground Vault",
-            {},
-            {}
-        )
-    }
-}
-
-// Asked, as the rail's button asks it.
-@Preview
-@Composable
-private fun switchVaultAskedPreview() {
-    NotekeaPreviewThemes {
-        val ask = switchVaultAsked(
-            "Playground Vault",
-            {}
-        )
-
-        LaunchedEffect(Unit) { ask() }
-    }
 }

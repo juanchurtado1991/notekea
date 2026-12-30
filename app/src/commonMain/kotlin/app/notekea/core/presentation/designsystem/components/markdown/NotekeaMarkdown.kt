@@ -2,7 +2,6 @@ package app.notekea.core.presentation.designsystem.components.markdown
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
@@ -21,11 +20,9 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.ReadingMarkdown
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
 import app.notekea.core.presentation.designsystem.theme.isDark
 import app.notekea.core.presentation.platform.LocalLinkOpening
@@ -44,11 +41,6 @@ import com.mikepenz.markdown.model.rememberMarkdownState
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.getTextInNode
-
-private const val PREVIEW_MARKDOWN =
-    "# Arepas\n\nMade with **corn flour**, see [the recipe](https://example.com).\n\n" +
-        "> Rest the dough for `5 minutes`.\n\n- [x] Buy flour\n- [ ] Buy cheese\n\n```kotlin\nval servings = 6\n```\n"
-private const val PREVIEW_WIDTH_DP = 520
 
 /**
  * Markdown in the Notekea theme. An `inline:<id>` link draws [inlineContent]'s `<id>`; [isCompact] uses the interface's
@@ -240,14 +232,4 @@ private fun notekeaMarkdownTypography(isCompact: Boolean): MarkdownTypography {
         text,
         TextLinkStyles(SpanStyle(colors.primary))
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaMarkdownPreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaMarkdown(PREVIEW_MARKDOWN)
-        }
-    }
 }

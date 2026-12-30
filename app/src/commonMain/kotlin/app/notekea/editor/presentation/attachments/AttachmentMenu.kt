@@ -1,17 +1,14 @@
 package app.notekea.editor.presentation.attachments
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.LocalLinkOpening
-import app.notekea.editor.domain.CardKind
 import app.notekea.editor.domain.NoteCard
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.resources.Res
@@ -142,16 +139,4 @@ private fun widthItem(
         NotekeaIcons.Width,
         items = listOf(sizes)
     )
-}
-
-@Preview
-@Composable
-private fun AttachmentMenuPreview() {
-    NotekeaPreviewThemes {
-        AttachmentMenu(
-            NoteCard(CardKind.FILE, 0, 1),
-            null,
-            {}
-        )
-    }
 }

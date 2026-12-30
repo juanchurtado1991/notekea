@@ -1,10 +1,7 @@
 package app.notekea.shell.presentation.workspace
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.platform.domain.PlatformConventions
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.platform.WindowShortcut
 
 /**
@@ -46,18 +43,5 @@ fun WorkspaceShortcuts(
 
     WindowShortcut(platformConventions.chatShortcut) {
         onIntent(WorkspaceIntent.OnChatFocusRequest)
-    }
-}
-
-@Preview
-@Composable
-private fun WorkspaceShortcutsPreview() {
-    NotekeaPreviewThemes {
-        WorkspaceShortcuts(
-            PreviewPlatformConventions.linux,
-            {
-            },
-            {}
-        )
     }
 }

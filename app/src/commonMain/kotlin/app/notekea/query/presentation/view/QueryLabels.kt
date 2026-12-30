@@ -1,15 +1,11 @@
 package app.notekea.query.presentation.view
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.query.domain.QueryCondition
 import app.notekea.query.domain.QueryFilter
 import app.notekea.query.domain.QueryParse
 import app.notekea.query.domain.QueryProblem
-import app.notekea.query.presentation.model.QueryPreviewData
 import app.notekea.resources.Res
 import app.notekea.resources.query_chip_filter
 import app.notekea.resources.query_chip_folder
@@ -131,36 +127,6 @@ internal fun invalidLabel(invalid: QueryParse.Invalid): String = when (invalid.p
         stringResource(
             resource = Res.string.query_invalid_part,
             invalid.line
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun conditionLabelPreview() {
-    NotekeaPreviewThemes { Text(conditionLabel(QueryCondition.MORE_THAN)) }
-}
-
-@Preview
-@Composable
-private fun filterLabelPreview() {
-    NotekeaPreviewThemes { Text(filterLabel(QueryPreviewData.ratingFilter)) }
-}
-
-@Preview
-@Composable
-private fun noteCountLabelPreview() {
-    NotekeaPreviewThemes { Text(noteCountLabel(2)) }
-}
-
-@Preview
-@Composable
-private fun invalidLabelPreview() {
-    NotekeaPreviewThemes {
-        Text(
-            invalidLabel(
-                QueryParse.Invalid(2, QueryProblem.MISSING_PART)
-            )
         )
     }
 }

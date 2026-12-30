@@ -1,14 +1,9 @@
 package app.notekea.core.presentation.platform
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-
-private const val PREVIEW_TEXT = "Saves before the window closes while this is shown"
 
 /**
  * The window closing waits for [action] while in the composition: work with no text of the person's to lose, so one
@@ -49,23 +44,5 @@ fun KeepBeforeWindowClose(part: WindowCloseGuard) {
     DisposableEffect(guard, part) {
         val unregister = guard.register(part)
         onDispose { unregister() }
-    }
-}
-
-@Preview
-@Composable
-private fun BeforeWindowClosePreview() {
-    NotekeaPreviewThemes {
-        BeforeWindowClose({})
-        Text(PREVIEW_TEXT)
-    }
-}
-
-@Preview
-@Composable
-private fun KeepBeforeWindowClosePreview() {
-    NotekeaPreviewThemes {
-        KeepBeforeWindowClose { true }
-        Text(PREVIEW_TEXT)
     }
 }

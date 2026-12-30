@@ -19,15 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.presentation.model.AnswerMarkdown
-import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.components.NotekeaCitationChip
 import app.notekea.core.presentation.designsystem.components.markdown.NotekeaMarkdown
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalReduceMotion
 
 private const val CARET_BLINK_MILLIS = 530
@@ -101,17 +98,4 @@ private fun caretContent(): InlineTextContent = InlineTextContent(
             .alpha(alpha = alpha)
             .background(MaterialTheme.colorScheme.primary)
     )
-}
-
-@Preview
-@Composable
-private fun ChatAnswerTextPreview() {
-    NotekeaPreviewThemes {
-        ChatAnswerText(
-            ChatPreviewData.writing.answer,
-            ChatPreviewData.sources,
-            true,
-            {}
-        )
-    }
 }

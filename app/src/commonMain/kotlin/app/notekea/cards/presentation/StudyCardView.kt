@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,12 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.cards.domain.CardAnswer
 import app.notekea.cards.domain.CardChoices
 import app.notekea.cards.domain.StudyCard
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.ChoiceState
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
@@ -30,7 +26,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaChip
 import app.notekea.core.presentation.designsystem.components.NotekeaChoiceRow
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSkeletonRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
@@ -51,17 +46,7 @@ import app.notekea.resources.study_wrong
 import org.jetbrains.compose.resources.stringResource
 
 private val SKELETON_WIDTHS = listOf(0.7f, 0.55f, 0.8f, 0.6f)
-private const val PREVIEW_WIDTH_DP = 560
 private const val WARNING_ALPHA = 0.18f
-
-private val PREVIEW_CARD = StudyCard(
-    RelativePath("Lisbon trip.md"),
-    4,
-    "Which tram climbs to Alfama?",
-    "Line 28",
-    source = "The 28 tram climbs from Baixa up to Alfama, past the cathedral.",
-    isOutdated = true
-)
 
 /**
  * A card in the middle of the Study tab: its deck and place in the sitting
@@ -324,25 +309,4 @@ private fun Grades(onIntent: (StudyIntent) -> Unit) {
         style = NotekeaButtonStyle.SECONDARY,
         shortcutHint = "3"
     )
-}
-
-@Preview
-@Composable
-private fun StudyCardViewPreview() {
-    NotekeaPreviewThemes {
-        Column(
-            Modifier.width(PREVIEW_WIDTH_DP.dp),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingL)
-        ) {
-            StudyCardView(
-                StudyState(
-                    false,
-                    listOf(PREVIEW_CARD),
-                    ShownCard(isMakingChoices = true)
-                ),
-                PREVIEW_CARD,
-                {}
-            )
-        }
-    }
 }

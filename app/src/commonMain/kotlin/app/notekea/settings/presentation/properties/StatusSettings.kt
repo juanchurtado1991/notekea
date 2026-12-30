@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.presentation.designsystem.components.NotekeaStatusPill
@@ -24,7 +23,6 @@ import app.notekea.core.presentation.designsystem.components.fields.NotekeaPrope
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBelow
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -171,16 +169,4 @@ private fun StatusMenuPill(
             )
         }
     }
-}
-
-@Preview
-@Composable
-private fun StatusesGroupPreview() {
-    NotekeaPreviewThemes { StatusesGroup(PropertyPreferences(), {}) }
-}
-
-@Preview
-@Composable
-private fun StartStatusPillPreview() {
-    NotekeaPreviewThemes { StartStatusPill(PropertyPreferences(), {}) }
 }

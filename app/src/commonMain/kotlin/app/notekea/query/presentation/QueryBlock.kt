@@ -15,11 +15,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaChip
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.markdown.NotekeaMarkdown
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.query.domain.QueryParse
 import app.notekea.query.domain.QueryResult
@@ -27,7 +25,6 @@ import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.VaultQuery
 import app.notekea.query.presentation.model.QueryIntent
 import app.notekea.query.presentation.model.QueryNotice
-import app.notekea.query.presentation.model.QueryPreviewData
 import app.notekea.query.presentation.view.QueryHeader
 import app.notekea.query.presentation.view.QueryTableRow
 import app.notekea.query.presentation.view.filterLabel
@@ -39,8 +36,6 @@ import app.notekea.resources.query_more_rows
 import org.jetbrains.compose.resources.stringResource
 
 private const val MAX_ROWS = 100
-private const val PREVIEW_BLOCK = "columns: [author, rating]"
-private const val PREVIEW_SOURCE = "```query\ncolumns: [author, rating]\n```"
 
 /**
  * A `query` block as a note shows it: the live table of what its [text] finds ([run]), rerun when [notesVersion]
@@ -162,21 +157,6 @@ private fun FoundRows(query: VaultQuery, result: QueryResult, onIntent: (QueryIn
                 result.rows.size
             ),
             Modifier.padding(NotekeaDimensions.SpacingS)
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun QueryBlockPreview() {
-    NotekeaPreviewThemes {
-        QueryBlock(
-            PREVIEW_BLOCK,
-            PREVIEW_SOURCE,
-            0,
-            { QueryPreviewData.state.result },
-            {},
-            null
         )
     }
 }

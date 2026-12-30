@@ -1,7 +1,6 @@
 package app.notekea.core.presentation.designsystem.components.markdown
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,10 +14,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.WebAddress
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import com.mikepenz.markdown.annotator.annotatorSettings
 import com.mikepenz.markdown.annotator.buildMarkdownAnnotatedString
 import com.mikepenz.markdown.compose.LocalMarkdownExtendedSpans
@@ -43,7 +40,6 @@ private val HOLDERS = setOf(
     MarkdownElementTypes.LINK_DESTINATION,
     MarkdownElementTypes.LINK_TEXT
 )
-private const val PREVIEW_TEXT = "See [the recipe](https://example.com)."
 
 /**
  * A paragraph or heading as the renderer draws it, with an edit button for each of its links; a list item's text starts
@@ -186,19 +182,4 @@ private fun partsOf(link: ASTNode, content: String): Pair<String, String> {
         ?.removeSurrounding(prefix = "[", suffix = "]")
 
     return address.orEmpty() to text.orEmpty()
-}
-
-@Preview
-@Composable
-private fun EditableLinksTextPreview() {
-    NotekeaPreviewThemes {
-        NotekeaMarkdown(
-            PREVIEW_TEXT,
-            isSelectable = false,
-            linkEditing = LinkEditing(
-                { true },
-                { _, _ -> }
-            )
-        )
-    }
 }

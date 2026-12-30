@@ -8,15 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ImageBitmapConfig
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-
-private const val PREVIEW_HEIGHT = 120
-private const val PREVIEW_WIDTH = 480
 
 /**
  * An attached image at its own size or [width], never wider than its space, proportions kept; [contentDescription] is
@@ -46,21 +40,6 @@ fun NotekeaAttachmentImage(
                     height = size.height.dp
                 ).clip(MaterialTheme.shapes.small),
             contentScale = ContentScale.Fit
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaAttachmentImagePreview() {
-    NotekeaPreviewThemes {
-        NotekeaAttachmentImage(
-            ImageBitmap(
-                PREVIEW_WIDTH,
-                PREVIEW_HEIGHT,
-                ImageBitmapConfig.Argb8888
-            ),
-            null
         )
     }
 }

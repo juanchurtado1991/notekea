@@ -23,7 +23,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.YouTubeLinks
@@ -36,7 +35,6 @@ import app.notekea.core.presentation.designsystem.components.fields.NotekeaField
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledTextField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.editor.domain.CodeLanguages
 import app.notekea.editor.domain.PieceContent
@@ -365,22 +363,6 @@ private fun PieceButtons(
                 { NotekeaButton(stringResource(Res.string.piece_save), onSave) }
             ),
             Modifier.weight(1f)
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun PieceDialogPreview() {
-    NotekeaPreviewThemes {
-        PieceDialog(
-            PieceDraft(
-                PieceContent.Code("kotlin", "val servings = 6")
-            ),
-            {},
-            {},
-            {},
-            {}
         )
     }
 }

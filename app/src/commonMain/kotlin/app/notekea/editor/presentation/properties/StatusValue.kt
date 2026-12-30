@@ -15,15 +15,11 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
-import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.presentation.designsystem.components.NotekeaStatusPill
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBelow
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -118,17 +114,4 @@ private fun NewStatusField(onDone: (String) -> Unit) {
     )
 
     LaunchedEffect(Unit) { focus.requestFocus() }
-}
-
-@Preview
-@Composable
-private fun StatusValuePreview() {
-    NotekeaPreviewThemes {
-        StatusValue(
-            KnownProperty.STATUS.key,
-            PropertyPreferences.DEFAULT_STATUSES.first(),
-            PropertyPreferences.DEFAULT_STATUSES,
-            {}
-        )
-    }
 }

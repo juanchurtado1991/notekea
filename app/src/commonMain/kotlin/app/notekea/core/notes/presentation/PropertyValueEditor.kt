@@ -13,7 +13,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.MarkdownSyntax
@@ -26,7 +25,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaDateField
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.readableDate
 import app.notekea.resources.Res
@@ -39,7 +37,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val ITEM_FIELD_WIDTH_DP = 120
 private const val OTHER_MAX_LINES = 2
-private const val PREVIEW_WIDTH_DP = 420
 private const val TAG_MARK = "#"
 private val NUMBER = Regex("-?\\d+(\\.\\d+)?")
 
@@ -177,22 +174,3 @@ private fun OtherValue(source: String) {
 }
 
 private const val SOURCE_KEY_SEPARATOR = ":"
-private const val PREVIEW_KEY = "tags"
-private val PREVIEW_ITEMS = listOf("recipe", "breakfast")
-
-@Preview
-@Composable
-private fun PropertyValueEditorPreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            PropertyValueEditor(
-                NoteProperty(
-                    PREVIEW_KEY,
-                    PropertyValue.Items(PREVIEW_ITEMS)
-                ),
-                {},
-                null
-            )
-        }
-    }
-}

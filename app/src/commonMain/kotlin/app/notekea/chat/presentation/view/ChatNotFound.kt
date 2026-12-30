@@ -10,21 +10,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.line
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaOptionRow
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaStatusRing
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledCheckbox
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.presentation.LocalWebBrowser
 import app.notekea.resources.Res
 import app.notekea.resources.chat_not_found
@@ -160,71 +155,3 @@ private fun Looking(found: Int) {
 // "wordpress.org", or "your web sources" when they come from several sites.
 @Composable
 private fun siteOf(sites: List<String>): String = sites.singleOrNull() ?: replyString(Res.string.chat_site_sources)
-
-@Preview
-@Composable
-private fun ChatNotFoundPreview() {
-    val pages = listOf(
-        SourcePage(
-            "https://example.com/docs/store",
-            "Set up an online store",
-            "Web sources/Docs.md"
-        ),
-        SourcePage(
-            "https://example.com/docs/payments",
-            "Take payments",
-            "Web sources/Docs.md"
-        )
-    )
-
-    NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
-            ChatNotFound(
-                ChatPreviewData.answered.copy(
-                    outcome = TurnOutcome.NOT_FOUND,
-                    sites = listOf("example.com")
-                ),
-                {}
-            )
-
-            ChatNotFound(
-                ChatPreviewData.answered.copy(
-                    outcome = TurnOutcome.NOT_FOUND,
-                    sites = listOf("example.com"),
-                    sitePages = pages,
-                    pickedPages = setOf(pages.first().url)
-                ),
-                {}
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun ChatWebLinesPreview() {
-    NotekeaPreviewThemes {
-        ChatWebLines(ChatPreviewData.answered.copy(webProblem = WebSearchProblem.OFFLINE))
-    }
-}
-
-@Preview
-@Composable
-private fun ChatStoppedClipPreview() {
-    val page = SourcePage(
-        "https://example.com/docs/store",
-        "Set up an online store",
-        "Web sources/Docs.md"
-    )
-
-    NotekeaPreviewThemes {
-        ChatStoppedClip(
-            ChatPreviewData.answered.copy(
-                sites = listOf("example.com"),
-                sitePages = listOf(page),
-                pickedPages = setOf(page.url)
-            ),
-            {}
-        )
-    }
-}

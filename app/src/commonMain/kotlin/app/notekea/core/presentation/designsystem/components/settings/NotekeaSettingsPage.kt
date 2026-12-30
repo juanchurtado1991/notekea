@@ -15,16 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions.CompactControlSize
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions.IconSize
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions.SpacingXl
 
-private const val PREVIEW_TITLE = "General"
 private const val TITLE_ROW_DP = 32
 
 /**
@@ -67,10 +64,4 @@ fun NotekeaSettingsPage(
             content()
         }
     }
-}
-
-@Preview
-@Composable
-private fun NotekeaSettingsPagePreview() {
-    NotekeaPreviewThemes { NotekeaSettingsPage(PREVIEW_TITLE) {} }
 }

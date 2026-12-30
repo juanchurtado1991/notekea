@@ -14,7 +14,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.charts.presentation.ChartsEffect
 import app.notekea.charts.presentation.ChartsIntent
 import app.notekea.charts.presentation.ChartsState
@@ -24,7 +23,6 @@ import app.notekea.charts.presentation.view.ChartDeleteDialog
 import app.notekea.charts.presentation.view.ChartEditor
 import app.notekea.charts.presentation.view.ChartEditorActions
 import app.notekea.charts.presentation.view.ChartPicture
-import app.notekea.charts.presentation.view.ChartSamples
 import app.notekea.charts.presentation.view.ChartsContent
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NotesError
@@ -35,7 +33,6 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import app.notekea.core.presentation.platform.LocalPlatformConventions
@@ -276,53 +273,8 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
     }
 }
 
-@Preview
-@Composable
-private fun ChartsTabPreview() {
-    NotekeaPreviewThemes {
-        ChartsContent(
-            ChartsState(isLoading = false),
-            {},
-            {},
-            ChartCardActions()
-        )
-    }
-}
-
 // The vault's charts, the window's own view model.
 @Composable
 private fun chartsOf(vaultPath: String): ChartsViewModel = koinViewModel(
     key = vaultViewModelKey<ChartsViewModel>(vaultPath)
 ) { parametersOf(vaultPath) }
-
-@Preview
-@Composable
-private fun ChartTabPreview() {
-    NotekeaPreviewThemes {
-        ChartEditor(
-            ChartSamples.ORDERS,
-            ChartEditorActions({}),
-            "Orders"
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun SaveErrorPreview() {
-    NotekeaPreviewThemes {
-        SaveError(NotesError.OperationFailed("charts/Orders.canvas"))
-    }
-}
-
-@Preview
-@Composable
-private fun EmbeddedChartPreview() {
-    NotekeaPreviewThemes {
-        ChartPicture(
-            ChartSamples.ORDERS,
-            "Orders",
-            Modifier.fillMaxSize()
-        )
-    }
-}

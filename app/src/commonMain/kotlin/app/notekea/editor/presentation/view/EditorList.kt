@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -29,7 +27,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
@@ -37,7 +34,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.PlatformConventions
@@ -45,7 +41,6 @@ import app.notekea.core.preferences.domain.LineWidth
 import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSkeletonRow
 import app.notekea.core.presentation.designsystem.components.markdown.TextMarks
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalAppPreferences
 import app.notekea.editor.domain.TableAction
@@ -55,7 +50,6 @@ import app.notekea.editor.presentation.find.NoteSearch
 import app.notekea.editor.presentation.markdown.MarkdownStyles
 import app.notekea.editor.presentation.model.EditorHeaderData
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.view.EditorPageState.Companion.WINDOW_KEY
 import kotlinx.coroutines.flow.first
@@ -76,8 +70,6 @@ private val FOOT_WAIT = 2.seconds
 private const val READABLE_WIDTH_DP = 720
 private const val PAGE_MIN_WIDTH_DP = 760
 private const val PAGE_SHARE = 0.7f
-private const val PREVIEW_HEIGHT_DP = 520
-private const val PREVIEW_WIDTH_DP = 760
 private const val SKELETON_KEY = "skeleton"
 private val SKELETON_WIDTHS = listOf(0.9f, 0.75f, 0.85f, 0.6f, 0.8f, 0.4f)
 internal const val TOOLBAR_KEY = "toolbar"
@@ -406,35 +398,5 @@ private fun rememberTitleHidden(page: EditorPageState, title: String?): State<Bo
                 items.textOf(page.buffer.text, 0),
                 title
             )
-    }
-}
-
-@Preview
-@Composable
-private fun EditorListPreview() {
-    val buffer = remember { EditorPreviewData.buffer() }
-    val listState = rememberLazyListState()
-
-    val page = remember(buffer, listState) {
-        EditorPageState(
-            buffer,
-            listState,
-            FocusRequester(),
-            { false }
-        )
-    }
-
-    NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
-            EditorList(
-                EditorPreviewData.state(),
-                page,
-                EditorHeaderData(null),
-                EditorPreviewData.platformConventions,
-                {}
-            )
-        }
     }
 }

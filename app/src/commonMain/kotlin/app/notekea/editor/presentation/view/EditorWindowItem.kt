@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,25 +14,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.markdown.TextMarks
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.editor.domain.TableCell
 import app.notekea.editor.domain.TableText
 import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.find.FindState
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorPreviewData
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.max
@@ -314,34 +309,5 @@ private fun ForgetTypedLine(page: EditorPageState) {
             page.typedLine != null && page.writtenAt == null
         }.filter { it }
             .collect { page.typedLine = null }
-    }
-}
-
-@Preview
-@Composable
-private fun EditorWindowItemPreview() {
-    val buffer = remember { EditorPreviewData.buffer() }
-    val listState = rememberLazyListState()
-
-    val page = remember(buffer, listState) {
-        EditorPageState(
-            buffer,
-            listState,
-            FocusRequester(),
-            { false }
-        )
-    }
-
-    NotekeaPreviewThemes {
-        EditorWindowItem(
-            page,
-            emptyList(),
-            false,
-            EditorPreviewData.platformConventions,
-            {},
-            find = null,
-            marks = null,
-            isDeck = false
-        )
     }
 }

@@ -18,14 +18,9 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-
-private const val PREVIEW_HINT = "Open with its app"
-private const val PREVIEW_NAME = "Menu for the week.pdf"
 
 /** A file attached to a note that Notekea does not show itself; a click opens it in the system's app. */
 @Composable
@@ -73,10 +68,4 @@ fun NotekeaFileChip(name: String, hint: String, onOpen: () -> Unit, modifier: Mo
             )
         }
     }
-}
-
-@Preview
-@Composable
-private fun NotekeaFileChipPreview() {
-    NotekeaPreviewThemes { NotekeaFileChip(PREVIEW_NAME, PREVIEW_HINT, {}) }
 }

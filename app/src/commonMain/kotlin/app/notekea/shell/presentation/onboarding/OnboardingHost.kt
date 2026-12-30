@@ -9,13 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.ai.presentation.ModelManagerIntent
 import app.notekea.ai.presentation.ModelManagerViewModel
 import app.notekea.core.presentation.designsystem.components.NotekeaDialog
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.formatBytes
 import app.notekea.resources.Res
 import app.notekea.resources.welcome_new_vault_default_name
@@ -132,12 +130,4 @@ private fun download(
 ) {
     size?.let { models.onIntent(ModelManagerIntent.OnInstall(it)) }
     onIntent(OnboardingIntent.OnFinish)
-}
-
-@Preview
-@Composable
-private fun OnboardingHostPreview() {
-    NotekeaPreviewThemes {
-        OnboardingSheet(OnboardingStep.NOTES, OnboardingActions(), null)
-    }
 }

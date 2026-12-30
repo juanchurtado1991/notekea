@@ -12,16 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.domain.time.ElapsedTime
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.elapsedTimeText
 import app.notekea.resources.Res
@@ -55,10 +51,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val FACT_LABEL_DP = 90
 private const val SECONDS_PER_MINUTE = 60
 private const val SHOWN_SKIPPED = 5
-private const val PREVIEW_TOTAL = 1204
-private const val PREVIEW_DONE = 340
-private const val PREVIEW_MINUTES = 42
-private const val PREVIEW_TOOK_SECONDS = 108
 
 /**
  * The search index's details in the status bar's popover: a running run's bar, count and time left; then the last run's
@@ -229,32 +221,4 @@ private fun skipReasonText(reason: SkipReason): String = when (reason) {
     SkipReason.UNREADABLE -> stringResource(Res.string.search_index_unreadable)
     SkipReason.TOO_LONG -> stringResource(Res.string.search_index_too_long)
     SkipReason.FAILED -> stringResource(Res.string.search_index_failed)
-}
-
-@Preview
-@Composable
-private fun SearchIndexDetailsPreview() {
-    NotekeaPreviewThemes {
-        Column {
-            SearchIndexDetails(
-                SearchIndexState(
-                    true,
-                    IndexProgress(
-                        PREVIEW_TOTAL,
-                        PREVIEW_DONE,
-                        skipped = listOf(
-                            SkippedNote(
-                                RelativePath("Huge export.md"),
-                                SkipReason.TOO_LARGE
-                            )
-                        )
-                    ),
-                    PREVIEW_TOOK_SECONDS.seconds,
-                    lastRun = ElapsedTime.Minutes(PREVIEW_MINUTES),
-                    took = PREVIEW_TOOK_SECONDS.seconds
-                ),
-                {}
-            )
-        }
-    }
 }

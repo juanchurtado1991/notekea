@@ -10,19 +10,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledCheckbox
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaCountTabs
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.label
 import app.notekea.graph.presentation.model.GraphIntent
-import app.notekea.graph.presentation.model.GraphPreviewData
 import app.notekea.graph.presentation.model.GraphScope
 import app.notekea.graph.presentation.model.GraphState
 import app.notekea.resources.Res
@@ -121,16 +117,4 @@ private fun DepthTabs(state: GraphState, onIntent: (GraphIntent) -> Unit) {
         { onIntent(GraphIntent.OnDepthSelect(it + 1)) },
         Modifier.width(DEPTH_WIDTH_DP.dp)
     )
-}
-
-@Preview
-@Composable
-private fun GraphToolbarPreview() {
-    NotekeaPreviewThemes {
-        GraphToolbar(
-            GraphPreviewData.state,
-            PreviewPlatformConventions.linux,
-            {}
-        )
-    }
 }

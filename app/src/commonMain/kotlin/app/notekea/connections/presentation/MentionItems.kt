@@ -2,15 +2,12 @@ package app.notekea.connections.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
@@ -23,17 +20,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.connections.domain.NoteMentions
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaPassageRow
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -51,7 +44,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val PILL_HEIGHT_DP = 22
 private const val PILL_ICON_DP = 12
-private const val PREVIEW_HEIGHT_DP = 160
 private const val PILL_GAP_DP = 4
 
 /**
@@ -233,42 +225,3 @@ private const val LINKED_PREFIX = "linked-from:"
 private const val MENTION_ITEM = "mention"
 private const val UNLINKED_PREFIX = "mentioned:"
 private const val SUBTITLE_SEPARATOR = " · "
-
-@Preview
-@Composable
-private fun MentionItemsPreview() {
-    val passage = "We found arepas at a small place by the river."
-
-    val state = NoteMentionsState(
-        RelativePath("Recipes/Arepas.md"),
-        NoteMentions(
-            emptyList(),
-            listOf(
-                NoteMention(
-                    RelativePath("Travel/Lisbon trip.md"),
-                    9..14,
-                    2,
-                    passage,
-                    9..14
-                )
-            )
-        )
-    )
-
-    NotekeaPreviewThemes {
-        LazyColumn(Modifier.height(PREVIEW_HEIGHT_DP.dp)) {
-            mentionItems(
-                state,
-                false,
-                {},
-                ConnectionActions(
-                    {},
-                    { _, _ -> },
-                    {},
-                    {}
-                ),
-                { it() }
-            )
-        }
-    }
-}

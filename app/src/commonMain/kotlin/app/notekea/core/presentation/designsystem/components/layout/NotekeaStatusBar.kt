@@ -28,19 +28,11 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaTooltip
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val ICON_DP = 12
-private const val PREVIEW_CURSOR = "16:4"
-private const val PREVIEW_ENCODING = "UTF-8"
-private const val PREVIEW_LOADING = "Loading notes…"
-private const val PREVIEW_NOTE = "Tasks and callouts"
-private const val PREVIEW_VAULT = "Playground Vault"
 private const val PROGRESS_HEIGHT_DP = 3
 private const val PROGRESS_WIDTH_DP = 120
 private const val SEPARATOR_HEIGHT_DP = 12
@@ -166,41 +158,4 @@ fun NotekeaStatusProgress(label: String) {
 
         Spacer(Modifier.width(NotekeaDimensions.SpacingS))
     }
-}
-
-@Preview
-@Composable
-private fun NotekeaStatusBarPreview() {
-    NotekeaPreviewThemes {
-        NotekeaStatusBar(
-            {
-                NotekeaStatusLabel(PREVIEW_VAULT, icon = NotekeaIcons.SwitchVault)
-                NotekeaStatusLabel(PREVIEW_NOTE, icon = NotekeaIcons.Note)
-            },
-            {
-                NotekeaStatusProgress(PREVIEW_LOADING)
-                NotekeaStatusLabel(PREVIEW_CURSOR)
-                NotekeaStatusSeparator()
-                NotekeaStatusLabel(PREVIEW_ENCODING)
-            }
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaStatusLabelPreview() {
-    NotekeaPreviewThemes { NotekeaStatusLabel(PREVIEW_NOTE, icon = NotekeaIcons.Note) }
-}
-
-@Preview
-@Composable
-private fun NotekeaStatusSeparatorPreview() {
-    NotekeaPreviewThemes { NotekeaStatusSeparator() }
-}
-
-@Preview
-@Composable
-private fun NotekeaStatusProgressPreview() {
-    NotekeaPreviewThemes { NotekeaStatusProgress(PREVIEW_LOADING) }
 }

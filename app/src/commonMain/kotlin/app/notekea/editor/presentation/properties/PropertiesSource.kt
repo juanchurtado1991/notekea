@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,14 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.resources.Res
@@ -102,24 +97,3 @@ private fun PropertiesSourceField(
         )
     }
 }
-
-@Preview
-@Composable
-private fun PropertiesSourcePreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_SOURCE_WIDTH_DP.dp)) {
-            PropertiesSource(
-                EditorState(
-                    EditorPreviewData.path,
-                    propertiesSource = PREVIEW_SOURCE
-                ),
-                {},
-                {},
-                1
-            )
-        }
-    }
-}
-
-private const val PREVIEW_SOURCE = "status: draft"
-private const val PREVIEW_SOURCE_WIDTH_DP = 640

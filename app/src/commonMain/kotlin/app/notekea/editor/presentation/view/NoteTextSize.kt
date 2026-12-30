@@ -1,17 +1,14 @@
 package app.notekea.editor.presentation.view
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.times
 import app.notekea.core.preferences.domain.AppPreferences
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalAppPreferences
 
 /**
@@ -61,13 +58,3 @@ private fun TextStyle.scaledBy(factor: Float): TextStyle = copy(
 )
 
 private fun TextUnit.scaledBy(factor: Float): TextUnit = if (isSpecified) factor * this else this
-
-@Preview
-@Composable
-private fun NoteTextSizePreview() {
-    NotekeaPreviewThemes {
-        NoteTextSize { Text(PREVIEW_TEXT, style = MaterialTheme.typography.bodyLarge) }
-    }
-}
-
-private const val PREVIEW_TEXT = "Mix the water and salt, then add the flour slowly."

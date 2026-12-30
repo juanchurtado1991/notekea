@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,9 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.context.AttachedFile
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.presentation.model.AttachProblem
@@ -41,7 +38,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -61,11 +57,9 @@ import app.notekea.resources.chat_attached_words
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val PREVIEW_WIDTH_DP = 360
 private const val CARD_SCALE = 0.92f
 
 private val LANDING = spring<IntOffset>(Spring.DampingRatioMediumBouncy)
-private const val PREVIEW_WORDS = 1240
 
 private val ACTIONS = listOf(
     AttachedAction(
@@ -258,33 +252,4 @@ private fun AttachNote(text: StringResource, isProblem: Boolean) {
         style = MaterialTheme.typography.bodySmall,
         color = if (isProblem) colors.error else colors.onSurfaceVariant
     )
-}
-
-@Preview
-@Composable
-private fun ChatAttachedFilePreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            ChatAttachedFile(
-                attached = AttachedFile(
-                    "AeroClean_Triptico.pdf",
-                    "",
-                    PREVIEW_WORDS,
-                    false
-                ),
-                problem = AttachProblem.ONE_AT_A_TIME,
-                onRemove = {},
-                onAsk = {},
-                isReading = false
-            )
-
-            ChatAttachedFile(
-                attached = null,
-                problem = AttachProblem.UNSUPPORTED,
-                onRemove = {},
-                onAsk = {},
-                isReading = false
-            )
-        }
-    }
 }

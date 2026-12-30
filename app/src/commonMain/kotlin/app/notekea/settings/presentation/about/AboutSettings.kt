@@ -7,7 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
@@ -18,7 +17,6 @@ import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpo
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalAppVersion
 import app.notekea.core.presentation.platform.LocalLinkOpening
@@ -143,10 +141,4 @@ private fun diagnosticsLabelOf(state: AboutState): StringResource = when {
     state.hasCopyFailed -> Res.string.about_diagnostics_failed
     state.isDiagnosticsCopied -> Res.string.about_diagnostics_copied
     else -> Res.string.about_copy_diagnostics
-}
-
-@Preview
-@Composable
-private fun AboutSettingsPreview() {
-    NotekeaPreviewThemes { AboutSettings(AboutState(), {}, null) }
 }

@@ -30,12 +30,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -104,12 +102,4 @@ private fun forgetAction(
 ) = CustomAccessibilityAction(label) {
     onForget()
     true
-}
-
-@Preview
-@Composable
-private fun ChatMemoryStepPreview() {
-    NotekeaPreviewThemes {
-        ChatMemoryStep("From your memory: \"Laura\" is [[Laura Castro]]", {})
-    }
 }

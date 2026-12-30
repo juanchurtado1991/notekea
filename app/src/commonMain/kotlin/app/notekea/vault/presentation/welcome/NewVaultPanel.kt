@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,15 +12,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaFieldLabel
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.displayPath
 import app.notekea.resources.Res
@@ -35,8 +31,6 @@ import app.notekea.resources.welcome_new_vault_title
 import app.notekea.vault.domain.VaultError
 import org.jetbrains.compose.resources.stringResource
 
-private const val PREVIEW_INVALID_NAME = "a/b"
-private const val PREVIEW_WIDTH_DP = 520
 private const val UNIX_SEPARATOR = "/"
 private const val WINDOWS_SEPARATOR = "\\"
 
@@ -145,59 +139,4 @@ private fun newFolderPath(form: NewVaultForm, platformConventions: PlatformConve
     val separator = if (isWindows) WINDOWS_SEPARATOR else UNIX_SEPARATOR
     val folder = form.parentPath.removeSuffix(suffix = separator) + separator + form.name.trim()
     return displayPath(folder, platformConventions)
-}
-
-@Preview
-@Composable
-private fun NewVaultPanelPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NewVaultPanel(
-                WelcomePreviewData.newVaultForm,
-                WelcomePreviewData.platformConventions,
-                {},
-                {},
-                {},
-                {},
-                null
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NewVaultPanelInvalidNamePreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NewVaultPanel(
-                WelcomePreviewData.newVaultForm.copy(PREVIEW_INVALID_NAME),
-                WelcomePreviewData.platformConventions,
-                {},
-                {},
-                {},
-                {},
-                VaultError.InvalidName
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NewVaultPanelBusyPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NewVaultPanel(
-                WelcomePreviewData.newVaultForm,
-                WelcomePreviewData.platformConventions,
-                {},
-                {},
-                {},
-                {},
-                null,
-                true
-            )
-        }
-    }
 }

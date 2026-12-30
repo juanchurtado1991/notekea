@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.AttachmentKind
@@ -21,7 +20,6 @@ import app.notekea.core.presentation.designsystem.components.attachments.attachm
 import app.notekea.core.presentation.designsystem.components.markdown.LinkEditing
 import app.notekea.core.presentation.designsystem.components.markdown.NotekeaMarkdown
 import app.notekea.core.presentation.designsystem.components.markdown.TextMarks
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalLinkOpening
 import app.notekea.editor.domain.PieceContent
@@ -295,13 +293,4 @@ private fun openFile(
     )
 }
 
-@Preview
-@Composable
-private fun ReadingViewPreview() {
-    NotekeaPreviewThemes {
-        ReadingView(PREVIEW_TEXT, emptyList(), {})
-    }
-}
-
 private const val MAX_INLINE_WIDTH_DP = 600f
-private const val PREVIEW_TEXT = "# Arepas\n\nMix the corn flour.\n"
