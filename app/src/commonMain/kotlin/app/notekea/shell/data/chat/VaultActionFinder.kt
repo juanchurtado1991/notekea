@@ -221,7 +221,8 @@ class VaultActionFinder(
     suspend fun setProperty(
         vaultPath: String,
         step: ActionStep,
-        path: RelativePath
+        path: RelativePath,
+        isStale: (text: String) -> Boolean = { false }
     ): Outcome<NoteRewrite?, RewriteProblem> {
         if (step.kind == ActionKind.ADD_TAG) {
             return addTag(
@@ -233,7 +234,7 @@ class VaultActionFinder(
 
         val property = NoteProperty(step.property.orEmpty(), valueOf(step.value.orEmpty()))
 
-        return setPropertyUseCase.written(vaultPath, path, property)
+        return setPropertyUseCase.written(vaultPath, path, property, isStale)
     }
 
     suspend fun completeTask(

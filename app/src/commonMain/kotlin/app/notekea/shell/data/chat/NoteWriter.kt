@@ -270,15 +270,20 @@ internal class NoteWriter(
         return rewritten(redrawn, name)
     }
 
-    suspend fun setProperty(step: ActionStep): Outcome<Unit, ActionProblem> {
+    suspend fun setProperty(
+        step: ActionStep,
+        isStale: (path: RelativePath, text: String) -> Boolean
+    ): Outcome<Unit, ActionProblem> {
         step.notes.forEach { path ->
             val name = path.nameWithoutExtension
 
             noteContentStore.read(vaultPath, path) ?: return Outcome.Failure(ActionProblem.UnknownNote(name))
 
-            val written = finder.setProperty(vaultPath, step, path)
+            val written = finder.setProperty(vaultPath, step, path) { text ->
+                text != journal.leftTexts[path] && isStale(path, text)
+            }
 
-            val done = recorded(written, name)
+            val done = recorded(written, name, step.property.orEmpty())
             if (done is Outcome.Failure) return done
         }
 
@@ -292,7 +297,8 @@ internal class NoteWriter(
 
     private suspend fun recorded(
         written: Outcome<NoteRewrite?, RewriteProblem>,
-        name: String
+        name: String,
+        property: String = ""
     ): Outcome<Unit, ActionProblem> = when (written) {
         is Outcome.Success -> {
             written.value?.let { record(it) }
@@ -302,6 +308,7 @@ internal class NoteWriter(
         is Outcome.Failure -> {
             val problem = when (written.error) {
                 RewriteProblem.Changed -> ActionProblem.NoteChanged(name)
+                RewriteProblem.ValueChanged -> ActionProblem.PropertyChanged(name, property)
                 RewriteProblem.NotWritten -> ActionProblem.NotWritten(name)
                 RewriteProblem.Unreadable -> ActionProblem.TagsUnreadable(name)
             }
@@ -312,6 +319,7 @@ internal class NoteWriter(
 
     private suspend fun record(rewrite: NoteRewrite) {
         journal.changed += rewrite.path
+        journal.leftTexts[rewrite.path] = rewrite.updated
 
         journal.undoable(rewrite.path.bare()) { vault ->
             val undone = applyLinkUpdates.ifUnchanged(vault, rewrite.reversed())
