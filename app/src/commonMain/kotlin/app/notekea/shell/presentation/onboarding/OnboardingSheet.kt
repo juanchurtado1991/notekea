@@ -36,6 +36,7 @@ import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.core.designsystem.theme.NotekeaIcons
 import app.notekea.core.ui.llm.ChatBetaChip
 import app.notekea.resources.Res
+import app.notekea.resources.chat_beta_explain
 import app.notekea.resources.models_none_fit
 import app.notekea.resources.models_slow
 import app.notekea.resources.obsidian_not_shown
@@ -186,6 +187,7 @@ private fun ColumnScope.AiStep(ai: OnboardingAi?) {
     Title(stringResource(Res.string.onboarding_ai_title))
     ChatBetaChip()
     Subtitle(stringResource(Res.string.onboarding_ai_text))
+    Subtitle(stringResource(Res.string.chat_beta_explain))
 
     if (ai is OnboardingAi.Offer) {
         NotekeaSettingsGroup(

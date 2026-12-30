@@ -427,7 +427,7 @@
     <string name="settings_shortcuts_hint">Shortcuts follow your system: ⌘ on macOS, Ctrl on Windows and Linux.</string>
     <string name="settings_about_privacy">Privacy</string>
     <string name="settings_about_privacy_group">Privacy and licenses</string>
-    <string name="settings_about_privacy_text">Your notes stay on this computer unless you turn on sync, and the AI runs here too. There is no telemetry. Notekea goes on the internet only for this:\n• Sync, with the repository you choose.\n• Downloads: the AI model (from Hugging Face) and a browser to read web pages (from Google) when you ask for them, and the video tool FFmpeg (from Maven Central) when you add a video over 100 MB.\n• Web searches you ask the chat for: the words searched and, when it helps, your country go to DuckDuckGo. Words that are only in your notes are shown to you first.\n• Web pages: the ones you clip, the ones the chat’s search finds, which it reads without asking unless you change it in Chat memory, and your Web sources, on their own only if you turn that on in General. Each site sees the visit.\n• YouTube: the title and picture of a video whose link you add. The video plays in your browser.</string>
+    <string name="settings_about_privacy_text">Your notes stay on this computer unless you turn on sync, and the AI runs here too. There is no telemetry. Notekea goes on the internet only for this:\n• Sync, with the repository you choose.\n• Downloads: the AI model (from Hugging Face), a browser to read web pages (from Google) and the video tool FFmpeg (from Maven Central), each only when you say so.\n• Web searches you ask the chat for: the words searched and, when it helps, your country go to DuckDuckGo. Words that are only in your notes are shown to you first.\n• Web pages: the ones you clip, the ones whose address you give the chat, the ones the chat’s search finds, which it reads without asking unless you change it in Chat memory, and your Web sources, on their own only if you turn that on in General. Each site sees the visit.\n• YouTube: the title and picture of a video whose link you add. The video plays in your browser.\n• Updates: GitHub is asked for the newest version, only when you click Check for updates.</string>
     <string name="settings_about_licenses">Licenses</string>
     <string name="settings_about_licenses_text">Notekea is open source under the Apache License 2.0. The libraries it uses and their licenses are listed in LIBRARIES.md on GitHub.</string>
     <string name="settings_about_diagnostics">Diagnostics</string>
@@ -599,7 +599,7 @@
     <string name="welcome_import_busy">Bringing the repository…</string>
     <string name="onboarding_welcome_title">Welcome to Notekea</string>
     <string name="onboarding_private_title">Private by default</string>
-    <string name="onboarding_private_text">The AI runs on this computer. Notes leave it only if you turn on sync, and the chat searches the web only when you ask.</string>
+    <string name="onboarding_private_text">The AI runs on this computer. Notes leave it only if you turn on sync, and the chat goes on the web only when you ask it to or give it an address.</string>
     <string name="onboarding_related_title">Related notes</string>
     <string name="onboarding_related_text">See what connects, without tagging anything.</string>
     <string name="onboarding_ask_title">Ask your notes</string>
@@ -728,6 +728,8 @@
     <string name="chat_index_wait">Your notes are still being prepared for search. Questions open once they are ready.</string>
     <string name="model_memory_message">The AI model needs more memory than this computer has. Everything else in Notekea works.</string>
     <string name="model_memory_title">Not enough memory for the AI</string>
+    <string name="model_too_large_title">This AI model needs more memory</string>
+    <string name="model_too_large_message">The AI model in use no longer fits this computer. Choose a smaller one in Settings → AI model.</string>
     <string name="model_choose">Choose a model</string>
     <string name="model_see_memory">See what it needs</string>
     <string name="chat_beta">Beta</string>

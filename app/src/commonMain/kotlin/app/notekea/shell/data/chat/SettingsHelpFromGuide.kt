@@ -44,9 +44,11 @@ class SettingsHelpFromGuide(
         else -> null
     }
 
-    private fun errorOf(error: ChatError): SettingsHelpError = when {
-        error is ChatError.Model && error.error == LlmError.NoModel -> SettingsHelpError.NoModel
-        else -> SettingsHelpError.ModelFailed
+    private fun errorOf(error: ChatError): SettingsHelpError = when ((error as? ChatError.Model)?.error) {
+        LlmError.NoModel -> SettingsHelpError.NoModel
+        LlmError.NotEnoughMemory -> SettingsHelpError.NotEnoughMemory
+        LlmError.ModelTooLarge -> SettingsHelpError.ModelTooLarge
+        LlmError.EngineFailed, null -> SettingsHelpError.ModelFailed
     }
 
     internal companion object {

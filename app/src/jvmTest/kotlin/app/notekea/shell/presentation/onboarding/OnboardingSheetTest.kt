@@ -35,6 +35,13 @@ class OnboardingSheetTest {
     }
 
     @Test
+    fun `the welcome says in words that the chat can be wrong`() = runComposeUiTest {
+        show(models())
+
+        assertEquals(1, countOf("can get things wrong"))
+    }
+
+    @Test
     fun `a computer with no graphics card the AI can use is told it will be slow before downloading`() =
         runComposeUiTest {
             show(models(runsOnGpu = false))

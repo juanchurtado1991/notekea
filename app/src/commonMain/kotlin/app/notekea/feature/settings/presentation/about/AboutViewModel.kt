@@ -35,11 +35,12 @@ class AboutViewModel(
     }
 
     private fun showReportNotCopied(throwable: Throwable) {
-        logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
+        logger.e(throwable) { REPORT_ERROR_MESSAGE }
         reduce { it.copy(isReportCopied = false, hasReportCopyFailed = true) }
     }
 
     private companion object {
         const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error copying the diagnostics"
+        const val REPORT_ERROR_MESSAGE = "Unexpected error copying the details of a report"
     }
 }

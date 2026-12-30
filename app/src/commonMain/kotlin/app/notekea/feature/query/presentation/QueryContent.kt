@@ -36,6 +36,8 @@ import app.notekea.feature.query.presentation.model.QueryView
 import app.notekea.feature.query.presentation.view.QueryHeader
 import app.notekea.feature.query.presentation.view.QueryTableRow
 import app.notekea.resources.Res
+import app.notekea.resources.model_memory_message
+import app.notekea.resources.model_too_large_message
 import app.notekea.resources.query_already_saved
 import app.notekea.resources.query_describe_failed
 import app.notekea.resources.query_describe_no_model
@@ -201,6 +203,14 @@ private fun failureText(failure: QueryTranslation.Failure): String = when (failu
 
     QueryTranslation.NoModel -> {
         stringResource(Res.string.query_describe_no_model)
+    }
+
+    QueryTranslation.NotEnoughMemory -> {
+        stringResource(Res.string.model_memory_message)
+    }
+
+    QueryTranslation.ModelTooLarge -> {
+        stringResource(Res.string.model_too_large_message)
     }
 
     QueryTranslation.Failed -> {

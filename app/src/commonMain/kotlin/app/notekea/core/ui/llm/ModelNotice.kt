@@ -14,6 +14,8 @@ import app.notekea.resources.model_memory_title
 import app.notekea.resources.model_none_message
 import app.notekea.resources.model_none_title
 import app.notekea.resources.model_see_memory
+import app.notekea.resources.model_too_large_message
+import app.notekea.resources.model_too_large_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -35,6 +37,7 @@ fun ModelNotice(
 
 fun modelNoticeTitle(readiness: ModelReadiness): StringResource = when (readiness) {
     ModelReadiness.NOT_ENOUGH_MEMORY -> Res.string.model_memory_title
+    ModelReadiness.MODEL_TOO_LARGE -> Res.string.model_too_large_title
     ModelReadiness.FAILED -> Res.string.model_failed_title
     else -> Res.string.model_none_title
 }
@@ -46,6 +49,7 @@ fun modelNoticeAction(readiness: ModelReadiness): StringResource = when (readine
 
 private fun modelNoticeMessage(readiness: ModelReadiness): StringResource = when (readiness) {
     ModelReadiness.NOT_ENOUGH_MEMORY -> Res.string.model_memory_message
+    ModelReadiness.MODEL_TOO_LARGE -> Res.string.model_too_large_message
     ModelReadiness.FAILED -> Res.string.model_failed_message
     else -> Res.string.model_none_message
 }

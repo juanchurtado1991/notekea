@@ -427,7 +427,7 @@
     <string name="settings_shortcuts_hint">Los atajos siguen tu sistema: ⌘ en macOS, Ctrl en Windows y Linux.</string>
     <string name="settings_about_privacy">Privacidad</string>
     <string name="settings_about_privacy_group">Privacidad y licencias</string>
-    <string name="settings_about_privacy_text">Tus notas se quedan en esta computadora a menos que actives la sincronización, y la IA también funciona aquí. No hay telemetría. Notekea solo se conecta a internet para esto:\n• Sincronizar, con el repositorio que elijas.\n• Descargas: el modelo de IA (de Hugging Face) y un navegador para leer páginas web (de Google) cuando los pides, y la herramienta de video FFmpeg (de Maven Central) cuando agregas un video de más de 100 MB.\n• Búsquedas en la web que le pides al chat: las palabras buscadas y, cuando ayuda, tu país van a DuckDuckGo. Las palabras que solo están en tus notas se te muestran antes.\n• Páginas web: las que recortas, las que encuentra la búsqueda del chat, que las lee sin preguntar salvo que lo cambies en Memoria del chat, y tus Fuentes web, por su cuenta solo si lo activas en General. Cada sitio ve la visita.\n• YouTube: el título y la imagen de un video cuyo enlace agregas. El video se reproduce en tu navegador.</string>
+    <string name="settings_about_privacy_text">Tus notas se quedan en esta computadora a menos que actives la sincronización, y la IA también funciona aquí. No hay telemetría. Notekea solo se conecta a internet para esto:\n• Sincronizar, con el repositorio que elijas.\n• Descargas: el modelo de IA (de Hugging Face), un navegador para leer páginas web (de Google) y la herramienta de video FFmpeg (de Maven Central), cada uno solo cuando lo aceptas.\n• Búsquedas en la web que le pides al chat: las palabras buscadas y, cuando ayuda, tu país van a DuckDuckGo. Las palabras que solo están en tus notas se te muestran antes.\n• Páginas web: las que recortas, aquellas cuya dirección le das al chat, las que encuentra la búsqueda del chat, que las lee sin preguntar salvo que lo cambies en Memoria del chat, y tus Fuentes web, por su cuenta solo si lo activas en General. Cada sitio ve la visita.\n• YouTube: el título y la imagen de un video cuyo enlace agregas. El video se reproduce en tu navegador.\n• Actualizaciones: se le pregunta a GitHub por la versión más nueva, solo cuando haces clic en Buscar actualizaciones.</string>
     <string name="settings_about_licenses">Licencias</string>
     <string name="settings_about_licenses_text">Notekea es de código abierto bajo la Apache License 2.0. Las bibliotecas que usa y sus licencias están en LIBRARIES.md en GitHub.</string>
     <string name="settings_about_diagnostics">Diagnóstico</string>
@@ -599,7 +599,7 @@
     <string name="welcome_import_busy">Trayendo el repositorio…</string>
     <string name="onboarding_welcome_title">Te damos la bienvenida a Notekea</string>
     <string name="onboarding_private_title">Privado por defecto</string>
-    <string name="onboarding_private_text">La IA funciona en esta computadora. Las notas solo salen de ella si activas la sincronización, y el chat busca en la web solo cuando lo pides.</string>
+    <string name="onboarding_private_text">La IA funciona en esta computadora. Las notas solo salen de ella si activas la sincronización, y el chat entra en la web solo cuando se lo pides o le das una dirección.</string>
     <string name="onboarding_related_title">Notas relacionadas</string>
     <string name="onboarding_related_text">Ve qué se conecta, sin etiquetar nada.</string>
     <string name="onboarding_ask_title">Pregunta a tus notas</string>
@@ -728,6 +728,8 @@
     <string name="chat_index_wait">Tus notas todavía se están preparando para la búsqueda. Podrás preguntar cuando estén listas.</string>
     <string name="model_memory_message">El modelo de IA necesita más memoria de la que tiene esta computadora. Todo lo demás de Notekea funciona.</string>
     <string name="model_memory_title">No hay memoria suficiente para la IA</string>
+    <string name="model_too_large_title">Este modelo de IA necesita más memoria</string>
+    <string name="model_too_large_message">El modelo de IA en uso ya no cabe en esta computadora. Elige uno más pequeño en Ajustes → Modelo de IA.</string>
     <string name="model_choose">Elegir un modelo</string>
     <string name="model_see_memory">Ver qué necesita</string>
     <string name="chat_beta">Beta</string>
