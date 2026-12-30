@@ -41,7 +41,8 @@ internal object FreeFile {
 
     /**
      * Throws [FileAlreadyExistsException] when something is at [place]. A plain move looks first and writes over what
-     * another program saves there in between; a second name for the file is refused by the disk itself.
+     * another program saves there in between; a second name for the file is refused by the disk itself. [file] is one
+     * no other program saves, as it has both names for an instant and what is saved under the first is deleted with it.
      */
     fun enter(file: File, place: File) {
         val from = file.toPath()

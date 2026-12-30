@@ -29,8 +29,7 @@ internal class VaultBeside(private val git: Git) {
     }
 
     /** Settled as a note of its own. */
-    fun rename(path: String, wanted: String) {
-        val file = File(vault, path)
+    fun rename(file: File, path: String, wanted: String) {
         namesOf(wanted).filterNot(::exists).first { isEntered(file, path, it) }
     }
 

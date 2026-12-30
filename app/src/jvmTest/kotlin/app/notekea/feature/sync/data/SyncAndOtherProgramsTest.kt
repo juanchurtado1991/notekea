@@ -1,8 +1,14 @@
 package app.notekea.feature.sync.data
 
 import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.feature.sync.domain.ConflictChoice
 import app.notekea.feature.sync.domain.SyncError
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -223,9 +229,47 @@ class SyncAndOtherProgramsTest : TwoComputers("notekea-others") {
         )
     }
 
+    // The program saves only while the version has both its names. Only a loss can fail, never the timing.
+    @Test
+    fun `what another program saves in a version while it is settled is kept, whatever is chosen`() {
+        val versions = File(laptop, "Plan (conflict).md")
+
+        val lost = Git.init().setDirectory(laptop).call().use { repository ->
+            listOf(ConflictChoice.MINE to "Plan.md", ConflictChoice.BOTH to "Plan (mine).md").filter { (choice, name) ->
+                (1..ROUNDS).any { round ->
+                    val named = File(laptop, name)
+                    val saved = File(root, "Saved.md").apply { writeText("# Saved $round") }
+                    named.delete()
+                    laptop.write("Plan.md", "# Theirs")
+                    laptop.write(versions.name, "# Mine")
+                    val isSettled = AtomicBoolean(false)
+
+                    val program = thread {
+                        while (!isSettled.get() && !isSame(named, versions)) Thread.onSpinWait()
+                        Files.move(saved.toPath(), versions.toPath(), StandardCopyOption.ATOMIC_MOVE)
+                    }
+
+                    ConflictSettling(repository).settle(RelativePath("Plan.md"), choice)
+                    isSettled.set(true)
+                    program.join()
+                    laptop.listFiles().orEmpty().none { it.isFile && it.readText() == "# Saved $round" }
+                }
+            }
+        }
+
+        assertEquals(emptyList(), lost)
+    }
+
+    private fun isSame(one: File, other: File): Boolean = try {
+        Files.isSameFile(one.toPath(), other.toPath())
+    } catch (_: IOException) {
+        false
+    }
+
     private fun java(): String = File(System.getProperty("java.home"), "bin/java").path
 
     private companion object {
+        const val ROUNDS = 300
         const val SOME = 6
         const val PAUSE = 10L
         const val LONG_ENOUGH = 1000L
