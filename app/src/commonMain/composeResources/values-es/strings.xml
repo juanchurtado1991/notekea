@@ -68,7 +68,7 @@
         <item quantity="other">Se muestra en %1$d notas: %2$s. Ahí aparecerá como un archivo que falta.</item>
     </plurals>
     <string name="chart_duplicate">Duplicar</string>
-    <string name="chart_hint">Clic en una forma para agregarla · arrastra el punto de una caja a otra para unirlas, su esquina para cambiar el tamaño · doble clic para escribir · Shift elige varias · Ctrl+Z deshace</string>
+    <string name="chart_hint">Clic en una forma para agregarla · arrastra el punto de una caja a otra para unirlas, su esquina para cambiar el tamaño · doble clic para escribir · Shift elige varias</string>
     <string name="chart_name_cancel">Cancelar</string>
     <string name="chart_name_create">Crear</string>
     <string name="chart_name_explain">Ponle un nombre. Se guarda en la bóveda como un archivo .canvas que Obsidian también abre.</string>
@@ -391,7 +391,7 @@
     <string name="settings_language_system">Sistema</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
-    <string name="settings_language_hint">Sistema sigue el idioma de tu computadora. El chat siempre responde en el idioma en que escribes.</string>
+    <string name="settings_language_hint">Sistema sigue el idioma de tu computadora. El chat responde en el idioma en que escribes, salvo que le pidas otro.</string>
     <string name="settings_web_update">Actualizar por sí solas</string>
     <string name="settings_web_group">Fuentes web</string>
     <string name="settings_web_last">Última actualización</string>
