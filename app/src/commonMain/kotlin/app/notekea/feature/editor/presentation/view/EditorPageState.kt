@@ -298,7 +298,9 @@ internal class EditorPageState(
         return textInset.y + layout.getLineTop(layout.getLineForOffset(shown.toShown(offset)))
     }
 
-    fun place(waiting: Placement, layout: TextLayoutResult) {
+    /** False while the field still draws an older text: its places are not this text's. */
+    fun place(waiting: Placement): Boolean {
+        val layout = currentLayout() ?: return false
         val shown = shown
         val reference = shown.toShown(waiting.reference)
 
@@ -319,6 +321,7 @@ internal class EditorPageState(
         }
 
         placement = null
+        return true
     }
 
     data class Placement(

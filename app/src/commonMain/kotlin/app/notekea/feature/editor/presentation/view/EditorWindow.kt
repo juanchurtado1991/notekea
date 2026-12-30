@@ -56,7 +56,6 @@ import app.notekea.feature.editor.presentation.reading.openLink
 import app.notekea.feature.editor.presentation.toolbar.formatActions
 import app.notekea.resources.Res
 import app.notekea.resources.editor_body_label
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 
@@ -224,8 +223,7 @@ private fun PlaceClick(page: EditorPageState) {
 
     LaunchedEffect(page, waiting) {
         if (waiting == null) return@LaunchedEffect
-        val layout = snapshotFlow { page.currentLayout() }.filterNotNull().first()
-        page.place(waiting, layout)
+        snapshotFlow { page.currentLayout() }.first { it != null && page.place(waiting) }
         page.focusRequester.requestFocus()
     }
 }

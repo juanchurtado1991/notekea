@@ -4,6 +4,7 @@ import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -28,10 +29,12 @@ private const val MATCH_SCROLL_MARGIN_DP = 96
 
 @Composable
 internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: ScrollMemory?) {
-    val path = state.notePath
+    val currentPath by rememberUpdatedState(state.notePath)
     val margin = with(LocalDensity.current) { CURSOR_MARGIN_DP.dp.toPx() }
 
-    LaunchedEffect(page, path, state.isLoading) {
+    // A rename changes the path of the same visit: the page stays where it was.
+    LaunchedEffect(page, state.visit, state.isLoading) {
+        val path = currentPath
         if (path == null || state.isLoading) return@LaunchedEffect
         val list = page.listState
 
@@ -54,7 +57,9 @@ internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: Scr
         }
 
         if (memory != null) {
-            snapshotFlow { page.place() }.collect { memory.keep(path, it) }
+            snapshotFlow { currentPath to page.place() }.collect { (shown, place) ->
+                shown?.let { memory.keep(it, place) }
+            }
         }
     }
 }
