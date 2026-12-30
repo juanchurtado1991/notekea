@@ -9,9 +9,6 @@ import org.eclipse.jgit.lib.RepositoryState
 internal object JGitBranches {
     const val REMOTE_REFS = "refs/remotes/origin/"
 
-    private const val DETACHED =
-        "This vault's Git repository is on no branch, so what is saved would reach no device: check out a branch first"
-
     private val PREFERRED = listOf("main", "master")
 
     /** Deletes each ref itself, never the branch it may stand for (`origin/HEAD`). */
@@ -29,7 +26,7 @@ internal object JGitBranches {
     fun refuseDetached(git: Git) {
         val repository = git.repository
         val isOnBranch = repository.fullBranch.startsWith(Constants.R_HEADS)
-        check(isOnBranch || repository.repositoryState != RepositoryState.SAFE) { DETACHED }
+        if (!isOnBranch && repository.repositoryState == RepositoryState.SAFE) throw NoBranchException()
     }
 
     fun remoteRefs(git: Git): List<Ref> = git.repository.refDatabase.getRefsByPrefix(REMOTE_REFS)
@@ -68,6 +65,9 @@ internal object JGitBranches {
         val chosen = PREFERRED.firstOrNull {
             it in remote
         } ?: remote.singleOrNull() ?: return
+
+        // It may hold the person's own commits, so neither one takes the place of the other.
+        if (repository.exactRef(Constants.R_HEADS + chosen) != null) throw BranchTakenException(local, chosen)
 
         if (repository.resolve(Constants.HEAD) == null) {
             repository.updateRef(Constants.HEAD).link("${Constants.R_HEADS}$chosen")

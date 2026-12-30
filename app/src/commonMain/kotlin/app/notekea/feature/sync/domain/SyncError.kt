@@ -30,5 +30,11 @@ sealed interface SyncError {
 
     data class NotesGone(val notes: List<RelativePath>) : SyncError
 
+    /** The vault's repository is on a commit, not on a branch. */
+    data object NoBranch : SyncError
+
+    /** The vault is on [current], and has another branch called as the remote's, [taken]. */
+    data class BranchTaken(val current: String, val taken: String) : SyncError
+
     data class Failed(val message: String) : SyncError
 }

@@ -34,8 +34,6 @@ internal object JGitErrors {
     fun of(throwable: Throwable): SyncError {
         val causes = generateSequence(throwable) { it.cause }.toList()
 
-        causes.firstNotNullOfOrNull(::stopOf)?.let { return it }
-
         val messages = causes.mapNotNull {
             it.message?.lowercase()?.replace(ADDRESS, "")
         }
@@ -68,6 +66,14 @@ internal object JGitErrors {
 
             throwable is NotesGone -> {
                 SyncError.NotesGone(throwable.notes.map(::RelativePath))
+            }
+
+            throwable is NoBranchException -> {
+                SyncError.NoBranch
+            }
+
+            throwable is BranchTakenException -> {
+                SyncError.BranchTaken(throwable.current, throwable.taken)
             }
 
             throwable is SameNamesException -> {
