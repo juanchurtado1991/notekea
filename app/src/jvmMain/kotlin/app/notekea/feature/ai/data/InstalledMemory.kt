@@ -15,8 +15,15 @@ internal class InstalledMemory(
 ) {
     fun bytes(): Long? = when (operatingSystem) {
         OperatingSystem.LINUX -> modulesOfLinux()
-        OperatingSystem.WINDOWS -> windowsKilobytes()?.let { it * KIBIBYTE }
+        OperatingSystem.WINDOWS -> modulesOfWindows()
         OperatingSystem.MACOS -> null
+    }
+
+    // JNA fails with one kind of error the first time and with another ever after.
+    private fun modulesOfWindows(): Long? = try {
+        windowsKilobytes()?.let { it * KIBIBYTE }
+    } catch (_: LinkageError) {
+        null
     }
 
     /** What udev read of the firmware's table at boot, which only root can read by itself. */
@@ -42,12 +49,10 @@ internal class InstalledMemory(
         const val KIBIBYTE = 1024L
         val MODULE_SIZE = Regex("E:MEMORY_DEVICE_\\d+_SIZE=(\\d+)")
 
-        fun kilobytesOfWindows(): Long? = try {
+        fun kilobytesOfWindows(): Long? {
             val kilobytes = LongByReference()
             val isKnown = NativeLibrary.getInstance(KERNEL).getFunction(INSTALLED).invokeInt(arrayOf(kilobytes)) != 0
-            kilobytes.value.takeIf { isKnown }
-        } catch (_: UnsatisfiedLinkError) {
-            null
+            return kilobytes.value.takeIf { isKnown }
         }
     }
 }
