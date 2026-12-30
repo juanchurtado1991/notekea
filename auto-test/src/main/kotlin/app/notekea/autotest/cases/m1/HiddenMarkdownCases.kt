@@ -29,13 +29,15 @@ private fun SuiteBuilder.hiddenMarks() {
                 "**bold** ~~gone~~ ==kept== y en otra # Title.\n3. Pasa por las dos con " +
                 "las flechas.\n4. Ponte al final de la palabra en negrita y escribe " +
                 "unas letras; pulsa Flecha derecha y escribe más.\n5. Ponte al inicio " +
-                "del título y pulsa Retroceso. Luego pulsa Mod+E."
+                "del título y pulsa Retroceso.\n6. Selecciona la palabra en negrita y la " +
+                "que le sigue, y escribe new. Luego pulsa Mod+E."
         )
 
         expected(
             "Ningún símbolo aparece al pasar el cursor. Lo escrito al final de la " +
                 "negrita sale en negrita, y después de Flecha derecha no. Retroceso " +
-                "deja el título como texto normal, y en Source no queda ningún símbolo " +
+                "deja el título como texto normal. La palabra new queda en el lugar de " +
+                "las dos, con sus letras en orden, y en Source no queda ningún símbolo " +
                 "suelto."
         )
     }

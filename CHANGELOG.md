@@ -211,6 +211,9 @@ Everything done so far, in detail.
   processor and suggests a model for it. It counted on the card.
 - A crash report holds no error's message, which could name a note or your home folder: only what failed and where.
 - A crash report that was saved is no longer said to be lost when an older one cannot be deleted.
+- Typing over a selection with a link or part of a format in it writes the new text where the selection was. The letters
+  came out in another order and one beside the selection moved. Text pasted there, a format or a tag no longer leave
+  loose Markdown symbols either.
 - A computer with too little memory for the AI is told so, and is no longer offered a 6 GB download it could not use.
 - An AI model that no longer fits the computer asks for a smaller one, instead of saying that the AI does not fit.
 - Bringing a repository from the welcome screen says which names clash, that the connection is not secure, that the files
