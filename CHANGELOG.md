@@ -219,6 +219,22 @@ Everything done so far, in detail.
 - Typing over a selection with a link or part of a format in it writes the new text where the selection was. The letters
   came out in another order and one beside the selection moved. Text pasted there, a format or a tag no longer leave
   loose Markdown symbols either.
+- The chat's card that sets a property says what each note has now beside the new value, a list too: "authors: Ana, Luis
+  → Marta". It showed only the new one, so what it wrote over was lost without a word.
+- Every text the chat writes can be read whole on its card before Do it. One note is shown to its last line; several, or
+  a web page, show their first lines and Read it all. A note written again shows the lines that change only in a link's
+  address, in bold or in a heading's level, as they were and as they will be: they looked the same.
+- A change of the chat that breaks half way says so on its card, instead of "doing it" for ever with no button.
+- Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
+- Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
+  be tried again. It said no page answered your question. It can be stopped too.
+- Dropping a file the chat cannot read, or stopping its reading, no longer takes away the file already attached.
+- The chat's card says when its notes are too many to check one by one that each is what you asked for.
+- An AI model whose search part is missing says so and downloads that part alone. It said "In use" while the chat could
+  not start. Stopping that download keeps the model.
+- A computer with two memory modules of different sizes (40 GB, 20 GB) is told its real memory, not the next usual size.
+- Suggestions no longer stay "looking" when the model breaks: they say it failed, and you can try again.
+
 - A computer with too little memory for the AI is told so, and is no longer offered a 6 GB download it could not use.
 - An AI model that no longer fits the computer asks for a smaller one, instead of saying that the AI does not fit.
 - Bringing a repository from the welcome screen says which names clash, that the connection is not secure, that the files
