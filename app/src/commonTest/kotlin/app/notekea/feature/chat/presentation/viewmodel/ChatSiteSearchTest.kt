@@ -271,8 +271,12 @@ class ChatSiteSearchTest : ViewModelTestBase() {
         val found = last(viewModel)
 
         assertEquals(
-            listOf<Any?>(PageProblem.OFFLINE to null, PageProblem.BROWSER_FAILED to null, null to pages),
-            listOf(offline, broken, found).map { it.siteProblem to it.sitePages }
+            listOf<Any?>(
+                Triple(PageProblem.OFFLINE, false, null),
+                Triple(null, true, null),
+                Triple(null, false, pages)
+            ),
+            listOf(offline, broken, found).map { Triple(it.siteProblem, it.isSiteSearchBroken, it.sitePages) }
         )
 
         assertEquals(listOf(false, false, false), listOf(offline, broken, found).map { it.isLookingInSites })
@@ -295,6 +299,30 @@ class ChatSiteSearchTest : ViewModelTestBase() {
             listOf<Any?>(true, false, null, null),
             listOf(looking, last(viewModel).isLookingInSites, last(viewModel).sitePages, last(viewModel).siteProblem)
         )
+    }
+
+    @Test
+    fun `Stop on a later answer leaves the search of a site going, and Clear ends it`() = runTest(testDispatcher) {
+        val ended = listOf(ChatIntent.OnStop, ChatIntent.OnClearHistory).map { end ->
+            val viewModel = withSites()
+            val older = ask(viewModel, "how do I open a store?").id
+            sites.searching = CompletableDeferred()
+            viewModel.onIntent(ChatIntent.OnSiteSearch(older))
+            runCurrent()
+
+            viewModel.onIntent(ChatIntent.OnQuestionChange("how do I ship?"))
+            viewModel.onIntent(ChatIntent.OnSend)
+            viewModel.onIntent(end)
+            val isStopped = viewModel.state.value.entries
+                .none { it.isAnswering }
+
+            sites.finished = 0
+            sites.searching?.complete(Unit)
+            advanceUntilIdle()
+            isStopped to sites.finished
+        }
+
+        assertEquals(listOf(true to 1, true to 0), ended)
     }
 
     @Test
