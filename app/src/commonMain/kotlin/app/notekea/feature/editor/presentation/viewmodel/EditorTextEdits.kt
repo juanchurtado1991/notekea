@@ -14,7 +14,6 @@ import app.notekea.feature.editor.domain.editing.FormatAction
 import app.notekea.feature.editor.domain.editing.MarkdownFormatter
 import app.notekea.feature.editor.domain.editing.TableAction
 import app.notekea.feature.editor.domain.editing.TableEditing
-import app.notekea.feature.editor.domain.editing.replacesSelection
 import app.notekea.feature.editor.presentation.markdown.MarkedText
 import app.notekea.feature.editor.presentation.model.EditorEffect
 import app.notekea.feature.editor.presentation.model.PickerPurpose
@@ -144,7 +143,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
     }
 
     private fun formatted(selection: TextRange, action: FormatAction): List<TextEdit> {
-        if (action.replacesSelection) {
+        if (replacesSelection(action)) {
             val removal = removal(selection)
             val cursor = removal.selectionEnd
             val left = removal.on(host.buffer.text.toString())
@@ -154,6 +153,9 @@ internal class EditorTextEdits(private val host: EditorHost) {
         val chosen = marked().whole(selection)
         return listOf(markdownFormatter.format(host.buffer.text.toString(), chosen.min, chosen.max, action))
     }
+
+    private fun replacesSelection(action: FormatAction): Boolean =
+        action is FormatAction.Embed || action is FormatAction.WebLink || action is FormatAction.Tag
 
     /** Taken out before what replaces it goes in, so no format or link is left cut. */
     fun removal(selection: TextRange): TextEdit {
