@@ -1,6 +1,6 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import okio.FileSystem
 import okio.ForwardingFileSystem
 import okio.IOException

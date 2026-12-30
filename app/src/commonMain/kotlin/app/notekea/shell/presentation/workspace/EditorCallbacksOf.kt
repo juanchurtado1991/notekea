@@ -1,16 +1,16 @@
 package app.notekea.shell.presentation.workspace
 
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.platform.WindowDialog
-import app.notekea.editor.presentation.EditorCallbacks
-import app.notekea.search.presentation.switcher.QuickSwitcherIntent
-import app.notekea.search.presentation.switcher.QuickSwitcherMode
-import app.notekea.search.presentation.switcher.QuickSwitcherPurpose
-import app.notekea.templates.presentation.TemplatePickerIntent
-import app.notekea.templates.presentation.TemplateTarget
-import app.notekea.tree.presentation.model.BookmarkIntent
-import app.notekea.tree.presentation.model.VaultTreeIntent
-import app.notekea.tree.presentation.tags.TagPickerIntent
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.ui.window.WindowDialog
+import app.notekea.feature.editor.presentation.EditorCallbacks
+import app.notekea.feature.search.presentation.switcher.QuickSwitcherIntent
+import app.notekea.feature.search.presentation.switcher.QuickSwitcherMode
+import app.notekea.feature.search.presentation.switcher.QuickSwitcherPurpose
+import app.notekea.feature.templates.presentation.TemplatePickerIntent
+import app.notekea.feature.templates.presentation.TemplateTarget
+import app.notekea.feature.tree.presentation.model.BookmarkIntent
+import app.notekea.feature.tree.presentation.model.VaultTreeIntent
+import app.notekea.feature.tree.presentation.tags.TagPickerIntent
 
 internal fun editorCallbacksOf(
     viewModels: WorkspaceViewModels,

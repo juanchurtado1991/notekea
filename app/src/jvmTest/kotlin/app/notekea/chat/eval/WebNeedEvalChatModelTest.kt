@@ -1,16 +1,16 @@
 package app.notekea.chat.eval
 
-import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.ai.domain.ModelSetup
-import app.notekea.chat.data.GhostModelJson
-import app.notekea.chat.domain.turn.TurnTask
-import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.eval.blind.BlindPool
 import app.notekea.chat.eval.web.WebExamCase.Kind
 import app.notekea.chat.eval.web.WebExams
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.LlamaLlmEngine
+import app.notekea.feature.ai.domain.ModelSetup
+import app.notekea.feature.chat.data.GhostModelJson
+import app.notekea.feature.chat.domain.turn.TurnTask
+import app.notekea.feature.chat.domain.understand.TurnRouter
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path

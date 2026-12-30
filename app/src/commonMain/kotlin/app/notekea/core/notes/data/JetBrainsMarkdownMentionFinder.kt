@@ -1,11 +1,11 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.domain.markdown.WebAddress
+import app.notekea.core.common.markdown.MarkdownPatterns
+import app.notekea.core.common.markdown.MarkdownSyntax
+import app.notekea.core.common.markdown.WebAddress
+import app.notekea.core.common.text.ComposedPlaces
+import app.notekea.core.common.text.composed
 import app.notekea.core.notes.domain.mentions.MentionFinder
-import app.notekea.core.platform.ComposedPlaces
-import app.notekea.core.platform.composed
 
 class JetBrainsMarkdownMentionFinder : MentionFinder {
     private val codeRanges = MarkdownCodeRanges()

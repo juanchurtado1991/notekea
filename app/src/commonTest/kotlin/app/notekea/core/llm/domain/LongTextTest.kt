@@ -1,10 +1,10 @@
 package app.notekea.core.llm.domain
 
-import app.notekea.core.domain.Outcome
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
+import app.notekea.core.common.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 
 class LongTextTest {
     private val engine = FakeLlmEngine().apply {

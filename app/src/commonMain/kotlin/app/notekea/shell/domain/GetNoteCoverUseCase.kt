@@ -1,12 +1,12 @@
 package app.notekea.shell.domain
 
-import app.notekea.core.notes.domain.AttachmentFolder
-import app.notekea.core.notes.domain.AttachmentKind
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.attachments.AttachmentFolder
+import app.notekea.core.notes.domain.attachments.AttachmentKind
+import app.notekea.core.notes.domain.files.NoteContentStore
 import app.notekea.core.notes.domain.links.LinkResolver
-import app.notekea.editor.domain.EmbedFinder
+import app.notekea.core.notes.domain.settings.VaultSettingsReader
+import app.notekea.feature.editor.domain.embeds.EmbedFinder
 
 class GetNoteCoverUseCase(
     private val noteContentStore: NoteContentStore,

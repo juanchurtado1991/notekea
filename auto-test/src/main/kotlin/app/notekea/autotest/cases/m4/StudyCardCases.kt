@@ -7,7 +7,7 @@ import app.notekea.autotest.cases.m1.FORMATTING_FILE
 import app.notekea.autotest.cases.m1.FORMATTING_TEXT
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.openPlaygroundNote
-import app.notekea.core.presentation.TestTags
+import app.notekea.core.designsystem.TestTags
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 

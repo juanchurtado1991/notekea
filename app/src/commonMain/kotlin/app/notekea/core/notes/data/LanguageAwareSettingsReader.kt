@@ -1,9 +1,9 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.time.MomentFormat
-import app.notekea.core.notes.domain.NoteScanner
-import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.time.MomentFormat
+import app.notekea.core.notes.domain.files.NoteScanner
+import app.notekea.core.notes.domain.settings.VaultSettingsReader
 import app.notekea.core.notes.domain.templates.DailyNoteLanguages
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import kotlinx.coroutines.withContext

@@ -1,9 +1,9 @@
 package app.notekea.autotest
 
-import app.notekea.clips.domain.FetchedPage
-import app.notekea.clips.domain.PageFetcher
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.web.domain.PageProblem
+import app.notekea.feature.clips.domain.article.FetchedPage
+import app.notekea.feature.clips.domain.article.PageFetcher
 
 class StandInDocsSite(private val real: PageFetcher, private val browser: StandInBrowser) : PageFetcher {
     override suspend fun fetch(url: String): Outcome<FetchedPage, PageProblem> {

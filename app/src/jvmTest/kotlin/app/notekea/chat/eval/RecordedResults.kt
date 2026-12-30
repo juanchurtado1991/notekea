@@ -1,9 +1,9 @@
 package app.notekea.chat.eval
 
-import app.notekea.clips.domain.PageFetcher
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
+import app.notekea.feature.clips.domain.article.PageFetcher
 
 /** The search's lists of results, out of the same recorded [pages] as the pages it leads to. */
 internal class RecordedResults(private val pages: PageFetcher) {

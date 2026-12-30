@@ -1,0 +1,242 @@
+package app.notekea.feature.chat.presentation
+
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.core.ui.mvi.ViewModelTestBase
+import app.notekea.core.web.domain.PageProblem
+import app.notekea.feature.chat.domain.language.ReplyLanguage
+import app.notekea.feature.chat.domain.turn.ReadingReply
+import app.notekea.feature.chat.domain.turn.RouteReply
+import app.notekea.feature.chat.domain.understand.AskedChange
+import app.notekea.feature.chat.domain.writing.NoteDraft
+import app.notekea.feature.chat.domain.writing.PageProgress
+import app.notekea.feature.chat.domain.writing.SectionAsked
+import app.notekea.feature.chat.domain.writing.WebPageClipper
+import app.notekea.feature.chat.presentation.model.ChatIntent
+import app.notekea.feature.chat.presentation.viewmodel.ChatViewModel
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ClipSectionChatFlowTest : ViewModelTestBase() {
+    private var calls = 0
+
+    private val engine = FakeLlmEngine().apply {
+        reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("web")
+                }
+
+                ReadingReply.ASKED in asked -> {
+                    ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
+                }
+
+                asked.startsWith(RouteReply.PERSON_ASKED) -> {
+                    RouteReply.NO_PERSON
+                }
+
+                asked.startsWith(LOOP_PROMPT) -> {
+                    if (calls++ % 2 == 0) CLIP else PROPOSE
+                }
+
+                else -> {
+                    ""
+                }
+            }
+        }
+    }
+
+    private val depths = mutableListOf<Int>()
+    private val counts = mutableListOf<Int>()
+    private var progressShown: () -> Unit = {}
+
+    private val clipper = object : WebPageClipper {
+        override suspend fun clip(url: String) = Outcome.Success(draft("Overview"))
+
+        override suspend fun sectionOf(url: String, language: String?) = Outcome.Success(
+            SectionAsked(url, "https://x.com/docs/", 2, 0)
+        )
+
+        override suspend fun counted(
+            url: String,
+            depth: Int,
+            onProgress: suspend (PageProgress) -> Unit
+        ): Outcome<SectionAsked, PageProblem> {
+            counts += depth
+            onProgress(PageProgress(found = FOUND))
+
+            return Outcome.Success(
+                SectionAsked(
+                    url,
+                    "https://x.com/docs/",
+                    FOUND,
+                    0,
+                    depth = depth,
+                    isCounted = true
+                )
+            )
+        }
+
+        override suspend fun clipSection(
+            url: String,
+            isEvery: Boolean,
+            depth: Int,
+            onProgress: suspend (PageProgress) -> Unit
+        ): Outcome<List<NoteDraft>, PageProblem> {
+            depths += depth
+            onProgress(PageProgress(found = FOUND))
+            progressShown()
+
+            onProgress(PageProgress(1, FOUND, "https://x.com/docs/axiom"))
+
+            return clips()
+        }
+
+        private fun clips() = Outcome.Success(
+            listOf(draft("Overview"), draft("Overview/Axiom"), draft("Overview/Datadog"))
+        )
+    }
+
+    @Test
+    fun `a pasted page is asked about, and This page and 2 more proposes them all`() = runTest(testDispatcher) {
+        val viewModel = ready(chatViewModel(engine, clipper = clipper), listOf(entry("Home.md")))
+        ask(viewModel, "clip $URL")
+
+        val asked = viewModel.state.value.entries
+            .last()
+
+        viewModel.onIntent(ChatIntent.OnSectionChoose(asked.id, true))
+
+        advanceUntilIdle()
+
+        val chosen = viewModel.state.value.entries
+            .last()
+
+        assertEquals(
+            listOf<Any?>(2, null, "clip $URL", true, 3),
+            listOf(
+                asked.sectionAsked?.count,
+                asked.action,
+                chosen.question,
+                isAsked("clip $URL with its linked pages"),
+                chosen.action
+                    ?.steps
+                    ?.single()
+                    ?.content
+                    ?.size
+            )
+        )
+    }
+
+    private fun draft(name: String) = NoteDraft(RelativePath("Web sources/$name.md"), name)
+
+    @Test
+    fun `two levels deep is counted and asked again, then clipped, the chat showing how many pages`() =
+        runTest(testDispatcher) {
+            val viewModel = asked()
+            var shown: PageProgress? = null
+            progressShown = { shown = last(viewModel).progress }
+
+            choose(viewModel)
+            val counted = last(viewModel)
+            val nothingClipped = depths.toList()
+            choose(viewModel)
+            val chosen = last(viewModel)
+
+            assertEquals(
+                listOf<Any?>(
+                    "clip $URL",
+                    FOUND to true,
+                    emptyList<Int>(),
+                    listOf(2),
+                    "clip $URL",
+                    listOf(2),
+                    PageProgress(found = FOUND),
+                    3
+                ),
+                listOf(
+                    counted.question,
+                    counted.sectionAsked?.let {
+                        it.count to it.isCounted
+                    },
+                    nothingClipped,
+                    counts,
+                    chosen.question,
+                    depths,
+                    shown,
+                    chosen.action
+                        ?.steps
+                        ?.single()
+                        ?.content
+                        ?.size
+                )
+            )
+        }
+
+    @Test
+    fun `a choice in a Spanish chat keeps the person's words and language, and the loop acts on its request`() =
+        runTest(testDispatcher) {
+            val question = "recorta esta página para mis notas: $URL"
+            val viewModel = asked(question)
+
+            viewModel.onIntent(ChatIntent.OnSectionChoose(last(viewModel).id, false))
+
+            advanceUntilIdle()
+            val chosen = last(viewModel)
+
+            assertEquals(
+                listOf<Any?>(question, ReplyLanguage.SPANISH, true),
+                listOf(
+                    chosen.question,
+                    chosen.language,
+                    isAsked("clip only $URL")
+                )
+            )
+        }
+
+    private fun isAsked(request: String): Boolean = engine.generated.any { messages ->
+        messages.any {
+            request in it.text
+        }
+    }
+
+    private fun last(viewModel: ChatViewModel) = viewModel.state.value.entries
+        .last()
+
+    private fun TestScope.choose(viewModel: ChatViewModel) {
+        viewModel.onIntent(
+            ChatIntent.OnSectionChoose(
+                last(viewModel).id,
+                true,
+                depth = 2
+            )
+        )
+
+        advanceUntilIdle()
+    }
+
+    private fun TestScope.asked(question: String = "clip $URL"): ChatViewModel {
+        val viewModel = ready(chatViewModel(engine, clipper = clipper), listOf(entry("Home.md")))
+        ask(viewModel, question)
+
+        return viewModel
+    }
+
+    private companion object {
+        const val URL = "https://x.com/docs/overview"
+        const val FOUND = 12
+        const val CLIP = """{"tool":"clip","url":"$URL"}"""
+        const val PROPOSE = """{"tool":"propose","summary":"Clipped."}"""
+    }
+}

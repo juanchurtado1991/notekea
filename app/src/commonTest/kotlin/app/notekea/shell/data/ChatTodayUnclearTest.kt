@@ -1,28 +1,28 @@
 package app.notekea.shell.data
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionProblem
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.presentation.model.ActionStatus
-import app.notekea.chat.presentation.model.ChatAction
-import app.notekea.chat.presentation.model.ChatEffect
-import app.notekea.chat.presentation.model.ChatEntry
-import app.notekea.chat.presentation.model.ChatPreviewData
-import app.notekea.chat.presentation.model.ChatState
-import app.notekea.chat.presentation.viewmodel.ChatActions
-import app.notekea.chat.presentation.viewmodel.ChatHost
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
-import app.notekea.core.presentation.ViewModelHost
+import app.notekea.core.ui.mvi.ViewModelHost
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.presentation.model.ActionStatus
+import app.notekea.feature.chat.presentation.model.ChatAction
+import app.notekea.feature.chat.presentation.model.ChatEffect
+import app.notekea.feature.chat.presentation.model.ChatEntry
+import app.notekea.feature.chat.presentation.model.ChatPreviewData
+import app.notekea.feature.chat.presentation.model.ChatState
+import app.notekea.feature.chat.presentation.viewmodel.ChatActions
+import app.notekea.feature.chat.presentation.viewmodel.ChatHost
 import co.touchlab.kermit.Logger
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Instant
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.time.Instant
 
 class ChatTodayUnclearTest {
     private val fixture = ChatRunnerFixture()

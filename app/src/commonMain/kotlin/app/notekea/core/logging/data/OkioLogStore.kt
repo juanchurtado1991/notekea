@@ -1,6 +1,6 @@
 package app.notekea.core.logging.data
 
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
 import app.notekea.core.logging.domain.LogStore
 import kotlinx.coroutines.withContext
 import okio.FileSystem

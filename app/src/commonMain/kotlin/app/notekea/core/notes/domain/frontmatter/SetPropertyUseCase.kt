@@ -1,13 +1,13 @@
 package app.notekea.core.notes.domain.frontmatter
 
-import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.StringPatterns
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.StringPatterns
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteContentStore
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.RewriteProblem
+import app.notekea.core.notes.domain.text.NoteDocument
 
 class SetPropertyUseCase(
     private val noteContentStore: NoteContentStore,

@@ -2,13 +2,13 @@ package app.notekea.shell.presentation.workspace
 
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.IntSize
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.notes.domain.AttachmentStore
-import app.notekea.core.notes.domain.NoteFile
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.images.decodedImage
-import app.notekea.core.presentation.designsystem.images.scaledToCover
-import app.notekea.tree.presentation.filepreview.FilePreview
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.images.decodedImage
+import app.notekea.core.designsystem.images.scaledToCover
+import app.notekea.core.notes.domain.attachments.AttachmentStore
+import app.notekea.core.notes.domain.files.NoteFile
+import app.notekea.feature.tree.presentation.filepreview.FilePreview
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext

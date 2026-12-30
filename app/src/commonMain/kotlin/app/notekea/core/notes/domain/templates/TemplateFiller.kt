@@ -1,8 +1,8 @@
 package app.notekea.core.notes.domain.templates
 
-import app.notekea.core.domain.time.CalendarNames
-import app.notekea.core.domain.time.LocalMoment
-import app.notekea.core.domain.time.MomentFormat
+import app.notekea.core.common.time.CalendarNames
+import app.notekea.core.common.time.LocalMoment
+import app.notekea.core.common.time.MomentFormat
 
 /** Text other than Obsidian's variables stays, as does a variable whose format Notekea cannot write. */
 class TemplateFiller {

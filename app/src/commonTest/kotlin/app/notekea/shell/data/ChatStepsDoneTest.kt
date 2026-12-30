@@ -1,22 +1,22 @@
 package app.notekea.shell.data
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionProblem
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.tree.domain.bookmarks.Bookmarks
 import app.notekea.shell.data.ChatRunnerFixture.Companion.VAULT
 import app.notekea.shell.domain.ChatVaultChange
-import app.notekea.tree.domain.Bookmarks
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatStepsDoneTest {

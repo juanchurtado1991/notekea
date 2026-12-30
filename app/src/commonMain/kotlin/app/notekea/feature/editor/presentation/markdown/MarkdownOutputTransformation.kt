@@ -1,0 +1,99 @@
+package app.notekea.feature.editor.presentation.markdown
+
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import app.notekea.core.common.StringPatterns.NEW_LINE_CHAR
+import app.notekea.core.common.markdown.CalloutKind
+import app.notekea.feature.editor.presentation.find.FindState
+
+class MarkdownOutputTransformation(
+    private val styles: MarkdownStyles,
+    private val shown: () -> ShownText,
+    private val calloutColor: (CalloutKind) -> Color = { Color.Unspecified },
+    private val findState: () -> FindState? = { null }
+) : OutputTransformation {
+    override fun TextFieldBuffer.transformOutput() {
+        val shown = shown()
+        val window = shown.window
+
+        // Between an edit and the next window, the text may be shorter than the window: show it as is.
+        if (window.max > length) return
+
+        replace(window.max, length, "")
+
+        // A glyph replaces one character, so it moves no offset; hidden ranges go from the end.
+        shown.glyphs.forEach {
+            replace(
+                it.index,
+                it.index + 1,
+                it.value.toString()
+            )
+        }
+
+        shown.hidden.asReversed().forEach {
+            replace(
+                it.first,
+                it.last + 1,
+                ""
+            )
+        }
+
+        replace(0, window.min, "")
+
+        // Before the styles: added after a title's, it would be part of the title.
+        keepLastLine(shown)
+
+        shown.spans.forEach { span ->
+            // The line break ending a title takes its size: smaller, the line is taller than the drawn title.
+            val isBreakAfter = span.end < length && charAt(index = span.end) == NEW_LINE_CHAR
+            val isTitleLine = span.kind in HighlightKind.HEADINGS && isBreakAfter
+
+            addStyle(
+                styles.of(span.kind),
+                span.start,
+                if (isTitleLine) span.end + 1 else span.end
+            )
+        }
+
+        shown.quotes.forEach { quote ->
+            val kind = quote.header?.kind ?: return@forEach
+
+            val title = shown.spans.firstOrNull {
+                it.kind == HighlightKind.CALLOUT_TITLE &&
+                    it.start >= shown.toShown(quote.iconAt) &&
+                    it.end <= shown.toShown(quote.end)
+            } ?: return@forEach
+
+            addStyle(
+                SpanStyle(calloutColor(kind)),
+                title.start,
+                title.end
+            )
+        }
+
+        val find = findState() ?: return
+
+        find.matches.forEachIndexed { index, match ->
+            val start = shown.toShown(match.first)
+            val end = shown.toShown(match.last + 1)
+            val isOutside = match.first < window.min || match.last >= window.max
+            if (isOutside || end <= start) return@forEachIndexed
+            val style = if (index == find.current) styles.currentFindMatch else styles.findMatch
+            addStyle(style, start, end)
+        }
+    }
+
+    private fun TextFieldBuffer.keepLastLine(shown: ShownText) {
+        val isUnderTitle = shown.text.endsWith(NEW_LINE_CHAR) && shown.spans.any {
+            it.kind in HighlightKind.HEADINGS && it.end == shown.text.length - 1
+        }
+
+        if (isUnderTitle) append(UNSEEN)
+    }
+
+    companion object {
+        const val UNSEEN = '\u200B'
+    }
+}

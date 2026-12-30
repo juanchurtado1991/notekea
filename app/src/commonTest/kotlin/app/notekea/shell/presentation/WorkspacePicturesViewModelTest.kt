@@ -1,16 +1,16 @@
 package app.notekea.shell.presentation
 
-import app.notekea.core.notes.domain.NoteFixtures.file
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteFixtures.file
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
+import kotlin.io.encoding.Base64
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.io.encoding.Base64
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {

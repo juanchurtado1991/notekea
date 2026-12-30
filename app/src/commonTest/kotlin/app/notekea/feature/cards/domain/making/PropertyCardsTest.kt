@@ -1,0 +1,90 @@
+package app.notekea.feature.cards.domain.making
+
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.text.NoteSections
+import app.notekea.core.notes.domain.text.OutlineFinder
+import app.notekea.feature.cards.data.GhostCardsReader
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+
+class PropertyCardsTest {
+    private val store = FakeNoteContentStore()
+    private val engine = FakeLlmEngine()
+
+    private val makeCards = MakeCardsUseCase(
+        engine,
+        GhostCardsReader(),
+        store,
+        NoteSections(OutlineFinder())
+    )
+
+    @Test
+    fun `a note's own properties are studied though the model chose its body alone`() = runTest {
+        val properties = listOf("status: planning", "season: spring", "tags: [garden]")
+        val expected = listOf("status: planning", "season: spring", BODY)
+        assertEquals(expected, writtenOf(properties))
+    }
+
+    @Test
+    fun `a time, an id, a link, a flag or a list item alone is not studied`() = runTest {
+        val properties = listOf(
+            "created: 2026-11-02T10:00",
+            "id: 20261102103000",
+            "related: \"[[Mortgage]]\"",
+            "cssclasses: wide page",
+            "aliases:",
+            "  - Vegetable patch",
+            "source: https://example.com/beds",
+            "uid: 3f2a9bc4-1d2e-4f5a-8b6c-7d8e9f0a1b2c",
+            "publish: true",
+            "planted: 2026-04-02 10:00 AM",
+            "season: spring",
+            "beds: 3",
+            "categoría: huerto"
+        )
+
+        val expected = listOf("season: spring", "beds: 3", "categoría: huerto", BODY)
+        assertEquals(expected, writtenOf(properties))
+    }
+
+    private suspend fun writtenOf(properties: List<String>): List<String> {
+        val note = RelativePath("Projects/Garden plan.md")
+        val front = properties.joinToString("\n")
+        store.texts[note] = "---\n$front\n---\n# Garden plan\n\n$BODY"
+
+        val written = mutableListOf<String>()
+        engine.scoreOf = { _, _ -> 2f }
+
+        engine.reply = { messages ->
+            val task = messages.first().text
+            val asked = messages.last().text
+            val line = asked.substringAfter(delimiter = "Line: ").substringBefore("\n")
+            val chosen = "{\"language\":\"English\",\"lines\":[${numberOf(asked)}]}"
+
+            when {
+                task.startsWith(CHOOSING) -> chosen
+                task.startsWith(SORTING) -> "{\"kind\":\"${CardKind.KNOWLEDGE.id}\"}"
+                else -> "{\"cards\":[]}".also { written += line }
+            }
+        }
+
+        makeCards.judged(VAULT, note)
+        return written
+    }
+
+    private fun numberOf(asked: String): String {
+        val match = NUMBERED.find(asked)
+        return match?.groupValues?.get(1) ?: "0"
+    }
+
+    private companion object {
+        const val CHOOSING = "You choose the lines"
+        const val SORTING = "You sort a study flashcard"
+        const val BODY = "Tomatoes go by the fence."
+        val NUMBERED = Regex("\\[(\\d+)] Tomatoes")
+    }
+}

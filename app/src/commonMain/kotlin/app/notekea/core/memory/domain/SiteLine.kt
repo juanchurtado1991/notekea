@@ -1,6 +1,6 @@
 package app.notekea.core.memory.domain
 
-import app.notekea.core.domain.markdown.WebAddress
+import app.notekea.core.common.markdown.WebAddress
 
 object SiteLine {
     private val SITE = Regex("(?:\\*|[\\p{L}\\p{N}-]+)${WebAddress.INNER_HOST_PARTS}\\.\\p{L}[\\p{L}\\p{N}-]+")

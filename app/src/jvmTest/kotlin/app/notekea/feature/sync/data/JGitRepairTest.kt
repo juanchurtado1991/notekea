@@ -1,0 +1,237 @@
+package app.notekea.feature.sync.data
+
+import app.notekea.core.common.Outcome
+import app.notekea.feature.sync.domain.RepairChoice
+import java.io.File
+import java.nio.file.FileSystems
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
+import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.lib.RepositoryState
+
+class JGitRepairTest : TwoComputers("notekea-repair") {
+    private fun leftHalfWay(isRebase: Boolean) = runBlocking {
+        laptop.write("Plan.md", "# Plan\n\nThe first draft.\n")
+
+        laptop.write("Ideas.md", "# Ideas\n")
+
+        git.connect(laptop.path, url, null)
+
+        git.connect(desktop.path, url, null)
+
+        laptop.write("Plan.md", "# Plan\n\nThe laptop's draft.\n")
+
+        git.commitAll(laptop.path, "laptop")
+
+        git.push(laptop.path, null)
+
+        desktop.write("Plan.md", "# Plan\n\nThe desktop's draft.\n")
+
+        git.commitAll(desktop.path, "desktop")
+
+        Git.open(desktop).use { opened ->
+            opened.fetch().call()
+            val theirs = opened.repository.resolve("refs/remotes/origin/main")
+
+            if (isRebase) {
+                opened.rebase().setUpstream(theirs).call()
+            } else {
+                opened.merge().include(theirs).call()
+            }
+        }
+
+        desktop.write("Ideas.md", "# Ideas\n\nWritten after the crash.\n")
+    }
+
+    @Test
+    fun `a vault left in the middle of a merge is told, with the notes changed here, and nothing else is`() =
+        runBlocking {
+            leftHalfWay(false)
+
+            assertEquals(
+                listOf<Any?>(
+                    RepositoryState.MERGING,
+                    listOf("Ideas.md", "Plan.md"),
+                    null,
+                    true
+                ),
+                listOf<Any?>(
+                    desktop.state(),
+                    git
+                        .unfinished(desktop.path)
+                        ?.changedHere
+                        ?.map { it.value },
+                    git.unfinished(laptop.path),
+                    "<<<<<<<" in desktop.read("Plan.md").orEmpty()
+                )
+            )
+        }
+
+    @Test
+    fun `keeping mine undoes the merge, keeps what was written since, and the next sync keeps both sides`() =
+        runBlocking {
+            leftHalfWay(false)
+
+            git.repair(desktop.path, RepairChoice.KEEP_MINE)
+
+            val repaired = listOf(desktop.state(), desktop.read("Plan.md"), desktop.read("Ideas.md"))
+
+            git.commitAll(desktop.path, "after the repair")
+
+            git.pull(desktop.path, null)
+
+            assertEquals(
+                listOf<Any?>(
+                    RepositoryState.SAFE,
+                    "# Plan\n\nThe desktop's draft.\n",
+                    "# Ideas\n\nWritten after the crash.\n",
+                    "# Plan\n\nThe laptop's draft.\n",
+                    "# Plan\n\nThe desktop's draft.\n",
+                    null
+                ),
+                repaired + listOf(
+                    desktop.read("Plan.md"),
+                    desktop.read("Plan (conflict).md"),
+                    git.unfinished(desktop.path)
+                )
+            )
+        }
+
+    @Test
+    fun `keeping mine copies a clashing note, as the person left it, to the vault's trash`() = runBlocking {
+        leftHalfWay(false)
+
+        desktop.write("Plan.md", HAND_MERGED)
+
+        git.repair(desktop.path, RepairChoice.KEEP_MINE)
+
+        assertEquals(
+            "# Plan\n\nThe desktop's draft.\n" to HAND_MERGED,
+            desktop.read(path = "Plan.md") to desktop.read(".trash/Sync repair/Plan.md")
+        )
+    }
+
+    @Test
+    fun `a rebase cut short is repaired the same way`() = runBlocking {
+        leftHalfWay(true)
+        val before = desktop.state().isRebasing
+
+        git.repair(desktop.path, RepairChoice.KEEP_MINE)
+
+        assertEquals(
+            listOf<Any?>(
+                true,
+                RepositoryState.SAFE,
+                "# Plan\n\nThe desktop's draft.\n",
+                "# Ideas\n\nWritten after the crash.\n"
+            ),
+            listOf<Any?>(
+                before,
+                desktop.state(),
+                desktop.read("Plan.md"),
+                desktop.read("Ideas.md")
+            )
+        )
+    }
+
+    @Test
+    fun `going back to the remote takes its notes, and what was changed here is in the vault's trash`() = runBlocking {
+        leftHalfWay(false)
+
+        git.repair(desktop.path, RepairChoice.TAKE_REMOTE)
+
+        val kept = File(desktop, ".trash")
+            .walkTopDown()
+            .filter { it.isFile }
+            .associate {
+                it.name to it.readText()
+            }
+
+        assertEquals(
+            listOf<Any?>(
+                RepositoryState.SAFE,
+                "# Plan\n\nThe laptop's draft.\n",
+                "# Ideas\n",
+                "# Ideas\n\nWritten after the crash.\n",
+                true,
+                0
+            ),
+            listOf<Any?>(
+                desktop.state(),
+                desktop.read("Plan.md"),
+                desktop.read("Ideas.md"),
+                kept["Ideas.md"],
+                "Plan.md" in kept,
+                git.pendingChanges(desktop.path)
+            )
+        )
+    }
+
+    @Test
+    fun `a vault that is in the middle of nothing is left as it is by a repair`() = runBlocking {
+        laptop.write("Plan.md", "# Plan\n")
+
+        git.connect(laptop.path, url, null)
+
+        laptop.write("Plan.md", "# Plan\n\nNot committed yet.\n")
+
+        git.repair(laptop.path, RepairChoice.TAKE_REMOTE)
+
+        assertEquals(
+            "# Plan\n\nNot committed yet.\n" to false,
+            laptop.read(path = "Plan.md") to File(laptop, ".trash").exists()
+        )
+    }
+
+    @Test
+    fun `a repair the disk stops half way leaves what was written since in the vault or its trash`() = runBlocking {
+        if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runBlocking
+
+        laptop.write("Locked/Note.md", "# Note\n")
+        leftHalfWay(false)
+        desktop.write("Locked/Note.md", "# Note\n\nWritten after the crash.\n")
+        val locked = File(desktop, "Locked").toPath()
+        Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("r-xr-xr-x"))
+
+        val repaired = git.repair(desktop.path, RepairChoice.KEEP_MINE)
+        Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rwxr-xr-x"))
+
+        val texts = desktop
+            .walkTopDown()
+            .onEnter { it.name != ".git" }
+            .filter { it.isFile }
+            .map { it.readText() }
+            .toSet()
+
+        assertEquals(
+            listOf(true, true, true),
+            listOf(
+                repaired is Outcome.Failure,
+                "# Ideas\n\nWritten after the crash.\n" in texts,
+                "# Note\n\nWritten after the crash.\n" in texts
+            )
+        )
+    }
+
+    @Test
+    fun `a repair that ends leaves in the trash only the notes that clashed`() = runBlocking {
+        leftHalfWay(false)
+
+        git.repair(desktop.path, RepairChoice.KEEP_MINE)
+
+        val trashed = File(desktop, ".trash")
+            .walkTopDown()
+            .filter { it.isFile }
+            .map { it.name }
+            .toList()
+
+        assertEquals(listOf("Plan.md"), trashed)
+    }
+
+    private companion object {
+        const val HAND_MERGED = "# Plan\n\nThe laptop's draft and the desktop's, joined by hand.\n"
+    }
+}

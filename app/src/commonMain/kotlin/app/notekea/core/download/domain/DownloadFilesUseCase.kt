@@ -1,6 +1,6 @@
 package app.notekea.core.download.domain
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow

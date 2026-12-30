@@ -1,6 +1,6 @@
 package app.notekea.core.download.domain
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 
 /** A file gets its own name only after its SHA-256 matched, so isInstalled needs no recheck. */
 interface DownloadStorage {

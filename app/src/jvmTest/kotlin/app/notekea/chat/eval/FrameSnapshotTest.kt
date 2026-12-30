@@ -1,18 +1,18 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.data.GhostModelJson
-import app.notekea.chat.domain.frame.FrameInputs
-import app.notekea.chat.domain.frame.TaskFramer
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.NoteFixtures
 import app.notekea.core.notes.domain.NoteMetadata
-import app.notekea.tree.data.OkioNoteMetadataReader
-import kotlinx.coroutines.runBlocking
-import okio.FileSystem
+import app.notekea.core.notes.domain.files.NoteFixtures
+import app.notekea.core.notes.domain.text.NoteDocument
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.chat.data.GhostModelJson
+import app.notekea.feature.chat.domain.frame.FrameInputs
+import app.notekea.feature.chat.domain.frame.TaskFramer
+import app.notekea.feature.tree.data.OkioNoteMetadataReader
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
+import okio.FileSystem
 
 /**
  * The frame's recorded decisions on the exams, replayed with no model: it lists every task whose frame decides

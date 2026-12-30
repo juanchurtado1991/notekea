@@ -1,0 +1,17 @@
+package app.notekea.core.common.time
+
+sealed interface ElapsedTime {
+    data class Days(val count: Int) : ElapsedTime
+
+    data class Hours(val count: Int) : ElapsedTime
+
+    data object JustNow : ElapsedTime
+
+    data class Minutes(val count: Int) : ElapsedTime
+
+    data class Months(val count: Int) : ElapsedTime
+
+    data class Weeks(val count: Int) : ElapsedTime
+
+    data class Years(val count: Int) : ElapsedTime
+}

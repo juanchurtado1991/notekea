@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain.tasks
 
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.common.markdown.MarkdownSyntax
 
 data class TaskMarker(val stateIndex: Int, val isDone: Boolean) {
     val textStart: Int get() = textStartOf(stateIndex)

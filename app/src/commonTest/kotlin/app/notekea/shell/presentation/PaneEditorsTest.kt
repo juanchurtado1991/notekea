@@ -2,15 +2,15 @@ package app.notekea.shell.presentation
 
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.viewModelScope
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
-import app.notekea.core.notes.domain.NoteFixtures.file
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.ViewModelTestBase
-import app.notekea.editor.presentation.model.EditorEffect
-import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.viewmodel.EditorViewModel
-import app.notekea.editor.presentation.viewmodel.EditorViewModels
-import app.notekea.search.presentation.switcher.QuickSwitcherEffect
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.files.NoteFixtures.file
+import app.notekea.core.ui.mvi.ViewModelTestBase
+import app.notekea.feature.editor.presentation.model.EditorEffect
+import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.editor.presentation.viewmodel.EditorViewModel
+import app.notekea.feature.editor.presentation.viewmodel.EditorViewModels
+import app.notekea.feature.search.presentation.switcher.QuickSwitcherEffect
 import app.notekea.shell.domain.EditorPane
 import app.notekea.shell.domain.FakeWorkspaceStore
 import app.notekea.shell.domain.Workspace
@@ -19,15 +19,15 @@ import app.notekea.shell.presentation.follow.followSwitcherEffect
 import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PaneEditorsTest : ViewModelTestBase() {

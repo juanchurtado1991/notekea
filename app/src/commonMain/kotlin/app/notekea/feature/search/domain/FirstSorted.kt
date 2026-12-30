@@ -1,0 +1,25 @@
+package app.notekea.feature.search.domain
+
+fun <T> Iterable<T>.firstSorted(n: Int, comparator: Comparator<in T>): List<T> {
+    val first = ArrayList<T>(n.coerceAtLeast(0))
+    if (n <= 0) return first
+
+    forEach { element ->
+        val isFull = first.size == n
+        val isBeyondFirst = isFull && comparator.compare(element, first.last()) >= 0
+        if (isBeyondFirst) return@forEach
+        var low = 0
+        var high = first.size
+
+        while (low < high) {
+            val middle = (low + high) / 2
+            if (comparator.compare(first[middle], element) <= 0) low = middle + 1 else high = middle
+        }
+
+        first.add(low, element)
+
+        if (first.size > n) first.removeAt(first.lastIndex)
+    }
+
+    return first
+}

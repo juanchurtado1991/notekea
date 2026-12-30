@@ -1,0 +1,60 @@
+package app.notekea.feature.editor.presentation.properties
+
+import androidx.compose.runtime.Composable
+import app.notekea.core.designsystem.components.menus.NotekeaMenuItem
+import app.notekea.core.designsystem.theme.NotekeaIcons
+import app.notekea.core.notes.domain.frontmatter.KnownProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
+import app.notekea.core.notes.domain.properties.CustomProperty
+import app.notekea.core.ui.notes.PropertyLabels
+import app.notekea.feature.editor.presentation.model.PropertyIntent
+import app.notekea.resources.Res
+import app.notekea.resources.properties_custom
+import app.notekea.resources.properties_section_known
+import app.notekea.resources.properties_section_yours
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun addPropertySections(
+    keys: List<String>,
+    custom: List<CustomProperty>,
+    onIntent: (PropertyIntent) -> Unit
+): List<List<NotekeaMenuItem>> {
+    fun isThere(key: String) = keys.any { PropertyKeys.isSame(it, key) }
+
+    val known = KnownProperty
+        .entries
+        .filterNot { isThere(it.key) }
+        .map { property ->
+            NotekeaMenuItem(
+                stringResource(PropertyLabels.labelOf(property)),
+                { onIntent(PropertyIntent.OnAddKnown(property)) },
+                PropertyLabels.iconOf(property)
+            )
+        }
+
+    val made = custom.filterNot { isThere(it.name) }.map { property ->
+        NotekeaMenuItem(
+            property.name,
+            { onIntent(PropertyIntent.OnAddCustom(property)) },
+            PropertyLabels.iconOf(property.type)
+        )
+    }
+
+    val more = NotekeaMenuItem(
+        stringResource(Res.string.properties_custom),
+        { onIntent(PropertyIntent.OnCustomSettings) },
+        NotekeaIcons.AddRow
+    )
+
+    val titled = listOf(
+        Res.string.properties_section_known to known,
+        Res.string.properties_section_yours to made
+    ).filter { (_, items) -> items.isNotEmpty() }.map { (title, items) ->
+        listOf(heading(stringResource(title))) + items
+    }
+
+    return titled + listOf(listOf(more))
+}
+
+private fun heading(text: String) = NotekeaMenuItem(text, {}, isHeading = true)

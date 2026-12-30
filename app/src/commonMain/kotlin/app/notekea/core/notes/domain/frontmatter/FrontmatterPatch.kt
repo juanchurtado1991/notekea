@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain.frontmatter
 
-import app.notekea.core.domain.StringPatterns
+import app.notekea.core.common.StringPatterns
 
 class FrontmatterPatch {
     private val reader = FrontmatterReader()

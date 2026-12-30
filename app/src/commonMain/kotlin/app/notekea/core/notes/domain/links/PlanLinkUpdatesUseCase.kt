@@ -1,10 +1,10 @@
 package app.notekea.core.notes.domain.links
 
-import app.notekea.core.notes.domain.AttachmentFolder
-import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.notes.domain.attachments.AttachmentFolder
+import app.notekea.core.notes.domain.files.NoteContentStore
+import app.notekea.core.notes.domain.settings.VaultSettingsReader
 
 class PlanLinkUpdatesUseCase(
     private val noteContentStore: NoteContentStore,

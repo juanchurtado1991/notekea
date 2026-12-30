@@ -1,15 +1,15 @@
 package app.notekea.autotest
 
-import app.notekea.ai.data.BundledModelCatalogSource
-import app.notekea.ai.domain.ModelCatalog
-import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.download.domain.DownloadFile
 import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.BundledModelCatalogSource
+import app.notekea.feature.ai.domain.ModelCatalog
 import com.testbuddy.Precondition
-import kotlinx.coroutines.runBlocking
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlinx.coroutines.runBlocking
 
 object ChatModels {
     private const val FOLDER_PROPERTY = "notekea.autotest.chatModels"

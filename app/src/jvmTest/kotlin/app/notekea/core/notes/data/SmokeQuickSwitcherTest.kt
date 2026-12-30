@@ -1,22 +1,22 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.domain.FuzzyMatcher
-import app.notekea.core.notes.domain.MarkdownLineStripper
-import app.notekea.core.notes.domain.NaturalNameComparator
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.search.domain.NoteMatchField
-import app.notekea.search.domain.SearchNoteContentUseCase
-import app.notekea.search.domain.SearchNotesUseCase
-import app.notekea.tree.data.treeOnDisk
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.notes.domain.files.NaturalNameComparator
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.match.FuzzyMatcher
+import app.notekea.core.notes.domain.text.MarkdownLineStripper
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.search.domain.NoteMatchField
+import app.notekea.feature.search.domain.SearchNoteContentUseCase
+import app.notekea.feature.search.domain.SearchNotesUseCase
+import app.notekea.feature.tree.data.treeOnDisk
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.Path.Companion.toPath
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class SmokeQuickSwitcherTest {
     private val locks = NoteLocks()

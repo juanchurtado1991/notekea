@@ -14,7 +14,7 @@ import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.editableText
 import app.notekea.autotest.noteText
 import app.notekea.autotest.top
-import app.notekea.core.presentation.TestTags
+import app.notekea.core.designsystem.TestTags
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.SuiteBuilder

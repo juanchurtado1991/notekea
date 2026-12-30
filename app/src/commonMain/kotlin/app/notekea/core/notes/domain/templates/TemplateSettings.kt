@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain.templates
 
-import app.notekea.core.domain.time.MomentFormat
+import app.notekea.core.common.time.MomentFormat
 
 data class TemplateSettings(
     val folder: String,

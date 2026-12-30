@@ -1,11 +1,11 @@
 package app.notekea.core.appearance.data
 
-import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.core.common.FakeAppDispatchers
 import com.russhwolf.settings.MapSettings
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 
 class SettingsUiZoomStoreTest {
     private val testDispatcher = StandardTestDispatcher()

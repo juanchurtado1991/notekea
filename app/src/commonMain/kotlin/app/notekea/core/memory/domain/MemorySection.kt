@@ -1,6 +1,6 @@
 package app.notekea.core.memory.domain
 
-import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.common.markdown.LineMarks
 
 enum class MemorySection(val heading: String) {
     PEOPLE("People and names"),

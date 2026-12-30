@@ -1,0 +1,51 @@
+package app.notekea.core.designsystem.components.attachments
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+
+private const val BAR_WIDTH_DP = 3
+
+/**
+ * The bar is drawn, not laid out: intrinsic-height rows cannot hold pictures or embeds, which have no intrinsic size.
+ */
+@Composable
+internal fun NotekeaEmbedFrame(
+    bar: Color,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Surface(
+        modifier.fillMaxWidth(),
+        MaterialTheme.shapes.small,
+        colors.surface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
+    ) {
+        Box(
+            Modifier.drawBehind {
+                drawRect(bar, size = Size(BAR_WIDTH_DP.dp.toPx(), size.height))
+            }
+        ) {
+            Column(
+                Modifier.padding(NotekeaDimensions.SpacingM),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+                content = content
+            )
+        }
+    }
+}

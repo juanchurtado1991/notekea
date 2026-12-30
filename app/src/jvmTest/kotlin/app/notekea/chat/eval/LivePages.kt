@@ -1,19 +1,19 @@
 package app.notekea.chat.eval
 
-import app.notekea.clips.data.ChromiumPageFetcher
-import app.notekea.clips.data.KtorResultsPage
-import app.notekea.clips.data.browser.BrowserLauncher
-import app.notekea.clips.data.browser.InstalledBrowsers
-import app.notekea.clips.domain.FetchedPage
-import app.notekea.clips.domain.PageFetcher
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
+import app.notekea.core.platform.data.JvmAppDispatchers
 import app.notekea.core.platform.data.JvmSystemEnvironment
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
 import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import app.notekea.feature.clips.data.ChromiumPageFetcher
+import app.notekea.feature.clips.data.KtorResultsPage
+import app.notekea.feature.clips.data.browser.BrowserLauncher
+import app.notekea.feature.clips.data.browser.InstalledBrowsers
+import app.notekea.feature.clips.domain.article.FetchedPage
+import app.notekea.feature.clips.domain.article.PageFetcher
 import java.nio.file.Path
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * The web as the app reads it, for [RecordedPageFetcher] to record: a page with the installed browser, and the search's

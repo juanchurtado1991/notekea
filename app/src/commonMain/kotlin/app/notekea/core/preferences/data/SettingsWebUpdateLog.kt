@@ -1,6 +1,6 @@
 package app.notekea.core.preferences.data
 
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
 import app.notekea.core.notes.data.VaultKeyHash
 import app.notekea.core.preferences.domain.WebUpdateLog
 import com.russhwolf.settings.Settings

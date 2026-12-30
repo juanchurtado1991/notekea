@@ -1,6 +1,6 @@
 package app.notekea.autotest.cases.m3
 
-import app.notekea.chat.domain.language.SpokenLanguage
+import app.notekea.feature.chat.domain.language.SpokenLanguage
 
 /** A clause only naming a language counts as that language, so it takes more clauses than any other to win. */
 internal object WrittenLanguage {

@@ -1,18 +1,18 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.frame.FramePrompts
-import app.notekea.chat.domain.frame.FrameSource
-import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.feature.chat.domain.frame.FramePrompts
+import app.notekea.feature.chat.domain.frame.FrameSource
+import app.notekea.feature.chat.domain.frame.TaskFrame
+import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
-import java.util.Collections
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Every model call of an evaluation's tasks, kept by task: the route, each step's call as the model wrote it and what

@@ -1,11 +1,19 @@
 package app.notekea.core.embedding.data
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.embedding.domain.EmbeddingError
 import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 import co.touchlab.kermit.platformLogWriter
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.function.BiConsumer
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -16,14 +24,6 @@ import net.ladenthin.llama.LlamaModel
 import net.ladenthin.llama.args.LogFormat
 import net.ladenthin.llama.value.LogLevel
 import org.junit.Assume.assumeTrue
-import java.nio.file.Files
-import java.nio.file.Path
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.function.BiConsumer
-import kotlin.math.abs
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class LlamaTextEmbedderRealModelTest {
     private val modelPath = System.getProperty(MODEL_PROPERTY)

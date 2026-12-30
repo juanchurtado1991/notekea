@@ -1,8 +1,8 @@
 package app.notekea.core.notes.domain.links
 
-import app.notekea.core.notes.domain.AttachmentFolder
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.nameKeyOf
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.files.nameKeyOf
+import app.notekea.core.notes.domain.attachments.AttachmentFolder
 
 /**
  * Obsidian's rules: a bare name prefers the linking note's folder; attachments also the attachment folder, then the

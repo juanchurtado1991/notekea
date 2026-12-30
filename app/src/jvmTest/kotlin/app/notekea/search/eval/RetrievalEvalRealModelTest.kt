@@ -1,32 +1,32 @@
 package app.notekea.search.eval
 
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.notes.data.LuceneVectorIndex
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.MarkdownLineStripper
-import app.notekea.core.notes.domain.NaturalNameComparator
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.NoteMetadata
-import app.notekea.core.notes.domain.NoteSections
-import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.OutlineFinder
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NaturalNameComparator
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.files.NoteFile
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
-import app.notekea.search.domain.FakeIndexStateStore
-import app.notekea.search.domain.IndexVaultUseCase
-import app.notekea.search.domain.PlanIndexUseCase
-import app.notekea.search.domain.SearchNoteContentUseCase
-import app.notekea.search.domain.SearchPassagesUseCase
-import kotlinx.coroutines.flow.last
-import kotlinx.coroutines.runBlocking
+import app.notekea.core.notes.domain.text.MarkdownLineStripper
+import app.notekea.core.notes.domain.text.NoteSections
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.core.notes.domain.text.OutlineFinder
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.search.domain.SearchNoteContentUseCase
+import app.notekea.feature.search.domain.SearchPassagesUseCase
+import app.notekea.feature.search.domain.index.FakeIndexStateStore
+import app.notekea.feature.search.domain.index.IndexVaultUseCase
+import app.notekea.feature.search.domain.index.PlanIndexUseCase
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.runBlocking
 
 /**
  * Recall@5 of hybrid search on the evaluation set, on the bundled model and the real index, as [SearchPassagesUseCase]

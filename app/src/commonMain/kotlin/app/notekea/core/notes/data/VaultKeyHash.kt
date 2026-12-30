@@ -1,6 +1,6 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.Fnv1a
+import app.notekea.core.common.Fnv1a
 
 object VaultKeyHash {
     private const val BYTE_MASK = 0xFFL

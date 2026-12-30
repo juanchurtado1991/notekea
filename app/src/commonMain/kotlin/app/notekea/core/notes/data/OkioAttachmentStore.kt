@@ -1,10 +1,10 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.AttachmentStore
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.attachments.AttachmentStore
 import kotlinx.coroutines.withContext
 import okio.BufferedSink
 import okio.FileSystem

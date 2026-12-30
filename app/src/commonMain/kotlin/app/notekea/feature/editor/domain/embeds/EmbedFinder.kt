@@ -1,0 +1,81 @@
+package app.notekea.feature.editor.domain.embeds
+
+import app.notekea.core.common.forEachLineOutsideCode
+import app.notekea.core.common.markdown.EmbedOption
+import app.notekea.core.common.markdown.MarkdownCode
+import app.notekea.core.common.markdown.MarkdownPatterns
+import app.notekea.core.notes.domain.attachments.YouTubeLinks
+import app.notekea.core.notes.domain.links.EmbedTarget
+import app.notekea.core.notes.domain.links.percentDecoded
+
+class EmbedFinder {
+    fun embeds(text: String): List<Embed> {
+        val embeds = mutableListOf<Embed>()
+
+        text.forEachLineOutsideCode { start, end ->
+            embeds += embedsOf(text.substring(start, end), start)
+        }
+
+        return embeds.filter {
+            it.kind == EmbedKind.WIKI || EmbedTarget.isFile(it.target) || isYouTube(it.target)
+        }
+    }
+
+    private fun embedsOf(line: String, offset: Int): List<Embed> {
+        val code = MarkdownCode.inlineRangesOf(line)
+
+        val wiki = MarkdownPatterns.WIKI_EMBED.findAll(line)
+
+        val markdown = MarkdownPatterns.MARKDOWN_EMBED.findAll(input = line).filter {
+            it.groupValues[3].isNotBlank()
+        }
+
+        val found = wiki.map { wikiEmbed(it, line, offset) } +
+            markdown.map { markdownEmbed(it, line, offset) }
+
+        return found
+            .filterNot { embed ->
+                MarkdownCode.isWithin(embed.range.first - offset..embed.range.last - offset, code)
+            }.sortedBy { it.range.first }
+            .toList()
+    }
+
+    private fun wikiEmbed(match: MatchResult, line: String, offset: Int): Embed {
+        // In a table the `|` before a width is escaped (`![[photo.png\|80]]`).
+        val (target, written) = MarkdownPatterns.wikiPartsOf(match)
+        val option = EmbedOption.ofWiki(written)
+
+        return Embed(
+            match.range.first + offset..match.range.last + offset,
+            target.trim(),
+            EmbedKind.WIKI,
+            line.trim() == match.value,
+            option.caption,
+            option.width
+        )
+    }
+
+    private fun markdownEmbed(match: MatchResult, line: String, offset: Int): Embed {
+        val option = EmbedOption.of(match.groupValues[2])
+        val written = match.groupValues[3].trim()
+
+        val isInAngles = MarkdownPatterns.isBracketed(written)
+
+        val target = if (isInAngles) {
+            MarkdownPatterns.unbracketed(written)
+        } else {
+            percentDecoded(written)
+        }
+
+        return Embed(
+            match.range.first + offset..match.range.last + offset,
+            target,
+            EmbedKind.MARKDOWN,
+            line.trim() == match.value,
+            option.caption,
+            option.width
+        )
+    }
+
+    private fun isYouTube(target: String): Boolean = YouTubeLinks.idOf(url = target) != null
+}

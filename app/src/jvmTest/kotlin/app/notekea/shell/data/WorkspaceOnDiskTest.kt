@@ -1,16 +1,16 @@
 package app.notekea.shell.data
 
-import app.notekea.core.data.PropertiesFileSettingsFactory
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.platform.data.PropertiesFileSettingsFactory
 import app.notekea.shell.domain.Workspace
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runTest
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.deleteRecursively
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class WorkspaceOnDiskTest {

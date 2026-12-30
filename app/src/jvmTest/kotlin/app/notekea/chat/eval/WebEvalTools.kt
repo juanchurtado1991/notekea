@@ -1,17 +1,17 @@
 package app.notekea.chat.eval
 
-import app.notekea.clips.data.DuckDuckGoSearch
-import app.notekea.clips.data.HtmlArticleExtractor
-import app.notekea.clips.domain.ClipSectionUseCase
-import app.notekea.clips.domain.ClipWebPageUseCase
-import app.notekea.clips.domain.DescribeSectionUseCase
-import app.notekea.clips.domain.FindSectionUseCase
-import app.notekea.clips.domain.SectionRanker
-import app.notekea.clips.domain.SupportCheck
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.data.JvmLocalCalendar
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.core.platform.data.JvmLocalCalendar
+import app.notekea.feature.clips.data.DuckDuckGoSearch
+import app.notekea.feature.clips.data.HtmlArticleExtractor
+import app.notekea.feature.clips.domain.clip.ClipWebPageUseCase
+import app.notekea.feature.clips.domain.section.ClipSectionUseCase
+import app.notekea.feature.clips.domain.section.DescribeSectionUseCase
+import app.notekea.feature.clips.domain.section.FindSectionUseCase
+import app.notekea.feature.clips.domain.section.SectionRanker
+import app.notekea.feature.clips.domain.section.SupportCheck
 import app.notekea.shell.data.chat.ClipsForChat
 import java.io.File
 import kotlin.time.Clock

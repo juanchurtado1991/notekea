@@ -1,5 +1,6 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.common.files.RelativePath
 import java.io.File
 
 fun smokeNotes(folder: String? = null): List<File> = File(listOfNotNull("../smoke-data", folder).joinToString("/"))

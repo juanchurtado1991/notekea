@@ -1,0 +1,251 @@
+package app.notekea.feature.chat.domain.tools.change
+
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.feature.chat.domain.actions.ActionField
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.PlannedStep
+import app.notekea.feature.chat.domain.actions.VaultNames
+import app.notekea.feature.chat.domain.tools.ToolCall
+import app.notekea.feature.chat.domain.tools.ToolContext
+import app.notekea.feature.chat.domain.turn.TurnTask
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+
+class WriteNoteSourcesTest {
+    private val context = ToolContext(
+        VAULT,
+        listOf("Projects/Garden plan.md", "Projects/Budget 2026.md").map {
+            entry(it)
+        },
+        TurnTask("write a note Garden budget with what the garden was planned to cost and what has been spent"),
+        null
+    )
+
+    private val folders = ToolContext(
+        VAULT,
+        listOf("Projects/Garden plan.md", "Archive/Old plan.md").map { entry(it) },
+        TurnTask("create an empty note called Index in Projects and another in Archive"),
+        null
+    )
+
+    @Test
+    fun `a note written from two notes for the garden is added without asking which one`() = runTest {
+        val result = ChangeTools.writeNote.run(
+            ToolCall(
+                ChangeTools.writeNote.name,
+                mapOf(
+                    "title" to "Garden budget",
+                    "notes" to "Projects/Garden plan\nProjects/Budget 2026",
+                    "text" to "The garden's planned cost and what was spent."
+                )
+            ),
+            context
+        )
+
+        assertEquals(
+            listOf(true, 1),
+            listOf(result.forModel.startsWith("write_note: added"), context.work.changes.size)
+        )
+    }
+
+    @Test
+    fun `a new note written again under its title takes the earlier one's place`() = runTest {
+        repeat(2) { time ->
+            ChangeTools.writeNote.run(
+                ToolCall(
+                    ChangeTools.writeNote.name,
+                    mapOf(
+                        "title" to "Garden budget",
+                        "notes" to "Projects/Garden plan",
+                        "text" to "The garden's planned cost, take ${time + 1}."
+                    )
+                ),
+                context
+            )
+        }
+
+        val texts = context.work.changes.map { step ->
+            step[ActionField.TEXT]
+        }
+
+        assertEquals(listOf("The garden's planned cost, take 2."), texts)
+    }
+
+    @Test
+    fun `new notes of one title in two folders are two notes`() = runTest {
+        listOf("Projects", "Archive").forEach { folder ->
+            ChangeTools.createNote.run(
+                ToolCall(ChangeTools.createNote.name, mapOf("title" to "Index", "folder" to folder)),
+                folders
+            )
+        }
+
+        val places = folders.work.changes.map { step ->
+            step[ActionField.FOLDER]
+        }
+
+        assertEquals(listOf("Projects", "Archive"), places)
+    }
+
+    @Test
+    fun `dropping notes keeps a new note's sources, and still drops the notes a change acts on`() {
+        val work = context.work
+
+        work.change(PlannedStep(ActionKind.WRITE_FROM_NOTES, notes = listOf("Garden plan", "Budget 2026")))
+
+        work.change(PlannedStep(ActionKind.ADD_TAG, notes = listOf("Garden plan", "Budget 2026")))
+
+        work.drop { it == "Budget 2026" }
+
+        assertEquals(listOf(listOf("Garden plan", "Budget 2026"), listOf("Garden plan")), work.changes.map { it.notes })
+    }
+
+    @Test
+    fun `a new note is not written from itself, nor from the open note then`() = runTest {
+        val diary = ToolContext(
+            VAULT,
+            listOf("Diario/2026-11-10.md", "Casa/Cumpleaños.md").map { entry(it) },
+            TurnTask("anota en el diario de hoy que Samuel ganó el partido de fútbol 3 a 1"),
+            RelativePath("Casa/Cumpleaños.md")
+        )
+
+        val result = ChangeTools.writeNote.run(
+            ToolCall(
+                ChangeTools.writeNote.name,
+                mapOf(
+                    "title" to "2026-11-11",
+                    "folder" to "Diario",
+                    "notes" to "Diario/2026-11-11",
+                    "text" to "Samuel ganó el partido de fútbol 3 a 1"
+                )
+            ),
+            diary
+        )
+
+        val targets = VaultNames(notes = diary.notes, openNote = diary.openNote)
+            .targetsOf(diary.work.changes.single())
+
+        assertEquals(
+            listOf(true, emptyList<RelativePath>()),
+            listOf(result.forModel.startsWith("write_note: added"), (targets as Outcome.Success).value.notes)
+        )
+    }
+
+    @Test
+    fun `a folder and a template the request does not name are left out of a new note`() = runTest {
+        val empty = ToolContext(
+            VAULT,
+            emptyList(),
+            TurnTask("creame una nota a partir de esto:\nMartell\nTriptico"),
+            null
+        )
+
+        val result = ChangeTools.createNote.run(
+            ToolCall(
+                ChangeTools.createNote.name,
+                mapOf(
+                    "title" to "Martell",
+                    "folder" to "Themes",
+                    "template" to "default"
+                )
+            ),
+            empty
+        )
+
+        assertEquals(
+            listOf<Any>(mapOf(ActionField.TITLE to "Martell"), true),
+            listOf(
+                empty.work.changes
+                    .single()
+                    .fields,
+                "Left out, as the task does not name it: the folder \"Themes\" and the template \"default\"" in
+                    result.forModel
+            )
+        )
+    }
+
+    @Test
+    fun `a note written after being made empty with the same title takes its place`() = runTest {
+        val context = ToolContext(
+            VAULT,
+            emptyList(),
+            TurnTask("crea una nota con:\nMartell\nTriptico"),
+            null
+        )
+
+        ChangeTools.createNote.run(ToolCall(ChangeTools.createNote.name, mapOf("title" to "Martell")), context)
+
+        ChangeTools.writeNote.run(
+            ToolCall(ChangeTools.writeNote.name, mapOf("title" to "Martell", "text" to "The list: Triptico.")),
+            context
+        )
+
+        assertEquals(listOf(ActionKind.WRITE_FROM_NOTES), context.work.changes.map { it.kind })
+    }
+
+    @Test
+    fun `the text a request gives goes into one new note, not one a line`() = runTest {
+        val context = ToolContext(
+            VAULT,
+            emptyList(),
+            TurnTask("crea una nota con:\nMartell\nTriptico"),
+            null
+        )
+
+        val results = listOf("Martell", "Triptico").map { title ->
+            val result = ChangeTools.createNote.run(
+                ToolCall(ChangeTools.createNote.name, mapOf("title" to title)),
+                context
+            )
+
+            result.forModel.substringBefore(".")
+        }
+
+        assertEquals(listOf("create_note: added", "create_note: not added"), results)
+    }
+
+    @Test
+    fun `a note made empty after one written with the same title is not added`() = runTest {
+        val context = ToolContext(
+            VAULT,
+            emptyList(),
+            TurnTask("write a note Martell about the brand"),
+            null
+        )
+
+        ChangeTools.writeNote.run(
+            ToolCall(ChangeTools.writeNote.name, mapOf("title" to "Martell", "text" to "The brand.")),
+            context
+        )
+
+        ChangeTools.createNote.run(ToolCall(ChangeTools.createNote.name, mapOf("title" to "Martell")), context)
+
+        assertEquals(listOf(ActionKind.WRITE_FROM_NOTES), context.work.changes.map { it.kind })
+    }
+
+    @Test
+    fun `a due date the task gives in words is kept, only a made-up folder or template is left out`() = runTest {
+        val context = ToolContext(
+            VAULT,
+            listOf(entry("Home.md")),
+            TurnTask("añade la tarea pagar luz a Home para mañana"),
+            null
+        )
+
+        ChangeTools.addTask.run(
+            ToolCall(ChangeTools.addTask.name, mapOf("note" to "Home", "text" to "pagar luz", "due" to "2026-12-06")),
+            context
+        )
+
+        assertEquals(
+            listOf("2026-12-06"),
+            context.work.changes.map { step ->
+                step[ActionField.DUE]
+            }
+        )
+    }
+}

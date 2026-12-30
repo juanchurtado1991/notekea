@@ -1,36 +1,36 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.ActionRunner
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.core.data.JvmLocalCalendar
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
-import app.notekea.core.notes.domain.FakeNoteScanner
-import app.notekea.core.notes.domain.FakeVaultSettingsReader
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFixtures
-import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.files.FakeNoteScanner
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.files.NoteFixtures
 import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
 import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
-import app.notekea.query.data.GhostQueryJsonReader
-import app.notekea.query.domain.BuildQueryCatalogUseCase
-import app.notekea.query.domain.QueryYaml
-import app.notekea.query.domain.RunQueryUseCase
-import app.notekea.query.domain.TranslateQueryUseCase
+import app.notekea.core.notes.domain.settings.FakeVaultSettingsReader
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.core.platform.data.JvmLocalCalendar
+import app.notekea.feature.chat.domain.FakeActionRunner
+import app.notekea.feature.chat.domain.actions.ActionContext
+import app.notekea.feature.chat.domain.actions.ActionRunner
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.query.data.GhostQueryJsonReader
+import app.notekea.feature.query.domain.BuildQueryCatalogUseCase
+import app.notekea.feature.query.domain.RunQueryUseCase
+import app.notekea.feature.query.domain.describe.TranslateQueryUseCase
+import app.notekea.feature.query.domain.save.QueryYaml
+import app.notekea.feature.tasks.domain.ListTasksUseCase
+import app.notekea.feature.tasks.domain.SetTaskDoneUseCase
+import app.notekea.feature.tree.data.OkioNoteMetadataReader
 import app.notekea.search.eval.EvalVault
 import app.notekea.shell.data.chat.VaultActionFinder
-import app.notekea.tasks.domain.ListTasksUseCase
-import app.notekea.tasks.domain.SetTaskDoneUseCase
-import app.notekea.tree.data.OkioNoteMetadataReader
-import okio.FileSystem
 import java.io.File
 import java.nio.file.Files
 import kotlin.time.Clock
+import okio.FileSystem
 
 /** What the agent's evaluation works on: the vault's notes with their metadata, the context, and the runner. */
 internal object AgentEvalSetup {

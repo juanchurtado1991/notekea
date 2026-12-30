@@ -1,0 +1,37 @@
+package app.notekea.feature.chat.domain.tools.lookup
+
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionRunner
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.tools.ChatTool
+import app.notekea.feature.chat.domain.tools.ToolArgument
+import app.notekea.feature.chat.domain.tools.ToolCall
+import app.notekea.feature.chat.domain.tools.ToolContext
+import app.notekea.feature.chat.domain.tools.ToolEffect
+import app.notekea.feature.chat.domain.tools.ToolResult
+
+class FindTool(actionRunner: ActionRunner) : ChatTool {
+    private val foundRows = FoundRows(actionRunner)
+
+    override val name = NAME
+
+    override val description =
+        "notes chosen by their properties, in plain words, naming the property the task means as the vault " +
+            "lists it (\"books rated 4\", \"books with finished true\"); never another property in " +
+            "its place."
+
+    override val arguments = listOf(ToolArgument(QUERY))
+    override val effect = ToolEffect.READS
+
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = call.text(QUERY)
+
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = foundRows.of(
+        ActionStep(ActionKind.FIND_NOTES, request = call.arguments[QUERY]),
+        context
+    )
+
+    companion object {
+        const val NAME = "find"
+        const val QUERY = "query"
+    }
+}

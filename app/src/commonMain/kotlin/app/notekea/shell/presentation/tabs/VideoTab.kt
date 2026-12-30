@@ -11,10 +11,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.platform.LocalVideoPlayer
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.components.NotekeaMutedText
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.ui.video.LocalVideoPlayer
 import app.notekea.resources.Res
 import app.notekea.resources.video_tab_cannot_play
 import org.jetbrains.compose.resources.stringResource

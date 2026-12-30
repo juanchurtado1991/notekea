@@ -1,0 +1,30 @@
+package app.notekea.core.designsystem.components.fields
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.components.focusBorder
+
+private const val INSET_DP = 2
+private const val TRACK_RADIUS_DP = 7
+private const val THUMB_RADIUS_DP = 5
+
+private val segmentShape = RoundedCornerShape(THUMB_RADIUS_DP.dp)
+
+internal fun Modifier.segmentTrack(colors: ColorScheme): Modifier = clip(
+    shape = RoundedCornerShape(TRACK_RADIUS_DP.dp)
+).background(color = colors.surfaceVariant)
+    .padding(INSET_DP.dp)
+
+internal fun Modifier.segmentThumb(isSelected: Boolean, colors: ColorScheme): Modifier =
+    focusBorder(color = colors.primary, shape = segmentShape)
+        .clip(shape = segmentShape)
+        .background(if (isSelected) colors.primaryContainer else Color.Transparent)
+
+internal fun segmentInk(isSelected: Boolean, colors: ColorScheme): Color =
+    if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant

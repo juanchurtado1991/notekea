@@ -1,8 +1,8 @@
 package app.notekea.shell.presentation.workspace
 
-import app.notekea.editor.presentation.view.NoteFooter
+import app.notekea.feature.editor.presentation.view.NoteFooter
+import app.notekea.feature.tree.presentation.model.VaultTreeState
 import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
-import app.notekea.tree.presentation.model.VaultTreeState
 
 internal data class PaneContext(
     val state: VaultTreeState,

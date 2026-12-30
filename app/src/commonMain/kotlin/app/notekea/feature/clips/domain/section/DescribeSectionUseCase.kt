@@ -1,0 +1,31 @@
+package app.notekea.feature.clips.domain.section
+
+import app.notekea.core.llm.domain.ChatMessage
+import app.notekea.core.llm.domain.ChatRole
+import app.notekea.core.llm.domain.GenerationOptions
+import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
+
+class DescribeSectionUseCase(private val llmEngine: LlmEngine) {
+    suspend operator fun invoke(links: SectionLinks, language: String? = null): String? {
+        val listed = links.urls.joinToString("\n") { "- ${links.aboutOf(it)}" }
+
+        val written = ModelQuestion.replyOf(
+            llmEngine,
+            listOf(
+                ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS + (language?.let { " Write it in $it." } ?: "")),
+                ChatMessage(ChatRole.USER, "Pages under ${links.prefix}:\n$listed")
+            ),
+            GenerationOptions(MAX_TOKENS, 0f)
+        )
+
+        return written?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    private companion object {
+        const val MAX_TOKENS = 90
+        const val INSTRUCTIONS =
+            "Say in one sentence of at most 30 words what this set of web pages offers a reader, naming two or three " +
+                "of them. Only what their names and descriptions say. Write only the sentence."
+    }
+}

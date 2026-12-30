@@ -1,0 +1,91 @@
+package app.notekea.core.designsystem.components
+
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import app.notekea.core.designsystem.components.feedback.NotekeaTooltip
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+
+private const val MARKED_ALPHA = 0.14f
+
+/** With [takesFocus] false a click leaves the keyboard focus where it was. */
+@Composable
+fun NotekeaIconButton(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shortcutHint: String? = null,
+    takesFocus: Boolean = true,
+    isTooltipBeside: Boolean = false,
+    tint: Color? = null,
+    isMarked: Boolean = false,
+    isColoredOnHover: Boolean = false
+) {
+    val colors = MaterialTheme.colorScheme
+    val interactions = remember { MutableInteractionSource() }
+    val isHovered by interactions.collectIsHoveredAsState()
+
+    val isColored = isMarked || (
+        isColoredOnHover &&
+            isHovered &&
+            enabled
+    )
+
+    val wash = if (isMarked) colors.primary.copy(MARKED_ALPHA) else Color.Transparent
+
+    NotekeaTooltip(label, shortcutHint, isTooltipBeside) {
+        Box(
+            modifier
+                .size(size = NotekeaDimensions.CompactControlSize)
+                .focusProperties { canFocus = takesFocus }
+                .focusBorder(
+                    color = MaterialTheme.colorScheme.primary,
+                    shape = MaterialTheme.shapes.small
+                ).clip(shape = MaterialTheme.shapes.small)
+                .background(color = wash)
+                .semantics { selected = isMarked }
+                .clickable(
+                    interactionSource = interactions,
+                    indication = LocalIndication.current,
+                    enabled = enabled,
+                    onClickLabel = label,
+                    role = Role.Button,
+                    onClick = onClick
+                ).pointerHoverIcon(PointerIcon.Hand),
+            Alignment.Center
+        ) {
+            val color = if (isColored) colors.primary else tint ?: colors.onSurfaceVariant
+
+            val iconTint = if (enabled) color else color.copy(StateAlphas.DISABLED)
+
+            Icon(
+                icon,
+                label,
+                Modifier.size(NotekeaDimensions.IconSize),
+                iconTint
+            )
+        }
+    }
+}

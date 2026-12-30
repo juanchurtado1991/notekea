@@ -1,0 +1,27 @@
+package app.notekea.core.ui.window
+
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class WindowSizesTest {
+    @Test
+    fun `the window opens at the workspace size, cut to a small screen, and as it is without a screen`() {
+        assertEquals(
+            listOf(
+                DpSize(1440.dp, 900.dp),
+                DpSize(1024.dp, 600.dp),
+                DpSize(1440.dp, 900.dp)
+            ),
+            listOf(LARGE_SCREEN, SMALL_SCREEN, null).map {
+                WindowSizes({ it }).initial
+            }
+        )
+    }
+
+    companion object {
+        private val LARGE_SCREEN = DpSize(2560.dp, 1400.dp)
+        private val SMALL_SCREEN = DpSize(1024.dp, 600.dp)
+    }
+}

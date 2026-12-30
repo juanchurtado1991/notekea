@@ -1,11 +1,11 @@
 package app.notekea.core.notes.domain.templates
 
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.CalendarNames
-import app.notekea.core.domain.time.FakeCalendarLanguages
-import app.notekea.core.domain.time.LocalMoment
-import app.notekea.core.domain.time.MomentFormat
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.common.time.CalendarNames
+import app.notekea.core.common.time.FakeCalendarLanguages
+import app.notekea.core.common.time.LocalMoment
+import app.notekea.core.common.time.MomentFormat
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

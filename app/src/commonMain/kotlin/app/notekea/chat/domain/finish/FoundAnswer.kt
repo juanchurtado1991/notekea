@@ -1,9 +1,0 @@
-package app.notekea.chat.domain.finish
-
-import app.notekea.core.llm.domain.LlmError
-
-internal data class FoundAnswer(
-    val text: String,
-    val held: Held? = null,
-    val failure: LlmError? = null
-)

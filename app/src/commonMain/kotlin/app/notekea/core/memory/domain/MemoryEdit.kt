@@ -1,6 +1,6 @@
 package app.notekea.core.memory.domain
 
-import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.common.markdown.LineMarks
 
 /** What a new line says of a name or site replaces what was said before, so lines never disagree. */
 object MemoryEdit {

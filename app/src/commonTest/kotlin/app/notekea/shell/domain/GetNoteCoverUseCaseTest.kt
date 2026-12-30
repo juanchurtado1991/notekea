@@ -1,12 +1,12 @@
 package app.notekea.shell.domain
 
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVaultSettingsReader
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
-import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.test.runTest
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.settings.FakeVaultSettingsReader
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class GetNoteCoverUseCaseTest {
     private val store = FakeNoteContentStore()

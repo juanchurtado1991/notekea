@@ -1,22 +1,22 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.actions.ActionField
-import app.notekea.chat.domain.actions.ActionField.DUE
-import app.notekea.chat.domain.actions.ActionField.FOLDER
-import app.notekea.chat.domain.actions.ActionField.NOTE
-import app.notekea.chat.domain.actions.ActionField.NOTES
-import app.notekea.chat.domain.actions.ActionField.PANEL
-import app.notekea.chat.domain.actions.ActionField.PROPERTY
-import app.notekea.chat.domain.actions.ActionField.REQUEST
-import app.notekea.chat.domain.actions.ActionField.TAG
-import app.notekea.chat.domain.actions.ActionField.TARGET
-import app.notekea.chat.domain.actions.ActionField.TEMPLATE
-import app.notekea.chat.domain.actions.ActionField.TEXT
-import app.notekea.chat.domain.actions.ActionField.THEME
-import app.notekea.chat.domain.actions.ActionField.TITLE
-import app.notekea.chat.domain.actions.ActionField.URL
-import app.notekea.chat.domain.actions.ActionField.VALUE
-import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionField
+import app.notekea.feature.chat.domain.actions.ActionField.DUE
+import app.notekea.feature.chat.domain.actions.ActionField.FOLDER
+import app.notekea.feature.chat.domain.actions.ActionField.NOTE
+import app.notekea.feature.chat.domain.actions.ActionField.NOTES
+import app.notekea.feature.chat.domain.actions.ActionField.PANEL
+import app.notekea.feature.chat.domain.actions.ActionField.PROPERTY
+import app.notekea.feature.chat.domain.actions.ActionField.REQUEST
+import app.notekea.feature.chat.domain.actions.ActionField.TAG
+import app.notekea.feature.chat.domain.actions.ActionField.TARGET
+import app.notekea.feature.chat.domain.actions.ActionField.TEMPLATE
+import app.notekea.feature.chat.domain.actions.ActionField.TEXT
+import app.notekea.feature.chat.domain.actions.ActionField.THEME
+import app.notekea.feature.chat.domain.actions.ActionField.TITLE
+import app.notekea.feature.chat.domain.actions.ActionField.URL
+import app.notekea.feature.chat.domain.actions.ActionField.VALUE
+import app.notekea.feature.chat.domain.actions.ActionKind
 
 /**
  * An action of the planner written as one of the loop's tools: a name, a description and the [fields] it takes, so the

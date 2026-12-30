@@ -1,9 +1,9 @@
 package app.notekea.shell.presentation.workspace
 
 import androidx.compose.ui.unit.IntSize
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultTree
-import app.notekea.core.presentation.FeedIntent
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.VaultTree
+import app.notekea.core.ui.mvi.FeedIntent
 import kotlinx.coroutines.CompletableDeferred
 
 sealed interface WorkspaceIntent {

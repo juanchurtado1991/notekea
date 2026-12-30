@@ -1,0 +1,29 @@
+package app.notekea.core.ui.window
+
+import androidx.compose.runtime.Composable
+import app.notekea.core.designsystem.components.NotekeaConfirmDialog
+import app.notekea.core.designsystem.platform.WindowCloseGuard
+import app.notekea.resources.Res
+import app.notekea.resources.close_unsaved_cancel
+import app.notekea.resources.close_unsaved_confirm
+import app.notekea.resources.close_unsaved_message
+import app.notekea.resources.close_unsaved_title
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun WindowCloseQuestion(guard: WindowCloseGuard) {
+    guard.question?.let { QuestionDialog(it::complete) }
+}
+
+@Composable
+private fun QuestionDialog(onAnswer: (Boolean) -> Unit) {
+    NotekeaConfirmDialog(
+        stringResource(Res.string.close_unsaved_title),
+        stringResource(Res.string.close_unsaved_message),
+        stringResource(Res.string.close_unsaved_confirm),
+        stringResource(Res.string.close_unsaved_cancel),
+        { onAnswer(true) },
+        { onAnswer(false) },
+        isDestructive = true
+    )
+}

@@ -1,12 +1,12 @@
 package app.notekea.shell.presentation.tabs
 
 import androidx.compose.runtime.Composable
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.documents.domain.DocumentFormat
-import app.notekea.core.notes.domain.AttachmentKind
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.attachments.AttachmentKind
+import app.notekea.feature.tree.presentation.filepreview.FileDetails
+import app.notekea.feature.tree.presentation.filepreview.FilePreview
 import app.notekea.shell.presentation.workspace.PaneContext
-import app.notekea.tree.presentation.filepreview.FileDetails
-import app.notekea.tree.presentation.filepreview.FilePreview
 
 @Composable
 internal fun FileTab(path: RelativePath, context: PaneContext) {

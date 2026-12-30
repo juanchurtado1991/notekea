@@ -1,10 +1,10 @@
 package app.notekea.core.notes.domain.links
 
-import app.notekea.core.notes.domain.AttachmentFolder
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.attachments.AttachmentFolder
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.settings.VaultSettingsReader
+import app.notekea.core.notes.domain.text.NoteTextCache
 
 class FindLinkersUseCase(
     private val noteTextCache: NoteTextCache,

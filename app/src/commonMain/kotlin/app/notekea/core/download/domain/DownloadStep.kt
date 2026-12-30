@@ -1,6 +1,6 @@
 package app.notekea.core.download.domain
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 
 sealed interface DownloadStep {
     data class Received(val bytesOnDisk: Long) : DownloadStep

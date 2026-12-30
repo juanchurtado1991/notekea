@@ -1,6 +1,6 @@
 package app.notekea.search.eval
 
-import app.notekea.core.notes.domain.OutlineFinder
+import app.notekea.core.notes.domain.text.OutlineFinder
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

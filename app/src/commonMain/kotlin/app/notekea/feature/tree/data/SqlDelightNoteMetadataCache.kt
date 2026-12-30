@@ -1,0 +1,186 @@
+package app.notekea.feature.tree.data
+
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.notes.data.guarded
+import app.notekea.core.notes.domain.NoteMetadata
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.files.NoteFile
+import app.notekea.core.notes.domain.tasks.NoteTask
+import app.notekea.db.NotekeaDatabase
+import app.notekea.db.SelectTasks
+import app.notekea.feature.tree.domain.watch.NoteMetadataCache
+import co.touchlab.kermit.Logger
+import kotlin.time.Instant
+import kotlinx.coroutines.withContext
+
+/** A database error only costs speed: reads answer empty and updates are skipped, logged without note content. */
+class SqlDelightNoteMetadataCache(
+    private val database: NotekeaDatabase,
+    private val dispatchers: AppDispatchers
+) : NoteMetadataCache {
+    private val logger = Logger.withTag(LOG_TAG)
+    private val queries = database.noteCacheQueries
+    private val codec = CachedPropertyCodec()
+
+    override suspend fun read(vaultPath: String): List<NoteEntry> = withContext(dispatchers.io) {
+        guarded(logger, READ_FAILED, emptyList()) {
+            // One transaction: the six reads share a connection and see the same snapshot.
+            queries.transactionWithResult { readNotes(vaultPath) }
+        }
+    }
+
+    private fun readNotes(vaultPath: String): List<NoteEntry> {
+        val tags = queries
+            .selectTags(vault = vaultPath)
+            .executeAsList()
+            .groupBy({ it.path }, { it.tag })
+
+        val aliases = queries
+            .selectAliases(vault = vaultPath)
+            .executeAsList()
+            .groupBy({ it.path }, { it.alias })
+
+        val textTags = queries
+            .selectTextTags(vault = vaultPath)
+            .executeAsList()
+            .groupBy({ it.path }, { it.tag })
+
+        val properties = queries
+            .selectProperties(vault = vaultPath)
+            .executeAsList()
+            .groupBy({ it.path }, {
+                codec.decode(it.property_, it.type, it.value_)
+            })
+
+        val tasks = queries
+            .selectTasks(vault = vaultPath)
+            .executeAsList()
+            .groupBy({ it.path }, ::taskOf)
+
+        return queries
+            .selectNotes(vault = vaultPath)
+            .executeAsList()
+            .map { row ->
+                NoteEntry(
+                    NoteFile(
+                        RelativePath(row.path),
+                        row.size,
+                        row.modified_at?.let {
+                            Instant.fromEpochMilliseconds(it)
+                        }
+                    ),
+                    NoteMetadata(
+                        tags[row.path].orEmpty(),
+                        aliases[row.path].orEmpty(),
+                        row.title,
+                        textTags[row.path].orEmpty(),
+                        properties[row.path].orEmpty(),
+                        tasks[row.path].orEmpty()
+                    )
+                )
+            }
+    }
+
+    override suspend fun update(
+        vaultPath: String,
+        upserted: List<NoteEntry>,
+        removed: List<RelativePath>
+    ) = withContext(dispatchers.io) {
+        guarded(logger, UPDATE_FAILED, Unit) {
+            database.transaction {
+                removed.forEach { delete(vaultPath, it.value) }
+                upserted.forEach { upsert(vaultPath, it) }
+            }
+        }
+    }
+
+    private fun delete(vaultPath: String, path: String) {
+        queries.deleteNote(vaultPath, path)
+        queries.deleteTags(vaultPath, path)
+        queries.deleteAliases(vaultPath, path)
+        queries.deleteTextTags(vaultPath, path)
+        queries.deleteProperties(vaultPath, path)
+        queries.deleteTasks(vaultPath, path)
+    }
+
+    private fun upsert(vaultPath: String, entry: NoteEntry) {
+        val path = entry.file.path.value
+
+        delete(vaultPath, path)
+
+        queries.upsertNote(
+            vaultPath,
+            path,
+            entry.file.size,
+            entry.file.modifiedAt?.toEpochMilliseconds(),
+            entry.metadata.title
+        )
+
+        entry.metadata.tags.forEachIndexed { index, tag ->
+            queries.insertTag(
+                vaultPath,
+                path,
+                index.toLong(),
+                tag
+            )
+        }
+
+        entry.metadata.aliases.forEachIndexed { index, alias ->
+            queries.insertAlias(
+                vaultPath,
+                path,
+                index.toLong(),
+                alias
+            )
+        }
+
+        entry.metadata.textTags.forEachIndexed { index, tag ->
+            queries.insertTextTag(
+                vaultPath,
+                path,
+                index.toLong(),
+                tag
+            )
+        }
+
+        entry.metadata.properties.forEachIndexed { index, property ->
+            val (type, value) = codec.encode(property.value)
+            queries.insertProperty(vaultPath, path, index.toLong(), property.key, type, value)
+        }
+
+        insertTasks(vaultPath, path, entry.metadata.tasks)
+    }
+
+    private fun insertTasks(vaultPath: String, path: String, tasks: List<NoteTask>) {
+        tasks.forEachIndexed { index, task ->
+            queries.insertTask(
+                vaultPath,
+                path,
+                index.toLong(),
+                task.stateIndex.toLong(),
+                task.endIndex.toLong(),
+                task.text,
+                task.isDone,
+                task.heading,
+                task.date?.iso
+            )
+        }
+    }
+
+    private fun taskOf(row: SelectTasks) = NoteTask(
+        row.state_index.toInt(),
+        row.end_index.toInt(),
+        row.text,
+        row.is_done,
+        row.heading,
+        row.date?.let { CalendarDate.ofExactIso(it) }
+    )
+
+    companion object {
+        private const val LOG_TAG = "NoteMetadataCache"
+        private const val READ_FAILED = "Note cache unreadable; reading the notes from disk"
+        private const val UPDATE_FAILED = "Note cache update failed; it will be refreshed on the next scan"
+    }
+}

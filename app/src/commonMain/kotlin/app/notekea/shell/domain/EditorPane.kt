@@ -1,6 +1,6 @@
 package app.notekea.shell.domain
 
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 
 data class EditorPane(val tabs: List<RelativePath> = emptyList(), val active: Int = NONE) {
     val activePath: RelativePath?

@@ -1,9 +1,9 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.sources.SourceTrust
-import app.notekea.chat.domain.turn.AgentStep
-import app.notekea.chat.domain.turn.TaskChoice
-import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.feature.chat.domain.sources.SourceTrust
+import app.notekea.feature.chat.domain.turn.AgentStep
+import app.notekea.feature.chat.domain.turn.TaskChoice
+import app.notekea.feature.chat.domain.turn.TurnTask
 
 /**
  * The person of a web task, played by the run: on a "not found" to their task they click Search the web, and on the

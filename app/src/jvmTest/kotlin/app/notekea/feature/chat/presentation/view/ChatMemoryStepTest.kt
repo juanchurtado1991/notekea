@@ -1,0 +1,81 @@
+package app.notekea.feature.chat.presentation.view
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.v2.runComposeUiTest
+import app.notekea.core.designsystem.theme.NotekeaTheme
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalTestApi::class)
+class ChatMemoryStepTest {
+    private fun ComposeUiTest.show(onForget: () -> Unit) = setContent {
+        NotekeaTheme(false) { ChatMemoryStep(LINE, onForget) }
+    }
+
+    @Test
+    fun `the keyboard's focus on the line shows Forget, which forgets it`() = runComposeUiTest {
+        var forgotten = 0
+
+        show({
+            forgotten++
+        })
+
+        onNodeWithText(FORGET).assertDoesNotExist()
+        onNode(matcher = canTakeFocus).performSemanticsAction(SemanticsActions.RequestFocus)
+        onNodeWithText(FORGET).performClick()
+
+        assertEquals(1, forgotten)
+    }
+
+    @Test
+    fun `a tap on the line shows Forget`() = runComposeUiTest {
+        show({})
+        onNodeWithText(text = LINE).performTouchInput { click() }
+        onNodeWithText(FORGET).assertExists()
+    }
+
+    @Test
+    fun `a screen reader gets Forget as an action of the line`() = runComposeUiTest {
+        var forgotten = 0
+
+        show({
+            forgotten++
+        })
+
+        val actions = onNode(matcher = hasForget)
+            .fetchSemanticsNode()
+            .config
+            .getOrNull(SemanticsActions.CustomActions)
+            .orEmpty()
+
+        runOnIdle {
+            actions.first { it.label == FORGET }.action()
+        }
+
+        assertEquals(1, forgotten)
+    }
+
+    private companion object {
+        const val LINE = "From your memory: \"Laura\" is [[Laura Castro]]"
+        const val FORGET = "Forget"
+
+        val canTakeFocus = SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus)
+
+        val hasForget = SemanticsMatcher("has the action $FORGET") { node ->
+            node
+                .config
+                .getOrNull(key = SemanticsActions.CustomActions)
+                .orEmpty()
+                .any { it.label == FORGET }
+        }
+    }
+}

@@ -1,6 +1,6 @@
 package app.notekea.core.memory.domain
 
-import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.common.markdown.MarkdownPatterns
 
 data class MemoryLine(
     val section: MemorySection,

@@ -1,17 +1,17 @@
 package app.notekea.core.notes.domain.mentions
 
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
-import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NoteMetadata
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.NoteRewrite
-import kotlinx.coroutines.test.runTest
+import app.notekea.core.notes.domain.text.NoteDocument
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class LinkMentionUseCaseTest {
     private val store = FakeNoteContentStore()

@@ -1,18 +1,18 @@
 package app.notekea.core.documents.data
 
-import app.notekea.core.data.JvmAppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.documents.domain.DocumentError
 import app.notekea.core.documents.domain.DocumentPartKind
 import app.notekea.core.documents.domain.DocumentText
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.runBlocking
+import app.notekea.core.platform.data.JvmAppDispatchers
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 class TikaDocumentReaderTest {
     private val vault = Files.createTempDirectory("notekea-documents").toFile()

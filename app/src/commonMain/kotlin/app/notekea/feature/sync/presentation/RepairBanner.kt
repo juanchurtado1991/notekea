@@ -1,0 +1,28 @@
+package app.notekea.feature.sync.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.core.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.designsystem.components.feedback.ErrorBanner
+import app.notekea.resources.Res
+import app.notekea.resources.sync_repair_banner
+import app.notekea.resources.sync_repair_open
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun RepairBanner(isShown: Boolean, onRepair: () -> Unit, modifier: Modifier = Modifier) {
+    if (!isShown) return
+
+    ErrorBanner(
+        stringResource(Res.string.sync_repair_banner),
+        modifier,
+        action = {
+            NotekeaButton(
+                stringResource(Res.string.sync_repair_open),
+                onRepair,
+                style = NotekeaButtonStyle.TEXT
+            )
+        }
+    )
+}

@@ -1,0 +1,22 @@
+package app.notekea.feature.cards.domain.making
+
+import app.notekea.core.llm.domain.ChatMessage
+import app.notekea.core.llm.domain.ChatRole
+import app.notekea.feature.cards.domain.study.StudyCard
+
+object ChoicesPrompt {
+    const val WRONG_ANSWERS = 3
+
+    val SCHEMA = "{\"type\":\"object\",\"properties\":{\"wrong\":{\"type\":\"array\",\"minItems\":$WRONG_ANSWERS," +
+        "\"maxItems\":$WRONG_ANSWERS,\"items\":{\"type\":\"string\"}}},\"required\":[\"wrong\"]}"
+
+    private const val INSTRUCTIONS =
+        "You write the wrong options of a multiple choice question made from a flashcard. Write $WRONG_ANSWERS " +
+            "answers that are wrong but believable: the same kind of thing as the right answer, about as long, in " +
+            "its language and style. Never the right answer, a synonym of it, or a joke."
+
+    fun messages(card: StudyCard): List<ChatMessage> = listOf(
+        ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
+        ChatMessage(ChatRole.USER, "Question: ${card.question}\nRight answer: ${card.answer}")
+    )
+}

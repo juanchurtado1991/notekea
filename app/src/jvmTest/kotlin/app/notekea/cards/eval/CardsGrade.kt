@@ -1,7 +1,7 @@
 package app.notekea.cards.eval
 
-import app.notekea.cards.domain.ProposedCard
 import app.notekea.chat.eval.AnswerGrade
+import app.notekea.feature.cards.domain.making.ProposedCard
 
 /**
  * How a kept card is judged by the code, with no model: whether its sentence holds its answer, word for word and figure

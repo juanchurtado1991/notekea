@@ -4,20 +4,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import app.notekea.ai.presentation.ModelDownloadViewModel
-import app.notekea.clips.presentation.WebUpdateStatus
-import app.notekea.core.presentation.platform.LocalWindowDialogs
-import app.notekea.core.presentation.platform.WindowDialog
-import app.notekea.search.presentation.index.SearchIndexViewModel
-import app.notekea.sync.presentation.ConflictBanner
-import app.notekea.sync.presentation.ConflictDialog
-import app.notekea.sync.presentation.LargeFilesDialog
-import app.notekea.sync.presentation.RepairBanner
-import app.notekea.sync.presentation.RepairDialog
-import app.notekea.sync.presentation.SyncStatusEffect
-import app.notekea.sync.presentation.SyncStatusIntent
-import app.notekea.sync.presentation.SyncStatusItem
-import app.notekea.sync.presentation.SyncStatusViewModel
+import app.notekea.core.ui.window.LocalWindowDialogs
+import app.notekea.core.ui.window.WindowDialog
+import app.notekea.feature.ai.presentation.download.ModelDownloadViewModel
+import app.notekea.feature.clips.presentation.WebUpdateStatus
+import app.notekea.feature.search.presentation.index.SearchIndexViewModel
+import app.notekea.feature.sync.presentation.ConflictBanner
+import app.notekea.feature.sync.presentation.ConflictDialog
+import app.notekea.feature.sync.presentation.LargeFilesDialog
+import app.notekea.feature.sync.presentation.RepairBanner
+import app.notekea.feature.sync.presentation.RepairDialog
+import app.notekea.feature.sync.presentation.SyncStatusEffect
+import app.notekea.feature.sync.presentation.SyncStatusIntent
+import app.notekea.feature.sync.presentation.SyncStatusItem
+import app.notekea.feature.sync.presentation.SyncStatusViewModel
 
 @Composable
 internal fun SyncStatusOf(sync: SyncStatusViewModel) {
