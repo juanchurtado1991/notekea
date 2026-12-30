@@ -17,12 +17,13 @@ private const val MAC_ICON = "icon.icns"
 private const val LINUX_ICON = "icon.png"
 
 /** What macOS shows when Notekea first listens. Without them it gives silence, or ends the app. */
-private val MAC_SOUND_REASONS = """
+private val MAC_SOUND_REASONS =
+    """
     <key>NSAudioCaptureUsageDescription</key>
     <string>Notekea records what the others say in a meeting to write it as a note. It stays on this Mac.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Notekea records what you say in a meeting to write it as a note. It stays on this Mac.</string>
-""".trimIndent()
+    """.trimIndent()
 
 fun JvmApplication.notekeaDesktopApp(project: Project) {
     // Package the toolchain's JDK, not the one running Gradle, so installers ship the tested JDK.
