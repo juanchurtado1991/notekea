@@ -14,6 +14,8 @@ import app.notekea.feature.editor.domain.editing.FormatAction
 import app.notekea.feature.editor.domain.editing.MarkdownFormatter
 import app.notekea.feature.editor.domain.editing.TableAction
 import app.notekea.feature.editor.domain.editing.TableEditing
+import app.notekea.feature.editor.domain.editing.replacesSelection
+import app.notekea.feature.editor.presentation.markdown.MarkedText
 import app.notekea.feature.editor.presentation.model.EditorEffect
 import app.notekea.feature.editor.presentation.model.PickerPurpose
 
@@ -62,21 +64,20 @@ internal class EditorTextEdits(private val host: EditorHost) {
         val isUntouched = now.isTextAsAsked
         val action = FormatAction.Embed(markdown)
 
-        val edit = if (now.areLinesAsAsked) {
-            val selection = outsideCard(now.selection)
-            markdownFormatter.format(host.buffer.text.toString(), selection.start, selection.end, action)
+        val edits = if (now.areLinesAsAsked) {
+            formatted(outsideCard(now.selection), action)
         } else {
-            underBlock(now.selection.end, action)
+            listOf(underBlock(now.selection.end, action))
         }
 
         if (isUntouched) {
-            apply(edit)
+            apply(edits)
             host.emit(EditorEffect.FocusText)
         } else {
-            applyAside(edit)
+            edits.forEach { applyAside(it) }
         }
 
-        return edit.selectionEnd
+        return edits.last().selectionEnd
     }
 
     private fun underBlock(offset: Int, action: FormatAction.Embed): TextEdit {
@@ -138,16 +139,32 @@ internal class EditorTextEdits(private val host: EditorHost) {
         if (!host.state.value.isEditable) return
         val selection = takePickerSelection()
 
-        val edit = markdownFormatter.format(
-            host.buffer.text.toString(),
-            selection.start,
-            selection.end,
-            action
-        )
-
-        apply(edit)
+        apply(formatted(selection, action))
         host.emit(EditorEffect.FocusText)
     }
+
+    private fun formatted(selection: TextRange, action: FormatAction): List<TextEdit> {
+        if (action.replacesSelection) {
+            val removal = removal(selection)
+            val cursor = removal.selectionEnd
+            val left = removal.on(host.buffer.text.toString())
+            return listOf(removal, markdownFormatter.format(left, cursor, cursor, action))
+        }
+
+        val chosen = marked().whole(selection)
+        return listOf(markdownFormatter.format(host.buffer.text.toString(), chosen.min, chosen.max, action))
+    }
+
+    /** Taken out before what replaces it goes in, so no format or link is left cut. */
+    fun removal(selection: TextRange): TextEdit {
+        val cursor = selection.min
+        val nothing = TextEdit(cursor, cursor, "", cursor, cursor)
+        return if (selection.collapsed) nothing else marked().replaced(selection, "")
+    }
+
+    fun pasted(selection: TextRange, text: String): TextEdit = marked().replaced(selection, text)
+
+    private fun marked() = MarkedText(host.buffer.text.toString(), host.state.value.isSourceMode)
 
     fun editList(edit: TextEdit) {
         if (host.state.value.isEditable) apply(edit)
@@ -165,10 +182,13 @@ internal class EditorTextEdits(private val host: EditorHost) {
         apply(edit)
     }
 
-    fun apply(edit: TextEdit) {
+    fun apply(edit: TextEdit) = apply(listOf(edit))
+
+    /** Each one is made on the text the one before leaves, and one undo takes them all back. */
+    fun apply(edits: List<TextEdit>) {
         host.buffer.edit {
-            replace(edit.start, edit.end, edit.replacement)
-            selection = TextRange(edit.selectionStart, edit.selectionEnd)
+            edits.forEach { replace(it.start, it.end, it.replacement) }
+            selection = edits.last().let { TextRange(it.selectionStart, it.selectionEnd) }
         }
     }
 
@@ -200,10 +220,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         return true
     }
 
-    fun selectedText(): String {
-        val selection = host.buffer.selection
-        return host.buffer.text.substring(selection.min, selection.max)
-    }
+    fun selectedText(): String = marked().read(host.buffer.selection)
 
     fun requestPicker(effect: EditorEffect, purpose: PickerPurpose? = null) {
         if (!host.state.value.isEditable) return

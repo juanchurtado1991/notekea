@@ -48,15 +48,16 @@ internal class EditorTemplates(
         val selection = textEdits.takePickerSelection()
 
         val header = properties.headerWithPending(document)
+        val removal = textEdits.removal(selection)
 
         val result = templateInsertion.insert(
-            document.copy(header, host.buffer.text.toString()),
-            selection.start,
-            selection.end,
+            document.copy(header, removal.on(host.buffer.text.toString())),
+            removal.selectionEnd,
+            removal.selectionEnd,
             filled
         )
 
-        textEdits.apply(result.edit)
+        textEdits.apply(listOf(removal, result.edit))
 
         if (result.header != header) properties.change(result.header)
 
