@@ -42,7 +42,7 @@ private fun SuiteBuilder.licensesAndPrivacy() {
         clickLast("About")
         click("Open licenses")
         ui.waitUntil(timeoutMillis = waitMillis) { RelativePath(LICENSES) in notekea().fileOpener.opened }
-        click("Read more")
+        click("Read the privacy page")
         ui.waitUntil(timeoutMillis = waitMillis) { notekea().linkOpener.opened.any { it.endsWith(PRIVACY_PAGE) } }
     }
 }

@@ -6,7 +6,7 @@
     <string name="about_github">GitHub</string>
     <string name="about_licenses_failed">Couldn’t open. Try again</string>
     <string name="about_licenses_open">Open licenses</string>
-    <string name="about_privacy_open">Read more</string>
+    <string name="about_privacy_open">Read the privacy page</string>
     <string name="about_group_notes">Notes</string>
     <string name="about_group_workspace">Workspace</string>
     <string name="about_group_writing">Writing</string>
