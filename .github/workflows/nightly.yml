@@ -56,35 +56,8 @@ jobs:
             auto-test/build/reports/smoke-runs/
           retention-days: 14
 
-  # On the oldest system supported, as package.yml builds it; m1-rc1, which is upgraded below, does not install there.
-  linux-installer:
-    name: Linux installer
-    runs-on: ubuntu-22.04
-    timeout-minutes: 45
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up JDK, the embedding model and Gradle
-        uses: ./.github/actions/setup
-
-      - name: Package
-        run: ./gradlew :app:packageDistributionForCurrentOS "-PreleaseTag=$NEW_RELEASE" --console=plain
-
-      - name: Upload the installer
-        uses: actions/upload-artifact@v7
-        with:
-          name: linux-installer
-          path: app/build/compose/binaries/main/deb/*.deb
-          if-no-files-found: error
-          retention-days: 14
-
   packaged:
     name: Packaged app (${{ matrix.os }})
-    needs: linux-installer
-    # Windows and macOS build their own.
-    if: ${{ !cancelled() }}
     runs-on: ${{ matrix.os }}
     # The longest run seen took 15 minutes (macOS, December 2026), before it upgraded an older version too.
     timeout-minutes: 45
@@ -116,23 +89,14 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up JDK, the embedding model and Gradle
-        if: runner.os != 'Linux'
         uses: ./.github/actions/setup
 
-      - name: Download the Linux installer
-        if: runner.os == 'Linux'
-        uses: actions/download-artifact@v8
-        with:
-          name: linux-installer
-          path: installers/new
-
       - name: Package
-        if: runner.os != 'Linux'
         shell: bash
         run: |
           ./gradlew :app:packageDistributionForCurrentOS "-PreleaseTag=$NEW_RELEASE" --console=plain
           mkdir -p installers/new
-          find app/build/compose/binaries/main -type f \( -name "*.msi" -o -name "*.dmg" \) \
+          find app/build/compose/binaries/main -type f \( -name "*.msi" -o -name "*.dmg" -o -name "*.deb" \) \
             -exec cp {} installers/new/ \;
 
       # The package's menu entry needs the folder, which a machine with no desktop lacks.

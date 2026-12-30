@@ -31,10 +31,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The .deb asks for the packages of the system that builds it, so it is built on the oldest one supported. GitHub
-        # takes ubuntu-22.04 away on 2027-04-17 (docs/HANDOFF.md).
+        # Nothing is compiled for the system it is packaged on, and DebDependencies says what the .deb asks for, so the
+        # Linux that packages does not decide where it installs.
         os:
-          - ubuntu-22.04
+          - ubuntu-26.04
           - macos-26
           - windows-2025
 
