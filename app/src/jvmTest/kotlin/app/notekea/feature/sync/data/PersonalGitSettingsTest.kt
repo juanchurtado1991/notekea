@@ -167,7 +167,7 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
     }
 
     @Test
-    fun `the vault's own repository says its line ends are kept, and nothing of signing unless it asked for it`() {
+    fun `the vault's own repository says its line ends are kept, and what the person says of signing stays`() {
         system.writeText("[core]\n\tautocrlf = true\n")
         laptop.write("Plan.md", "first\n")
         runBlocking { git.connect(laptop.path, url, null) }
@@ -180,7 +180,7 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
 
         runBlocking { synced(laptop) }
 
-        assertEquals(listOf(listOf("false", null), listOf("false", "false")), listOf(connected, keptBy(laptop)))
+        assertEquals(listOf(listOf("false", null), listOf("false", "true")), listOf(connected, keptBy(laptop)))
     }
 
     @Test

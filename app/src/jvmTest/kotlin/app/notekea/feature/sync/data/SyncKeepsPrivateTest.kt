@@ -4,8 +4,10 @@ import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.FileLimits
 import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.sync.domain.ConflictChoice
+import app.notekea.feature.sync.domain.RepairChoice
 import java.io.File
 import java.io.RandomAccessFile
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,6 +17,8 @@ import org.eclipse.jgit.lib.Repository
 
 /** What the vault's rules keep on this computer never reaches the remote, whatever the other devices do. */
 class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
+    private val isWindows = System.getProperty("os.name").startsWith("Windows")
+
     private fun connect(vault: File) = runBlocking { git.connect(vault.path, url, null) }
 
     private fun sync(vault: File) = runBlocking { SyncCycle.run(git, vault.path, null) }
@@ -30,15 +34,150 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
 
     private fun secrets(): List<String> = shared().filterValues { SECRET in it }.keys.sorted()
 
-    private fun File.git(vararg words: String) {
-        val exit = ProcessBuilder("git", "-c", "user.name=Ana", "-c", "user.email=ana@example.com", *words)
-            .directory(this)
-            .redirectErrorStream(true)
-            .start()
-            .apply { inputStream.readAllBytes() }
-            .waitFor()
+    // Git reads both so where this is its default, on macOS and Windows; its library does not.
+    @Test
+    fun `rules in other capitals or after a byte order mark keep out what Git says they do`() {
+        val shared = listOf("private/\n" to true, "\uFEFFPrivate/\n" to false).map { (rules, isCaseIgnored) ->
+            listOf(laptop, desktop, remote).forEach { it.deleteRecursively() }
+            makeRemote()
+            Git.init().setDirectory(laptop).setInitialBranch("main").call().use {
+                it.repository.config.setBoolean("core", null, "ignorecase", isCaseIgnored)
+                it.repository.config.save()
+            }
+            laptop.write(".gitignore", rules)
+            laptop.write("Private/Diary.md", SECRET)
+            connect(laptop)
+            shared().keys
+        }
 
-        check(exit == 0) { words.joinToString(" ") }
+        assertEquals(List(2) { setOf(".gitignore") }, shared)
+    }
+
+    @Test
+    fun `what a list of ignored files kept out stays here when the list is lost, until the person shares it`() {
+        laptop.write(".gitignore", "Private/\n")
+        laptop.write("Private/Diary.md", SECRET)
+        connect(laptop)
+        File(laptop, ".gitignore").delete()
+
+        sync(laptop)
+        sync(laptop)
+        val meanwhile = secrets()
+        val told = runBlocking { git.keptHere(laptop.path) }
+        runBlocking { git.acknowledgeKeptHere(laptop.path, told, isShared = true) }
+        laptop.write("Private/Later.md", "# Later")
+        sync(laptop)
+
+        assertEquals(
+            listOf<Any>(emptyList<String>(), listOf("Private/Diary.md"), setOf("Private/Diary.md", "Private/Later.md")),
+            listOf(meanwhile, told.map { it.value }, shared().keys)
+        )
+    }
+
+    @Test
+    fun `what a list kept out stays here when the person's own Git brings a shorter one`() {
+        laptop.write(".gitignore", "Private/\n")
+        connect(laptop)
+        connect(desktop)
+        desktop.write("Private/Diary.md", SECRET)
+        laptop.write(".gitignore", "Other/\n")
+        sync(laptop)
+
+        desktop.git("pull", "--no-rebase", remote.path, "main")
+        repeat(2) { sync(desktop) }
+
+        assertEquals(emptyList(), secrets())
+    }
+
+    @Test
+    fun `a repair keeps here what the list it takes back kept out`() {
+        val shared = RepairChoice.entries.map { choice ->
+            listOf(laptop, desktop, remote).forEach { it.deleteRecursively() }
+            makeRemote()
+            laptop.write("Plan.md", "# Before")
+            laptop.write(".gitignore", "Other/\n")
+            connect(laptop)
+            connect(desktop)
+            laptop.write("Plan.md", "# Theirs")
+            laptop.write(".gitignore", "Other/\nPrivate/\n")
+            sync(laptop)
+            desktop.write("Plan.md", "# Mine")
+            runBlocking { git.commitAll(desktop.path, "mine") }
+            desktop.git("pull", "--no-rebase", remote.path, "main")
+            desktop.write("Private/Diary.md", SECRET)
+
+            runBlocking { git.repair(desktop.path, choice) }
+            repeat(2) { sync(desktop) }
+            secrets()
+        }
+
+        assertEquals(List(2) { emptyList() }, shared)
+    }
+
+    @Test
+    fun `a list the person shortened before a repair keeps here what it covered`() {
+        val shared = RepairChoice.entries.map { choice ->
+            listOf(laptop, desktop, remote).forEach { it.deleteRecursively() }
+            makeRemote()
+            laptop.write("Plan.md", "# Before")
+            laptop.write(".gitignore", "Private/\n")
+            connect(laptop)
+            connect(desktop)
+            laptop.write("Plan.md", "# Theirs")
+            laptop.write(".gitignore", "Other/\n")
+            sync(laptop)
+            desktop.write("Plan.md", "# Mine")
+            runBlocking { git.commitAll(desktop.path, "mine") }
+            desktop.git("pull", "--rebase", remote.path, "main")
+            desktop.git("fetch", remote.path, "+main:refs/remotes/origin/main")
+            desktop.write("Private/Diary.md", SECRET)
+            desktop.write(".gitignore", "\n")
+
+            runBlocking { git.repair(desktop.path, choice) }
+            repeat(2) { sync(desktop) }
+            secrets()
+        }
+
+        assertEquals(List(2) { emptyList() }, shared)
+    }
+
+    @Test
+    fun `a private note where a repair brings back one of its name goes beside it`() {
+        laptop.write("Plan.md", "# Before")
+        laptop.write("Draft.md", "# Shared before")
+        connect(laptop)
+        connect(desktop)
+        laptop.write("Plan.md", "# Theirs")
+        File(laptop, "Draft.md").delete()
+        laptop.write(".gitignore", "Draft.md\n")
+        sync(laptop)
+        desktop.write("Plan.md", "# Mine")
+        runBlocking { git.commitAll(desktop.path, "mine") }
+        desktop.git("pull", "--rebase", remote.path, "main")
+        desktop.write("Draft.md", SECRET)
+
+        runBlocking { git.repair(desktop.path, RepairChoice.KEEP_MINE) }
+        repeat(2) { sync(desktop) }
+
+        assertEquals(emptyList<String>() to SECRET, secrets() to desktop.read("Draft (conflict).md"))
+    }
+
+    @Test
+    fun `a private name that ends in a space or holds a line break stays private, and hides no other`() {
+        if (isWindows) return
+        laptop.write(".gitignore", "Priv*\nza*\n")
+        connect(laptop)
+        connect(desktop)
+        desktop.write("Private /Diary.md", SECRET)
+        desktop.write("za\nHome.md", SECRET)
+        laptop.write(".gitignore", "Other/\n")
+        sync(laptop)
+
+        repeat(2) { sync(desktop) }
+        desktop.write("Sub/Home.md", "# Home")
+        sync(desktop)
+
+        assertEquals(setOf(".gitignore", "Sub/Home.md"), shared().keys)
     }
 
     @Test
@@ -175,6 +314,7 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
         connect(desktop)
         desktop.write(note, SECRET)
         laptop.write(".gitignore", "\n")
+        sync(laptop)
         laptop.write(note, "# Theirs")
         sync(laptop)
         sync(desktop)
@@ -282,6 +422,66 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
         )
     }
 
+    // Only the first of the two lists comes in: neither the old rules nor the new ones are whole.
+    @Test
+    fun `a sync let go between two lists of ignored files shares nothing either one keeps out`() {
+        laptop.write(".gitignore", "Private/\n")
+        connect(laptop)
+        connect(desktop)
+        desktop.write("Private/Diary.md", SECRET)
+        laptop.write(".gitignore", "")
+        laptop.write("Private/.gitignore", "Diary.md\n")
+        laptop.write("Alps.md/Inside.md", "# Alps")
+        sync(laptop)
+
+        var isBlocked = false
+        val blocking = Repository.getGlobalListenerList().addRefsChangedListener {
+            if (isBlocked || it.repository.exactRef("refs/notekea/moving") == null) return@addRefsChangedListener
+            isBlocked = true
+            desktop.write("Alps.md", "# In the way")
+        }
+        val stopped = sync(desktop) != null
+        blocking.remove()
+        repeat(2) { sync(desktop) }
+        val meanwhile = secrets()
+        File(desktop, "Alps.md").delete()
+        repeat(2) { sync(desktop) }
+
+        assertEquals(
+            listOf<Any?>(true, true, emptyList<String>(), emptyList<String>(), SECRET),
+            listOf(isBlocked, stopped, meanwhile, secrets(), desktop.read("Private/Diary.md"))
+        )
+    }
+
+    // The disk fails while the new list is to enter. Only a list gone can fail, never the timing.
+    @Test
+    fun `the list of ignored files is never missing after a sync that fails`() {
+        laptop.write(".gitignore", "Draft.md\n")
+        connect(laptop)
+        connect(desktop)
+        desktop.write("Draft.md", SECRET)
+        val rules = File(desktop, ".gitignore")
+        val fresh = File(desktop, ".git/notekea-moving/fresh")
+
+        val missing = (1..ROUNDS).count { round ->
+            laptop.write(".gitignore", "Draft.md\n# $round\n")
+            sync(laptop)
+            val isOver = AtomicBoolean(false)
+            val failing = thread {
+                while (!isOver.get() && rules.exists()) Thread.onSpinWait()
+                if (!isOver.get()) fresh.delete()
+            }
+            sync(desktop)
+            isOver.set(true)
+            failing.join()
+            val isMissing = !rules.exists()
+            repeat(2) { sync(desktop) }
+            isMissing
+        }
+
+        assertEquals(listOf<Any>(0, emptyList<String>()), listOf(missing, secrets()))
+    }
+
     @Test
     fun `a sync killed once it wrote the new rules still keeps the note they left out`() {
         laptop.write(".gitignore", "Draft.md\n")
@@ -333,5 +533,6 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
     private companion object {
         const val SECRET = "Only for this computer"
         const val NOTES = 1500
+        const val ROUNDS = 40
     }
 }

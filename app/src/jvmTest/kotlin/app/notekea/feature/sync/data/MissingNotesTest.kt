@@ -138,6 +138,16 @@ class MissingNotesTest : TwoComputers("notekea-missing") {
     }
 
     @Test
+    fun `notes that no commit holds yet are not asked about when they go, as nothing can bring them back`() {
+        connected("Home.md")
+        val added = listOf("Trips/Lima.md", "Trips/Rome.md").onEach { laptop.write(it, it) }
+        laptop.git("add", ".")
+        added.forEach { File(laptop, it).delete() }
+
+        assertEquals(DONE to setOf("Home.md"), sync() to shared())
+    }
+
+    @Test
     fun `settings lost with the notes are named, and brought back with them`() {
         connected("Trips/Lima.md", "Trips/Rome.md", ".obsidian/app.json", "Home.md")
         listOf("Trips", ".obsidian").forEach { File(laptop, it).deleteRecursively() }

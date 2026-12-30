@@ -10,6 +10,8 @@ import java.io.File
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
@@ -23,14 +25,6 @@ class SyncGoesOnTest : TwoComputers("notekea-goes-on") {
     private fun connect(vault: File) = runBlocking { git.connect(vault.path, url, null) }
 
     private fun sync(vault: File) = runBlocking { SyncCycle.run(git, vault.path, null) }
-
-    private fun File.git(vararg words: String): String =
-        ProcessBuilder("git", "-c", "user.name=Ana", "-c", "user.email=ana@example.com", *words)
-            .directory(this)
-            .redirectErrorStream(true)
-            .start()
-            .run { inputStream.bufferedReader().readText().also { waitFor() } }
-            .trim()
 
     private fun File.texts(): List<String> = walkTopDown()
         .onEnter { it.name != ".git" }
@@ -258,6 +252,135 @@ class SyncGoesOnTest : TwoComputers("notekea-goes-on") {
         assertEquals(
             listOf<Any?>(null, mapOf("Report.docx" to "a report", "Home.md" to "# Home", "New.md" to "# New")),
             listOf(synced, shared())
+        )
+    }
+
+    @Test
+    fun `a note taken out that cannot be let go stops neither the commits nor the next syncs`() {
+        if (!hasPermissions) return
+        laptop.write("Plan.md", "# One")
+        connect(laptop)
+        connect(desktop)
+        laptop.write("Plan.md", "# Two")
+        sync(laptop)
+        val taken = File(desktop, ".git/notekea-moving/taken").apply { mkdirs() }.toPath()
+        Files.createLink(taken.resolve("Plan.md"), File(desktop, "Plan.md").toPath())
+        Files.setPosixFilePermissions(taken, PosixFilePermissions.fromString("r-xr-xr-x"))
+        desktop.write("Later.md", "# Later")
+
+        val synced = List(2) { sync(desktop) }
+        Files.setPosixFilePermissions(taken, PosixFilePermissions.fromString("rwxr-xr-x"))
+
+        assertEquals(
+            listOf<Any?>(listOf(null, null), "# Two", setOf("Plan.md", "Later.md")),
+            listOf(synced, desktop.read("Plan.md"), shared().keys)
+        )
+    }
+
+    @Test
+    fun `a note only the room holds is not deleted from the other devices, and is named`() {
+        if (!hasPermissions) return
+        laptop.write("Plan.md", "# One")
+        connect(laptop)
+        val taken = File(laptop, ".git/notekea-moving/taken").apply { mkdirs() }
+        File(laptop, "Plan.md").renameTo(File(taken, "Plan.md"))
+        Files.setPosixFilePermissions(taken.toPath(), PosixFilePermissions.fromString("r-xr-xr-x"))
+        laptop.write("Later.md", "# Later")
+
+        val synced = sync(laptop)
+        val unread = runBlocking { git.unread(laptop.path) }.map { it.value }
+        val meanwhile = shared().keys
+        Files.setPosixFilePermissions(taken.toPath(), PosixFilePermissions.fromString("rwxr-xr-x"))
+        sync(laptop)
+
+        assertEquals(
+            listOf<Any?>(null, listOf("Plan.md"), setOf("Plan.md", "Later.md"), "# One"),
+            listOf(synced, unread, meanwhile, laptop.read("Plan.md"))
+        )
+    }
+
+    @Test
+    fun `a note taken out comes back beside when a file has the name of its folder`() {
+        laptop.write("Trips/Lima.md", "# Lima")
+        connect(laptop)
+        laptop.write(".git/notekea-moving/taken/Trips/Lima.md", "# Lima, edited")
+        File(laptop, "Trips").deleteRecursively()
+        laptop.write("Trips", "a file")
+
+        val synced = sync(laptop)
+
+        assertEquals(listOf<Any?>(null, true), listOf(synced, "# Lima, edited" in laptop.texts()))
+    }
+
+    // Killed once it wrote their version of the note and not yet the earlier one of ours under its new name.
+    @Test
+    fun `a cut sync waits for another Git at work instead of being let go`() {
+        laptop.write("Plan.md", "# Before")
+        connect(laptop)
+        connect(desktop)
+        laptop.write("Plan.md", "# Theirs")
+        sync(laptop)
+        desktop.write("Plan.md", "# Mine")
+        runBlocking { git.commitAll(desktop.path, "mine") }
+        val before = File(root, "Before").also { desktop.copyRecursively(it) }
+        runBlocking { git.pull(desktop.path, null) }
+        before.git("fetch", desktop.path, "main:refs/notekea/moving")
+        desktop.deleteRecursively()
+        before.renameTo(desktop)
+        desktop.write("Plan.md", "# Theirs")
+        val lock = File(desktop, ".git/index.lock").apply { writeText("") }
+
+        val busy = sync(desktop)
+        lock.delete()
+        repeat(2) { sync(desktop) }
+
+        assertEquals(
+            listOf<Any?>(SyncError.Busy, listOf("# Mine", "# Theirs")),
+            listOf(busy, desktop.texts().sorted())
+        )
+    }
+
+    // The last instant before their version takes the place of LICENSE, whose copy sorts after it.
+    @Test
+    fun `the copy of a note is written before the note itself`() {
+        val notes = listOf("LICENSE", "Plan.md")
+        notes.forEach { laptop.write(it, "# Before") }
+        connect(laptop)
+        connect(desktop)
+        notes.forEach { laptop.write(it, "# Theirs") }
+        sync(laptop)
+        notes.forEach { desktop.write(it, "# Mine of $it") }
+        val isOver = AtomicBoolean(false)
+        var seen: List<String>? = null
+        val watching = thread {
+            while (!isOver.get() && seen == null) {
+                if (notes.any { desktop.read(it) == "# Theirs" }) seen = desktop.list().orEmpty().toList()
+            }
+        }
+
+        sync(desktop)
+        isOver.set(true)
+        watching.join()
+
+        assertEquals(true, seen?.containsAll(listOf("LICENSE (conflict)", "Plan (conflict).md")) ?: true, "$seen")
+    }
+
+    @Test
+    fun `a version already replaced when a sync was killed does not come back as a conflict`() {
+        laptop.write("Plan.md", "# Before")
+        connect(laptop)
+        laptop.write(".git/notekea-moving/taken/Plan.md", "# Before")
+        laptop.write("Plan.md", "# After")
+
+        sync(laptop)
+
+        assertEquals(
+            listOf("Plan.md" to "# After"),
+            laptop
+                .listFiles()
+                .orEmpty()
+                .filter { it.isFile }
+                .map { it.name to it.readText() }
         )
     }
 

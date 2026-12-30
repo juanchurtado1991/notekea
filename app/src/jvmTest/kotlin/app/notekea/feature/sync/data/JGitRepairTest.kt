@@ -241,7 +241,7 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
     }
 
     @Test
-    fun `what the person staged since is kept by both repairs, and what the merge staged is not taken for theirs`() =
+    fun `what the person staged since is kept by both repairs, and what the merge wrote is in the trash`() =
         runBlocking {
             val kept = RepairChoice.entries.map { choice ->
                 listOf(laptop, desktop, remote).forEach { it.deleteRecursively() }
@@ -261,7 +261,10 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
                 listOf(desktop.read("New.md") ?: trash["New.md"], trash["Plan.md"], trash["Theirs.md"])
             }
 
-            assertEquals(List(2) { listOf("# Written during the merge\n", HAND_MERGED, null) }, kept)
+            assertEquals(
+                List(2) { listOf("# Written during the merge\n", HAND_MERGED, "# Changed by the laptop\n") },
+                kept
+            )
         }
 
     @Test
