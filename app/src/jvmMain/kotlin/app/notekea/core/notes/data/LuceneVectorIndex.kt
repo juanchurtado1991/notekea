@@ -305,8 +305,15 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
     } catch (_: LockObtainFailedException) {
         Outcome.Failure(IndexError.Busy)
     } catch (exception: IOException) {
+        unavailable(exception)
+    } catch (exception: RuntimeException) {
+        // Lucene says so what a damaged index holds, or vectors of another length than the ones there.
+        unavailable(exception)
+    }
+
+    private fun unavailable(exception: Exception): Outcome.Failure<IndexError> {
         logger.w(exception) { UNAVAILABLE_MESSAGE }
-        Outcome.Failure(IndexError.Unavailable)
+        return Outcome.Failure(IndexError.Unavailable)
     }
 
     private fun folderOf(vaultPath: String): Path {
