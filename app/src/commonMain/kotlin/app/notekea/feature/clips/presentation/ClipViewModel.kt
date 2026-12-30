@@ -22,6 +22,8 @@ import app.notekea.feature.clips.domain.update.UpdateStep
 import app.notekea.feature.clips.domain.update.UpdateWebSourcesUseCase
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
@@ -250,7 +252,10 @@ class ClipViewModel(
         opened(path)
     }
 
-    private fun opened(path: RelativePath?) {
+    // A clip cancelled while its notes were written has them all, and opens none.
+    private suspend fun opened(path: RelativePath?) {
+        currentCoroutineContext().ensureActive()
+
         if (path == null) {
             return reduceDialog { it.copy(step = null, progress = null, hasWriteFailed = true) }
         }

@@ -170,7 +170,12 @@ class ClipSectionDialogTest : ViewModelTestBase() {
                         "web sources/introduction/Datadog.md"
                     )
                 ),
-                listOf(alone, store.texts.keys.map { it.value })
+                listOf(
+                    alone,
+                    store.texts.keys
+                        .map { it.value }
+                        .sorted()
+                )
             )
         }
 
@@ -197,13 +202,15 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             advanceUntilIdle()
 
             assertEquals(
-                listOf(
+                setOf(
                     "web sources/Introduction.md",
                     "web sources/Introduction 1.md",
                     "web sources/introduction 1/Axiom.md",
                     "web sources/introduction 1/Datadog.md"
                 ),
-                store.texts.keys.map { it.value }
+                store.texts.keys
+                    .map { it.value }
+                    .toSet()
             )
         }
 
