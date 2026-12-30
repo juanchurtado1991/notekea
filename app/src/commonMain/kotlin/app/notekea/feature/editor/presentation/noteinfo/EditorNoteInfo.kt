@@ -14,7 +14,8 @@ internal class EditorNoteInfo(
     private val host: EditorHost,
     private val vaultPath: String,
     private val noteInfoTools: NoteInfoTools,
-    private val dates: EditorDates
+    private val dates: EditorDates,
+    private val onError: (Throwable) -> Unit
 ) {
     private val outlineFinder = OutlineFinder()
 
@@ -43,7 +44,7 @@ internal class EditorNoteInfo(
     fun readTimes() {
         val note = host.state.value.notePath ?: return
 
-        host.launch {
+        host.launch(onError) {
             val times = noteInfoTools.noteTimesReader.times(vaultPath, note)
 
             host.reduce {

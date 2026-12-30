@@ -19,6 +19,7 @@ data class EditorState(
     val loadError: NotesError? = null,
     val saveStatus: SaveStatus = SaveStatus.NONE,
     val saveError: NotesError? = null,
+    val hasReadingFailed: Boolean = false,
     val conflict: EditorConflict? = null,
     val isDeleted: Boolean = false,
     val titleError: NotesError? = null,

@@ -74,7 +74,7 @@ class EditorViewModel(
     private val find = EditorFind(host)
     private val textEdits = EditorTextEdits(host)
     private val dates = EditorDates(propertyTools.localCalendar, propertyTools.clock)
-    private val noteInfo = EditorNoteInfo(host, vaultPath, noteInfoTools, dates)
+    private val noteInfo = EditorNoteInfo(host, vaultPath, noteInfoTools, dates, ::showReadingFailed)
     private val videos: EditorVideos = EditorVideos(host, attachmentTools, textEdits) {
         readings.readAgain()
     }
@@ -83,7 +83,7 @@ class EditorViewModel(
         host,
         noteInfo,
         files,
-        ::showUnexpectedError
+        ::showReadingFailed
     )
     private val saving = EditorSaving(
         host,
@@ -513,6 +513,11 @@ class EditorViewModel(
         emit(EditorEffect.Closed)
     }
 
+    private fun showReadingFailed(throwable: Throwable) {
+        logger.e(throwable) { READING_FAILED_MESSAGE }
+        reduce { it.copy(hasReadingFailed = true) }
+    }
+
     private fun showUnexpectedError(throwable: Throwable) {
         logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
 
@@ -537,6 +542,7 @@ class EditorViewModel(
         // Typing without a pause is saved this often: half of the quiet time the sync waits for (10 s), so a note
         // still being written never looks finished to it.
         private val LONGEST_WAIT = 5.seconds
+        private const val READING_FAILED_MESSAGE = "What the note shows could not be read"
         private const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error in the note editor"
     }
 }
