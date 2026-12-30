@@ -54,29 +54,25 @@ class SystemFirstTrashTest {
     )
 
     @Test
-    fun `an entry the system trash took before it was given up on is in the system trash`() = runTest(testDispatcher) {
+    fun `an entry gone without the system's word is not said to be in its trash`() = runTest(testDispatcher) {
         val disk = FakeFileSystem()
         val note = VAULT.toPath() / NOTE.value
         note.parent?.let { disk.createDirectories(it) }
         disk.write(note) { writeUtf8("Arepas") }
+        val dispatchers = FakeAppDispatchers(testDispatcher)
 
-        val slow = SystemFirstTrash(
+        val erasing = SystemFirstTrash(
             {
                 disk.delete(note)
                 false
             },
             disk,
-            vaultTrash,
-            FakeAppDispatchers(testDispatcher),
+            VaultFolderTrash(disk, dispatchers, NoteLocks()),
+            dispatchers,
             NoteLocks()
         )
 
-        val outcome = slow.moveToTrash(VAULT, NOTE)
-
-        assertEquals(
-            listOf<Any>(Outcome.Success(TrashLocation.SYSTEM_TRASH), emptyList<RelativePath>()),
-            listOf(outcome, vaultTrash.trashed)
-        )
+        assertEquals(Outcome.Failure(NotesError.EntryMissing(NOTE.value)), erasing.moveToTrash(VAULT, NOTE))
     }
 
     companion object {

@@ -1,63 +1,26 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.platform.data.temporaryName
 import app.notekea.core.platform.domain.OperatingSystem
 import java.awt.Desktop
 import java.io.File
-import java.io.IOException
 
 class JvmSystemTrash(
     private val operatingSystem: OperatingSystem,
     private val runCommand: (List<String>) -> Int?,
-    private val askDesktop: (File) -> Boolean = ::moveWithDesktop,
-    private val entriesInBin: (File) -> Long? = WindowsRecycleBin::entriesFor
+    private val askDesktop: (File) -> Boolean = ::moveWithDesktop
 ) {
-    /** Whether the entry is now in the system's trash; when not, it is still where it was. */
+    /** Whether the entry is now in the system's trash. Windows also says so of what it erased. */
     fun moveToTrash(absolutePath: String): Boolean = when (operatingSystem) {
-        OperatingSystem.LINUX -> {
-            // "--" ends the options, so a name starting with "-" is not read as one.
-            runCommand(listOf(GIO, GIO_TRASH, END_OF_OPTIONS, absolutePath)) ==
-                SUCCESS
-        }
-
-        OperatingSystem.MACOS -> {
-            askDesktop(File(absolutePath))
-        }
-
-        OperatingSystem.WINDOWS -> {
-            moveToBin(File(absolutePath))
-        }
+        OperatingSystem.LINUX -> trashWithGio(File(absolutePath))
+        OperatingSystem.MACOS, OperatingSystem.WINDOWS -> askDesktop(File(absolutePath))
     }
 
-    // Windows deletes for good, and says it worked, what its bin cannot take (no bin on the drive, too large, bin turned
-    // off). So a spare is kept until the bin holds one entry more.
-    private fun moveToBin(entry: File): Boolean {
-        val before = entriesInBin(entry) ?: return false
-        val spare = entry.resolveSibling(temporaryName())
-
-        val isCopied = isDone { entry.copyRecursively(spare) }
-        if (isCopied) askDesktop(entry)
-
-        val isInBin =
-            isCopied && !entry.exists() && (entriesInBin(entry) ?: before) > before
-        val isSpareNeeded =
-            isCopied && !isInBin && !isDone { putBack(spare, entry) }
-        if (!isSpareNeeded) spare.deleteRecursively()
-        return isInBin
-    }
-
-    // What is still there stays: a folder may have been deleted in part.
-    private fun putBack(spare: File, entry: File) {
-        spare.copyRecursively(entry) { _, exception ->
-            if (exception is FileAlreadyExistsException) OnErrorAction.SKIP else throw exception
-        }
-    }
-
-    private fun isDone(copy: () -> Unit): Boolean = try {
-        copy()
-        true
-    } catch (_: IOException) {
-        false
+    // "--" ends the options, so a name starting with "-" is not read as one. With no answer in time the entry may have
+    // been taken all the same: one that is gone is in the trash.
+    private fun trashWithGio(entry: File): Boolean {
+        val wasThere = entry.exists()
+        val answer = runCommand(listOf(GIO, GIO_TRASH, END_OF_OPTIONS, entry.path))
+        return answer == SUCCESS || (answer == null && wasThere && !entry.exists())
     }
 
     companion object {
