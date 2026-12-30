@@ -26,7 +26,7 @@ data class ModelManagerState(
 
     val missingRerankerBytes: Long get() = if (isRerankerInstalled) 0L else rerankerBytes
 
-    fun downloadBytesOf(row: ModelRow): Long = row.downloadBytes + missingRerankerBytes
+    fun downloadBytesOf(row: ModelRow): Long = (if (row.isInstalled) 0L else row.downloadBytes) + missingRerankerBytes
 
     fun rowOf(size: ModelSize?): ModelRow? = models.firstOrNull { it.size == size }
 }

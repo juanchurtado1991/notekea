@@ -20,6 +20,7 @@ import app.notekea.resources.models_download_size
 import app.notekea.resources.models_download_size_with_search
 import app.notekea.resources.models_in_use
 import app.notekea.resources.models_progress_label
+import app.notekea.resources.models_search_missing
 import app.notekea.resources.models_use
 import org.jetbrains.compose.resources.stringResource
 
@@ -93,7 +94,7 @@ private fun ActionRow(
         val statusText = when (status) {
             ModelStatus.InUse -> stringResource(Res.string.models_in_use)
             ModelStatus.Installed -> formatBytes(row.downloadBytes)
-            else -> downloadText(row.downloadBytes, searchBytes)
+            else -> downloadText(row, searchBytes)
         }
 
         val statusColor = if (status == ModelStatus.InUse) {
@@ -121,12 +122,14 @@ private fun ActionButtons(
     onIntent: (ModelManagerIntent) -> Unit
 ) {
     when (status) {
-        ModelStatus.NotInstalled -> {
-            NotekeaButton(
-                stringResource(Res.string.models_download),
-                { onIntent(ModelManagerIntent.OnInstall(row.size)) },
-                style = if (isFeatured) NotekeaButtonStyle.PRIMARY else NotekeaButtonStyle.SECONDARY
-            )
+        ModelStatus.NotInstalled, ModelStatus.Incomplete -> {
+            if (row.fits) {
+                NotekeaButton(
+                    stringResource(Res.string.models_download),
+                    { onIntent(ModelManagerIntent.OnInstall(row.size)) },
+                    style = if (isFeatured) NotekeaButtonStyle.PRIMARY else NotekeaButtonStyle.SECONDARY
+                )
+            }
         }
 
         ModelStatus.Installed -> {
@@ -142,9 +145,7 @@ private fun ActionButtons(
         else -> {}
     }
 
-    val isInstalled = status == ModelStatus.Installed || status == ModelStatus.InUse
-
-    if (isInstalled) {
+    if (row.isInstalled) {
         NotekeaButton(
             stringResource(Res.string.models_delete),
             { onIntent(ModelManagerIntent.OnDeleteAsk(row.size)) },
@@ -154,12 +155,14 @@ private fun ActionButtons(
 }
 
 @Composable
-private fun downloadText(downloadBytes: Long, searchBytes: Long): String = if (searchBytes == 0L) {
-    stringResource(resource = Res.string.models_download_size, formatBytes(downloadBytes))
-} else {
-    stringResource(
-        resource = Res.string.models_download_size_with_search,
-        formatBytes(downloadBytes + searchBytes),
+private fun downloadText(row: ModelRow, searchBytes: Long): String = when {
+    row.isInstalled -> stringResource(Res.string.models_search_missing, formatBytes(searchBytes))
+
+    searchBytes == 0L -> stringResource(Res.string.models_download_size, formatBytes(row.downloadBytes))
+
+    else -> stringResource(
+        Res.string.models_download_size_with_search,
+        formatBytes(row.downloadBytes + searchBytes),
         formatBytes(searchBytes)
     )
 }

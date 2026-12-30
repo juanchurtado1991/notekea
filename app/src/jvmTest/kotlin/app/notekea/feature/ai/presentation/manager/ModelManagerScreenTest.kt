@@ -177,6 +177,21 @@ class ModelManagerScreenTest {
         assertEquals(null, activeModelStore.kept.value)
     }
 
+    @Test
+    fun `a model without its search part says so, and downloads it`() {
+        storage.installed += ModelCatalogs.medium.file.fileName
+        activeModelStore.kept.value = ModelSize.STANDARD
+        var texts = emptyList<String>()
+
+        render { scene ->
+            texts = scene.texts()
+            scene.clickText(DOWNLOAD) { clock.settle(scene) }
+        }
+
+        assertTrue(texts.any { it.startsWith("The part that searches your notes is missing") })
+        assertEquals(listOf(ModelSize.STANDARD), installer.started)
+    }
+
     companion object {
         private const val CANCEL = "Cancel"
         private const val DELETE = "Delete"
