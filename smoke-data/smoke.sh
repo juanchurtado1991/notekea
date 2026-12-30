@@ -18,6 +18,7 @@ if ! [[ "$SCRATCH_NAME" =~ ^scratch(-[A-Za-z0-9]+)?$ ]]; then
 fi
 SCRATCH="$SMOKE_ROOT/$SCRATCH_NAME"
 SETTINGS_FILE="settings.properties"
+SETTINGS_COPY_FILE="settings.copy.properties"
 DATABASE_FILE="notekea.db"
 BACKUP_SUFFIX=".smoke-backup"
 
@@ -198,6 +199,8 @@ case "${1:-}" in
         elif [ -f "$settings" ]; then
             mv "$settings" "$settings$BACKUP_SUFFIX"
         fi
+        # Notekea puts a missing file back from it.
+        rm -f "$(app_data_dir)/$SETTINGS_COPY_FILE"
         echo "Notekea will start as on a first launch (backup: $settings$BACKUP_SUFFIX)"
         ;;
     restore-settings)
