@@ -83,8 +83,13 @@ class ComposeNotesUseCase(
             Outcome.Success(placed(linked, vaultPath, notes, earlier))
         }
 
-        ActionKind.CHANGE_LINE, ActionKind.SET_PROPERTY -> {
+        ActionKind.CHANGE_LINE -> {
             Outcome.Success(linked(step, request, vaultPath, notes, earlier, links))
+        }
+
+        ActionKind.SET_PROPERTY -> {
+            val linked = linked(step, request, vaultPath, notes, earlier, links)
+            Outcome.Success(linked.copy(overwritten = OverwrittenValues.of(linked, notes, earlier)))
         }
 
         else -> {

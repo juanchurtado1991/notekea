@@ -35,6 +35,7 @@ data class ActionStep(
     val section: String? = null,
     // The headings its text goes under in each of its [notes], one for each part that goes apart, shown on the card.
     val places: Map<RelativePath, List<String>> = emptyMap(),
+    val overwritten: Map<RelativePath, String> = emptyMap(),
     val newDay: CalendarDate? = null
 ) {
     val isForToday: Boolean

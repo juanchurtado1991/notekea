@@ -355,7 +355,7 @@ private fun targetOf(step: ActionStep): String {
         }
 
         ActionKind.SET_PROPERTY -> {
-            "${step.property}: ${step.value}\n$notes"
+            valuesOf(step)
         }
 
         ActionKind.ADD_TAG -> {
@@ -388,6 +388,14 @@ private fun targetOf(step: ActionStep): String {
         }
     }
 }
+
+private fun valuesOf(step: ActionStep): String = step.notes
+    .groupBy { step.overwritten[it] }
+    .entries
+    .joinToString("\n") { (before, notes) ->
+        val change = listOfNotNull(before, step.value).joinToString(ARROW)
+        "${step.property}: $change\n${notes.joinToString { it.bare() }}"
+    }
 
 private fun iconOf(kind: ActionKind): ImageVector = when (kind) {
     ActionKind.CREATE_NOTE,
