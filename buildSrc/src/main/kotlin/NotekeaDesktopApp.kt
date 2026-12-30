@@ -16,6 +16,14 @@ private const val WINDOWS_ICON = "icon.ico"
 private const val MAC_ICON = "icon.icns"
 private const val LINUX_ICON = "icon.png"
 
+/** What macOS shows when Notekea first listens. Without them it gives silence, or ends the app. */
+private val MAC_SOUND_REASONS = """
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Notekea records what the others say in a meeting to write it as a note. It stays on this Mac.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Notekea records what you say in a meeting to write it as a note. It stays on this Mac.</string>
+""".trimIndent()
+
 fun JvmApplication.notekeaDesktopApp(project: Project) {
     // Package the toolchain's JDK, not the one running Gradle, so installers ship the tested JDK.
     javaHome = project.extensions
@@ -36,7 +44,10 @@ fun JvmApplication.notekeaDesktopApp(project: Project) {
         val icons = project.rootProject.layout.projectDirectory
             .dir(ICONS_FOLDER)
         windows { iconFile.set(icons.file(WINDOWS_ICON)) }
-        macOS { iconFile.set(icons.file(MAC_ICON)) }
+        macOS {
+            iconFile.set(icons.file(MAC_ICON))
+            infoPlist { extraKeysRawXml = MAC_SOUND_REASONS }
+        }
         linux { iconFile.set(icons.file(LINUX_ICON)) }
         modules(
             *project.providers

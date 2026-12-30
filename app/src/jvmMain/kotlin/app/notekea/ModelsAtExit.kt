@@ -2,6 +2,7 @@ package app.notekea
 
 import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.feature.ai.data.LlamaLlmEngine
+import app.notekea.feature.meetings.data.LlamaSpeechReader
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import org.koin.core.Koin
@@ -17,7 +18,7 @@ internal object ModelsAtExit {
     fun install(koin: Koin) {
         Runtime.getRuntime().addShutdownHook(
             Thread {
-                release(koin.getOrNull(), koin.getOrNull())
+                release(koin.getOrNull(), koin.getOrNull(), koin.getOrNull())
             }
         )
     }
@@ -28,11 +29,13 @@ internal object ModelsAtExit {
     fun release(
         engine: LlamaLlmEngine?,
         embedder: LlamaTextEmbedder?,
+        speechReader: LlamaSpeechReader?,
         within: Duration = WAIT,
         halt: () -> Unit = { Runtime.getRuntime().halt(0) }
     ) {
         val isChatFreed = engine?.freed(within) ?: true
         val isEmbedderFreed = embedder?.freed(within) ?: true
-        if (!isChatFreed || !isEmbedderFreed) halt()
+        val isSpeechFreed = speechReader?.freed(within) ?: true
+        if (!isChatFreed || !isEmbedderFreed || !isSpeechFreed) halt()
     }
 }

@@ -21,6 +21,7 @@ import app.notekea.feature.tree.presentation.filepreview.fileTintOf
 import app.notekea.resources.Res
 import app.notekea.resources.charts_title
 import app.notekea.resources.graph_open_note
+import app.notekea.resources.meetings_title
 import app.notekea.resources.tab_all
 import app.notekea.resources.tab_close
 import app.notekea.resources.tab_close_others
@@ -190,6 +191,7 @@ internal fun tabLabelOf(path: RelativePath, kind: TabKind?): String = when (kind
     TabKind.TASKS -> stringResource(Res.string.tab_tasks)
     TabKind.STUDY -> stringResource(Res.string.tab_study)
     TabKind.CHARTS -> stringResource(Res.string.charts_title)
+    TabKind.MEETINGS -> stringResource(Res.string.meetings_title)
     TabKind.SUGGESTIONS -> stringResource(Res.string.tab_suggestions)
     TabKind.CHART -> ChartFile.nameOf(path)
     else -> path.name
@@ -203,6 +205,7 @@ internal fun tabIconOf(path: RelativePath, kind: TabKind?): ImageVector = when (
     TabKind.TASKS -> NotekeaIcons.Tasks
     TabKind.STUDY -> NotekeaIcons.Study
     TabKind.CHARTS, TabKind.CHART -> NotekeaIcons.Chart
+    TabKind.MEETINGS -> NotekeaIcons.Microphone
     TabKind.SUGGESTIONS -> NotekeaIcons.Suggestions
     TabKind.MISSING -> NotekeaIcons.MissingFile
     TabKind.FILE -> fileIconOf(path)
