@@ -13,10 +13,10 @@ import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.settings.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.core.platform.data.JvmLocalCalendar
-import app.notekea.feature.chat.domain.FakeActionRunner
 import app.notekea.feature.chat.domain.actions.ActionContext
 import app.notekea.feature.chat.domain.actions.ActionRunner
 import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.query.data.GhostQueryJsonReader
 import app.notekea.feature.query.domain.BuildQueryCatalogUseCase
 import app.notekea.feature.query.domain.RunQueryUseCase

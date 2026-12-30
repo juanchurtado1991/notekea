@@ -1,11 +1,12 @@
 package app.notekea.shell.presentation
 
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
+import app.notekea.shell.presentation.workspace.WorkspaceViewModelTestBase
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkspaceSidePanelRestoreTest : WorkspaceViewModelTestBase() {

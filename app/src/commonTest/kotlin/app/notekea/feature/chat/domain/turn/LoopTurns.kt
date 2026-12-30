@@ -7,11 +7,11 @@ import app.notekea.core.web.domain.FakePageBrowser
 import app.notekea.core.web.domain.PageBrowser
 import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
-import app.notekea.feature.chat.domain.FakeReplyLines
 import app.notekea.feature.chat.domain.actions.CheckPlanUseCase
 import app.notekea.feature.chat.domain.context.StepMemory
 import app.notekea.feature.chat.domain.finish.ProposalCheck
 import app.notekea.feature.chat.domain.frame.FrameSource
+import app.notekea.feature.chat.domain.language.FakeReplyLines
 import app.notekea.feature.chat.domain.loop.Toolsets
 import app.notekea.feature.chat.domain.replies.HelpGuideSource
 import app.notekea.feature.chat.domain.skill.VaultGuide

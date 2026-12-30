@@ -5,6 +5,7 @@ import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.ui.mvi.effectsOf
 import app.notekea.feature.graph.presentation.model.GraphEffect
 import app.notekea.feature.graph.presentation.model.GraphIntent
+import app.notekea.feature.graph.presentation.viewmodel.GraphViewModelFixture
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -15,7 +15,7 @@ class ArchitectureTest : ArchitectureTestBase() {
         filesInLayer(layer = DOMAIN_LAYER)
             .assertFalse(additionalMessage = "ARCHITECTURE.md §1") { file ->
                 // An `actual` is the platform's half of a common function, so it may use the platform.
-                val isPlatformHalf = file.functions().any { it.hasActualModifier }
+                val isPlatformHalf = file.sourceSetName != COMMON_MAIN && file.functions().any { it.hasActualModifier }
 
                 file.imports.any { import ->
                     val isOtherLayer = importsLayer(import.name, listOf(DATA_LAYER, PRESENTATION_LAYER, DI_LAYER))
@@ -94,6 +94,16 @@ class ArchitectureTest : ArchitectureTestBase() {
         }
 
         assertEquals(emptyList(), inCircles, "ARCHITECTURE.md §1")
+    }
+
+    @Test
+    fun `what everything may use uses nothing of the app`() {
+        productionScope
+            .files
+            .filter { corePartOf(it.packagee?.name) == COMMON_PART }
+            .assertFalse(additionalMessage = "ARCHITECTURE.md §1") { file ->
+                file.imports.any { it.name.startsWith(APP_PACKAGE_PREFIX) && corePartOf(it.name) != COMMON_PART }
+            }
     }
 
     @Test

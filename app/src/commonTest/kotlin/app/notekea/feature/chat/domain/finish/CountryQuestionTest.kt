@@ -1,6 +1,6 @@
 package app.notekea.feature.chat.domain.finish
 
-import app.notekea.feature.chat.domain.FakeReplyLines
+import app.notekea.feature.chat.domain.language.FakeReplyLines
 import app.notekea.feature.chat.domain.language.ReplyLanguage
 import app.notekea.feature.chat.domain.turn.TurnTask
 import kotlin.test.Test
