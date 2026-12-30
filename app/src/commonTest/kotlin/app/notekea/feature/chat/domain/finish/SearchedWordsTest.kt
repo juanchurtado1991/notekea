@@ -2,9 +2,9 @@ package app.notekea.feature.chat.domain.finish
 
 import app.notekea.core.common.Outcome
 import app.notekea.feature.chat.domain.ChatExchange
-import app.notekea.feature.chat.domain.FakeReplyLines
 import app.notekea.feature.chat.domain.finish.SearchedWords.Search
 import app.notekea.feature.chat.domain.guards.RulesOfApp
+import app.notekea.feature.chat.domain.language.FakeReplyLines
 import app.notekea.feature.chat.domain.model.SaidWords
 import app.notekea.feature.chat.domain.model.WordsQuestions
 import app.notekea.feature.chat.domain.model.WordsReader

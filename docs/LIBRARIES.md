@@ -195,7 +195,7 @@ Packages follow Clean Architecture by feature (`app.notekea.feature.<feature>.{d
 commonMain → Ghost, Okio, JetBrains Markdown, SQLDelight, Koin, Settings, Kermit,
              Compose UI, ViewModel
              + domain interfaces: core.llm.domain.LlmEngine, core.notes.domain.index.VectorIndex,
-               feature.sync.domain.GitSync, feature.tree.domain.watch.FileWatcher
+               feature.sync.domain.VaultSync, feature.tree.domain.watch.FileWatcher
 
 jvmMain    → java-llama.cpp, Lucene, directory-watcher, SQLDelight SQLite driver,
              JGit (+SSH), Java Keyring, Ktor OkHttp (from M3–M4)

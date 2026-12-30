@@ -7,12 +7,12 @@ import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
-import app.notekea.feature.chat.domain.FakeReplyLines
 import app.notekea.feature.chat.domain.actions.ActionField
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.CheckPlanUseCase
 import app.notekea.feature.chat.domain.actions.PlannedStep
 import app.notekea.feature.chat.domain.guards.RulesOfApp
+import app.notekea.feature.chat.domain.language.FakeReplyLines
 import app.notekea.feature.chat.domain.tools.ToolCall
 import app.notekea.feature.chat.domain.tools.change.ChangeTool
 import app.notekea.feature.chat.domain.tools.change.ChangeTools

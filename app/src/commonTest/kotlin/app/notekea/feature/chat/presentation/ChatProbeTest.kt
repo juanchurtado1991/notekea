@@ -5,9 +5,9 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.ui.mvi.ViewModelTestBase
-import app.notekea.feature.chat.domain.FakeActionRunner
 import app.notekea.feature.chat.domain.FakeChatHistoryStore
 import app.notekea.feature.chat.domain.TurnOutcome
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.turn.RouteReply
 import app.notekea.feature.chat.presentation.model.ChatIntent
 import app.notekea.feature.chat.presentation.viewmodel.ChatViewModel

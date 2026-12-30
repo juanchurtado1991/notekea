@@ -3,7 +3,7 @@ package app.notekea.feature.chat.domain.tools.lookup
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.common.time.CalendarDate
 import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
-import app.notekea.feature.chat.domain.FakeActionRunner
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.actions.FoundNotes
 import app.notekea.feature.chat.domain.actions.FoundRow
 import app.notekea.feature.chat.domain.tools.ToolContext
