@@ -836,6 +836,7 @@
     <string name="graph_depth_one">1</string>
     <string name="graph_depth_two">2</string>
     <string name="graph_empty_message">Link notes with [[ ]] to see them connected here.</string>
+    <string name="graph_hidden_message">The notes left have no links between them. Click a crossed-out folder below to show its notes again.</string>
     <string name="graph_empty_title">Nothing connected yet</string>
     <string name="graph_index_not_ready">Related notes show once your notes are ready to search.</string>
     <string name="graph_inspector_empty">Select a note on the graph to see it here.</string>

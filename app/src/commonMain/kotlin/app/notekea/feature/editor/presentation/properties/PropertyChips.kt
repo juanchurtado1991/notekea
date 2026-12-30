@@ -162,7 +162,8 @@ private fun ChipValue(
                 property.key,
                 status,
                 statuses,
-                onIntent
+                onIntent,
+                false
             )
         }
 
