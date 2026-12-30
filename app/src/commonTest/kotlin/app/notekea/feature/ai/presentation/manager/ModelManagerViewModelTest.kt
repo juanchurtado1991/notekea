@@ -60,6 +60,50 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `a computer no size fits is recommended none, and shows none first`() = runTest(testDispatcher) {
+        hardware.hardware = Hardware(4, null)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        val state = viewModel.state.value
+
+        assertEquals(
+            listOf<Any?>(null, null, false, 8, 4),
+            listOf(state.recommended, state.featured, state.isAnyFitting, state.leastMemoryGb, state.memoryGb)
+        )
+    }
+
+    @Test
+    fun `a size is on the processor with no graphics card found, and on the GPU of a card or a Mac`() =
+        runTest(testDispatcher) {
+            val onGpu = listOf(Hardware(16, null), Hardware(16, 8), Hardware(16, null, true)).map {
+                hardware.hardware = it
+                val viewModel = viewModel()
+                advanceUntilIdle()
+                viewModel.state.value
+                    .rowOf(ModelSize.STANDARD)
+                    ?.runsOnGpu
+            }
+
+            assertEquals(listOf<Boolean?>(false, true, true), onGpu)
+        }
+
+    @Test
+    fun `a download counts the search model until it is here`() = runTest(testDispatcher) {
+        val before = viewModel()
+        advanceUntilIdle()
+        storage.installed += ModelCatalogs.reranker.fileName
+        val after = viewModel()
+        advanceUntilIdle()
+
+        val bytes = listOf(before, after).map { viewModel ->
+            val state = viewModel.state.value
+            state.rowOf(ModelSize.STANDARD)?.let { state.downloadBytesOf(it) }
+        }
+
+        assertEquals(listOf<Long?>(240, 200), bytes)
+    }
+
+    @Test
     fun `download, pause, resume and cancel go to the installer`() = runTest(testDispatcher) {
         val viewModel = viewModel()
         advanceUntilIdle()

@@ -36,6 +36,12 @@ internal object ModelManagerSamples {
         rerankerBytes = 438_376_864,
         folder = "/home/me/.local/share/notekea/models"
     )
+    val noneFits = notInstalled.copy(
+        memoryGb = 8,
+        leastMemoryGb = 16,
+        models = notInstalled.models.map { it.copy(fits = false) },
+        recommended = null
+    )
     val downloading = notInstalled.copy(
         session = InstallSession(
             ModelSize.STANDARD,

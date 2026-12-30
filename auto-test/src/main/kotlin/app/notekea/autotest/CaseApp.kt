@@ -27,6 +27,7 @@ import app.notekea.core.logging.domain.TextClipboard
 import app.notekea.core.notes.domain.files.FileOpener
 import app.notekea.core.notes.domain.files.FileRevealer
 import app.notekea.core.notes.domain.files.KnownFileOpener
+import app.notekea.core.platform.data.readCommand
 import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
@@ -38,13 +39,13 @@ import app.notekea.core.ui.shortcuts.ShortcutDispatcher
 import app.notekea.core.ui.window.WindowHost
 import app.notekea.core.web.domain.BrowserInstaller
 import app.notekea.di.desktopModules
-import app.notekea.di.filePosters
+import app.notekea.feature.ai.data.JvmHardwareProbe
 import app.notekea.feature.ai.domain.ActiveModelStore
+import app.notekea.feature.ai.domain.HardwareProbe
 import app.notekea.feature.clips.data.ChromiumPageFetcher
 import app.notekea.feature.clips.data.browser.ChromiumInstaller
 import app.notekea.feature.clips.domain.article.PageFetcher
 import app.notekea.feature.editor.domain.attachments.AttachmentPicker
-import app.notekea.feature.editor.domain.attachments.FilePosters
 import app.notekea.feature.sync.domain.VaultSync
 import app.notekea.feature.sync.domain.VaultSyncs
 import app.notekea.feature.tree.data.VaultFolderTrash
@@ -113,6 +114,9 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
     }
 
     fun removeBrowser() = koin.get<StandInBrowser>().remove()
+
+    /** Call before what looks at the computer shows. */
+    fun useSmallComputer() = koin.get<StandInHardware>().shrink()
 
     private fun startPastWelcomeInEnglish() {
         runBlocking {
@@ -192,12 +196,21 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
         single<AttachmentPicker> { attachmentPicker }
         single<FileOpener> { KnownFileOpener(fileOpener, fileRevealer) }
         single<LinkOpener> { linkOpener }
-        single<FilePosters> { filePosters(withVideos = false) }
         single<FileRevealer> { fileRevealer }
         single<TextClipboard> { clipboard }
         single {
             StandInBrowser(real = get<ChromiumInstaller>(), dispatchers = get())
         } onClose { it?.close() } bind BrowserInstaller::class
+
+        single {
+            StandInHardware(
+                JvmHardwareProbe(
+                    operatingSystem = get<PlatformConventions>().operatingSystem,
+                    readCommand = ::readCommand,
+                    dispatchers = get()
+                )
+            )
+        } bind HardwareProbe::class
 
         single<PageFetcher> { StandInDocsSite(real = get<ChromiumPageFetcher>(), browser = get()) }
 

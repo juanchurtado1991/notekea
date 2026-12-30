@@ -98,7 +98,8 @@ class ModelManagerViewModel(
                 storage.isInstalled(model.file),
                 model.fits(hardware),
                 model.minimumMemoryGb,
-                model.isTested
+                model.isTested,
+                model.runsOnGpu(hardware)
             )
         }
 
@@ -109,8 +110,9 @@ class ModelManagerViewModel(
             it.copy(
                 false,
                 memoryGb = hardware.memoryGb,
+                leastMemoryGb = catalog.leastMemoryGb,
                 models = rows,
-                recommended = recommendModel(catalog, hardware).size,
+                recommended = recommendModel(catalog, hardware)?.size,
                 rerankerBytes = catalog.reranker.sizeBytes,
                 isRerankerInstalled = rerankerInstalled,
                 folder = storage.folder

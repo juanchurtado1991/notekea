@@ -2,6 +2,7 @@ package app.notekea.autotest.cases.m3
 
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.openPlayground
+import app.notekea.autotest.notekea
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
@@ -11,6 +12,7 @@ private const val OPEN_AI_MODEL =
 
 fun SuiteBuilder.modelManagerCases() {
     recommendedSize()
+    tooSmall()
     startPauseAndCancel()
     downloadAndResume()
     cancelAndDelete()
@@ -30,6 +32,22 @@ private fun SuiteBuilder.recommendedSize() {
         click("For powerful computers")
         expectText("Large · Gemma 4 26B A4B")
         expectText("Largest · Gemma 4 31B")
+    }
+}
+
+private fun SuiteBuilder.tooSmall() {
+    automated(
+        "3.1-06",
+        "A computer the chat does not fit is told how much memory it needs, and is offered no download"
+    ) {
+        openPlayground()
+        notekea().useSmallComputer()
+        clickIcon("Settings")
+        click("AI model")
+        expectText("The chat needs 16 GB of memory and this computer has 8 GB", true)
+        click("Other sizes")
+        expectText("Compact · Gemma 4 12B · 3 bits")
+        expectNoText("Download")
     }
 }
 

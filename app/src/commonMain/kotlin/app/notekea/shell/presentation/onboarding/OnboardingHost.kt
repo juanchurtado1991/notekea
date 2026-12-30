@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.notekea.core.designsystem.components.NotekeaDialog
 import app.notekea.core.llm.domain.ModelSize
-import app.notekea.core.ui.text.formatBytes
 import app.notekea.feature.ai.presentation.manager.ModelManagerIntent
 import app.notekea.feature.ai.presentation.manager.ModelManagerViewModel
 import app.notekea.feature.vault.presentation.welcome.NewVaultForm
@@ -76,14 +75,6 @@ private fun OnboardingSteps(
 
     if (state.isWaiting) return
 
-    val recommended = modelState.models.firstOrNull { it.size == modelState.recommended }
-
-    val hasModel = modelState.active != null
-
-    val aiChoice = recommended?.takeIf { !hasModel }?.let {
-        OnboardingAiChoice(it.name, formatBytes(it.downloadBytes))
-    }
-
     val actions = OnboardingActions(
         { onIntent(OnboardingIntent.OnContinue) },
         { onIntent(OnboardingIntent.OnBack) },
@@ -93,13 +84,13 @@ private fun OnboardingSteps(
             createVault(welcome, suggestedName, onIntent)
         },
         { welcome.onIntent(WelcomeIntent.OnSampleVaultClick) },
-        { download(models, recommended?.size, onIntent) }
+        { download(models, modelState.recommended, onIntent) }
     )
 
     NotekeaDialog(
         { onIntent(OnboardingIntent.OnFinish) },
         Modifier.size(SHEET_WIDTH_DP.dp, SHEET_HEIGHT_DP.dp)
-    ) { OnboardingSheet(state.step, actions, aiChoice) }
+    ) { OnboardingSheet(state.step, actions, OnboardingAi.of(modelState)) }
 }
 
 private fun createVault(

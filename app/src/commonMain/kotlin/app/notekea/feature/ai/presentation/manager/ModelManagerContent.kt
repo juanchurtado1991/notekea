@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.components.NotekeaCard
 import app.notekea.core.designsystem.components.NotekeaConfirmDialog
 import app.notekea.core.designsystem.components.NotekeaMutedText
 import app.notekea.core.designsystem.components.NotekeaSectionHeader
@@ -40,6 +41,7 @@ import app.notekea.resources.models_fits
 import app.notekea.resources.models_folder
 import app.notekea.resources.models_intro
 import app.notekea.resources.models_load_failed
+import app.notekea.resources.models_none_fit
 import app.notekea.resources.models_other_sizes
 import app.notekea.resources.models_powerful
 import app.notekea.resources.settings_section_ai
@@ -127,15 +129,19 @@ private fun Models(
             )
         }
 
-    featured?.let {
-        NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.AI_MODEL_SIZE)) {
-            ModelCard(
-                it,
-                state,
-                true,
-                onIntent,
-                Modifier.fillMaxWidth()
-            )
+    NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.AI_MODEL_SIZE)) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
+            if (!state.isAnyFitting) NoneFits(state)
+
+            featured?.let {
+                ModelCard(
+                    it,
+                    state,
+                    true,
+                    onIntent,
+                    Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 
@@ -163,6 +169,22 @@ private fun Models(
 
     NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.AI_MODEL_FOLDER)) {
         NotekeaMutedText(stringResource(resource = Res.string.models_folder, state.folder))
+    }
+}
+
+@Composable
+private fun NoneFits(state: ModelManagerState) {
+    NotekeaCard(Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(
+                Res.string.models_none_fit,
+                state.leastMemoryGb,
+                state.memoryGb
+            ),
+            Modifier.padding(NotekeaDimensions.SpacingM),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -223,6 +245,7 @@ private fun ModelManagerContentPreview() {
             ModelManagerState(),
             ModelManagerState(false, true),
             ModelManagerSamples.notInstalled,
+            ModelManagerSamples.noneFits,
             ModelManagerSamples.downloading,
             ModelManagerSamples.inUse,
             ModelManagerSamples.inUse.copy(hasChangeFailed = true)
