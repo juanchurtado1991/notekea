@@ -38,8 +38,10 @@ class JvmSystemTrash(
         val isCopied = isDone { entry.copyRecursively(spare) }
         if (isCopied) askDesktop(entry)
 
-        val isInBin = isCopied && !entry.exists() && (entriesInBin(entry) ?: before) > before
-        val isSpareNeeded = isCopied && !isInBin && !isDone { putBack(spare, entry) }
+        val isInBin =
+            isCopied && !entry.exists() && (entriesInBin(entry) ?: before) > before
+        val isSpareNeeded =
+            isCopied && !isInBin && !isDone { putBack(spare, entry) }
         if (!isSpareNeeded) spare.deleteRecursively()
         return isInBin
     }
