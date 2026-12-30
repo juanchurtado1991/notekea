@@ -4,6 +4,7 @@ import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.data.JvmSystemTrash
 import app.notekea.core.notes.data.NoteLocks
+import app.notekea.core.notes.data.RecycleBinContent
 import app.notekea.core.notes.data.WindowsRecycleBin
 import app.notekea.core.notes.data.refusingMoves
 import app.notekea.core.platform.data.JvmAppDispatchers
@@ -26,7 +27,7 @@ class WindowsTrashTest {
     private val note = vault.resolve(NOTE).apply { writeText(TEXT) }
     private val isWindows = System.getProperty("os.name").startsWith("Windows")
 
-    private var entries = 7L
+    private var bin = RecycleBinContent(7, 5_000)
 
     @AfterTest
     fun tearDown() {
@@ -36,7 +37,7 @@ class WindowsTrashTest {
     @Test
     fun `an entry the bin took is in the system's trash, and nothing is left of it in the vault`() {
         val location = trash(NOTE) {
-            entries++
+            recycle(it.length())
             it.deleteRecursively()
         }
 
@@ -53,6 +54,41 @@ class WindowsTrashTest {
             Triple(TrashLocation.VAULT_TRASH_FOLDER, mapOf(".trash/$NOTE" to TEXT), WRITTEN),
             Triple(location, texts(), vault.resolve(".trash/$NOTE").lastModified())
         )
+    }
+
+    @Test
+    fun `a folder the bin took counts as one entry with the bytes of all its files`() {
+        vault.resolve("Recipes/Soups").mkdirs()
+        vault.resolve("Recipes/Soups/Ajiaco.md").writeText(TEXT)
+        vault.resolve("Recipes/Open.md").writeText(NEWER)
+
+        val location = trash("Recipes") {
+            recycle((TEXT + NEWER).length.toLong())
+            it.deleteRecursively()
+        }
+
+        assertEquals(TrashLocation.SYSTEM_TRASH to mapOf(NOTE to TEXT), location to texts())
+    }
+
+    @Test
+    fun `a note erased while another program recycles something else stays in the vault's trash`() {
+        val location = trash(NOTE) {
+            recycle(it.length() + 1)
+            it.deleteRecursively()
+        }
+
+        assertEquals(TrashLocation.VAULT_TRASH_FOLDER to mapOf(".trash/$NOTE" to TEXT), location to texts())
+    }
+
+    @Test
+    fun `a note the bin took while another program recycles is in both, never in none`() {
+        val location = trash(NOTE) {
+            recycle(it.length())
+            recycle(300)
+            it.deleteRecursively()
+        }
+
+        assertEquals(TrashLocation.VAULT_TRASH_FOLDER to mapOf(".trash/$NOTE" to TEXT), location to texts())
     }
 
     @Test
@@ -104,7 +140,7 @@ class WindowsTrashTest {
     fun `a drive with no bin is never asked to delete`() {
         val asked = mutableListOf<File>()
 
-        val location = trash(NOTE, entriesInBin = { null }) { asked += it }
+        val location = trash(NOTE, contentOfBin = { null }) { asked += it }
 
         assertEquals(
             Triple(TrashLocation.VAULT_TRASH_FOLDER, emptyList(), mapOf(".trash/$NOTE" to TEXT)),
@@ -115,14 +151,25 @@ class WindowsTrashTest {
     @Test
     fun `the real Windows keeps in its bin what is said to be in the trash`() {
         assumeTrue(isWindows)
-        val before = WindowsRecycleBin.entriesFor(note)
+        vault.resolve("Empty.md").writeText("")
+        vault.resolve("Recipes/Soups").mkdirs()
+        vault.resolve("Recipes/Soups/Ajiaco.md").writeText(TEXT)
+        vault.resolve("Recipes/Open.md").writeText(NEWER)
 
-        val location = realTrash(vault)
+        val sizes = mapOf(NOTE to TEXT.length, "Empty.md" to 0, "Recipes" to TEXT.length + NEWER.length)
 
-        assertEquals(
-            Triple(TrashLocation.SYSTEM_TRASH, emptyMap(), before?.plus(1)),
-            Triple(location, texts(), WindowsRecycleBin.entriesFor(note))
-        )
+        // All three are asked before any is judged, so a failure shows what Windows counts for each.
+        val told = sizes.map { (name, size) ->
+            val before = WindowsRecycleBin.contentFor(note)
+            val location = realTrash(vault, name)
+            val after = WindowsRecycleBin.contentFor(note)
+            val isExact = before != null && after == RecycleBinContent(before.entries + 1, before.bytes + size)
+
+            (location == TrashLocation.SYSTEM_TRASH && isExact) to "$name, $size bytes: $location, $before -> $after"
+        }
+
+        assertTrue(told.all { it.first }, told.joinToString("\n", "\n") { it.second })
+        assertEquals(emptyMap(), texts())
     }
 
     @Test
@@ -134,10 +181,11 @@ class WindowsTrashTest {
         // A person's own Windows may not share its drive; the one that checks every change does.
         if (System.getenv("CI") == null) assumeTrue(isShared)
         assertTrue(isShared, "$shared is not shared")
-        val before = WindowsRecycleBin.entriesFor(note)
+        val before = checkNotNull(WindowsRecycleBin.contentFor(note))
 
-        val location = realTrash(shared)
-        val isInBin = before != null && (WindowsRecycleBin.entriesFor(note) ?: before) > before
+        val location = realTrash(shared, NOTE)
+        val after = checkNotNull(WindowsRecycleBin.contentFor(note))
+        val isInBin = after.entries > before.entries
 
         val expected = if (isInBin) {
             TrashLocation.SYSTEM_TRASH to emptyMap()
@@ -145,7 +193,11 @@ class WindowsTrashTest {
             TrashLocation.VAULT_TRASH_FOLDER to mapOf(".trash/$NOTE" to TEXT)
         }
 
-        assertEquals(expected, location to texts())
+        assertEquals(expected, location to texts(), "$before -> $after")
+    }
+
+    private fun recycle(bytes: Long) {
+        bin = RecycleBinContent(bin.entries + 1, bin.bytes + bytes)
     }
 
     private fun texts(): Map<String, String> = vault
@@ -153,12 +205,12 @@ class WindowsTrashTest {
         .filter { it.isFile }
         .associate { it.relativeTo(vault).invariantSeparatorsPath to it.readText() }
 
-    private fun realTrash(folder: File): TrashLocation? {
+    private fun realTrash(folder: File, path: String): TrashLocation? {
         val system = JvmSystemTrash(OperatingSystem.WINDOWS, ::runCommand)
         return trash(
-            NOTE,
+            path,
             folder = folder,
-            entriesInBin = WindowsRecycleBin::entriesFor
+            contentOfBin = WindowsRecycleBin::contentFor
         ) { system.moveToTrash(it.path) }
     }
 
@@ -166,7 +218,7 @@ class WindowsTrashTest {
         path: String,
         fileSystem: FileSystem = FileSystem.SYSTEM,
         folder: File = vault,
-        entriesInBin: (File) -> Long? = { entries },
+        contentOfBin: (File) -> RecycleBinContent? = { bin },
         askWindows: (File) -> Unit
     ): TrashLocation? {
         val dispatchers = JvmAppDispatchers()
@@ -177,7 +229,7 @@ class WindowsTrashTest {
             VaultFolderTrash(fileSystem, dispatchers, locks),
             dispatchers,
             locks,
-            entriesInBin
+            contentOfBin
         )
 
         return when (val outcome = runBlocking { trash.moveToTrash(folder.path, RelativePath(path)) }) {

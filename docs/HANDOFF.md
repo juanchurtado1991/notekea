@@ -48,14 +48,15 @@ first-launch` does it). On Windows what is trashed is copied to the vault's `.tr
 large folder takes longer. An index damaged again as soon as it is made is only tried every 30 s, until Rebuild. The
 chat's model reads the same of a refused trash as before (`ProblemRecord`); a move refused because the vault cannot be
 read is new to it, and not measured. **Not tried on a Windows computer:** the Recycle Bin and "Show in File Explorer";
-`WindowsTrashTest` has two tests that run only there. **Left:** if another program recycles something on the same
-drive in the moment Windows erases a note, the bin counts one more and the copy goes: only the bin's own files (`$I…`,
-a format Microsoft does not document) say whose entry it is, and they were not tried on a Windows computer; a store
-that changes several settings writes the file once for each, since the library has no write for all (one that did not
-change writes nothing); a bare link to a note just made by another program in another folder still makes one at the
-root; a template refilled while its note is typed in, and two renames at once; a vault moved to another folder leaves
-its token and sync state behind; the search database is made anew only when it is damaged on opening; `MIN_CLOSENESS`
-is not tied to its model; the guide says only "the system's trash", since the chat's model reads it.
+`WindowsTrashTest` has two tests that run only there. **Left:** the Recycle Bin took an entry only if it grew by one
+with exactly its bytes, so another program recycling something of the very same size, in the moment Windows erases a
+note, would still fool it; if Windows counts bytes another way, a note in the bin also stays in `.trash`, and the
+first of those two tests prints the numbers; a store that changes several settings writes the file once for each,
+since the library has no write for all (one that did not change writes nothing); a bare link to a note just made by
+another program in another folder still makes one at the root; a template refilled while its note is typed in, and two
+renames at once; a vault moved to another folder leaves its token and sync state behind; the search database is made
+anew only when it is damaged on opening; `MIN_CLOSENESS` is not tied to its model; the guide says only "the system's
+trash", since the chat's model reads it.
 
 **2026-12-29, the app says what it needs (`feat/says-what-it-needs`, one of the release's four pull requests):** what
 changed is in `CHANGELOG.md` and why in `docs/history.md`. To know: with no model in use, a computer none fits gets

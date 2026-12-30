@@ -12,10 +12,11 @@ internal object WindowsRecycleBin {
 
     // SHQUERYRBINFO on 64 bits: its own size, the bytes in the bin, and how many entries it holds.
     private const val INFO_BYTES = 24
+    private const val BYTES_OFFSET = 8L
     private const val ENTRIES_OFFSET = 16L
 
-    /** How many entries the bin of [file]'s drive holds; null where Windows says there is no bin. */
-    fun entriesFor(file: File): Long? {
+    /** What the bin of [file]'s drive holds; null where Windows says there is no bin. */
+    fun contentFor(file: File): RecycleBinContent? {
         val root = file.toPath().root ?: return null
 
         return Memory(INFO_BYTES.toLong()).use { info ->
@@ -27,7 +28,11 @@ internal object WindowsRecycleBin {
                 .getFunction(QUERY)
                 .invokeInt(arrayOf(WString(root.toString()), info))
 
-            info.getLong(ENTRIES_OFFSET).takeIf { answer == SUCCESS }
+            if (answer == SUCCESS) {
+                RecycleBinContent(info.getLong(ENTRIES_OFFSET), info.getLong(BYTES_OFFSET))
+            } else {
+                null
+            }
         }
     }
 }
