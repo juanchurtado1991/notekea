@@ -1,5 +1,6 @@
 package app.notekea.feature.chat.presentation.view
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -183,7 +184,44 @@ class ChatActionProblemTest {
         onNodeWithText(UNREVIEWED).assertExists()
     }
 
+    @Test
+    fun `a card that broke says what is on disk, and one of a large folder what may be missing`() = runComposeUiTest {
+        val step = ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Trip.md")), tag = "x")
+        val problems = listOf(ActionProblem.Broken, ActionProblem.PartStayed(listOf("Trip", "Home")))
+
+        setContent {
+            NotekeaTheme(false) {
+                Column {
+                    problems.forEach {
+                        ChatActionView(1, ChatAction(ActionStatus.FAILED, steps = listOf(step), problem = it), {})
+                    }
+
+                    ChatActionView(
+                        2,
+                        ChatAction(
+                            ActionStatus.PROPOSED,
+                            steps = listOf(step),
+                            leftOut = listOf(ActionProblem.MembersUnread)
+                        ),
+                        {}
+                    )
+                }
+            }
+        }
+
+        listOf(NOTHING_CHANGED, STAYED, MISSING).forEach { onNodeWithText(it).assertExists() }
+    }
+
     private companion object {
+        const val NOTHING_CHANGED = "Something in Notekea broke while doing this, so nothing was changed. Ask me again."
+
+        const val STAYED =
+            "I could not finish this, nor take back all that was already done. Look at what stayed changed: Trip, Home"
+
+        const val MISSING =
+            "There are more notes there than I can read one by one, so some that should be on this card may be " +
+                "missing."
+
         const val UNREVIEWED =
             "There are too many notes here for me to check one by one that each is what you asked for. Look through " +
                 "them before you go on."

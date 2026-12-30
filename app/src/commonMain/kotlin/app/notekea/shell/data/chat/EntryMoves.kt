@@ -48,10 +48,9 @@ internal class EntryMoves(
 
         val renamed = result.path
         if (renamed == from) return Outcome.Success(Unit)
-        reporter.moved(vaultPath, from, renamed, result.links)
         journal.recordMove(from, renamed)
-
-        journal.undoSteps += { path -> movedBack(path, renamed, from) }
+        journal.undoable(renamed.bare()) { path -> movedBack(path, renamed, from) }
+        reporter.moved(vaultPath, from, renamed, result.links)
 
         return Outcome.Success(Unit)
     }
@@ -96,10 +95,10 @@ internal class EntryMoves(
         }
 
         if (to == from) return Outcome.Success(Unit)
+        journal.recordMove(from, to)
+        journal.undoable(to.bare()) { path -> movedBack(path, to, from) }
         val links = updateLinks(vaultPath, before, from, to)
         reporter.moved(vaultPath, from, to, links)
-        journal.recordMove(from, to)
-        journal.undoSteps += { path -> movedBack(path, to, from) }
         return Outcome.Success(Unit)
     }
 
@@ -146,8 +145,8 @@ internal class EntryMoves(
             val moved = trash.moveToTrash(vaultPath, path)
             val refused = ActionProblem.UnknownNote(path.value)
             if (moved is Outcome.Failure) return Outcome.Failure(refused)
-            reporter.trashed(vaultPath, path)
             journal.trashed += path
+            reporter.trashed(vaultPath, path)
         }
 
         return Outcome.Success(Unit)

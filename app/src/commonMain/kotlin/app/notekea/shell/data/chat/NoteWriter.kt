@@ -91,7 +91,7 @@ internal class NoteWriter(
         if (!folder.isInside) return Outcome.Failure(unmade)
 
         val failed = createMissingFolders(noteFileOperations, vaultPath, folder) { made ->
-            journal.undoSteps += { vault -> noteFileOperations.deleteEmptyFolder(vault, made) }
+            journal.undoable(made.value) { vault -> noteFileOperations.deleteEmptyFolder(vault, made) }
         }
 
         val isMade = failed == null && noteFileOperations.exists(vaultPath, folder)
@@ -125,7 +125,7 @@ internal class NoteWriter(
         journal.created += path
         journal.madeTexts[path] = text
 
-        journal.undoSteps += { vault ->
+        journal.undoable(path.bare()) { vault ->
             when (noteContentStore.read(vault, path)) {
                 null -> !noteFileOperations.exists(vault, path)
                 journal.madeTexts[path] -> trash.moveToTrash(vault, path) is Outcome.Success
@@ -313,7 +313,7 @@ internal class NoteWriter(
     private suspend fun record(rewrite: NoteRewrite) {
         journal.changed += rewrite.path
 
-        journal.undoSteps += { vault ->
+        journal.undoable(rewrite.path.bare()) { vault ->
             val undone = applyLinkUpdates.ifUnchanged(vault, rewrite.reversed())
             if (undone != null) reporter.rewritten(vault, rewrite.path)
             undone != null

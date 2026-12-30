@@ -979,6 +979,7 @@
     <string name="chat_action_replaced">Reemplazada por la tarjeta de abajo. No se cambió nada.</string>
     <string name="chat_action_unconfirmed">Propuesto, sin confirmar. No se cambió nada.</string>
     <string name="chat_action_not_done">No se pudo hacer.</string>
+    <string name="chat_action_part_done">No se terminó, y una parte quedó hecha.</string>
     <string name="chat_action_confirm">Hacerlo</string>
     <string name="chat_action_confirm_some">Hacer %1$d de %2$d</string>
     <string name="chat_action_cancel">Cancelar</string>
@@ -1369,7 +1370,8 @@
     <string name="chat_site_none">Ninguna página de %1$s que no hayas recortado parece responder esto.</string>
     <string name="chat_site_clip">Recortar y responder (%1$d)</string>
     <string name="chat_problem_cannot_undo">No se pudo deshacer todo: Notekea se cerró desde entonces, una nota o carpeta cambió, o algo fue a la papelera. Lo que no se deshizo queda como lo dejó la acción.</string>
-    <string name="chat_problem_broken">Algo falló en Notekea mientras hacía esto, así que no terminó. Mira las notas de arriba antes de pedirlo otra vez.</string>
+    <string name="chat_problem_broken">Algo falló en Notekea mientras hacía esto, así que no se cambió nada. Pídemelo otra vez.</string>
+    <string name="chat_problem_part_stayed">No pude terminar esto ni deshacer todo lo que ya estaba hecho. Mira lo que quedó cambiado: %1$s</string>
     <string name="rail_suggestions">Sugerencias</string>
     <string name="tab_suggestions">Sugerencias</string>
     <string name="suggestions_for_notes">Para tus notas</string>

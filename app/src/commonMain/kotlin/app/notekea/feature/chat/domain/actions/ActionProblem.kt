@@ -77,6 +77,8 @@ sealed interface ActionProblem {
 
     data object Broken : ActionProblem
 
+    data class PartStayed(val names: List<String>) : ActionProblem
+
     data class PageFailed(val reason: PageProblem, val url: String? = null) : ActionProblem
 
     data class SectionAsked(val section: app.notekea.feature.chat.domain.writing.SectionAsked) : ActionProblem

@@ -134,16 +134,16 @@ class VaultActionRunner(
                     )
                 }
 
-                if (done is Outcome.Failure) {
-                    takenBack(journal, vaultPath)
-                    return@withLock done
-                }
+                if (done is Outcome.Failure) return@withLock Outcome.Failure(left(journal, vaultPath, done.error))
 
                 files = PlanPaths.filesAfter(listOf(step), files)
             }
-        } catch (thrown: Throwable) {
+        } catch (cancelled: CancellationException) {
             takenBack(journal, vaultPath)
-            throw thrown
+            throw cancelled
+        } catch (thrown: Throwable) {
+            logger.e(thrown) { STEP_BROKE_MESSAGE }
+            return@withLock Outcome.Failure(left(journal, vaultPath, ActionProblem.Broken))
         }
 
         val id = nextId++
@@ -174,24 +174,36 @@ class VaultActionRunner(
             ?: return@withLock Outcome.Failure(ActionProblem.CannotUndo)
 
         val cannot = Outcome.Failure(ActionProblem.CannotUndo)
-        if (takenBack(journal, vaultPath)) Outcome.Success(Unit) else cannot
+        if (takenBack(journal, vaultPath).isEmpty()) Outcome.Success(Unit) else cannot
     }
 
-    // A failed step never stops the rest, and once begun it ends: half undone, nothing could finish it.
-    private suspend fun takenBack(journal: ActionJournal, vaultPath: String): Boolean = withContext(NonCancellable) {
-        val undone = journal.undoSteps.asReversed().map { step ->
-            try {
-                step(vaultPath)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (unexpected: Exception) {
-                logger.e(unexpected) { UNDO_BROKE_MESSAGE }
-                false
+    private suspend fun left(journal: ActionJournal, vaultPath: String, problem: ActionProblem): ActionProblem {
+        val stayed = takenBack(journal, vaultPath)
+        if (stayed.isEmpty()) return problem
+
+        logger.w { "$STAYED_MESSAGE: $problem" }
+        return ActionProblem.PartStayed(stayed)
+    }
+
+    /**
+     * What stayed as the plan left it. A failed step never stops the rest, and once begun it ends: half undone, nothing
+     * could finish it.
+     */
+    private suspend fun takenBack(journal: ActionJournal, vaultPath: String): List<String> =
+        withContext(NonCancellable) {
+            val stayed = journal.undoSteps.asReversed().filterNot { step ->
+                try {
+                    step.takeBack(vaultPath)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (unexpected: Exception) {
+                    logger.e(unexpected) { UNDO_BROKE_MESSAGE }
+                    false
+                }
             }
-        }
 
-        undone.all { it } && journal.trashed.isEmpty()
-    }
+            (stayed.map { it.name } + journal.trashed.map { it.bare() }).distinct()
+        }
 
     private suspend fun runStep(
         vaultPath: String,
@@ -273,7 +285,7 @@ class VaultActionRunner(
             val before = appearanceStore.observe().first()
             val isKnown = setTheme(step.theme.orEmpty())
 
-            writer.journal.undoSteps += { _ ->
+            writer.journal.undoable(step.theme.orEmpty()) { _ ->
                 appearanceStore.update { it.copy(mode = before.mode, theme = before.theme) }
                 true
             }
@@ -377,6 +389,8 @@ class VaultActionRunner(
 
     private companion object {
         const val LOG_TAG = "VaultActionRunner"
+        const val STEP_BROKE_MESSAGE = "A step of the chat's card broke"
+        const val STAYED_MESSAGE = "A card's plan was not all taken back"
         const val UNDO_BROKE_MESSAGE = "A step of the chat's Undo broke"
         const val MAX_UNDOABLE = 20
         val LINE_BREAKS = Regex("\\s*\\r?\\n\\s*")
