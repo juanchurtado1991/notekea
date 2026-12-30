@@ -63,13 +63,14 @@ class PersonAskedOnceTest {
 
     private suspend fun endOf(aboutPerson: Boolean?, isAboutPerson: suspend (String) -> Boolean): AgentStep {
         val turnEnd = TurnEnd(
-            AgentFinalAnswer(engine),
+            AgentFinalAnswer(engine, GhostModelJson()),
             ProposalCheck(
                 CheckPlanUseCase(),
                 ComposeNotesUseCase(
                     engine,
                     cache,
-                    GhostTextNotesReader()
+                    GhostTextNotesReader(),
+                    GhostModelJson()
                 )
             ),
             ProposalReview(engine, GhostModelJson()),

@@ -305,6 +305,8 @@ Everything done so far, in detail.
 - Bringing a repository from the welcome screen says which names clash, that the connection is not secure, that the files
   are in use or that one cannot be read or saved, and keeps what Git said in the technical details.
 - A push the repository turns down, and a file that cannot be read, say why in the technical details.
+- An answer of the chat with a name that holds a bracket or quotes is checked whole. Its list of names was cut there,
+  and a true answer could be taken for one made up.
 - Showing a note with a video no longer downloads FFmpeg. The video's card has a picture once FFmpeg is there. The first
   time a video over 100 MB has to be made smaller, Notekea asks before it downloads it, saying its size and from whom:
   once for all the videos dropped together. Opening another note answers no.

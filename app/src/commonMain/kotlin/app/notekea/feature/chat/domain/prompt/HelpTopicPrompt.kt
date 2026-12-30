@@ -14,8 +14,6 @@ internal object HelpTopicPrompt {
             "the numbers of the topics that answer it, the closest first and only those that do, $MOST_TOPICS at " +
             "most; 0 alone when it does not ask how to use Notekea or what it can do:"
 
-    private val NUMBER = Regex("\"(\\d+)\"")
-
     fun messagesOf(question: String, topics: List<HelpTopic>): List<ChatMessage> {
         val numbered = topics
             .mapIndexed { index, topic -> "${index + 1}: ${topic.title}" }
@@ -34,11 +32,8 @@ internal object HelpTopicPrompt {
             "$numbers]},\"minItems\":1,\"maxItems\":$MOST_TOPICS}},\"required\":[\"$TOPICS\"]}"
     }
 
-    fun of(reply: String, topics: List<HelpTopic>): List<HelpTopic>? {
-        val numbers = NUMBER
-            .findAll(reply)
-            .mapNotNull { it.groupValues[1].toIntOrNull() }
-            .toList()
+    fun of(reply: Map<String, String>, topics: List<HelpTopic>): List<HelpTopic>? {
+        val numbers = reply[TOPICS].orEmpty().lines().mapNotNull { it.toIntOrNull() }
 
         if (numbers.isEmpty()) return null
 

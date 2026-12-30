@@ -9,6 +9,7 @@ import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.core.web.domain.PageProblem
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
 import app.notekea.feature.chat.domain.ChatError
 import app.notekea.feature.chat.domain.actions.ActionField
@@ -66,6 +67,7 @@ class ProposalLeftOutTest {
             engine,
             NoteTextCache(store),
             GhostTextNotesReader(),
+            GhostModelJson(),
             clipper,
             CardMaker { _, _, _ -> Outcome.Failure(failed) }
         )

@@ -84,10 +84,9 @@ enum class OverviewKind(
             )
         }
 
-        fun of(reply: String): List<OverviewKind> {
-            val named = ASKED.filter {
-                "\"${it.written}\"" in reply
-            }
+        fun of(reply: Map<String, String>?): List<OverviewKind> {
+            val asked = reply?.get(ASKS).orEmpty().lines()
+            val named = ASKED.filter { it.written in asked }
 
             val kinds = if (SHORT in named) named - SUMMARY else named
             return kinds.ifEmpty { listOf(SUMMARY) }
@@ -114,9 +113,7 @@ enum class OverviewKind(
             return "{\"type\":\"object\",\"properties\":{\"$FOLDER\":{\"enum\":[$numbers]}},\"required\":[\"$FOLDER\"]}"
         }
 
-        fun folderOf(reply: String, folders: List<String>): String? = folders
-            .filterIndexed { index, _ ->
-                "\"${index + 1}\"" in reply
-            }.singleOrNull()
+        fun folderOf(folders: List<String>, reply: Map<String, String>?): String? =
+            reply?.get(FOLDER)?.toIntOrNull()?.let { folders.getOrNull(it - 1) }
     }
 }

@@ -2,29 +2,28 @@ package app.notekea.feature.chat.domain.writing
 
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
+import app.notekea.feature.chat.domain.model.ModelJson
+import app.notekea.feature.chat.domain.model.fieldsOf
 import app.notekea.feature.chat.domain.prompt.ClipPrompt
 import app.notekea.feature.chat.domain.turn.TaskChoice
 import app.notekea.feature.chat.domain.turn.TurnTask
 
-internal class ClipReader(private val llmEngine: LlmEngine) {
+internal class ClipReader(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     suspend fun of(request: TurnTask): ClipAsked {
         val chosen = (request.choice as? TaskChoice.Clip)?.takeIf { request.after.isEmpty() }
-        return chosen?.asked ?: askedOf(replyTo(request.words))
+        return chosen?.asked ?: askedOf(fieldsOf(request.words))
     }
 
-    private suspend fun replyTo(words: String): String = ModelQuestion
-        .jsonOf(
+    private suspend fun fieldsOf(words: String): Map<String, String> = ModelQuestion
+        .fieldsOf(
             llmEngine,
+            modelJson,
             ClipPrompt.of(words),
             MAX_TOKENS,
             ClipPrompt.SCHEMA
         ).orEmpty()
 
-    private fun askedOf(reply: String): ClipAsked {
-        val fields = FIELD.findAll(input = reply).associate {
-            it.groupValues[1] to it.groupValues[2]
-        }
-
+    private fun askedOf(fields: Map<String, String>): ClipAsked {
         val levels = fields[ClipPrompt.LEVELS]?.toIntOrNull() ?: 0
         val isWhole = fields[ClipPrompt.SITE] == "true"
 
@@ -43,6 +42,5 @@ internal class ClipReader(private val llmEngine: LlmEngine) {
     private companion object {
         const val MAX_TOKENS = 60
         const val MAX_DEPTH = 3
-        val FIELD = Regex("\"(\\w+)\"\\s*:\\s*\"?(\\w+)\"?")
     }
 }

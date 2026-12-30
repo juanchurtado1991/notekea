@@ -67,7 +67,7 @@ internal object LoopEval {
             vaultGuide,
             ProposalCheck(
                 CheckPlanUseCase(),
-                ComposeNotesUseCase(engine, cache, GhostTextNotesReader(), clipper)
+                ComposeNotesUseCase(engine, cache, GhostTextNotesReader(), GhostModelJson(), clipper)
             ),
             Clock.System,
             GhostModelJson(),

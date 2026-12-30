@@ -1,9 +1,10 @@
 package app.notekea.feature.chat.domain.replies
 
 import app.notekea.core.llm.domain.FakeLlmEngine
-import kotlinx.coroutines.test.runTest
+import app.notekea.feature.chat.data.GhostModelJson
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class HelpTopicReaderTest {
     private val engine = FakeLlmEngine()
@@ -12,7 +13,7 @@ class HelpTopicReaderTest {
     private suspend fun titlesOf(reply: String): List<String>? {
         engine.reply = { reply }
 
-        return HelpTopicReader(engine)
+        return HelpTopicReader(engine, GhostModelJson())
             .topicsOf("wie finde ich meine Aufgaben?", guide)
             ?.map { it.title }
     }
@@ -40,7 +41,7 @@ class HelpTopicReaderTest {
 
     @Test
     fun `a guide with no topic asks nothing`() = runTest {
-        val found = HelpTopicReader(engine).topicsOf("how do I tag?", HelpGuide(emptyList()))
+        val found = HelpTopicReader(engine, GhostModelJson()).topicsOf("how do I tag?", HelpGuide(emptyList()))
         assertEquals(emptyList<HelpTopic>() to 0, found to engine.generated.size)
     }
 }

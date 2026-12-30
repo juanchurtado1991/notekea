@@ -33,8 +33,11 @@ class AnswerBesideTest {
     private val open = TaskFrame(NOTES.map { FrameTarget(it) }, FrameCount.ONE, NOTES)
 
     private fun endOf(doubt: TaskFrame?) = TurnEnd(
-        AgentFinalAnswer(engine),
-        ProposalCheck(CheckPlanUseCase(), ComposeNotesUseCase(engine, NoteTextCache(store), GhostTextNotesReader())),
+        AgentFinalAnswer(engine, GhostModelJson()),
+        ProposalCheck(
+            CheckPlanUseCase(),
+            ComposeNotesUseCase(engine, NoteTextCache(store), GhostTextNotesReader(), GhostModelJson())
+        ),
         ProposalReview(engine, GhostModelJson()),
         replyLines = FakeReplyLines(),
         openOf = { _, _ -> doubt?.let { WhichOpen(it.choices, it.isCut) } }

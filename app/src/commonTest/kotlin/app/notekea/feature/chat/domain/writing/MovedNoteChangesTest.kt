@@ -9,6 +9,7 @@ import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
@@ -27,6 +28,7 @@ class MovedNoteChangesTest {
         engine,
         NoteTextCache(store),
         GhostTextNotesReader(),
+        GhostModelJson(),
         cardMaker = CardMaker { _, note, studied ->
             carded += note to studied
             Outcome.Success("Q::A")

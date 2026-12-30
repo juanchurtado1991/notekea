@@ -1,6 +1,7 @@
 package app.notekea.feature.chat.domain.finish
 
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.domain.context.ContextBudget
 import app.notekea.feature.chat.domain.tools.ToolResult
 import app.notekea.feature.chat.domain.turn.Found
@@ -14,7 +15,7 @@ import kotlinx.coroutines.test.runTest
 
 class FinalAnswerTest {
     private val engine = FakeLlmEngine()
-    private val finalAnswer = AgentFinalAnswer(engine)
+    private val finalAnswer = AgentFinalAnswer(engine, GhostModelJson())
 
     @Test
     fun `what the budget kept aside and a result shown again are answered from, the loop's own lines are not`() =

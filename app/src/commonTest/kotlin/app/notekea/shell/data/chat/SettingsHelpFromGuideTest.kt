@@ -4,6 +4,7 @@ import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.settings.domain.SettingsTopic
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.domain.replies.AnswerHelpUseCase
 import app.notekea.feature.chat.domain.replies.HelpGuide
 import app.notekea.feature.settings.domain.SettingsHelpError
@@ -17,7 +18,7 @@ class SettingsHelpFromGuideTest {
     private val engine = FakeLlmEngine()
 
     private val helper = SettingsHelpFromGuide(
-        AnswerHelpUseCase(engine, { HelpGuide.of(GUIDE) }),
+        AnswerHelpUseCase(engine, { HelpGuide.of(GUIDE) }, GhostModelJson()),
         PreviewPlatformConventions.linux
     )
 

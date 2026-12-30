@@ -1,5 +1,6 @@
 package app.notekea.feature.chat.domain.prompt
 
+import app.notekea.feature.chat.data.GhostModelJson
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -40,7 +41,7 @@ class OverviewKindTest {
                 listOf(OverviewKind.SUMMARY, OverviewKind.BETTER),
                 listOf(OverviewKind.SUMMARY)
             ),
-            replies.map { OverviewKind.of(it) }
+            replies.map { OverviewKind.of(GhostModelJson().fields(it)) }
         )
     }
 

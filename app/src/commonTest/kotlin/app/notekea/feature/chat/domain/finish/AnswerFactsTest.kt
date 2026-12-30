@@ -1,6 +1,7 @@
 package app.notekea.feature.chat.domain.finish
 
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.domain.prompt.AnswerPrompt
 import app.notekea.feature.chat.domain.turn.TurnTask
 import app.notekea.feature.chat.domain.turn.foundOf
@@ -74,7 +75,7 @@ class AnswerFactsTest {
                     }
                 }
 
-                val answer = AgentFinalAnswer(engine).written(
+                val answer = AgentFinalAnswer(engine, GhostModelJson()).written(
                     TurnTask("wann wird geliefert?"),
                     foundOf("read Küche:\nAnbieter Stein, Quarz in sechs Wochen, laut Notiz."),
                     drafted,
@@ -115,7 +116,7 @@ class AnswerFactsTest {
                 }
 
                 val found = foundOf("read List:\n$drafted")
-                AgentFinalAnswer(engine).written(TurnTask(asked), found, drafted, emptyList(), {})
+                AgentFinalAnswer(engine, GhostModelJson()).written(TurnTask(asked), found, drafted, emptyList(), {})
                 engine.generated.count { it.last().text.startsWith(AGAIN) }
             }
         }
@@ -137,7 +138,13 @@ class AnswerFactsTest {
 
         val drafted = "Still to sign is Nora, while Bernardo already has."
         val task = TurnTask("who still has to sign?").goingOn("and of the tenants?")
-        AgentFinalAnswer(engine).written(task, foundOf("read List:\n$drafted"), drafted, emptyList(), {})
+        AgentFinalAnswer(engine, GhostModelJson()).written(
+            task,
+            foundOf("read List:\n$drafted"),
+            drafted,
+            emptyList(),
+            {}
+        )
 
         val asked = engine.generated.first { it.first().text.startsWith("You list the names") }.last()
         assertEquals("Request: ${task.text}\nText: $drafted", asked.text)
@@ -155,7 +162,7 @@ class AnswerFactsTest {
             }
         }
 
-        AgentFinalAnswer(engine).written(
+        AgentFinalAnswer(engine, GhostModelJson()).written(
             TurnTask("wann wird geliefert?"),
             foundOf("read Küche:\nAnbieter Stein, Quarz in sechs Wochen, laut Notiz."),
             "Laut Notiz liefert der Anbieter Stein den Quarz in sechs Wochen.",
@@ -339,7 +346,7 @@ class AnswerFactsTest {
             if (messages.first().text.startsWith("Say how much")) """{"holds":"all"}""" else "Rent, on the 9th."
         }
 
-        AgentFinalAnswer(engine).written(
+        AgentFinalAnswer(engine, GhostModelJson()).written(
             TurnTask("what is due in March of 2031?"),
             foundOf("Bills 2031: Rent 2031-03-09"),
             "Due in March of 2031: Rent 2031-03-09.",
@@ -377,7 +384,7 @@ class AnswerFactsTest {
             }
         }
 
-        val answer = AgentFinalAnswer(llmEngine = engine).written(
+        val answer = AgentFinalAnswer(llmEngine = engine, GhostModelJson()).written(
             TurnTask("tengo algo pendiente con fecha?"),
             found,
             conclusion,

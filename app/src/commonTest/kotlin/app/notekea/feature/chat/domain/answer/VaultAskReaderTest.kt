@@ -3,6 +3,7 @@ package app.notekea.feature.chat.domain.answer
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.domain.prompt.OverviewKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 
 class VaultAskReaderTest {
     private val engine = FakeLlmEngine()
-    private val reader = VaultAskReader(engine)
+    private val reader = VaultAskReader(engine, GhostModelJson())
 
     private val notes = listOf(
         entry("Ideas/Local AI.md"),

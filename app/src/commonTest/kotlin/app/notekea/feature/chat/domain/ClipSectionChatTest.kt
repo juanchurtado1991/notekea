@@ -6,6 +6,7 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.core.web.domain.PageProblem
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionProblem
@@ -73,6 +74,7 @@ class ClipSectionChatTest {
         engine,
         NoteTextCache(FakeNoteContentStore()),
         GhostTextNotesReader(),
+        GhostModelJson(),
         clipper
     )
 

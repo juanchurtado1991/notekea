@@ -46,7 +46,7 @@ class ChatReadingsChatModelTest {
     @Test
     fun `a question finds the topic of the guide that answers it, in any language`() = runBlocking {
         val guide = HelpGuide.of(File("src/commonMain/composeResources/files/guide/guide.md").readText())
-        val reader = HelpTopicReader(engine())
+        val reader = HelpTopicReader(engine(), GhostModelJson())
 
         val missed = TOPICS.mapNotNull { (question, titles) ->
             val found = reader.topicsOf(question, guide)?.map { it.title }

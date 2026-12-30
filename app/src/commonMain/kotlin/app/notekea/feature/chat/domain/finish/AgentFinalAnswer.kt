@@ -6,15 +6,16 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
+import app.notekea.feature.chat.domain.model.ModelJson
 import app.notekea.feature.chat.domain.prompt.AnswerPrompt
 import app.notekea.feature.chat.domain.prompt.FoundAnswerPrompt
 import app.notekea.feature.chat.domain.prompt.ToolTraces
 import app.notekea.feature.chat.domain.turn.Found
 import app.notekea.feature.chat.domain.turn.TurnTask
 
-internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
-    private val heldReader = HeldReader(llmEngine)
-    private val answerNames = AnswerNames(llmEngine)
+internal class AgentFinalAnswer(private val llmEngine: LlmEngine, modelJson: ModelJson) {
+    private val heldReader = HeldReader(llmEngine, modelJson)
+    private val answerNames = AnswerNames(llmEngine, modelJson)
 
     suspend fun written(
         task: TurnTask,

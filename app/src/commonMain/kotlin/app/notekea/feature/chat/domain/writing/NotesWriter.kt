@@ -16,6 +16,7 @@ import app.notekea.feature.chat.domain.context.ModelProfile
 import app.notekea.feature.chat.domain.context.ShownFile
 import app.notekea.feature.chat.domain.finish.Held
 import app.notekea.feature.chat.domain.finish.HeldReader
+import app.notekea.feature.chat.domain.model.ModelJson
 import app.notekea.feature.chat.domain.prompt.AnswerPrompt
 import app.notekea.feature.chat.domain.prompt.WritePrompt
 import app.notekea.feature.chat.domain.turn.TurnTask
@@ -23,8 +24,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
-internal class NotesWriter(private val llmEngine: LlmEngine, noteTextCache: NoteTextCache) {
-    private val heldReader = HeldReader(llmEngine)
+internal class NotesWriter(
+    private val llmEngine: LlmEngine,
+    noteTextCache: NoteTextCache,
+    modelJson: ModelJson
+) {
+    private val heldReader = HeldReader(llmEngine, modelJson)
 
     private val attachedTexts = AttachedTexts(noteTextCache)
 

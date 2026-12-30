@@ -10,6 +10,7 @@ import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.settings.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionProblem
@@ -27,6 +28,7 @@ class TemplateDraftTest {
         FakeLlmEngine(),
         NoteTextCache(store),
         GhostTextNotesReader(),
+        GhostModelJson(),
         fillTemplate = FillTemplateUseCase(
             FakeVaultSettingsReader(),
             store,

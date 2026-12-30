@@ -12,6 +12,7 @@ import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.settings.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.domain.replies.DescribeVaultUseCase
 import app.notekea.feature.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.shell.data.chat.SuggestionsForChat
@@ -34,7 +35,8 @@ class OverviewRoomTest {
             FakeLocalCalendar(),
             Clock.System,
             FakeAppDispatchers(Dispatchers.Unconfined)
-        )
+        ),
+        GhostModelJson()
     )
 
     @Test

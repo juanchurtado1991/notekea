@@ -2,6 +2,7 @@ package app.notekea.feature.chat.domain.finish
 
 import app.notekea.core.common.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.domain.guards.RulesOfApp
 import app.notekea.feature.chat.domain.tools.FakeTool
 import app.notekea.feature.chat.domain.tools.ToolCall
@@ -27,7 +28,8 @@ class AnswerLinksKeptTest {
         )
         state.found += found
         val engine = FakeLlmEngine().apply { reply = { written } }
-        val end = EndAnswer(AgentFinalAnswer(engine), WebOffer({ false }, { null })).of(state, written, {})
+        val finalAnswer = AgentFinalAnswer(engine, GhostModelJson())
+        val end = EndAnswer(finalAnswer, WebOffer({ false }, { null })).of(state, written, {})
         return (end as AgentStep.Finished).summary
     }
 
