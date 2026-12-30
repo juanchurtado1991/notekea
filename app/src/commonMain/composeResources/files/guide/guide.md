@@ -151,15 +151,15 @@ Open graph, in its menu in the sidebar or on its tab, starts the map from that n
 Paste an image ({paste}) or drop a file into a note: it is saved in the attachments folder and linked where the cursor
 is. Image or file in the toolbar picks one with the system's picker.
 
-# Videos in notes
+# Videos in notes: play them, large ones, and FFmpeg
 Drop or pick a video file (mp4, mov, m4v, webm, mkv, ogv) into a note: it shows as a card with a play mark. Click it
 to play it right there, with pause, a bar to move in it and ✕ back to the card. A format this computer can't play
 opens with its app instead. Paste a YouTube link alone on a line: it becomes a card, and Notekea asks YouTube once for
 its title and picture; click it to watch the video in your browser. Showing a note never goes on the internet: a video
 of your computer has a picture on its card only once Notekea has the video tool below. A video over 100 MB, GitHub's
 limit for one file, is made smaller before it is attached, at the best quality that fits; the first time, Notekea asks
-before it downloads the video tool, FFmpeg (up to 30 MB), and Not now leaves the video out. Cancel stops it, and the
-video stays where it was.
+before it downloads the video tool, FFmpeg (up to 30 MB). If you choose Not now, nothing is downloaded and the note
+stays without that video. Cancel stops it, and the video stays where it was.
 
 # Color theme and appearance: light, dark, less motion
 try: use the … theme
@@ -170,7 +170,7 @@ system's accent color takes the color chosen in the system's settings on macOS a
 and lists change at once, without sliding; it is also on when your computer asks for less motion. The chat can change
 the theme too.
 
-# AI model: choose, download and delete it
+# AI model: the computer the chat needs, why it is slow, choose, download and delete it
 Open Settings, then AI model: Notekea checks this computer's memory and graphics card and recommends a size. The
 chat needs 16 GB of memory: with less, Settings says so and offers no download, and everything else in Notekea works.
 With no graphics card the AI can use, it runs on the processor and answers are slow; on Windows Notekea finds NVIDIA
@@ -212,12 +212,19 @@ Settings → Files, with a vault open: where new attachments go, the daily notes
 YYYY-MM-DD), and the templates' folder. Blank is the vault's top folder. They are saved in the vault's .obsidian
 folder, the same settings Obsidian uses, so both apps agree.
 
-# Settings: keyboard shortcuts, version, diagnostics, licenses
+# Settings: keyboard shortcuts, version, report a problem, licenses
 Settings → Shortcuts lists every keyboard shortcut of your system. Settings → About shows Notekea's version, Copy
-diagnostics (what helps fix a problem, without any note's text, to paste in a bug report), Report a problem (copies
-your version and system and opens a form on GitHub to paste them in; it needs a free GitHub account), the privacy
-promise, which lists all that Notekea uses the internet for, and the licenses, with the project on GitHub. The
-licenses and the whole privacy page open from there.
+diagnostics (what helps fix a problem, without any note's text, to paste in a bug report), the privacy promise, which
+lists all that Notekea uses the internet for, and the licenses, with the project on GitHub. The licenses and the whole
+privacy page open from there. To report a problem, open Settings → About → Report a problem: it copies your version and
+system and opens a form on GitHub to paste them in; it needs a free GitHub account.
+
+# Privacy: when Notekea uses the internet, and what it sends
+Your notes stay on this computer unless you turn on sync, and the AI runs here too; nothing is measured or reported.
+Notekea goes on the internet only for this: sync, with the repository you choose; downloads you accept (the AI model,
+the browser that reads web pages, the video tool FFmpeg); the chat's web searches, which send the words searched and,
+when it helps, your country to DuckDuckGo; the web pages you clip or give the chat, those its search finds, and your
+Web sources; and the title and picture of a YouTube video whose link you add. Settings → About has the whole list.
 
 # Ask about Settings: the chat beside Settings
 Beside Settings, Ask about Settings answers what an option does or how to do something, about the section open, in
@@ -228,10 +235,13 @@ with a button to Settings → AI model.
 
 # Open another vault
 Press {openFolder} to open a folder as a vault, or click the vaults button at the bottom of the tool rail to switch to
-a recent one. An Obsidian vault opens as it is: links, embeds, callouts, tags, tasks, properties, charts (.canvas),
-templates and daily notes work. What does not: Obsidian's plugins (such as Dataview), its themes and bases, Mermaid
-diagrams, formulas (LaTeX) and footnotes. In a note they show as the text they are written in, and Notekea leaves them
-as they are.
+a recent one.
+
+# Obsidian: open its vault, and what does not work here (plugins, Mermaid, LaTeX)
+Press {openFolder} and choose the folder of your Obsidian vault: it opens as it is. Links, embeds, callouts, tags,
+tasks, properties, charts (.canvas), templates and daily notes work. What does not: Obsidian's plugins (such as
+Dataview), its themes and bases, Mermaid diagrams, formulas (LaTeX) and footnotes. A note that uses them shows the text
+they are written in, and Notekea leaves it as it is.
 
 # Copy or clear the chat
 Click ⋯ at the top right of the chat: Copy chat puts the conversation on the clipboard, and Clear history empties it.
@@ -244,7 +254,7 @@ the earlier conversation into a short summary by itself and keeps going with it.
 Compact chat, in the ⋯ menu, does it at once, and Clear history forgets everything. The chat replies in the language
 you write in, or the one you ask for ("in Spanish please").
 
-# Sync with Git: automatic sync, Sync now, stop syncing
+# Sync with Git: automatic sync, Sync now, why it failed, stop syncing
 New to GitHub? See Set up GitHub sync, step by step. Open Settings (the gear at the bottom of the tool rail), then
 Sync: paste the HTTPS address of a Git repository (for example on GitHub) and an access token that can write to it,
 then Connect. Under Automatic sync, Sync by itself sends your changes 10 seconds after you stop typing and brings the
@@ -254,7 +264,7 @@ Settings → Sync. Sync now sends everything at once, and Stop syncing forgets t
 fails, Settings → Sync says why; with no connection, the status bar says Offline. The token is kept in your system's
 keychain.
 
-# Set up GitHub sync, step by step
+# Set up GitHub sync, step by step: the same notes on two computers, and where the token is kept
 GitHub is a free website that keeps folders of files online. Notekea saves your vault there, in a private place only
 you can see, so your notes are the same on every computer and safe if this one breaks. You need it only to sync; a
 vault that stays on this computer needs nothing. Five steps, once:

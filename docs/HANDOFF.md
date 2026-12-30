@@ -6,9 +6,10 @@ changed is in `CHANGELOG.md` and why in `docs/history.md`. To know: with no mode
 by type, in `JGitErrors`; only `SyncError.Failed` and `Refused` are tried twice in a cycle. Auto-Test cases see at
 least 16 GB of memory (`StandInHardware`), so their result does not depend on the computer. A refused token is still
 told by JGit's words, since JGit gives it no type. FFmpeg's question is only `EditorState.videoToolRequest`: whatever
-takes it out of the state answers no. The guide changed in Videos in notes, AI model, First-run welcome, Settings:
-keyboard shortcuts…, Ask about Settings, Open another vault, Sync with Git and Search the web. **Left:** the graphics
-card is detected on Windows only when it is NVIDIA, and the notice says "found no graphics card the AI can use"; 5.4's
+takes it out of the state answers no. The chat finds a topic of the guide by its title alone, so a new fact needs a
+title that names it: the guide has two new topics (Privacy, Obsidian) and four longer titles. Asked 52 questions on the
+app, the model answers 14 it did not know before or got wrong, and none worse. Still not found: what a deleted folder
+does to sync, the licenses and which size of the model to choose. **Left:** the graphics card is detected on Windows only when it is NVIDIA, and the notice says "found no graphics card the AI can use"; 5.4's
 memory budgets still name the Small model, which is no longer in the catalog.
 
 **2026-12-10, the models change (the developer's decision):** the E2B and E4B leave the app. The catalog is the 12B

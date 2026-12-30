@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a free account.
 - The chat is labelled Beta in its panel and in the first-run welcome.
 - The welcome screens and the guide say what of Obsidian does not work: plugins, Mermaid diagrams, formulas, footnotes.
+- The chat answers what computer it needs, why it is slow, what Notekea uses the internet for, where the token is kept
+  and what of Obsidian works: the guide has topics for them.
 - With no graphics card the AI can use, Notekea says that answers will be slow before you download the model.
 - Settings → Sync explains a sync that failed by itself, with the technical details folded under it.
 - When your words fit several notes, or several lines of a note, the chat shows them and you click the one you mean.

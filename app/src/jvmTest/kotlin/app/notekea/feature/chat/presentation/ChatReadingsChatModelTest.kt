@@ -96,6 +96,8 @@ class ChatReadingsChatModelTest {
 
     private companion object {
         const val SEARCH_THE_WEB = "Search the web"
+        const val SYNC =
+            "Set up GitHub sync, step by step: the same notes on two computers, and where the token is kept"
         const val LANGUAGE = "Settings, General: the app's language and what shows at startup"
         const val ATTACHMENTS = "Settings, Files: the folders of attachments, daily notes and templates"
 
@@ -110,8 +112,8 @@ class ChatReadingsChatModelTest {
             "¿cómo cambio el tema a modo oscuro?" to listOf("Color theme and appearance: light, dark, less motion"),
             "comment passer en mode sombre ?" to listOf("Color theme and appearance: light, dark, less motion"),
             "how do I open today's note" to listOf("Today's note"),
-            "¿cómo sincronizo mis notas con github?" to listOf("Set up GitHub sync, step by step"),
-            "wie synchronisiere ich meine Notizen mit GitHub?" to listOf("Set up GitHub sync, step by step"),
+            "¿cómo sincronizo mis notas con github?" to listOf(SYNC),
+            "wie synchronisiere ich meine Notizen mit GitHub?" to listOf(SYNC),
             "¿cómo cambio el idioma a español?" to listOf(LANGUAGE),
             "comment mettre l'application en français ?" to listOf(LANGUAGE),
             "how do I make the text size bigger?" to listOf("Settings, Editor: text size and line width"),
