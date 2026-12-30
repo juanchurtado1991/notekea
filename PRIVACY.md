@@ -58,7 +58,8 @@ pictures of videos, logs, crash reports, and the downloaded models, FFmpeg and b
 | Linux | `~/.local/share/notekea` (or `$XDG_DATA_HOME/notekea`) |
 
 **Your access token for sync** is kept in your system's own password store (Credential Manager on Windows, Keychain on
-macOS, the keyring on Linux), under the name "Notekea sync". Stop syncing, in Settings → Sync, deletes it.
+macOS, the keyring on Linux) if it accepts it, under the name "Notekea sync". If it does not, the token is not kept
+anywhere: Notekea says so, and asks for it again after a restart. Stop syncing, in Settings → Sync, deletes it.
 
 Uninstalling Notekea leaves your vault and Notekea's folder where they are. The [README](README.md#uninstall) says how
 to delete the rest.
