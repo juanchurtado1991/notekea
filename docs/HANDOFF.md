@@ -134,8 +134,11 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   texts from its jar. A new dependency whose jar has no text, and whose licence is not the Apache License 2.0, fails the
   build: put the text of its project's page in `app/packaging/licenses/libraries/<group>.txt`. A text whose library is
   gone fails it too.
-- **Skiko's jar says nothing of what its native library holds.** `org.jetbrains.skiko.txt` lists what its Linux library
-  names inside (Skia, ICU, HarfBuzz, FreeType and others): look again when Compose brings a new Skiko.
+- **A development run (`:app:run`) has no `LICENSES.txt`,** so that it never needs the internet: About says there that it
+  could not open it, unless a package or `check` wrote it before. `LicensesTest` guards it.
+- **Skiko's jar says nothing of what its native library holds.** `org.jetbrains.skiko.txt` lists it for the
+  three systems, which differ. It was read in the Linux and macOS libraries, and for Windows in the build files of the
+  Skia that Skiko 0.150.2 pins (m150-a3f509bf52). Look again when Compose brings a new Skiko.
 - **A change of what uses the internet changes `PRIVACY.md`,** as it changes `GUIDELINES.md` §13. A new version of FFmpeg
   changes `app/packaging/licenses/downloaded.txt`; `DownloadedLicensesTest` fails until it does.
 - **Left:** the README's pictures, commented out until they are attached to the release. The chat's is taken again first

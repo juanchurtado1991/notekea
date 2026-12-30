@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings → About → Open licenses opens the licenses of everything Notekea is built with, in a file that comes with the
   app. The build writes it from what the installer really carries, and fails when a library's license is not known.
 - `PRIVACY.md` says everything that uses the internet, what is sent, to whom and when, and where your data is kept.
-  Settings → About → Read more opens it.
+  Settings → About → Read the privacy page opens it.
 - The installed app carries Java's accessibility bridge, which screen readers need on Windows and it lacked.
 - When your words fit several notes, or several lines of a note, the chat shows them and you click the one you mean.
   It shows twelve at most, and says when there are more. A line written under two headings is shown with each. The

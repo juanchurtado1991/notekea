@@ -1040,5 +1040,9 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   of 11 libraries have no text of a licence that asks for one (MIT, BSD), so theirs is kept in the repository, from each
   project's page. A plugin was not used: those that exist list the licences of the POMs, and what was missing was the
   texts inside the jars and the native libraries.
+- **The review of the same day** found that a POM that could not be read passed for one with no licence, and shipped
+  unsaid when the jar had any text: the build now says which POM. A jar's `NOTICE` alone passed for its licence. The
+  texts of two libraries that Skia adds on Windows alone, D3D12 Memory Allocator and SPIRV-Cross, were missing, as only
+  the Linux library had been read; so was a font it carries on macOS.
 - **The Windows app had nothing for screen readers.** `jlink` keeps the modules the code names, and no class names
   `jdk.accessibility`, which Java loads by its name when the Access Bridge is on. Compose's documentation asks for it.
