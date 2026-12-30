@@ -8,8 +8,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import okio.Buffer
 import okio.FileMetadata
 import okio.ForwardingFileSystem
+import okio.ForwardingSource
 import okio.Path
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
@@ -55,6 +57,34 @@ class OkioAttachmentStoreTest {
         val failed = Outcome.Failure(NotesError.OperationFailed(PICTURE))
 
         assertEquals(failed to THEIRS, outcome to fake.read(picture) { readUtf8() })
+    }
+
+    @Test
+    fun `a copy stopped half way is never found under the file's name`() = runTest {
+        val fake = FakeFileSystem()
+        val target = VAULT.toPath() / PICTURE
+        fake.createDirectories(VAULT.toPath())
+        val film = "whole film ".repeat(2_000)
+        fake.write("/film.mp4".toPath()) { writeUtf8(film) }
+        val seen = mutableListOf<Long?>()
+
+        // What a power cut would leave as each byte is read.
+        val watched = object : ForwardingFileSystem(fake) {
+            override fun source(file: Path) = object : ForwardingSource(fake.source(file)) {
+                override fun read(sink: Buffer, byteCount: Long): Long {
+                    seen += fake.metadataOrNull(target)?.size
+                    return super.read(sink, 1L)
+                }
+            }
+        }
+
+        val store = OkioAttachmentStore(watched, FakeAppDispatchers(StandardTestDispatcher(testScheduler)))
+        val copied = store.copy(VAULT, "/film.mp4", RelativePath(PICTURE))
+
+        assertEquals(
+            Triple(Outcome.Success(Unit), setOf<Long?>(0L), film),
+            Triple(copied, seen.toSet(), fake.read(target) { readUtf8() })
+        )
     }
 
     @Test

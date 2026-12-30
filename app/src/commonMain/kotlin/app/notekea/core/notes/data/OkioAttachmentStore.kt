@@ -3,6 +3,7 @@ package app.notekea.core.notes.data
 import app.notekea.core.common.AppDispatchers
 import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
+import app.notekea.core.platform.data.writeWhole
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.attachments.AttachmentStore
 import kotlinx.coroutines.withContext
@@ -85,7 +86,8 @@ class OkioAttachmentStore(
     ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
         val target = resolve(vaultPath, path)
 
-        // Only a file this call created is removed on failure: one that appeared meanwhile is another writer's.
+        // The empty file takes the name, which another writer can no longer take, until the whole one replaces it. Only
+        // a file this call created is removed on failure: one that appeared meanwhile is another writer's.
         var isCreated = false
 
         try {
@@ -95,19 +97,17 @@ class OkioAttachmentStore(
 
             target.parent?.let { fileSystem.createDirectories(it) }
 
-            fileSystem.write(target, true) {
-                isCreated = true
-                writeFile(this)
-            }
+            fileSystem.write(target, true) { isCreated = true }
+            fileSystem.writeWhole(target, write = writeFile)
 
             Outcome.Success(Unit)
         } catch (_: IOException) {
-            if (isCreated) removeHalfWritten(target)
+            if (isCreated) removeEmpty(target)
             Outcome.Failure(NotesError.OperationFailed(path.value))
         }
     }
 
-    private fun removeHalfWritten(target: Path) {
+    private fun removeEmpty(target: Path) {
         try {
             fileSystem.delete(target, false)
         } catch (_: IOException) {
