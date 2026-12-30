@@ -41,3 +41,6 @@ sealed interface FormatAction {
 
     data class Tag(val name: String) : Inline
 }
+
+val FormatAction.replacesSelection: Boolean
+    get() = this is FormatAction.Embed || this is FormatAction.WebLink || this is FormatAction.Tag
