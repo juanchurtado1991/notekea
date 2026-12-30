@@ -28,14 +28,9 @@ internal object JGitExclude {
     fun keepOut(git: Git, path: String) = ensure(git, listOf(patternOf(path)))
 
     fun takeBack(git: Git, path: String) {
+        review(git) { it != path }
         val exclude = fileOf(git)
-        val pattern = patternOf(path)
-        val lines = exclude.readLines()
-
-        val kept = lines.filterIndexed { index, line ->
-            line != pattern && (line != MARK || lines.getOrNull(index + 1) != pattern)
-        }
-
+        val kept = exclude.readLines() - patternOf(path)
         write(exclude, kept.joinToString(NEW_LINE, postfix = NEW_LINE))
     }
 
