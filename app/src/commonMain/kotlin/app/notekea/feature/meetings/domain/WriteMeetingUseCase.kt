@@ -15,6 +15,7 @@ class WriteMeetingUseCase(
     private val store: MeetingStore,
     private val planTurns: PlanTurnsUseCase,
     private val speechReader: SpeechReader,
+    private val hearAgain: HearAgainUseCase,
     private val noteFileOperations: NoteFileOperations,
     private val noteContentStore: NoteContentStore
 ) {
@@ -31,24 +32,37 @@ class WriteMeetingUseCase(
 
     private suspend fun ProducerScope<WritingStep>.saidIn(
         id: String
-    ): Outcome<List<Pair<SpeechTurn, String>>, MeetingError> {
+    ): Outcome<List<TurnWords>, MeetingError> {
         val energies = when (val found = store.energies(id)) {
             is Outcome.Failure -> return found
             is Outcome.Success -> found.value
         }
 
-        val read = mutableListOf<Pair<SpeechTurn, String>>()
+        val read = mutableListOf<TurnWords>()
         val voices = READING_ORDER.filter { it in energies }
 
         voices.forEachIndexed { index, voice ->
-            val turns = planTurns(energies, voice, read.filter { it.second.isEmpty() }.map { it.first })
+            val turns = planTurns(energies, voice, read.filter { it.text.isEmpty() }.map { it.turn })
             val after = voices.drop(index + 1).flatMap { planTurns(energies, it) }
-            val total = lengthOf(read.map { it.first } + turns + after)
+            val total = lengthOf(read.map { it.turn } + turns + after)
             val outcome = read(id, turns, total, read)
             if (outcome is Outcome.Failure) return outcome
+
+            val ofVoice = read.filter { it.turn.voice == voice }
+
+            when (val heard = hearAgain(id, energies.getValue(voice), ofVoice) { send(stepOf(read, total, it)) }) {
+                is Outcome.Failure -> {
+                    return heard
+                }
+
+                is Outcome.Success -> {
+                    read -= ofVoice.toSet()
+                    read += heard.value
+                }
+            }
         }
 
-        val said = read.filter { it.second.isNotEmpty() }.sortedBy { it.first.frames.first }
+        val said = read.filter { it.text.isNotEmpty() || it.isDoubtful }.sortedBy { it.turn.frames.first }
         return if (said.isEmpty()) Outcome.Failure(MeetingError.NoSpeech) else Outcome.Success(said)
     }
 
@@ -57,32 +71,32 @@ class WriteMeetingUseCase(
         id: String,
         turns: List<SpeechTurn>,
         total: Int,
-        read: MutableList<Pair<SpeechTurn, String>>
+        read: MutableList<TurnWords>
     ): Outcome<Unit, MeetingError> {
         if (turns.isEmpty()) return Outcome.Success(Unit)
-
-        fun step(isPaused: Boolean) = WritingStep.Writing(
-            lengthOf(read.map { it.first }) / SoundFrames.FRAMES_PER_SECOND,
-            total / SoundFrames.FRAMES_PER_SECOND,
-            isPaused
-        )
 
         return speechReader.read(
             turns.size,
             { store.soundOf(id, turns[it]) },
-            { send(step(true)) }
+            { send(stepOf(read, total, true)) }
         ) { index, text ->
-            read += turns[index] to text.trim()
-            send(step(false))
+            read += TurnWords(turns[index], if (SaidAgain.lettersOf(text).isEmpty()) "" else text.trim())
+            send(stepOf(read, total, false))
         }
     }
+
+    private fun stepOf(read: List<TurnWords>, total: Int, isPaused: Boolean) = WritingStep.Writing(
+        lengthOf(read.map { it.turn }) / SoundFrames.FRAMES_PER_SECOND,
+        total / SoundFrames.FRAMES_PER_SECOND,
+        isPaused
+    )
 
     private fun lengthOf(turns: List<SpeechTurn>): Int = turns.sumOf { it.length }
 
     private suspend fun noteOf(
         meeting: Meeting,
         words: MeetingWords,
-        said: List<Pair<SpeechTurn, String>>
+        said: List<TurnWords>
     ): WritingStep {
         val folder = RelativePath(words.folder)
         noteFileOperations.createFolder(meeting.vaultPath, folder)

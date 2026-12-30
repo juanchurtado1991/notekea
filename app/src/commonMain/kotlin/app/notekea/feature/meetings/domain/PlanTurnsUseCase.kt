@@ -2,10 +2,14 @@ package app.notekea.feature.meetings.domain
 
 /**
  * Splits the track of a voice where the other one starts to speak, in parts short enough for the speech model. Loudness
- * only says where to cut: what is left out has no sound at all, as a low voice can be quieter than the noise of another.
+ * only says where to cut: what is left out has no sound at all, as a low voice can be quieter than the noise of
+ * another.
  */
 class PlanTurnsUseCase {
-    /** [wordless] are the turns already read in which nobody spoke: what sounds in them is noise and cuts nobody. */
+    /**
+     * [wordless] are the turns already read in which nobody was understood: what sounds in them is noise and cuts
+     * nobody.
+     */
     operator fun invoke(
         energies: Map<MeetingVoice, FloatArray>,
         voice: MeetingVoice,

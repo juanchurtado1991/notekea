@@ -5,8 +5,8 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 
 /**
- * Is not there the times [absences] says, and then does not open the times [refusals] says. Then gives each voice's pieces, each after its wait as a device does, and
- * then its problem or nothing more.
+ * Is not there the times [absences] says, and then does not open the times [refusals] says. Then gives each voice's
+ * pieces, each after its wait as a device does, and then its problem or nothing more.
  */
 class FakeMeetingSound : MeetingSound {
     val pieces = mutableMapOf<MeetingVoice, List<Pair<Duration, ByteArray>>>()

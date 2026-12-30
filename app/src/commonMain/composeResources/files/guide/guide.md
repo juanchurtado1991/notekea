@@ -101,7 +101,8 @@ note or by date, with filters by folder, tag and done.
 Click Meetings in the tool rail on the left, then Record. Notekea hears what plays on the computer (Others) and your
 microphone (You); either can be turned off, not both. The clock runs there and in the status bar while you use other
 tabs. Stop and write the note makes a note in the Meetings folder with everything said as it was said, not a summary,
-in the language it was spoken, each voice with its minute; then you can edit it or ask this chat about it. Writing
+in the language it was spoken, each voice with its minute; then you can edit it or ask this chat about it.
+"[12:34, not understood]" marks a noise or a word that was not clear: listen to that minute in Recordings. Writing
 needs a speech model, downloaded once (1.0 GB); you can record without it and write the note later. An hour of
 meeting takes from 10 minutes on a fast computer to 30 on a laptop. When the memory does not hold the speech model and
 this chat's at once, they take turns: writing stops while the chat answers and goes on alone half a minute after. All

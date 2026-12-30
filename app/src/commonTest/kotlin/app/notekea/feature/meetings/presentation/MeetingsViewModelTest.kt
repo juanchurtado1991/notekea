@@ -40,7 +40,7 @@ class MeetingsViewModelTest : ViewModelTestBase() {
             store,
             installer,
             FakeLocalCalendar(),
-            { MeetingWords("Meetings", it.date.iso, emptyMap()) }
+            { MeetingWords("Meetings", it.date.iso, emptyMap(), "") }
         )
     }
 

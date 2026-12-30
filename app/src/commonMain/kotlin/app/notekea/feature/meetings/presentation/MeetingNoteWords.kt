@@ -6,6 +6,7 @@ import app.notekea.feature.meetings.domain.MeetingVoice
 import app.notekea.feature.meetings.domain.MeetingWords
 import app.notekea.resources.Res
 import app.notekea.resources.meetings_folder
+import app.notekea.resources.meetings_not_understood
 import app.notekea.resources.meetings_note_title
 import app.notekea.resources.meetings_others
 import app.notekea.resources.meetings_you
@@ -22,5 +23,6 @@ internal suspend fun meetingWordsOf(startedAt: LocalMoment): MeetingWords = Meet
     mapOf(
         MeetingVoice.OTHERS to getString(Res.string.meetings_others),
         MeetingVoice.YOU to getString(Res.string.meetings_you)
-    )
+    ),
+    getString(Res.string.meetings_not_understood)
 )
