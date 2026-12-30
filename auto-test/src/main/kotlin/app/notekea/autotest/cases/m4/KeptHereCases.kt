@@ -25,7 +25,7 @@ internal fun SuiteBuilder.keptHereCases() {
         click("Sync now")
 
         expectText("Files that stay on this computer")
-        click("OK")
+        click("Keep here")
         clickIcon("Close")
 
         Files.writeString(file("$PLAYGROUND/$LATER"), "# Later\n")
