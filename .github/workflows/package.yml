@@ -6,7 +6,7 @@ on:
   workflow_call:
     inputs:
       kind:
-        description: "milestone (a tag m<N>-rc<k>, package version 1.N.k) or release (a tag v<x>.<y>.<z>)"
+        description: "milestone (a tag m<N>-rc<k>) or release (a tag v<x>.<y>.<z>)"
         required: true
         type: string
       tasks:
@@ -43,27 +43,17 @@ jobs:
       - name: Set up JDK, the embedding model and Gradle
         uses: ./.github/actions/setup
 
-      # The installers need plain numbers that grow. m1-rc2 → 1.1.2, so each candidate installs over the last one;
-      # v1.2.3 → 1.2.3. A pull request builds as m0-rc0 or as v1.0.0: macOS's jpackage refuses a version whose first
-      # number is 0 ("cannot be zero or negative").
+      # The tag is the one source of the version: buildSrc's ReleaseVersion reads from it what About, the crash reports
+      # and the installers say, and refuses any other shape. A pull request has no tag, so it builds as one of its kind.
       - name: Version
         id: version
         shell: bash
         env:
-          KIND: ${{ inputs.kind }}
+          PULL_REQUEST_TAG: ${{ inputs.kind == 'milestone' && 'm0-rc1' || 'v1.0.0' }}
         run: |
-          name="${GITHUB_REF_NAME}"
-          if [ "$KIND" = "milestone" ]; then
-            if [ "$GITHUB_EVENT_NAME" != "push" ]; then name="m0-rc0"; fi
-            if [[ ! "$name" =~ ^m([0-9]+)-rc([0-9]+)$ ]]; then echo "Not a milestone tag: $name"; exit 1; fi
-            package="1.${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
-          else
-            if [ "$GITHUB_EVENT_NAME" != "push" ]; then name="v1.0.0"; fi
-            if [[ ! "$name" =~ ^v([1-9][0-9]*\.[0-9]+\.[0-9]+)$ ]]; then echo "Not a release tag (v1.0.0 or later): $name"; exit 1; fi
-            package="${BASH_REMATCH[1]}"
-          fi
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "package=$package" >> "$GITHUB_OUTPUT"
+          tag="$PULL_REQUEST_TAG"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then tag="$GITHUB_REF_NAME"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       # What is released passed its tests: once, on Linux, as CI runs them (the code review of 2026-11-13: a tag
       # was packaged whatever its state).
@@ -74,19 +64,25 @@ jobs:
 
       - name: Package
         shell: bash
-        run: >
-          ./gradlew ${{ inputs.tasks }} --console=plain
-          -PpackageVersion=${{ steps.version.outputs.package }} -PreleaseName=${{ steps.version.outputs.name }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: ./gradlew ${{ inputs.tasks }} "-PreleaseTag=$TAG" --console=plain
 
       - name: Collect the installers
         shell: bash
         env:
           MODULES: ${{ inputs.modules }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           mkdir -p installers
           for module in $MODULES; do
             find "$module/build/compose/binaries/main" -type f \( -name "*.msi" -o -name "*.dmg" -o -name "*.deb" \) \
               -exec cp {} installers/ \;
+          done
+          # A candidate's number is only for the system's installer: its file says the tag, as About does.
+          for file in installers/*; do
+            named=$(sed -E "s/[0-9]+\.[0-9]+\.[0-9]+/${TAG#v}/" <<< "$file")
+            if [ "$file" != "$named" ]; then mv "$file" "$named"; fi
           done
           ls -l installers
           # No installer is a failed build, not an empty artifact.
