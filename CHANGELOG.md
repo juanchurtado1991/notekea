@@ -285,6 +285,14 @@ Everything done so far, in detail.
   - Settling a conflict puts the version you do not keep in the vault's trash, with its last edits.
   - Sync now and Stop syncing go on when Settings is closed right after. Before, closing it stopped them and the status
     bar went on saying Up to date.
+  - A note that Obsidian or another program saves while a sync writes the vault is kept, in its place or beside the
+    repository's version. Before, it could be written over or deleted.
+  - Keeping your version of a conflict always reaches your other devices. When both versions had the same length and
+    were written at the same instant, it stayed on this computer and the next sync took it away.
+  - Repairing a sync left half way keeps what was added to Git meanwhile. A private file is no longer shared when a sync
+    sets it aside under another name, and a first connection that fails puts the files Git ignores back.
+  - A sync no longer stays stuck because of a file too large to sync that was renamed, a note whose name is now an empty
+    folder, or a lock left when the app was closed. A repository that is on no branch is not synced, and it says so.
 - A bookmark changed just before closing is saved.
 - When the system's keychain does not save the sync token, Notekea says so, and that it has to be typed again the next
   time.

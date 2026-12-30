@@ -285,7 +285,10 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
 
 - **Only `VaultMove` brings a commit to the vault**, in this order: its goal in `refs/notekea/moving`, the files, the
   index, the branch. `JGitRepository.git` finishes a move cut short before anything else. A file that is not as Git knew
-  it is moved to its conflict copy, or to "(mine)" when that name is taken.
+  it is moved to its conflict copy, or to "(mine)" when that name is taken. Nothing is written over: what is in the way
+  waits in `.git/notekea-moving` until it is read again (`MoveRoom`), and what a cut move left there goes back.
+- **What decides about a text reads the text:** `VaultFiles`, never Git's index, which trusts lengths and times. Only
+  the count of pending changes shown to the person trusts it.
 - **`JGitCommit.all` stages by name**, never everything: what `LargeFiles` and `MissingNotes` hold back stays as it was
   committed. Whatever deletes or moves an entry of the vault goes through `NoteFileOperations` or `Trash`, whose
   recorded versions tell the sync it was the app (`AppRemovals.recording`, written before the entry goes, a file each
@@ -295,9 +298,13 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
   Windows say a note renamed in its capitals is there under both names.
 - **Left open:** a file past 100 MB deleted or renamed here stays under its old name on the other devices, to be deleted
   there. Two Notekeas on the same vault at the same moment are not told apart from one. Going back from another remote
-  that failed (`JGitStart`) still resets the vault with JGit, after copying what was written to the trash, a large file
-  too. The token's notice is not shown again after a restart: the sync then says its sign-in failed. The app's guide says
-  nothing of the question about missing files, as the chat reads it. The smoke test by hand is not run.
+  that failed (`JGitStart`) copies what was written meanwhile to the trash first, a large file too. The marks a `git
+  stash apply` leaves in a note are committed and synced like any text, as Git says nothing of an operation half done. A
+  vault whose repository gains a `.gitattributes` with line ends has its notes shared with those ends, so a note edited
+  elsewhere at that moment is kept in both versions. A repair (`JGitRepair`) still resets the vault with JGit, so what
+  another program saves in that instant, after the copy to the trash, is written over. A commit reads the whole vault
+  each time. The token's notice is not shown again after a restart: the sync then says its sign-in failed. The app's
+  guide says nothing of the question about missing files, as the chat reads it. The smoke test by hand is not run.
 
 **2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
 the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is done in `fix/sync-loses-nothing`.
