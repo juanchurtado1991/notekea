@@ -1346,3 +1346,25 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   catch. An `Error` while taking back a plan was told as nothing changed.
 - **Decided before, and changed:** `ChatActionCardRewriteTest` held that a new note's card showed its first lines alone.
   `ModelManagerViewModelTest` had a model in use without its search part, which cannot answer.
+
+### What keeps the person's data 2026-12-30
+
+`fix/review-data`, from a review of every path that saves, moves or deletes. The causes:
+
+- **Settings.** They were written to a second file and moved, but not flushed to the disk first, so a power cut could
+  leave the new name over an empty file. One that could not be read was taken as empty, and the next save wrote over
+  it: the vaults, the bookmarks and the preferences went without a word. The notes had a durable write and the chats'
+  history a way to set a damaged file aside. Both serve every small file now.
+- **The Recycle Bin.** `Desktop.moveToTrash` answers yes on Windows for a drive that has no bin, and the note is
+  erased. A list of drive types would only guess. Windows is asked how many entries that drive's bin has, before and
+  after, and a copy is kept until the answer.
+- **Clipped sections.** The index was written first, with every page, and the pages' errors were not looked at.
+- **A link just made elsewhere.** Whether its note exists was asked of the tree, which learns of a file a moment later.
+- **The log.** `GUIDELINES.md` §13 forbids titles, but an error's own message was written, and a file's names its path.
+- **The chat's trash and moves.** A refused trash was told as `UnknownNote`, and a vault that could not be read as one
+  with no links to update.
+- **Obsidian's settings.** The field was found by a pattern that only knew text values, at any depth.
+- **"Entry missing" for everything.** `NoteContentStore.read` gives null for a note that is gone and for one that cannot
+  be read; `readText` tells them apart, and duplicating and the templates use it.
+- **Attachments.** They were written under their final name, so a copy cut short passed for whole.
+- **SQLite's damage** was told by words in the error's message. Its result code says it.
