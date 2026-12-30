@@ -1,5 +1,6 @@
 package app.notekea.feature.sync.data
 
+import app.notekea.core.notes.data.AppRemovals
 import java.io.File
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.Status
@@ -16,20 +17,32 @@ internal object JGitCommit {
     private const val AUTHOR_EMAIL = "notekea@localhost"
 
     /** [agreed] are the missing notes the person said to delete everywhere. */
-    fun all(git: Git, message: String, agreed: Set<String> = emptySet()) {
+    fun all(
+        git: Git,
+        removals: AppRemovals,
+        message: String,
+        agreed: Set<String> = emptySet()
+    ) {
         reviewLeftOut(git)
 
+        val made = removals.of(git.repository.workTree.path)
         val status = git.status().call()
-        if (status.isClean) return
+        if (!status.isClean) commit(git, message, status, MissingNotes(git, made).goneOf(status, agreed))
+        removals.forget(made)
+    }
 
+    private fun commit(
+        git: Git,
+        message: String,
+        status: Status,
+        gone: Set<String>
+    ) {
         val changed = status.untracked + status.modified + status.conflicting
         val large = LargeFiles.leaveOut(git, changed + status.changed + status.added)
         val nested = NestedRepositories.leaveOut(git, status.untracked)
-        val gone = MissingNotes(git).goneOf(status, agreed)
 
         stage(git, changed + gone - large.toSet() - nested.toSet())
         commit(git, message)
-        MissingNotes.forgetMade(git)
     }
 
     fun authorOf(repository: Repository): PersonIdent {

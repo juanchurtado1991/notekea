@@ -3,6 +3,7 @@ package app.notekea.di
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import app.notekea.core.common.AppDispatchers
 import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.embedding.domain.TextEmbedder
@@ -24,12 +25,14 @@ import app.notekea.feature.graph.domain.BuildNoteGraphUseCase
 import app.notekea.feature.search.domain.SearchNoteContentUseCase
 import app.notekea.feature.sync.domain.GitRepository
 import app.notekea.feature.sync.domain.RepairChoice
+import app.notekea.feature.tree.data.RecordedTrash
 import app.notekea.feature.tree.domain.files.Trash
 import app.notekea.feature.tree.presentation.viewmodel.VaultTreeViewModel
 import app.notekea.feature.vault.domain.recent.RecentVaultsStore
 import app.notekea.feature.vault.presentation.welcome.WelcomeViewModel
 import com.russhwolf.settings.MapSettings
 import com.russhwolf.settings.Settings
+import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -42,6 +45,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -176,6 +180,34 @@ class DesktopModulesTest {
 
         vault.deleteRecursively()
         assertEquals(changes.map { true }, waiting)
+    }
+
+    @Test
+    fun `a folder the app moved out of a synced vault's sight is sent without a question`() = runBlocking {
+        val koin = koinApplication.koin
+        val root = Files.createTempDirectory("notekea-moved").toFile()
+        val vault = File(root, "Notes")
+        listOf(
+            "Lima.md",
+            "Rome.md"
+        ).forEach { File(vault, "Trips").resolve(it).apply { parentFile.mkdirs() }.writeText(it) }
+        Git
+            .init()
+            .setBare(true)
+            .setDirectory(File(root, "remote.git"))
+            .call()
+            .close()
+        val git = koin.get<GitRepository>()
+        git.connect(vault.path, File(root, "remote.git").toURI().toString(), null)
+
+        koin.get<NoteFileOperations>().move(vault.path, RelativePath("Trips"), RelativePath("Travels"))
+        File(vault, "Travels").deleteRecursively()
+        val sent = git.commitAll(vault.path, "change")
+
+        root.deleteRecursively()
+        assertEquals<Any>(Outcome.Success(Unit), sent)
+        assertIs<RecordedTrash>(koin.get<Trash>())
+        Unit
     }
 
     companion object {

@@ -2,7 +2,6 @@ package app.notekea.feature.sync.data
 
 import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
-import app.notekea.core.notes.data.AppRemovals
 import app.notekea.feature.sync.domain.GoneChoice
 import app.notekea.feature.sync.domain.SyncError
 import java.io.File
@@ -12,7 +11,6 @@ import java.nio.file.attribute.PosixFilePermissions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
-import okio.FileSystem
 
 class MissingNotesTest : TwoComputers("notekea-missing") {
     @Test
@@ -81,7 +79,7 @@ class MissingNotesTest : TwoComputers("notekea-missing") {
         val one = sync()
 
         File(laptop, "Old").deleteRecursively()
-        AppRemovals(FileSystem.SYSTEM).add(laptop.path, RelativePath("Old"))
+        removedByTheApp("Old")
         val byTheApp = sync()
 
         File(laptop, "Here").renameTo(File(laptop, "There"))
@@ -97,7 +95,7 @@ class MissingNotesTest : TwoComputers("notekea-missing") {
     fun `what the app took away counts once, not for a later loss`() {
         connected("Old/A.md", "Old/B.md", "Home.md")
         File(laptop, "Old").deleteRecursively()
-        AppRemovals(FileSystem.SYSTEM).add(laptop.path, RelativePath("Old"))
+        removedByTheApp("Old")
         sync()
         listOf("Old/A.md", "Old/B.md").forEach { laptop.write(it, it) }
         sync()
@@ -117,6 +115,95 @@ class MissingNotesTest : TwoComputers("notekea-missing") {
         }
 
         assertEquals(DONE to setOf("Trips/Lima.md", "Trips/Rome.md"), sync() to shared())
+    }
+
+    @Test
+    fun `settings lost with the notes are named, and brought back with them`() {
+        connected("Trips/Lima.md", "Trips/Rome.md", ".obsidian/app.json", "Home.md")
+        listOf("Trips", ".obsidian").forEach { File(laptop, it).deleteRecursively() }
+
+        val asked = sync()
+        val answered = answer(GoneChoice.BRING_BACK)
+        val after = sync()
+        val lost = listOf(".obsidian/app.json", "Trips/Lima.md", "Trips/Rome.md")
+
+        assertEquals(
+            listOf<Any?>(goneOf(lost), DONE, DONE, (lost + "Home.md").toSet()),
+            listOf(asked, answered, after, shared())
+        )
+    }
+
+    @Test
+    fun `the settings folder lost on its own is asked about too`() {
+        connected(".obsidian/app.json", ".obsidian/hotkeys.json", "Home.md")
+        File(laptop, ".obsidian").deleteRecursively()
+
+        assertEquals(goneOf(listOf(".obsidian/app.json", ".obsidian/hotkeys.json")), sync())
+    }
+
+    @Test
+    fun `a note lost after the question is brought back with those it named`() {
+        connected("Trips/Lima.md", "Trips/Rome.md", "Home.md", "Plan.md")
+        File(laptop, "Trips").deleteRecursively()
+        sync()
+        File(laptop, "Home.md").delete()
+
+        answer(GoneChoice.BRING_BACK)
+        sync()
+
+        assertEquals(setOf("Trips/Lima.md", "Trips/Rome.md", "Home.md", "Plan.md"), shared())
+    }
+
+    @Test
+    fun `what the app took away and put back is asked about when it is lost later`() {
+        connected("Trips/Lima.md", "Trips/Rome.md", "Home.md")
+        File(laptop, "Trips").renameTo(File(laptop, "Away"))
+        removedByTheApp("Trips")
+        File(laptop, "Away").renameTo(File(laptop, "Trips"))
+        sync()
+        File(laptop, "Trips").deleteRecursively()
+
+        assertEquals(LOST, sync())
+    }
+
+    @Test
+    fun `notes iCloud took to its servers are not changes waiting to be sent`() {
+        connected("Trips/Lima.md", "Trips/Rome.md")
+        val before = pending()
+
+        listOf("Lima.md", "Rome.md").forEach {
+            File(laptop, "Trips/$it").delete()
+            laptop.write("Trips/.$it.icloud", "bplist")
+        }
+
+        assertEquals(0 to 0, before to pending())
+    }
+
+    @Test
+    fun `a vault whose own folder cannot be listed is named`() {
+        if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return
+        connected("Home.md", "Plan.md")
+        Files.setPosixFilePermissions(laptop.toPath(), PosixFilePermissions.fromString("-wx--x--x"))
+
+        val stopped = sync()
+
+        Files.setPosixFilePermissions(laptop.toPath(), PosixFilePermissions.fromString("rwxr-xr-x"))
+        assertEquals(Outcome.Failure(SyncError.FolderUnreadable(RelativePath("Laptop"))), stopped)
+    }
+
+    @Test
+    fun `notes renamed only in their capitals go under one name`() {
+        connected("ideas/boat.md", "ideas/car.md", "Home.md")
+        File(laptop, "ideas").renameTo(File(laptop, "Ideas"))
+        sync()
+
+        assertEquals(setOf("Ideas/boat.md", "Ideas/car.md", "Home.md"), shared())
+    }
+
+    private fun goneOf(notes: List<String>) = Outcome.Failure(SyncError.NotesGone(notes.map(::RelativePath)))
+
+    private fun removedByTheApp(path: String) = runBlocking {
+        removals.recording(laptop.path, RelativePath(path)) { Outcome.Success(Unit) }
     }
 
     private fun connected(vararg notes: String) {

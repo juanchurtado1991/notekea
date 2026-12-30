@@ -10,7 +10,7 @@ import okio.FileSystem
 import org.koin.dsl.module
 
 val jvmSyncModule = module {
-    single<GitRepository> { JGitRepository(dispatchers = get(), clock = get(), locks = get()) }
+    single<GitRepository> { JGitRepository(dispatchers = get(), clock = get(), locks = get(), removals = get()) }
     single<TokenStore> { KeyringTokenStore(dispatchers = get()) }
     single<VaultSizes> { OkioVaultSizes(fileSystem = FileSystem.SYSTEM, dispatchers = get()) }
 }

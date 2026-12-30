@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 
 class FakeGitRepository : GitRepository {
     val calls = mutableListOf<String>()
+    val left = mutableListOf<String>()
     var connectError: SyncError? = null
     var tried: String? = null
     var commitError: SyncError? = null
@@ -110,6 +111,10 @@ class FakeGitRepository : GitRepository {
         calls += "settle gone ${notes.joinToString { it.value }} $choice"
         commitError = null
         return Outcome.Success(Unit)
+    }
+
+    override suspend fun leave(vaultPath: String) {
+        left += vaultPath
     }
 
     override suspend fun pendingChanges(vaultPath: String): Int = pending

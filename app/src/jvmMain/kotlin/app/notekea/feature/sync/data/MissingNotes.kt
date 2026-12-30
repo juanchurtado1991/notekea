@@ -1,11 +1,8 @@
 package app.notekea.feature.sync.data
 
 import app.notekea.core.common.files.RelativePath
-import app.notekea.core.notes.data.AppRemovals
+import app.notekea.core.notes.data.AppRemoval
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.LinkOption
-import okio.FileSystem
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.Status
 import org.eclipse.jgit.lib.Constants
@@ -14,38 +11,38 @@ import org.eclipse.jgit.lib.ObjectInserter
 
 /**
  * What the last commit holds and the vault's folder does not. One is a deletion; several that the app neither moved nor
- * deleted, and that are nowhere else in the vault, may be a disk or a folder that failed, so the person is asked.
+ * deleted ([removals]), and that are nowhere else in the vault, may be a disk or a folder that failed, so the person is
+ * asked.
  */
-internal class MissingNotes(private val git: Git) {
+internal class MissingNotes(private val git: Git, private val removals: List<AppRemoval>) {
     private val repository = git.repository
     private val vault: File = repository.workTree
-    private val listings = mutableMapOf<File, Set<String>>()
+    private val names = VaultNames(vault)
 
     fun goneOf(status: Status, agreed: Set<String>): Set<String> {
-        // In a folder that lists its names and opens none, Git calls its files modified.
-        val unseen = (status.missing + status.removed + status.modified).filterNot { exists(File(vault, it)) }
-        val gone = unseen.toSet() - JGitExclude.leftOut(git)
-        val deleted = gone.filterNotTo(mutableSetOf(), ::isInCloud)
+        val gone = missingOf(status)
+        if (gone.size <= ONE) return gone
 
-        ask(deleted - agreed, status.untracked)
-        return deleted
-    }
-
-    private fun ask(deleted: Set<String>, new: Set<String>) {
-        if (deleted.size <= ONE) return
-        val made = AppRemovals(FileSystem.SYSTEM).of(vault.path)
-
-        val unexplained = deleted
-            .map(::RelativePath)
-            .filterNot { note -> note.isHidden || made.any { note.isWithin(it) } }
-            .map { it.value }
-
-        val lost = notMoved(unexplained, new)
+        val lost = unexplained(gone - agreed, status.untracked)
         if (lost.size > ONE) throw NotesGone(lost.sorted())
+        return gone
     }
 
-    private fun notMoved(notes: List<String>, new: Set<String>): List<String> {
-        if (notes.size <= ONE) return notes
+    fun lostOf(status: Status): Set<String> = unexplained(missingOf(status), status.untracked)
+
+    // In a folder that lists its names and opens none, Git calls its files modified.
+    private fun missingOf(status: Status): Set<String> =
+        (status.missing + status.removed + status.modified - JGitExclude.leftOut(git))
+            .filterTo(mutableSetOf()) { names.presenceOf(it) == NotePresence.GONE }
+
+    private fun unexplained(gone: Set<String>, new: Set<String>): Set<String> {
+        // What is there again was put back since: losing it later is not the app's doing.
+        val made = removals.map { it.path }.filter { names.presenceOf(it.value) == NotePresence.GONE }
+        return notMoved(gone.filterNot { note -> made.any { RelativePath(note).isWithin(it) } }, new)
+    }
+
+    private fun notMoved(notes: List<String>, new: Set<String>): Set<String> {
+        if (notes.isEmpty()) return emptySet()
         val committed = GitTree.filesOf(repository, repository.resolve(Constants.HEAD))
         val blobs = notes.associateWith { committed[it]?.blob }
 
@@ -58,40 +55,14 @@ internal class MissingNotes(private val git: Git) {
             .filter { it.isFile && it.length() in sizes }
             .mapTo(mutableListOf(), ::blobOf)
 
-        return notes.filterNot { arrived.remove(blobs[it]) }
+        return notes.filterNotTo(mutableSetOf()) { arrived.remove(blobs[it]) }
     }
 
     private fun blobOf(file: File): ObjectId? = file.inputStream().use {
         ObjectInserter.Formatter().idFor(Constants.OBJ_BLOB, file.length(), it)
     }
 
-    // iCloud leaves ".Note.md.icloud" where it took "Note.md" to its servers.
-    private fun isInCloud(path: String): Boolean {
-        var folder = vault
-
-        path.split(RelativePath.SEPARATOR).forEach { name ->
-            val names = listings.getOrPut(folder) { folder.list()?.toSet() ?: throw unreadable(folder) }
-            if ("$HIDDEN_PREFIX$name$IN_CLOUD" in names) return true
-            if (name !in names) return false
-
-            val child = File(folder, name)
-            if (!exists(child)) throw unreadable(folder)
-            if (!Files.isDirectory(child.toPath(), LinkOption.NOFOLLOW_LINKS)) return false
-            folder = child
-        }
-
-        return false
-    }
-
-    private fun unreadable(folder: File) = FolderUnreadable(folder.relativeTo(vault).invariantSeparatorsPath)
-
-    private fun exists(file: File): Boolean = Files.exists(file.toPath(), LinkOption.NOFOLLOW_LINKS)
-
-    companion object {
-        private const val ONE = 1
-        private const val HIDDEN_PREFIX = "."
-        private const val IN_CLOUD = ".icloud"
-
-        fun forgetMade(git: Git) = AppRemovals(FileSystem.SYSTEM).forget(git.repository.workTree.path)
+    private companion object {
+        const val ONE = 1
     }
 }

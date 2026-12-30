@@ -1,11 +1,13 @@
 package app.notekea.feature.sync.data
 
+import app.notekea.core.notes.data.AppRemovals
 import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.platform.data.JvmAppDispatchers
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.time.Clock
+import okio.FileSystem
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.RepositoryState
 
@@ -17,7 +19,8 @@ abstract class TwoComputers(name: String) {
     protected val url: String = remote.toURI().toString()
 
     protected val locks = NoteLocks()
-    protected val git = JGitRepository(JvmAppDispatchers(), Clock.System, locks)
+    protected val removals = AppRemovals(FileSystem.SYSTEM, JvmAppDispatchers())
+    protected val git = JGitRepository(JvmAppDispatchers(), Clock.System, locks, removals)
 
     init {
         Git

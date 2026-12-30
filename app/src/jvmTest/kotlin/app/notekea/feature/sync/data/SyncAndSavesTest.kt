@@ -22,7 +22,7 @@ import org.eclipse.jgit.lib.RepositoryState
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncAndSavesTest : TwoComputers("notekea-saves") {
     private val testDispatcher = StandardTestDispatcher()
-    private val onTestTime = JGitRepository(FakeAppDispatchers(testDispatcher), Clock.System, locks)
+    private val onTestTime = JGitRepository(FakeAppDispatchers(testDispatcher), Clock.System, locks, removals)
 
     @Test
     fun `what the remote has is fetched during a save, and brought in after it`() = runTest(testDispatcher) {

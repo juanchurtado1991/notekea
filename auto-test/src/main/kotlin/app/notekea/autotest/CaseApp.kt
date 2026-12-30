@@ -214,7 +214,7 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
 
         single<Trash> {
             val trash = VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get())
-            RecordedTrash(trash = trash, removals = get(), dispatchers = get())
+            RecordedTrash(trash = trash, removals = get())
         }
 
         if (!hasBundledModel()) {

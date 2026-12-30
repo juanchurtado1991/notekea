@@ -457,6 +457,32 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a vault that stops syncing says nothing more of its token, and its repository is left`() = runTest {
+        val engine = engine()
+        tokens.isRefusing = true
+        engine.connect(RemoteAddress(URL, TOKEN))
+        val told = engine.isTokenUnkept.value
+
+        engine.disconnect()
+
+        assertEquals(listOf(true, false, listOf(VAULT)), listOf(told, engine.isTokenUnkept.value, repository.left))
+    }
+
+    @Test
+    fun `files gone are not settled in a vault left in the middle of a merge`() = runTest {
+        val engine = engine()
+        settings.settings[VAULT] = SyncSettings(URL)
+        repository.unfinished = UnfinishedSync(listOf(PLAN))
+
+        engine.settleGone(listOf(PLAN, FILM), GoneChoice.DELETE)
+
+        assertEquals(
+            SyncStatus.Interrupted(listOf(PLAN)) to emptyList(),
+            engine.status.value to repository.calls.toList()
+        )
+    }
+
+    @Test
     fun `files gone without the app stop the sync until the person answers, and then it goes on`() = runTest {
         val engine = engine()
         settings.settings[VAULT] = SyncSettings(URL, isAuto = false)

@@ -1,5 +1,6 @@
 package app.notekea.feature.sync.data
 
+import java.io.File
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.ObjectId
@@ -9,7 +10,24 @@ import org.eclipse.jgit.treewalk.CanonicalTreeParser
 import org.eclipse.jgit.treewalk.EmptyTreeIterator
 
 internal object JGitPending {
-    fun of(git: Git): Int = (uncommitted(git) - JGitExclude.leftOut(git) + unpushed(git, git.repository.branch)).size
+    fun of(git: Git): Int = (waiting(git) + unpushed(git, git.repository.branch)).size
+
+    // What iCloud took to its servers stays as it was sent.
+    private fun waiting(git: Git): List<String> {
+        val vault = git.repository.workTree
+        val names = VaultNames(vault)
+
+        return (uncommitted(git) - JGitExclude.leftOut(git)).filterNot { path ->
+            !File(vault, path).exists() && isInCloud(names, path)
+        }
+    }
+
+    private fun isInCloud(names: VaultNames, path: String): Boolean = try {
+        names.presenceOf(path) == NotePresence.IN_CLOUD
+    } catch (_: FolderUnreadable) {
+        // Counted; the next sync names the folder.
+        false
+    }
 
     fun namesOf(git: Git, branch: String = git.repository.branch): Set<String> =
         uncommitted(git) + unpushed(git, branch)
