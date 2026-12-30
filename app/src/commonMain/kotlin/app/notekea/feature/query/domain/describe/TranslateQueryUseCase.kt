@@ -34,14 +34,20 @@ class TranslateQueryUseCase(private val llmEngine: LlmEngine, private val reader
             }
 
             is Outcome.Failure -> {
-                val isNoModel = reply.error == LlmError.NoModel
-                return if (isNoModel) QueryTranslation.NoModel else QueryTranslation.Failed
+                return failureOf(reply.error)
             }
         }
 
         val written = reader.read(json) ?: return QueryTranslation.Failed
 
         return checked(written, catalog)
+    }
+
+    private fun failureOf(error: LlmError): QueryTranslation = when (error) {
+        LlmError.NoModel -> QueryTranslation.NoModel
+        LlmError.NotEnoughMemory -> QueryTranslation.NotEnoughMemory
+        LlmError.ModelTooLarge -> QueryTranslation.ModelTooLarge
+        LlmError.EngineFailed -> QueryTranslation.Failed
     }
 
     private fun checked(query: VaultQuery, catalog: QueryCatalog): QueryTranslation {

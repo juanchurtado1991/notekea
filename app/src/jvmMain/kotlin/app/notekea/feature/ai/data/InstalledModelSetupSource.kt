@@ -28,13 +28,17 @@ class InstalledModelSetupSource(
         val hardware = hardwareProbe.probe()
         val model = installedModel(catalog)
 
-        if (model == null) {
+        if (model == null || !model.fits(hardware)) {
             val canRunAny = recommendModel(catalog, hardware) != null
-            return Outcome.Failure(if (canRunAny) LlmError.NoModel else LlmError.NotEnoughMemory)
-        }
 
-        val fits = model.fits(hardware)
-        if (!fits) return Outcome.Failure(LlmError.NotEnoughMemory)
+            return Outcome.Failure(
+                when {
+                    !canRunAny -> LlmError.NotEnoughMemory
+                    model == null -> LlmError.NoModel
+                    else -> LlmError.ModelTooLarge
+                }
+            )
+        }
 
         return Outcome.Success(
             ModelSetup.of(

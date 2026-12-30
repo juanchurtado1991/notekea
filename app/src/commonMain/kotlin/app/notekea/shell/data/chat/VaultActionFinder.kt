@@ -107,6 +107,8 @@ class VaultActionFinder(
 
             is QueryTranslation.UnknownFolder,
             QueryTranslation.NoModel,
+            QueryTranslation.NotEnoughMemory,
+            QueryTranslation.ModelTooLarge,
             QueryTranslation.Failed -> {
                 return Outcome.Failure(ActionProblem.UnknownQuery(null))
             }

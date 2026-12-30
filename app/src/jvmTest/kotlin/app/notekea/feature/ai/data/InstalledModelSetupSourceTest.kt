@@ -29,4 +29,28 @@ class InstalledModelSetupSourceTest {
 
         assertEquals(listOf<LlmError?>(LlmError.NotEnoughMemory, LlmError.NoModel), errors)
     }
+
+    @Test
+    fun `a model in use that no longer fits is told apart from a computer that fits none`() = runTest {
+        val catalog = FakeModelCatalogSource().load()
+        val largest = catalog.models.maxBy { it.minimumMemoryGb }
+        val smallest = catalog.models.minBy { it.minimumMemoryGb }
+
+        val storage = FakeDownloadStorage().apply {
+            installed += listOf(largest.file.fileName, catalog.reranker.fileName)
+        }
+
+        val errors = listOf(smallest.minimumMemoryGb, 1).map { memoryGb ->
+            InstalledModelSetupSource(
+                FakeActiveModelStore(largest.size),
+                FakeModelCatalogSource(catalog),
+                storage,
+                FakeHardwareProbe(Hardware(memoryGb, null)),
+                DownloadFolder(Path.of("models")),
+                RecommendModelUseCase()
+            ).current().errorOrNull()
+        }
+
+        assertEquals(listOf<LlmError?>(LlmError.ModelTooLarge, LlmError.NotEnoughMemory), errors)
+    }
 }

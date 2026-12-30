@@ -19,5 +19,9 @@ sealed interface QueryTranslation {
 
     data object NoModel : Failure
 
+    data object NotEnoughMemory : Failure
+
+    data object ModelTooLarge : Failure
+
     data object Failed : Failure
 }
