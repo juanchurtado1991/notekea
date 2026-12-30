@@ -65,15 +65,18 @@ jobs:
         include:
           - os: ubuntu-latest
             app: /opt/notekea/bin/Notekea
+            resources: /opt/notekea/lib/app/resources
             data: $HOME/.local/share/notekea
             display: xvfb-run -a
             installer: notekea_*.deb
           - os: macos-latest
             app: /Applications/Notekea.app/Contents/MacOS/Notekea
+            resources: /Applications/Notekea.app/Contents/app/resources
             data: $HOME/Library/Application Support/Notekea
             installer: Notekea-*.dmg
           - os: windows-latest
             app: C:/Program Files/Notekea/Notekea.exe
+            resources: C:/Program Files/Notekea/app/resources
             data: $APPDATA/Notekea
             installer: Notekea-*.msi
 
@@ -105,6 +108,11 @@ jobs:
         uses: ./.github/actions/install
         with:
           folder: installers/new
+
+      # What Notekea ships asks for its licences to go with it (ROADMAP.md 5.3), and About opens this file.
+      - name: The licenses are in the installed app
+        shell: bash
+        run: test -s "${{ matrix.resources }}/licenses/LICENSES.txt"
 
       - name: Start the installed app
         shell: bash

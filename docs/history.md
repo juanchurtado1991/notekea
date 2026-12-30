@@ -1051,6 +1051,10 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
 - **1.12-03** was the app's. The template list took the keyboard once, when it opened, and the editor of a note just
   opened asks for it for some frames. When the editor asked last, Enter went into the note under the list. The quick
   switcher and the tag list share the component. While one is open the keyboard does not leave it.
+- **`GhostSerializerMemoryRunTest` on Windows** (30 December, once) is most likely the same fault. It waited two minutes
+  for its second note, asked for in the quick switcher as soon as the first one's text showed. The switcher waits for the
+  search of what was typed before it opens a note, so the note is only lost if Enter goes elsewhere. The log does not
+  say where it went.
 - **The browser's tests on Windows** (`PageBehaviourTest`, `ChromiumPageFetcherTest`) failed when they ended: Windows
   holds a program's files for a moment after it ends, and the test deleted the profile in one try. The app already
   expects it, and leaves such a profile to its next start.
