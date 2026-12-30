@@ -189,10 +189,16 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
 
 **2026-12-30, `fix/review-chat` (the review of the chat before the release, first part):** what changed is in
 `CHANGELOG.md` and why in `docs/history.md`, "The chat's review". To know: a card's values now are
-`ActionStep.overwritten`, settled by `ComposeNotesUseCase` (`OverwrittenValues`), and `PlanPaths.of` carries them when a
-step is left out; a draft's lines are `DraftLines`; what the runner throws ends as a problem in `CaughtRunner`;
-`SourceSites.pagesFor` is an `Outcome`. None of it is in a prompt. **Left, with its reason:**
-- Do it does not check that a property still has the value its card showed. A line does (`change_line`).
+`ActionStep.overwritten`, the ones in the files (`OverwrittenValues.of`); what the card shows comes from the steps still
+ticked (`OverwrittenValues.shown`), and Do it compares the files with them before its first step (`StaleValues`). A
+rewrite's lines are a diff in order (`DraftLines`); the warning "No longer in the note" stays beside it, as a line moved
+is also taken out of its place and is not lost. A plan that fails is taken back by `VaultActionRunner`, and what stays
+is named (`PartStayed`). `SourceSites.pagesFor` is an `Outcome`. Memory is read by `InstalledMemory`: on Linux from
+udev's record of the modules, on Windows from the system (**not tried on a Windows computer**); where neither tells, the
+usual size above what is seen, as before. **In a prompt:** only the next turn's record of a change that ended in one of
+the new problems (`ProblemRecord`). **Left, with its reason:**
+- The other problems reach that record by the name of their class ("NotWritten(name=Plan)"), as they did: to put them in
+  words changes what the model reads, so it goes with what is measured.
 - Review items left out of the release, with no failing case or too large for it: 12, 17 and 19 of the review of the
   chat, and reading in batches the notes over the limit (18), of which only the notice is made (`NotesUnreviewed`).
 - Its measured part (`fix/review-chat-measured`) goes apart: it changes what the model reads.

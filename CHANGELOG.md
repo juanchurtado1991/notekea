@@ -222,17 +222,22 @@ Everything done so far, in detail.
 - The chat's card that sets a property says what each note has now beside the new value, a list too: "authors: Ana, Luis
   → Marta". It showed only the new one, so what it wrote over was lost without a word.
 - Every text the chat writes can be read whole on its card before Do it. One note is shown to its last line; several, or
-  a web page, show their first lines and Read it all. A note written again shows the lines that change only in a link's
-  address, in bold or in a heading's level, as they were and as they will be: they looked the same.
-- A change of the chat that breaks half way says so on its card, instead of "doing it" for ever with no button.
+  a web page, show their first lines and Read it all. A note written again shows each line taken out, in its place, and
+  each one written anew, also when only a link's address, the bold or a heading's level changes.
+- Do it leaves a property as it is when it changed after the card was shown, and says so. A list you had just written
+  was written over.
+- A change of the chat that breaks half way says so on its card, instead of "doing it" for ever with no button: that
+  nothing was changed, or which notes stayed changed when it could not all be taken back.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.
 - Dropping a file the chat cannot read, or stopping its reading, no longer takes away the file already attached.
-- The chat's card says when its notes are too many to check one by one that each is what you asked for.
+- The chat's card says when its notes are too many to check one by one that each is what you asked for,
+  and when a folder has more than it can read, so some may be missing from the card.
 - An AI model whose search part is missing says so and downloads that part alone. It said "In use" while the chat could
   not start. Stopping that download keeps the model.
-- A computer with two memory modules of different sizes (40 GB, 20 GB) is told its real memory, not the next usual size.
+- A computer with two memory modules of different sizes (40 GB, 20 GB) is told its real memory, not the next usual size,
+  where Linux or Windows tells what is installed.
 - Suggestions no longer stay "looking" when the model breaks: they say it failed, and you can try again.
 
 - A computer with too little memory for the AI is told so, and is no longer offered a 6 GB download it could not use.

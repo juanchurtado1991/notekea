@@ -191,8 +191,8 @@ First run flow, three steps, skippable at any point:
   graphics card found is told answers will be slow, the chat is labelled Beta, and the notes step says what of Obsidian
   does not work. Case 3.1-06.
 - **A model with its search part missing (2026-12-30, `fix/review-chat`):** `ModelStatus.Incomplete`, with the size of that
-  part and its download, as the chat cannot start without it. The memory of a computer is one or two modules, not always
-  alike (`JvmHardwareProbe`).
+  part and its download, as the chat cannot start without it. The memory of a computer is what its
+  system says is installed (`InstalledMemory`), as the graphics take a part of what is seen.
 
 ### 🚧 5.2 Settings — `feature/videos` (built, in [notekea#142](https://github.com/juanchurtado1991/notekea/pull/142): macOS System Settings style, General, Editor, Files, Shortcuts, About, and Spanish)
 
@@ -645,8 +645,9 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       rewrite may be shorter, its card listing what goes; and a link is no longer judged by a score.
       **Revised 2026-12-30** (`fix/review-chat`): what the review before the release found where the person looks. A
       property's card says the value each note has now, and every text is read whole on its card, with what a rewrite
-      changes in the marks of a line. A change that breaks, a memory not written, a site not reached and notes too many
-      to check are said. Nothing the model reads or answers changed. Case 3.9-10.
+      changes in the marks of a line. A property changed meanwhile is left as it is. A change
+      that breaks (with what stayed), a memory not written, a site not reached and notes too many to check or to read
+      are said. Case 3.9-10.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.
