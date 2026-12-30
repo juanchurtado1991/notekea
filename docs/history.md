@@ -1032,3 +1032,13 @@ tool that is not in the repository.
 Ghost 1.3.5 read each byte of a letter such as "á" as a letter of its own when the text also held an escape, so three
 readers took the bytes and read them as a text again: `GhostChartCodec`, `GhostModelJson` and `DevToolsData`. 1.3.6 reads
 them right, and their tests, with accents and escapes, pass with Ghost's own functions.
+
+### Licences and presentation 2026-12-29
+
+- **No installer carried a licence.** `NOTICE` named the fonts, the icons and the embedding model alone, About sent to
+  `LIBRARIES.md`, which has no licences, and the texts in `composeResources/files/licenses` were read by nobody. The jars
+  of 11 libraries have no text of a licence that asks for one (MIT, BSD), so theirs is kept in the repository, from each
+  project's page. A plugin was not used: those that exist list the licences of the POMs, and what was missing was the
+  texts inside the jars and the native libraries.
+- **The Windows app had nothing for screen readers.** `jlink` keeps the modules the code names, and no class names
+  `jdk.accessibility`, which Java loads by its name when the Access Bridge is on. Compose's documentation asks for it.

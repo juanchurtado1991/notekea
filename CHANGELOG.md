@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings → About → Open licenses opens the licenses of everything Notekea is built with, in a file that comes with the
+  app. The build writes it from what the installer really carries, and fails when a library's license is not known.
+- `PRIVACY.md` says everything that uses the internet, what is sent, to whom and when, and where your data is kept.
+  Settings → About → Read more opens it.
+- The installed app carries Java's accessibility bridge, which screen readers need on Windows and it lacked.
 - When your words fit several notes, or several lines of a note, the chat shows them and you click the one you mean.
   It shows twelve at most, and says when there are more. A line written under two headings is shown with each. The
   choice is kept: the messages that go on with it do not ask
@@ -77,6 +82,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The README says in plain words what Notekea does, what computer it needs, what of Obsidian it does not do, how to get
+  past the warning of an unknown developer, and how to uninstall it with its data. The chat is presented as a beta.
 - The code is about 42,000 lines shorter and does the same.
 - The code of each feature is in `feature/`, and `core` is divided into parts that never use each other in circles.
 - A query can ask for "at least" and "at most", so "4 or more" is no longer "more than 3", which took a 3.5 too.
