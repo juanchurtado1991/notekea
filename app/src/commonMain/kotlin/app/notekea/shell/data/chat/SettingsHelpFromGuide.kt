@@ -52,7 +52,11 @@ class SettingsHelpFromGuide(
     }
 
     internal companion object {
-        private const val ABOUT_TITLE = "Settings: keyboard shortcuts, version, diagnostics, licenses"
+        private const val AI_MODEL_TITLE =
+            "AI model: the computer the chat needs, why it is slow, choose, download and delete it"
+        private const val SYNC_TITLE =
+            "Set up GitHub sync, step by step: the same notes on two computers, and where the token is kept"
+        private const val ABOUT_TITLE = "Settings: keyboard shortcuts, version, report a problem, licenses"
 
         fun titleOf(topic: SettingsTopic): String? = when (topic) {
             SettingsTopic.GENERAL -> "Settings, General: the app's language and what shows at startup"
@@ -60,10 +64,10 @@ class SettingsHelpFromGuide(
             SettingsTopic.EDITOR -> "Settings, Editor: text size and line width"
             SettingsTopic.PROPERTIES -> "Settings, Properties: those of every new note, new ones, statuses"
             SettingsTopic.FILES -> "Settings, Files: the folders of attachments, daily notes and templates"
-            SettingsTopic.AI_MODEL -> "AI model: choose, download and delete it"
+            SettingsTopic.AI_MODEL -> AI_MODEL_TITLE
             SettingsTopic.CHAT_MEMORY -> "Settings, Chat memory: turn it off, your country and currency, forget"
             SettingsTopic.SUGGESTIONS -> null
-            SettingsTopic.SYNC -> "Set up GitHub sync, step by step"
+            SettingsTopic.SYNC -> SYNC_TITLE
             SettingsTopic.SHORTCUTS, SettingsTopic.ABOUT -> ABOUT_TITLE
         }
     }
