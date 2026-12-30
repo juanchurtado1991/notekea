@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 class JvmHardwareProbe(
     private val operatingSystem: OperatingSystem,
     private val readCommand: (List<String>) -> ByteArray?,
+    private val isGpuUsable: () -> Boolean,
     private val dispatchers: AppDispatchers,
     private val drmFolder: Path = Path.of(DRM_FOLDER)
 ) : HardwareProbe {
@@ -44,7 +45,7 @@ class JvmHardwareProbe(
         OperatingSystem.MACOS -> null
         OperatingSystem.WINDOWS -> nvidiaGb()
         OperatingSystem.LINUX -> nvidiaGb() ?: amdGb()
-    }
+    }?.takeIf { isGpuUsable() }
 
     private fun nvidiaGb(): Int? = readCommand(NVIDIA_QUERY)
         ?.decodeToString()

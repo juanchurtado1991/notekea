@@ -22,9 +22,14 @@ class JvmHardwareProbeTest {
         drm.deleteRecursively()
     }
 
-    private fun probe(operatingSystem: OperatingSystem, nvidia: String?) = JvmHardwareProbe(
+    private fun probe(
+        operatingSystem: OperatingSystem,
+        nvidia: String?,
+        isGpuUsable: Boolean = true
+    ) = JvmHardwareProbe(
         operatingSystem,
         { nvidia?.encodeToByteArray() },
+        { isGpuUsable },
         JvmAppDispatchers(),
         drm
     )
@@ -69,6 +74,11 @@ class JvmHardwareProbeTest {
         val macos = probe(OperatingSystem.MACOS, "8192").probe().videoMemoryGb
 
         assertEquals(listOf(8, null, null), listOf(linux, windows, macos))
+    }
+
+    @Test
+    fun `a card the AI cannot use is no card, so the app says it runs on the processor`() = runBlocking {
+        assertEquals(null, probe(OperatingSystem.LINUX, "16311\n", false).probe().videoMemoryGb)
     }
 
     @Test
