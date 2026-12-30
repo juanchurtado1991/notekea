@@ -21,9 +21,11 @@ internal class KeptPlace(private val asked: String, selection: TextRange, val vi
         if (now == text) return
         val start = CarriedEdit.offsetAfter(selection.min, text, now)
         val end = CarriedEdit.offsetAfter(selection.max, text, now)
-        val isHeld = now.substring(start, end) == held
+        // Text written right before what is held moves it, though it leaves its first offset where it was.
+        val moved = selection.min + now.length - text.length
+        val heldAt = listOf(start, moved).firstOrNull { it >= 0 && now.startsWith(held, it) }
         text = now
-        selection = if (isHeld) TextRange(start, end) else TextRange(end)
+        selection = heldAt?.let { TextRange(it, it + held.length) } ?: TextRange(end)
     }
 
     private fun linesOf(text: String, range: TextRange): String =
