@@ -3,7 +3,9 @@ package app.notekea.feature.settings.di
 import app.notekea.feature.settings.domain.FindSettingUseCase
 import app.notekea.feature.settings.domain.GetDiagnosticsUseCase
 import app.notekea.feature.settings.domain.GetSystemDetailsUseCase
+import app.notekea.feature.settings.domain.update.CheckForUpdatesUseCase
 import app.notekea.feature.settings.presentation.about.AboutViewModel
+import app.notekea.feature.settings.presentation.about.update.UpdateViewModel
 import app.notekea.feature.settings.presentation.appearance.AppearanceViewModel
 import app.notekea.feature.settings.presentation.files.FilesSettingsViewModel
 import app.notekea.feature.settings.presentation.help.SettingsHelpViewModel
@@ -20,8 +22,10 @@ val settingsModule = module {
     factoryOf(::GetSystemDetailsUseCase)
     factoryOf(::GetDiagnosticsUseCase)
     factoryOf(::FindSettingUseCase)
+    factoryOf(::CheckForUpdatesUseCase)
     viewModelOf(::AppearanceViewModel)
     viewModelOf(::AboutViewModel)
+    viewModelOf(::UpdateViewModel)
     viewModelOf(::SettingsHelpViewModel)
     viewModelOf(::PreferencesViewModel)
     viewModelOf(::SuggestionSettingsViewModel)

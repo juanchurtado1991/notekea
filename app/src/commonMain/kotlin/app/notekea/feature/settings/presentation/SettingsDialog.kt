@@ -25,6 +25,7 @@ import app.notekea.core.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.ui.settings.SettingsSpotlight
 import app.notekea.feature.settings.presentation.about.AboutSettings
+import app.notekea.feature.settings.presentation.about.update.AboutUpdates
 import app.notekea.feature.settings.presentation.appearance.AppearanceSettings
 import app.notekea.feature.settings.presentation.files.FilesSettings
 import app.notekea.feature.settings.presentation.help.SettingsHelpBar
@@ -174,7 +175,11 @@ private fun SectionContent(
 
         SettingsSection.ABOUT -> {
             val about by viewModels.about.state.collectAsState()
-            AboutSettings(about, viewModels.about::onIntent, spotlight, fill)
+            val update by viewModels.update.state.collectAsState()
+
+            AboutSettings(about, viewModels.about::onIntent, spotlight, fill) {
+                AboutUpdates(update, viewModels.update::onIntent)
+            }
         }
     }
 }
