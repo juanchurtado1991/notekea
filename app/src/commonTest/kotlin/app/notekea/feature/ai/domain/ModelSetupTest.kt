@@ -41,6 +41,14 @@ class ModelSetupTest {
         assertEquals(listOf(1f, 2f / 3, 0f, 0f), listOf(4, 3, 2, 1).map { setup(16, it).gpuShare })
     }
 
+    @Test
+    fun `the model that writes the meetings has room beside it only with the memory of both`() {
+        assertEquals(
+            listOf(true, false, true, false),
+            listOf(setup(18, null), setup(16, null), setup(10, 4), setup(8, 4)).map { it.leavesRoomForSpeech }
+        )
+    }
+
     private fun setup(
         memoryGb: Int,
         videoMemoryGb: Int?,

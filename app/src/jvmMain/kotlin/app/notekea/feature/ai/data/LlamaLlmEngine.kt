@@ -9,6 +9,7 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.LlmModelInfo
+import app.notekea.core.llm.domain.ModelTurn
 import app.notekea.feature.ai.domain.ModelSetup
 import app.notekea.feature.ai.domain.ModelSetupSource
 import co.touchlab.kermit.Logger
@@ -22,7 +23,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.ProducerScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +41,8 @@ class LlamaLlmEngine(
     private val setupSource: ModelSetupSource,
     private val nativeFolder: String,
     private val dispatchers: AppDispatchers,
-    private val idleMillis: Long = IDLE_MILLIS
+    private val idleMillis: Long = IDLE_MILLIS,
+    private val turn: ModelTurn = ModelTurn()
 ) : LlmEngine,
     AutoCloseable {
     private val logger = Logger.withTag(LOG_TAG)
@@ -229,10 +230,15 @@ class LlamaLlmEngine(
         val models = loaded.value
         if (models != null && (models.setup == setup || users > 1)) return models
         unload()
+        if (!setup.leavesRoomForSpeech) turn.take()
 
         // A Stop must not cut load-and-keep: the model would stay in memory with nobody to close it.
         return withContext(dispatchers.io + NonCancellable) {
-            load(setup = setup).also { loaded.value = it }
+            try {
+                load(setup = setup).also { loaded.value = it }
+            } finally {
+                if (loaded.value == null && !setup.leavesRoomForSpeech) turn.giveBack()
+            }
         }
     }
 
@@ -264,7 +270,7 @@ class LlamaLlmEngine(
         if (!scope.isActive) return unload()
 
         release = scope.launch {
-            delay(idleMillis)
+            turn.awaitUnused(idleMillis)
 
             mutex.withLock {
                 if (users == 0) unload()
@@ -273,8 +279,10 @@ class LlamaLlmEngine(
     }
 
     private fun unload() {
-        loaded.value?.close()
+        val models = loaded.value ?: return
+        models.close()
         loaded.value = null
+        if (!models.setup.leavesRoomForSpeech) turn.giveBack()
     }
 
     companion object {
