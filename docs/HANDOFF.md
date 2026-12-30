@@ -2,14 +2,14 @@
 
 **2026-12-29, the app says what it needs (`feat/says-what-it-needs`, one of the release's four pull requests):** what
 changed is in `CHANGELOG.md` and why in `docs/history.md`. To know: with no model in use, a computer none fits gets
-`NotEnoughMemory`, not `NoModel` (`InstalledModelSetupSource`). A new cause of a failed sync gets its own `SyncError` by
-type, in `JGitErrors`; only `SyncError.Failed` is tried twice in a cycle. Auto-Test cases see at least 16 GB of memory
-(`StandInHardware`), so their result does not depend on the computer. A refused token is still told by JGit's words, since
-JGit gives it no type. The guide changed in Videos in notes, AI model, First-run welcome, Settings: keyboard
-shortcuts…, Ask about Settings, Open another vault, Sync with Git and Search the web. **Left:** making a video smaller
-downloads FFmpeg (20 to 30 MB) saying so, with Cancel, but without asking first; the graphics card is detected on Windows
-only when it is NVIDIA, and the notice says "found no graphics card the AI can use"; 5.4's memory budgets still name the
-Small model, which is no longer in the catalog.
+`NotEnoughMemory`, not `NoModel` (`InstalledModelSetupSource`). A new cause of a failed sync gets its own `SyncError`
+by type, in `JGitErrors`; only `SyncError.Failed` and `Refused` are tried twice in a cycle. Auto-Test cases see at
+least 16 GB of memory (`StandInHardware`), so their result does not depend on the computer. A refused token is still
+told by JGit's words, since JGit gives it no type. The guide changed in Videos in notes, AI model, First-run welcome,
+Settings: keyboard shortcuts…, Ask about Settings, Open another vault, Sync with Git, Set up GitHub sync, GitHub's
+limits for your vault and Search the web. **Left:** the graphics card is detected on Windows only when it is NVIDIA,
+and the notice says "found no graphics card the AI can use"; 5.4's memory budgets still name the Small model, which is
+no longer in the catalog.
 
 **2026-12-10, the models change (the developer's decision):** the E2B and E4B leave the app. The catalog is the 12B
 at 3 bits (Compact, Unsloth's UD-Q3_K_XL of the normal weights: no 3-bit QAT exists), the 12B QAT at 4 bits

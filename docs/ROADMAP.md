@@ -345,6 +345,11 @@ Built in #142:
   (`JGitErrors`, `SyncError`) and said in a sentence with what to do (`SyncProblem`); Git's own words are folded under
   Technical details. About has Report a problem (`ReportProblem`), which copies the version and the system, never the log,
   and opens the repository's bug form. The privacy text lists every use of the network. Case 5.2-11.
+- **FFmpeg asks first (2026-12-30):** a video over 100 MB asks before the video tool is downloaded, with its size and
+  from whom; Not now adds nothing (`VideoToolQuestion`). Case 4.9-06.
+- **What an independent review found (2026-12-30):** a model in use that no longer fits is told apart from a computer
+  that fits none (`LlmError.ModelTooLarge`); a file that cannot be read or saved and a push turned down keep Git's words
+  in the details; importing a repository says its problem as fully as Settings → Sync; the welcome says what Beta means.
 
 ### 🚧 5.3 Packaging — `feature/videos` (built, in [notekea#142](https://github.com/juanchurtado1991/notekea/pull/142): `.github/workflows/release.yml` and the README's Install and First launch)
 
@@ -501,9 +506,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
 13. **The web, looked up by the agent** — asked for by the developer on 2026-11-14, for the pull request after the
    one agent loop: besides a link, the agent searches the web (`web_search`), and offers to when the notes do not
    hold the answer. It works with nothing to set up (DuckDuckGo's HTML results, honest user agent, 2 to 3 seconds
-   between requests, marked "may stop working"); a free Brave Search key in Settings is the stable option, which the
-   chat suggests and explains when DuckDuckGo fails. The decision is in `docs/agent-loop.md` ("Decided with the
-   developer"). **Designed (2026-11-15) in `docs/agent-web.md`**, with the developer, on the memory below:
+   between requests, marked "may stop working"); when it fails the chat says so (Brave Search with a key was designed
+   and not built). The decision is in `docs/agent-loop.md` ("Decided with the developer"). **Designed (2026-11-15) in `docs/agent-web.md`**, with the developer, on the memory below:
    - research that becomes notes, with every link approved or turned down;
    - the sources' trust remembered by domain, so only unknown sources are asked about;
    - the offer to search when the notes do not hold the answer, first in the vault's web sources, then the web;
@@ -538,7 +542,7 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
      with a memory that settles them, 21 of 27 memory tasks right, and the failures fixed in general.
    - **Steps 2 to 6 (2026-11-15), built together:** the memory written (Remember, remember / forget, its checks),
      Settings → Chat memory, the web search (#144, §13), sources approved and trusted, research by clipping; being
-     measured. Brave, Tidy your memory and the web's recorded evaluation are still to do.
+     measured. Tidy your memory and the web's recorded evaluation are still to do.
 15. **A memory of the turn's steps** — asked for by the developer on 2026-11-16, for after the web's third measurement:
     what each step found is kept outside the model's context (in SQLite) and handed back in parts, only the part the
     next step needs, so a long task does not crowd out what it already read. Seen in the web's evaluation: the 9B read

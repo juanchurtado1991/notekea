@@ -1040,6 +1040,15 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   a smaller one, which does not exist.
 - A video's card asked FFmpeg for its picture through the same call that compresses, which downloads the tool when it is
   missing: opening a note was enough. Showing asks now only for a tool that is already there.
+- Compressing a video downloaded the same tool as soon as the video was dropped, with a banner and Cancel but no question.
+  The developer asked for a yes first: the compressor tells what there is to download, and the editor asks before starting.
+- The first errors by type looked only at `FileSystemException`, but JGit opens a note as a stream, which throws
+  `FileNotFoundException` when the note may not be read. A full disk is a plain `IOException` with no type to tell it by,
+  so the sentence no longer guesses at the disk: the details hold what the system said.
+- A push turned down for "another reason" is a race of two computers, a protected branch or a secret GitHub refuses: it
+  is tried once more, and what the repository said (`PushResult.getMessages`) is kept.
+- A missing picture was remembered for as long as the note was open, also when only FFmpeg was missing
+  (`EditorAttachments.forgetMissingPictures`).
 - The errors of a sync kept JGit's message as the text of the interface, because only four causes had a type. A push the
   remote refuses was an `error(…)` like any other, so one refused by a protected branch was tried and told as one that
   only came late.
