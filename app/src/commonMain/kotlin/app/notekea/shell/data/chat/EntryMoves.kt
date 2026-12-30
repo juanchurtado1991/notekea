@@ -1,20 +1,20 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.actions.ActionProblem
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.actions.entries
-import app.notekea.chat.domain.actions.renamed
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.NoteFileOperations
-import app.notekea.core.notes.domain.NoteScanner
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultListing
+import app.notekea.core.notes.domain.files.NoteFileOperations
+import app.notekea.core.notes.domain.files.NoteScanner
+import app.notekea.core.notes.domain.files.VaultListing
 import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
-import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
-import app.notekea.tree.domain.MoveEntryUseCase
-import app.notekea.tree.domain.Trash
+import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.actions.entries
+import app.notekea.feature.chat.domain.actions.renamed
+import app.notekea.feature.editor.domain.note.RenameAndUpdateLinksUseCase
+import app.notekea.feature.tree.domain.files.MoveEntryUseCase
+import app.notekea.feature.tree.domain.files.Trash
 
 internal class EntryMoves(
     private val noteFileOperations: NoteFileOperations,

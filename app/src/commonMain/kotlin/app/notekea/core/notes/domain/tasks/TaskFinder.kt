@@ -1,9 +1,9 @@
 package app.notekea.core.notes.domain.tasks
 
-import app.notekea.core.domain.forEachLineOutsideCode
-import app.notekea.core.domain.lineEndAt
-import app.notekea.core.domain.lineStartAt
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.common.forEachLineOutsideCode
+import app.notekea.core.common.lineEndAt
+import app.notekea.core.common.lineStartAt
+import app.notekea.core.common.markdown.MarkdownSyntax
 
 class TaskFinder {
     fun tasks(text: String): List<TaskMarker> {

@@ -1,21 +1,21 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.frame.FrameCount
-import app.notekea.chat.domain.frame.FramePrompts
-import app.notekea.chat.domain.frame.FrameReason
-import app.notekea.chat.domain.frame.FrameTarget
-import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.GenerationOptions
-import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.test.runTest
+import app.notekea.feature.chat.domain.frame.FrameCount
+import app.notekea.feature.chat.domain.frame.FramePrompts
+import app.notekea.feature.chat.domain.frame.FrameReason
+import app.notekea.feature.chat.domain.frame.FrameTarget
+import app.notekea.feature.chat.domain.frame.TaskFrame
+import app.notekea.feature.chat.domain.turn.AgentStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.test.runTest
 
 class EvalTraceReportTest {
     private val route = TracedCall(

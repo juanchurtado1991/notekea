@@ -1,12 +1,12 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.cards.domain.CardFormat
-import app.notekea.cards.domain.CardsProblem
-import app.notekea.cards.domain.MakeCardsUseCase
-import app.notekea.chat.domain.actions.ActionProblem
-import app.notekea.chat.domain.writing.CardMaker
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.feature.cards.domain.format.CardFormat
+import app.notekea.feature.cards.domain.making.CardsProblem
+import app.notekea.feature.cards.domain.making.MakeCardsUseCase
+import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.writing.CardMaker
 
 class CardsForChat(private val makeCards: MakeCardsUseCase) : CardMaker {
     override suspend fun cardsFor(

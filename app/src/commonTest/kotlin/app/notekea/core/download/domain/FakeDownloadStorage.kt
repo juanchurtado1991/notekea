@@ -1,6 +1,6 @@
 package app.notekea.core.download.domain
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext

@@ -1,9 +1,9 @@
 package app.notekea.core.notes.domain.index
 
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.NoteSection
-import app.notekea.core.notes.domain.NoteSections
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.text.NoteDocument
+import app.notekea.core.notes.domain.text.NoteSection
+import app.notekea.core.notes.domain.text.NoteSections
 
 class ChunkNoteUseCase(private val noteSections: NoteSections) {
     operator fun invoke(note: RelativePath, text: String): List<NoteChunk> {

@@ -1,15 +1,15 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.test.runTest
-import okio.FileSystem
-import okio.Path.Companion.toOkioPath
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 
 class AttachmentsOnDiskTest : VaultOnDiskTestBase() {
     private val store = OkioAttachmentStore(FileSystem.SYSTEM, dispatchers)

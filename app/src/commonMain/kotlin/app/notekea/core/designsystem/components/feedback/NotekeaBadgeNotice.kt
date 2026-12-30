@@ -1,0 +1,74 @@
+package app.notekea.core.designsystem.components.feedback
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+
+private const val BADGE_DP = 44
+private const val BADGE_ALPHA = 0.14f
+
+@Composable
+fun NotekeaBadgeNotice(
+    icon: ImageVector,
+    title: String,
+    message: String,
+    modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    onAction: () -> Unit = {}
+) {
+    Column(
+        modifier.fillMaxSize().padding(NotekeaDimensions.SpacingL),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM, Alignment.CenterVertically),
+        Alignment.CenterHorizontally
+    ) {
+        Badge(icon)
+
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+
+        Text(
+            message,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+
+        actionLabel?.let { NotekeaButton(it, onAction) }
+    }
+}
+
+@Composable
+private fun Badge(icon: ImageVector) {
+    Box(
+        Modifier
+            .size(size = BADGE_DP.dp)
+            .background(MaterialTheme.colorScheme.primary.copy(BADGE_ALPHA), CircleShape),
+        Alignment.Center
+    ) {
+        Icon(
+            icon,
+            null,
+            tint = MaterialTheme.colorScheme.primary
+        )
+    }
+}

@@ -15,7 +15,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.text.TextRange
-import app.notekea.core.presentation.TestTags
+import app.notekea.core.designsystem.TestTags
 import com.testbuddy.CaseScope
 import com.testbuddy.Shortcut
 import com.testbuddy.ShortcutModifier.Mod

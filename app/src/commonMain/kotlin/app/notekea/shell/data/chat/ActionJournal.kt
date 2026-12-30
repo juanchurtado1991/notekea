@@ -1,7 +1,7 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.actions.DonePlan
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.feature.chat.domain.actions.DonePlan
 
 internal class ActionJournal {
     val created = mutableListOf<RelativePath>()

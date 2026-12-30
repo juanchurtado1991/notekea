@@ -1,0 +1,100 @@
+package app.notekea.core.designsystem.theme
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.use
+import app.notekea.core.appearance.domain.Appearance
+import app.notekea.core.designsystem.components.layout.NotekeaSplitPane
+import app.notekea.core.ui.SceneClock
+import app.notekea.core.ui.UiThread
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ReduceMotionScreenTest {
+    @Test
+    fun `motion is reduced by the setting or by the system, and otherwise not`() {
+        val reduced = listOf(
+            false to false,
+            true to false,
+            false to true
+        ).map { (setting, system) ->
+            var isReduced = false
+
+            UiThread.run {
+                ImageComposeScene(width = SIZE, height = SIZE) {
+                    CompositionLocalProvider(
+                        LocalAppearance provides Appearance(reduceMotion = setting),
+                        LocalSystemReduceMotion provides system
+                    ) {
+                        NotekeaTheme { isReduced = LocalReduceMotion.current }
+                    }
+                }.use { it.render() }
+            }
+
+            isReduced
+        }
+
+        assertEquals(listOf(false, true, true), reduced)
+    }
+
+    @Test
+    fun `a panel slides closed, and closes at once with motion reduced`() {
+        assertEquals(
+            listOf(true, false),
+            listOf(false, true).map { reduceMotion ->
+                isSlidingAfterClose(reduceMotion)
+            }
+        )
+    }
+
+    private fun isSlidingAfterClose(reduceMotion: Boolean): Boolean {
+        var isVisible by mutableStateOf(true)
+        var contentWidth = 0
+        val clock = SceneClock(3)
+
+        UiThread.run {
+            ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
+                CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+                    NotekeaSplitPane(
+                        PANEL_WIDTH.dp,
+                        {},
+                        isVisible,
+                        PANEL_WIDTH.dp,
+                        PANEL_WIDTH.dp,
+                        { Text(PANEL) },
+                        {
+                            Box(
+                                Modifier.fillMaxSize().onSizeChanged {
+                                    contentWidth =
+                                        it.width
+                                }
+                            )
+                        }
+                    )
+                }
+            }.use { scene ->
+                clock.render(scene)
+                isVisible = false
+                clock.settle(scene)
+            }
+        }
+
+        return contentWidth < SIZE
+    }
+
+    private companion object {
+        const val PANEL = "Panel"
+        const val PANEL_WIDTH = 100
+        const val SIZE = 400
+    }
+}

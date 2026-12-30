@@ -1,0 +1,32 @@
+package app.notekea.feature.chat.domain.tools.work
+
+import app.notekea.feature.chat.domain.tools.ChatTool
+import app.notekea.feature.chat.domain.tools.ToolArgument
+import app.notekea.feature.chat.domain.tools.ToolCall
+import app.notekea.feature.chat.domain.tools.ToolContext
+import app.notekea.feature.chat.domain.tools.ToolEffect
+import app.notekea.feature.chat.domain.tools.ToolResult
+import app.notekea.feature.chat.domain.understand.WorkKind
+
+class HandTool(val kind: WorkKind, override val description: String) : ChatTool {
+    override val name = kind.written
+
+    override val arguments = emptyList<ToolArgument>()
+
+    override val effect = ToolEffect.ENDS
+
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = ""
+
+    override suspend fun run(
+        call: ToolCall,
+        context: ToolContext
+    ): ToolResult = ToolResult("$name: handed to the chat.")
+
+    companion object {
+        val help = HandTool(
+            WorkKind.HELP,
+            "when the request asks how to do something in Notekea, or what the chat can do: the " +
+                "app's guide answers it. Never do it for them."
+        )
+    }
+}

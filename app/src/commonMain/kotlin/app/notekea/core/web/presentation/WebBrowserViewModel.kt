@@ -1,6 +1,6 @@
 package app.notekea.core.web.presentation
 
-import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.ui.mvi.BaseViewModel
 import app.notekea.core.web.domain.BrowserInstaller
 import app.notekea.core.web.domain.BrowserState
 import app.notekea.core.web.domain.DownloadBrowserUseCase

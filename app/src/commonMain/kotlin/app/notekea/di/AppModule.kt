@@ -1,27 +1,27 @@
 package app.notekea.di
 
-import app.notekea.ai.di.modelsModule
-import app.notekea.cards.di.cardsModule
-import app.notekea.charts.di.chartsModule
-import app.notekea.chat.di.chatModule
-import app.notekea.clips.di.clipsModule
-import app.notekea.connections.di.connectionsModule
 import app.notekea.core.di.coreModule
 import app.notekea.core.notes.di.coreNotesModule
 import app.notekea.core.platform.di.platformModule
-import app.notekea.documents.di.documentsModule
-import app.notekea.editor.di.editorModule
-import app.notekea.graph.di.graphModule
-import app.notekea.query.di.queryModule
-import app.notekea.search.di.searchModule
-import app.notekea.settings.di.settingsModule
+import app.notekea.feature.ai.di.modelsModule
+import app.notekea.feature.cards.di.cardsModule
+import app.notekea.feature.charts.di.chartsModule
+import app.notekea.feature.chat.di.chatModule
+import app.notekea.feature.clips.di.clipsModule
+import app.notekea.feature.connections.di.connectionsModule
+import app.notekea.feature.documents.di.documentsModule
+import app.notekea.feature.editor.di.editorModule
+import app.notekea.feature.graph.di.graphModule
+import app.notekea.feature.query.di.queryModule
+import app.notekea.feature.search.di.searchModule
+import app.notekea.feature.settings.di.settingsModule
+import app.notekea.feature.suggestions.di.suggestionsModule
+import app.notekea.feature.sync.di.syncModule
+import app.notekea.feature.tasks.di.tasksModule
+import app.notekea.feature.templates.di.templatesModule
+import app.notekea.feature.tree.di.treeModule
+import app.notekea.feature.vault.di.vaultModule
 import app.notekea.shell.di.shellModule
-import app.notekea.suggestions.di.suggestionsModule
-import app.notekea.sync.di.syncModule
-import app.notekea.tasks.di.tasksModule
-import app.notekea.templates.di.templatesModule
-import app.notekea.tree.di.treeModule
-import app.notekea.vault.di.vaultModule
 import org.koin.dsl.module
 
 val appModule = module {

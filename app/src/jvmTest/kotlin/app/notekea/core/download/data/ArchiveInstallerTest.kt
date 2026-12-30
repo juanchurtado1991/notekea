@@ -1,11 +1,9 @@
 package app.notekea.core.download.data
 
-import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.download.domain.DownloadError
 import app.notekea.core.download.domain.DownloadFile
 import app.notekea.core.download.domain.InstallProgress
-import kotlinx.coroutines.flow.last
-import kotlinx.coroutines.runBlocking
+import app.notekea.core.platform.data.JvmAppDispatchers
 import java.io.ByteArrayOutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -20,6 +18,8 @@ import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.runBlocking
 
 @OptIn(ExperimentalPathApi::class)
 class ArchiveInstallerTest {

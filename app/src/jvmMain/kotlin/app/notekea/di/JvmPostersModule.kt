@@ -1,11 +1,11 @@
 package app.notekea.di
 
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
-import app.notekea.documents.domain.PdfPages
-import app.notekea.editor.data.DesktopFilePosters
-import app.notekea.editor.data.FfmpegVideoFrames
-import app.notekea.editor.domain.FilePosters
+import app.notekea.feature.documents.domain.PdfPages
+import app.notekea.feature.editor.data.DesktopFilePosters
+import app.notekea.feature.editor.data.FfmpegVideoFrames
+import app.notekea.feature.editor.domain.attachments.FilePosters
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import org.koin.core.scope.Scope

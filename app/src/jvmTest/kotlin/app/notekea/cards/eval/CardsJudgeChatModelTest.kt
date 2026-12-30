@@ -1,14 +1,20 @@
 package app.notekea.cards.eval
 
-import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.eval.EvalModels
 import app.notekea.chat.eval.FairText
 import app.notekea.chat.eval.ReplyCache
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
+import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.LlamaLlmEngine
+import app.notekea.feature.ai.domain.ModelSetup
 import app.notekea.search.eval.EvalVault
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.random.Random
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -16,12 +22,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.junit.Assume.assumeTrue
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.random.Random
-import kotlin.test.AfterTest
-import kotlin.test.Test
 
 /**
  * The cards a `cards` run kept (its `.tsv`, given as `-PcardsJudged=<file>`) judged by this run's model rule by rule,

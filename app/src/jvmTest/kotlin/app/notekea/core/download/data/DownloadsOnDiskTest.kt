@@ -1,14 +1,12 @@
 package app.notekea.core.download.data
 
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.download.domain.DownloadError
 import app.notekea.core.download.domain.DownloadFile
 import app.notekea.core.download.domain.DownloadStep
+import app.notekea.core.platform.data.JvmAppDispatchers
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
-import kotlinx.coroutines.flow.last
-import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.security.MessageDigest
 import kotlin.io.path.ExperimentalPathApi
@@ -19,6 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.runBlocking
 
 @OptIn(ExperimentalPathApi::class)
 class DownloadsOnDiskTest {

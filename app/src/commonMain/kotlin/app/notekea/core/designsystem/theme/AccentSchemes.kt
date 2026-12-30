@@ -1,0 +1,54 @@
+package app.notekea.core.designsystem.theme
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+
+// The accent is moved toward the ink until links reach WCAG AA, so no accent makes text unreadable.
+
+private const val CONTAINER_DARK = 0.28f
+private const val CONTAINER_LIGHT = 0.14f
+private const val LUMINANCE_OFFSET = 0.05f
+private const val STEP = 0.08f
+private const val STEPS = 24
+private const val WCAG_AA = 4.5f
+
+internal fun ColorScheme.withAccent(accent: Color, darkTheme: Boolean): ColorScheme {
+    val lead = readableLead(accent)
+    val onLead = listOf(Color.White, Color.Black).maxBy { contrastOf(it, lead) }
+
+    return copy(
+        lead,
+        onLead,
+        lerp(
+            surface,
+            lead,
+            if (darkTheme) CONTAINER_DARK else CONTAINER_LIGHT
+        ),
+        onSurface
+    )
+}
+
+private fun ColorScheme.readableLead(accent: Color): Color {
+    val grounds = listOf(background, surface, sidebarSurface)
+    var lead = accent
+    var step = 0
+
+    fun isUnreadable() = grounds.any { ground ->
+        contrastOf(lead, ground) < WCAG_AA
+    }
+
+    while (step < STEPS && isUnreadable()) {
+        lead = lerp(lead, onSurface, STEP)
+        step++
+    }
+
+    return lead
+}
+
+internal fun contrastOf(first: Color, second: Color): Float {
+    val lighter = maxOf(first.luminance(), second.luminance())
+    val darker = minOf(first.luminance(), second.luminance())
+    return (lighter + LUMINANCE_OFFSET) / (darker + LUMINANCE_OFFSET)
+}

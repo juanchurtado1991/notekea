@@ -1,0 +1,227 @@
+package app.notekea.feature.editor.presentation.properties
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.designsystem.components.NotekeaIconButton
+import app.notekea.core.designsystem.components.fields.NotekeaPropertyField
+import app.notekea.core.designsystem.components.menus.NotekeaMenuBelow
+import app.notekea.core.designsystem.components.menus.NotekeaMenuItem
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.designsystem.theme.NotekeaIcons
+import app.notekea.core.notes.domain.frontmatter.KnownProperty
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.ui.notes.PropertyValueEditor
+import app.notekea.feature.editor.presentation.model.PropertyChoices
+import app.notekea.feature.editor.presentation.model.PropertyIntent
+import app.notekea.resources.Res
+import app.notekea.resources.properties_add
+import app.notekea.resources.properties_key_label
+import app.notekea.resources.properties_remove
+import app.notekea.resources.properties_show_source
+import org.jetbrains.compose.resources.stringResource
+
+private const val HOVER_ALPHA = 0.05f
+private const val KEY_WIDTH_DP = 120
+
+@Composable
+internal fun PropertyRow(
+    property: NoteProperty,
+    keys: List<String>,
+    statuses: List<String>,
+    onIntent: (PropertyIntent) -> Unit,
+    today: CalendarDate?
+) {
+    val hover = remember { MutableInteractionSource() }
+
+    val isHovered by hover.collectIsHoveredAsState()
+
+    RowFrame(isHovered, Modifier.fillMaxWidth().hoverable(hover)) {
+        PropertyKey(property, keys, onIntent)
+
+        Box(
+            Modifier
+                .weight(weight = 1f)
+                .heightIn(min = NotekeaDimensions.CompactControlSize)
+                .padding(start = NotekeaDimensions.SpacingXs),
+            Alignment.CenterStart
+        ) {
+            val status = (property.value as? PropertyValue.Text)?.text
+
+            if (status != null && KnownProperty.isStatus(property.key)) {
+                StatusValue(
+                    property.key,
+                    status,
+                    statuses,
+                    onIntent
+                )
+            } else {
+                PropertyValueEditor(
+                    property,
+                    {
+                        onIntent(PropertyIntent.OnValueChange(property.key, it))
+                    },
+                    today
+                )
+            }
+        }
+
+        NotekeaIconButton(
+            NotekeaIcons.RemoveRow,
+            stringResource(Res.string.properties_remove),
+            { onIntent(PropertyIntent.OnRemove(property.key)) },
+            takesFocus = false
+        )
+    }
+}
+
+@Composable
+private fun RowFrame(
+    isHighlighted: Boolean,
+    modifier: Modifier = Modifier,
+    isCompact: Boolean = false,
+    content: @Composable RowScope.() -> Unit
+) {
+    val shape = MaterialTheme.shapes.small
+
+    val minHeight = if (isCompact) {
+        NotekeaDimensions.CompactControlSize
+    } else {
+        NotekeaDimensions.MenuItemHeight
+    }
+
+    val highlight = MaterialTheme.colorScheme.onSurface.copy(HOVER_ALPHA)
+
+    Row(
+        modifier
+            .heightIn(min = minHeight)
+            .clip(shape = shape)
+            .background(
+                color = if (isHighlighted) highlight else Color.Transparent,
+                shape = shape
+            ).padding(horizontal = NotekeaDimensions.SpacingXs),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content
+    )
+}
+
+@Composable
+private fun PropertyKey(
+    property: NoteProperty,
+    keys: List<String>,
+    onIntent: (PropertyIntent) -> Unit
+) {
+    Row(
+        Modifier
+            .width(KEY_WIDTH_DP.dp)
+            .heightIn(NotekeaDimensions.CompactControlSize),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            PropertyIcons.of(property),
+            null,
+            Modifier
+                .padding(start = NotekeaDimensions.SpacingXs)
+                .size(NotekeaDimensions.IconSize),
+            MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Box(Modifier.padding(horizontal = NotekeaDimensions.SpacingXs)) {
+            NotekeaPropertyField(
+                property.key,
+                {
+                    onIntent(PropertyIntent.OnRename(property.key, it))
+                },
+                placeholder = stringResource(Res.string.properties_key_label),
+                textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                isValid = {
+                    PropertyKeys.isValid(it, keys, property.key)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+internal fun AddPropertyRow(
+    choices: PropertyChoices,
+    onIntent: (PropertyIntent) -> Unit,
+    onSourceShow: () -> Unit
+) {
+    val hover = remember { MutableInteractionSource() }
+
+    val isHovered by hover.collectIsHoveredAsState()
+
+    val accent = MaterialTheme.colorScheme.primary
+
+    NotekeaMenuBelow(
+        addPropertySections(
+            keys = choices.keys,
+            custom = choices.custom,
+            onIntent = onIntent
+        ) + listOf(listOf(sourceItem(onSourceShow))),
+        NotekeaDimensions.CompactControlSize,
+        takesFocus = false
+    ) { open ->
+        RowFrame(
+            isHovered,
+            isCompact = true,
+            modifier = Modifier
+                .hoverable(interactionSource = hover)
+                .focusProperties { canFocus = false }
+                .clickable(role = Role.Button, onClick = open)
+                .pointerHoverIcon(PointerIcon.Hand)
+        ) {
+            Icon(
+                NotekeaIcons.AddRow,
+                null,
+                Modifier
+                    .padding(start = NotekeaDimensions.SpacingXs)
+                    .size(NotekeaDimensions.IconSize),
+                accent
+            )
+
+            Text(
+                stringResource(Res.string.properties_add),
+                Modifier.padding(horizontal = NotekeaDimensions.SpacingS),
+                style = MaterialTheme.typography.labelMedium,
+                color = accent
+            )
+        }
+    }
+}
+
+@Composable
+private fun sourceItem(onSourceShow: () -> Unit) = NotekeaMenuItem(
+    stringResource(Res.string.properties_show_source),
+    onSourceShow,
+    NotekeaIcons.Source
+)

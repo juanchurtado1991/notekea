@@ -1,21 +1,21 @@
 package app.notekea.suggestions.eval
 
-import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.eval.EvalModels
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.LlamaLlmEngine
+import app.notekea.feature.ai.domain.ModelSetup
+import app.notekea.feature.suggestions.domain.FolderChoice
 import app.notekea.search.eval.EvalVault
-import app.notekea.suggestions.domain.FolderChoice
-import kotlinx.coroutines.runBlocking
-import org.junit.Assume.assumeTrue
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 
 /**
  * Notes given a folder by the model: each note of the nine dev vaults in a folder is asked as if at the root, the other

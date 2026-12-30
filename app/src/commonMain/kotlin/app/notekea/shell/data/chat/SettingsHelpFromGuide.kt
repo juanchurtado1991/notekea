@@ -1,18 +1,18 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.ChatError
-import app.notekea.chat.domain.ChatExchange
-import app.notekea.chat.domain.answer.AnswerStep
-import app.notekea.chat.domain.language.SpokenLanguage
-import app.notekea.chat.domain.replies.AnswerHelpUseCase
-import app.notekea.chat.presentation.viewmodel.HelpShortcuts
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.settings.domain.SettingsTopic
-import app.notekea.settings.domain.SettingsHelpError
-import app.notekea.settings.domain.SettingsHelpExchange
-import app.notekea.settings.domain.SettingsHelpSource
-import app.notekea.settings.domain.SettingsHelpStep
+import app.notekea.feature.chat.domain.ChatError
+import app.notekea.feature.chat.domain.ChatExchange
+import app.notekea.feature.chat.domain.answer.AnswerStep
+import app.notekea.feature.chat.domain.language.SpokenLanguage
+import app.notekea.feature.chat.domain.replies.AnswerHelpUseCase
+import app.notekea.feature.chat.presentation.viewmodel.HelpShortcuts
+import app.notekea.feature.settings.domain.SettingsHelpError
+import app.notekea.feature.settings.domain.SettingsHelpExchange
+import app.notekea.feature.settings.domain.SettingsHelpSource
+import app.notekea.feature.settings.domain.SettingsHelpStep
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 

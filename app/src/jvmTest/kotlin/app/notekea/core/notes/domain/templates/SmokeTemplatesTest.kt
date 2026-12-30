@@ -1,0 +1,129 @@
+package app.notekea.core.notes.domain.templates
+
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.common.time.LocalMoment
+import app.notekea.core.notes.data.ObsidianVaultSettingsReader
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.core.notes.domain.files.VaultTree
+import app.notekea.core.notes.domain.links.relativeTo
+import app.notekea.core.notes.domain.text.NoteDocument
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
+import okio.FileSystem
+
+class SmokeTemplatesTest {
+    private val testDispatcher = StandardTestDispatcher()
+    private val reader = ObsidianVaultSettingsReader(FileSystem.SYSTEM, FakeAppDispatchers(testDispatcher))
+    private val templates = Templates()
+    private val moment = LocalMoment(
+        CalendarDate(2026, 10, 27),
+        14,
+        5
+    )
+
+    @Test
+    fun `1_12-01 the Playground Vault has no templates folder and no Obsidian templates settings`() =
+        runTest(testDispatcher) {
+            assertEquals(
+                null to TemplateListing.NoFolder,
+                reader.templates(vaultPath = PERSONAL_NOTES) to
+                    templates.listing(treeOf(PERSONAL_NOTES), TemplateSettings.DEFAULT)
+            )
+        }
+
+    @Test
+    fun `1_12-02 Snippets' templates are listed, and Meeting goes into Kickoff notes with its properties`() =
+        runTest(testDispatcher) {
+            val settings = reader.templates(vaultPath = TEMPLATES_VAULT)!!
+
+            val listing = templates.listing(treeOf(TEMPLATES_VAULT), settings)
+
+            val note = NoteDocument.fromText(read("Projects/Kickoff notes.md"))
+
+            val result = insert(note, "Kickoff notes", settings)
+
+            assertEquals(
+                listOf(
+                    listOf("Meeting", "Work/Weekly review"),
+                    "---\ntags:\n  - project\n  - meeting\nstatus: active\ntype: meeting\n---\n",
+                    "# Kickoff notes\n\nGoals for the launch.\n\nNotes from the call:\n# Kickoff notes\n\n" +
+                        MEETING_BODY
+                ),
+                listOf(
+                    (listing as TemplateListing.Found).templates.map {
+                        templates.nameOf(it, settings)
+                    },
+                    result.first,
+                    result.second
+                )
+            )
+        }
+
+    @Test
+    fun `1_12-03 the empty note becomes Meeting whole, titled with its name`() = runTest(testDispatcher) {
+        val settings = reader.templates(vaultPath = TEMPLATES_VAULT)!!
+
+        val result = insert(
+            NoteDocument.fromText(read("Projects/Empty note.md")),
+            "Empty note",
+            settings
+        )
+
+        assertEquals("---\ntags: [meeting]\ntype: meeting\n---\n" to "# Empty note\n\n$MEETING_BODY", result)
+    }
+
+    private fun insert(
+        note: NoteDocument,
+        title: String,
+        settings: TemplateSettings
+    ): Pair<String, String> {
+        val filled = TemplateFiller().fill(
+            read("Snippets/Meeting.md"),
+            moment,
+            title,
+            settings.dateFormat,
+            settings.timeFormat
+        )
+
+        val end = note.body.length
+
+        val result = TemplateInsertion().insert(
+            note,
+            end,
+            end,
+            NoteDocument.fromText(filled)
+        )
+
+        val edit = result.edit
+
+        return result.header to
+            note.body.replaceRange(
+                edit.start,
+                edit.end,
+                edit.replacement
+            )
+    }
+
+    private fun read(path: String): String = File(TEMPLATES_VAULT, path).readText()
+
+    private fun treeOf(folder: String): VaultTree = File(folder)
+        .walkTopDown()
+        .filter {
+            it.isFile && it.name.endsWith(RelativePath.MARKDOWN_EXTENSION)
+        }.map { it.relativeTo(File(folder)).invariantSeparatorsPath }
+        .filterNot { path ->
+            path.split("/").any { it.startsWith(".") }
+        }.fold(VaultTree.EMPTY) { tree, path -> tree.withNote(entry(path)) }
+
+    companion object {
+        private const val MEETING_BODY =
+            "Date: 27/10/2026 (Tuesday) at 2:05 PM\n\n## Attendees\n- \n\n## Action items\n- [ ] \n"
+        private const val PERSONAL_NOTES = "../smoke-data/vaults/Personal Notes"
+        private const val TEMPLATES_VAULT = "../smoke-data/templates"
+    }
+}

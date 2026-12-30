@@ -1,7 +1,7 @@
 package app.notekea.shell.presentation.workspace
 
-import app.notekea.core.notes.domain.NoteFile
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteFile
 import kotlinx.coroutines.Job
 
 internal class ShownFiles(private val fileOf: (RelativePath) -> NoteFile?, private val read: (RelativePath) -> Job) {

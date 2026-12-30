@@ -4,7 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 
 @Stable
 internal class DocumentFocus {

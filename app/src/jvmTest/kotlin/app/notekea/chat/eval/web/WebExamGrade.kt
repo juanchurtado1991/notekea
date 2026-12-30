@@ -1,12 +1,12 @@
 package app.notekea.chat.eval.web
 
-import app.notekea.chat.domain.tools.web.WebSearchTool
-import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.eval.FairText
 import app.notekea.chat.eval.WordedNotFound
 import app.notekea.chat.eval.web.WebExamCase.End
 import app.notekea.chat.eval.web.WebExamCase.Kind
-import app.notekea.core.domain.figures.FigureValues
+import app.notekea.core.common.figures.FigureValues
+import app.notekea.feature.chat.domain.tools.web.WebSearchTool
+import app.notekea.feature.chat.domain.turn.AgentStep
 
 /**
  * A task passes when it ends as it says, holds every `holds` (a `WHERE_TO_BUY` answer any one shop of them) and none of

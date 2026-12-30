@@ -1,0 +1,91 @@
+package app.notekea.feature.tree.presentation.filepreview
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.core.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.designsystem.components.NotekeaMutedText
+import app.notekea.core.designsystem.components.attachments.NotekeaAttachmentImage
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.notes.domain.files.KnownFiles
+import app.notekea.core.platform.domain.PlatformConventions
+import app.notekea.feature.tree.presentation.model.VaultTreeIntent
+import app.notekea.feature.tree.presentation.view.revealLabel
+import app.notekea.resources.Res
+import app.notekea.resources.file_panel_image_size
+import app.notekea.resources.file_panel_open
+import app.notekea.resources.file_panel_unreadable
+import org.jetbrains.compose.resources.stringResource
+
+private const val CONTENT_MAX_WIDTH_DP = 640
+
+@Composable
+internal fun FileDetails(
+    preview: FilePreview,
+    platformConventions: PlatformConventions,
+    onIntent: (VaultTreeIntent) -> Unit
+) {
+    val path = preview.file.path
+
+    val open = { onIntent(VaultTreeIntent.OnFileOpen(path)) }
+
+    Column(
+        Modifier
+            .verticalScroll(state = rememberScrollState())
+            .widthIn(max = CONTENT_MAX_WIDTH_DP.dp)
+            .padding(NotekeaDimensions.SpacingXxl, NotekeaDimensions.SpacingXxl + NotekeaDimensions.SpacingL),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
+            Text(path.name, style = MaterialTheme.typography.headlineSmall)
+
+            NotekeaMutedText(detailLine(preview))
+        }
+
+        val image = preview.image
+
+        if (image != null) {
+            NotekeaAttachmentImage(image, path.name)
+        } else if (preview.isUnreadable) {
+            Text(stringResource(Res.string.file_panel_unreadable))
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
+            if (KnownFiles.holds(path)) {
+                NotekeaButton(stringResource(Res.string.file_panel_open), open)
+            }
+
+            NotekeaButton(
+                stringResource(revealLabel(platformConventions.operatingSystem)),
+                { onIntent(VaultTreeIntent.OnRevealRequest(path)) },
+                style = NotekeaButtonStyle.SECONDARY
+            )
+        }
+    }
+}
+
+@Composable
+private fun detailLine(preview: FilePreview): String {
+    val folder = preview.file.path.folder.value
+        .ifEmpty { null }
+
+    val size = preview.size?.let {
+        stringResource(Res.string.file_panel_image_size, it.width, it.height)
+    }
+
+    return listOfNotNull(folder, size).joinToString(DETAIL_SEPARATOR)
+}
+
+private const val DETAIL_SEPARATOR = " · "

@@ -1,0 +1,78 @@
+package app.notekea.feature.sync.presentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.core.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.designsystem.components.NotekeaFormDialog
+import app.notekea.core.designsystem.components.NotekeaMutedText
+import app.notekea.core.designsystem.components.NotekeaOptionRow
+import app.notekea.feature.sync.domain.RepairChoice
+import app.notekea.resources.Res
+import app.notekea.resources.sync_repair_changed
+import app.notekea.resources.sync_repair_explain
+import app.notekea.resources.sync_repair_keep
+import app.notekea.resources.sync_repair_keep_hint
+import app.notekea.resources.sync_repair_later
+import app.notekea.resources.sync_repair_remote
+import app.notekea.resources.sync_repair_remote_hint
+import app.notekea.resources.sync_repair_title
+import org.jetbrains.compose.resources.stringResource
+
+private const val DIALOG_WIDTH_DP = 520
+private const val MAX_NAMES = 6
+
+@Composable
+fun RepairDialog(
+    changedHere: List<RelativePath>,
+    onChoose: (RepairChoice) -> Unit,
+    onDismiss: () -> Unit
+) {
+    NotekeaFormDialog(
+        stringResource(Res.string.sync_repair_title),
+        onDismiss,
+        Modifier.width(DIALOG_WIDTH_DP.dp),
+        stringResource(Res.string.sync_repair_explain)
+    ) {
+        NotekeaOptionRow(
+            stringResource(Res.string.sync_repair_keep),
+            { onChoose(RepairChoice.KEEP_MINE) },
+            supportingText = stringResource(Res.string.sync_repair_keep_hint),
+            isSuggested = true
+        )
+
+        NotekeaOptionRow(
+            stringResource(Res.string.sync_repair_remote),
+            { onChoose(RepairChoice.TAKE_REMOTE) },
+            supportingText = stringResource(Res.string.sync_repair_remote_hint)
+        )
+
+        ChangedHere(changedHere)
+
+        Row(Modifier.fillMaxWidth(), Arrangement.End) {
+            NotekeaButton(
+                stringResource(Res.string.sync_repair_later),
+                onDismiss,
+                style = NotekeaButtonStyle.SECONDARY
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChangedHere(changedHere: List<RelativePath>) {
+    if (changedHere.isEmpty()) return
+
+    val more = changedHere.size - MAX_NAMES
+
+    val names = changedHere.take(n = MAX_NAMES).joinToString { it.nameWithoutExtension } +
+        if (more > 0) " +$more" else ""
+
+    NotekeaMutedText(stringResource(Res.string.sync_repair_changed, names), maxLines = 2)
+}

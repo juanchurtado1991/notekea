@@ -1,15 +1,13 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.data.JvmLocalCalendar
-import app.notekea.core.domain.FakeClock
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.FakeClock
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.notes.domain.templates.TemplateSettings
-import app.notekea.templates.domain.CreateTemplatesFolderUseCase
-import app.notekea.tree.domain.ApplyTemplateUseCase
-import kotlinx.coroutines.test.runTest
-import okio.FileSystem
+import app.notekea.core.platform.data.JvmLocalCalendar
+import app.notekea.feature.templates.domain.CreateTemplatesFolderUseCase
+import app.notekea.feature.tree.domain.files.ApplyTemplateUseCase
 import java.time.ZoneId
 import kotlin.io.path.createDirectories
 import kotlin.io.path.readText
@@ -17,6 +15,8 @@ import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
+import kotlinx.coroutines.test.runTest
+import okio.FileSystem
 
 class TemplatesOnDiskTest : VaultOnDiskTestBase() {
     private val locks = NoteLocks()

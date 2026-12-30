@@ -1,0 +1,33 @@
+package app.notekea.core.common.markdown
+
+class CalloutParser {
+    fun header(line: String): CalloutHeader? {
+        val match = HEADER.matchEntire(line.trim()) ?: return null
+        val type = match.groupValues[TYPE_GROUP]
+
+        val fold = when (match.groupValues[FOLD_GROUP]) {
+            COLLAPSED_MARK -> CalloutFold.COLLAPSED
+            EXPANDED_MARK -> CalloutFold.EXPANDED
+            else -> CalloutFold.NONE
+        }
+
+        val title = match.groupValues[TITLE_GROUP].trim().ifEmpty {
+            type.replaceFirstChar { it.uppercaseChar() }
+        }
+
+        return CalloutHeader(
+            CalloutKind.of(type),
+            title,
+            fold
+        )
+    }
+
+    companion object {
+        private const val COLLAPSED_MARK = "-"
+        private const val EXPANDED_MARK = "+"
+        private const val FOLD_GROUP = 2
+        private const val TITLE_GROUP = 3
+        private const val TYPE_GROUP = 1
+        private val HEADER = Regex("\\[!(${MarkdownSyntax.CALLOUT_TYPE_PATTERN})]([+-]?)(?:\\s+(.*))?")
+    }
+}

@@ -1,11 +1,11 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteFileAttributes
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.files.NoteContentStore
+import app.notekea.core.notes.domain.files.NoteFileAttributes
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.IOException

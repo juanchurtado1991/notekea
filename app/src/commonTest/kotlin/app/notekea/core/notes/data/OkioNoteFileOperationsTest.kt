@@ -1,9 +1,11 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.NoteFixtures.path
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.Outcome
 import app.notekea.core.notes.domain.NotesError
+import app.notekea.core.notes.domain.files.NoteFixtures.path
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
@@ -13,8 +15,6 @@ import okio.Path
 import okio.Path.Companion.toPath
 import okio.Sink
 import okio.fakefilesystem.FakeFileSystem
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class OkioNoteFileOperationsTest {
     private val testDispatcher = StandardTestDispatcher()

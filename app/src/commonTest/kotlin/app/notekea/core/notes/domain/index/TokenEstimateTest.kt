@@ -1,0 +1,27 @@
+package app.notekea.core.notes.domain.index
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class TokenEstimateTest {
+    @Test
+    fun `scripts written without spaces count a token a character`() {
+        assertEquals(8, TokenEstimate.of("日本語のテキスト"))
+
+        assertEquals(5, TokenEstimate.of("สวัสดี".take(5)))
+
+        assertEquals(2 + 2, TokenEstimate.of("中文abcd"))
+    }
+
+    @Test
+    fun `a token every two characters, at least two a word, and nothing counts nothing`() {
+        assertEquals(
+            listOf(0, 8, 10),
+            listOf(
+                "",
+                "Arepas are good",
+                "a b c d e"
+            ).map { TokenEstimate.of(it) }
+        )
+    }
+}

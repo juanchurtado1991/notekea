@@ -1,6 +1,6 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.notes.domain.NoteFileAttributes
+import app.notekea.core.notes.domain.files.NoteFileAttributes
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path

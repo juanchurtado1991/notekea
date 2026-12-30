@@ -1,6 +1,6 @@
 package app.notekea.autotest
 
-import app.notekea.core.data.BundledFolder
+import app.notekea.core.platform.data.BundledFolder
 import java.nio.file.Path
 
 object BundledSmokeData {

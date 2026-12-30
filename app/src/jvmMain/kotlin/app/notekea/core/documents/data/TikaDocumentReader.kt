@@ -1,12 +1,13 @@
 package app.notekea.core.documents.data
 
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.documents.domain.DocumentError
 import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.documents.domain.DocumentText
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
+import java.io.File
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -14,7 +15,6 @@ import org.apache.tika.io.TikaInputStream
 import org.apache.tika.metadata.Metadata
 import org.apache.tika.parser.AutoDetectParser
 import org.apache.tika.parser.ParseContext
-import java.io.File
 
 class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentReader {
     private val parser by lazy {

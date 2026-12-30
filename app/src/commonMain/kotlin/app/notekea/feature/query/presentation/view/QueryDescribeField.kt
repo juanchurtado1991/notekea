@@ -1,0 +1,38 @@
+package app.notekea.feature.query.presentation.view
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import app.notekea.core.designsystem.components.fields.NotekeaPromptField
+import app.notekea.resources.Res
+import app.notekea.resources.query_describe
+import app.notekea.resources.query_describe_fill
+import app.notekea.resources.query_describe_wait
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun QueryDescribeField(
+    isDescribing: Boolean,
+    onDescribe: (String) -> Unit,
+    onStop: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var request by rememberSaveable { mutableStateOf("") }
+
+    NotekeaPromptField(
+        request,
+        { request = it },
+        stringResource(Res.string.query_describe),
+        stringResource(Res.string.query_describe_fill),
+        stringResource(Res.string.query_describe_wait),
+        isDescribing,
+        request.isNotBlank() && !isDescribing,
+        { onDescribe(request.trim()) },
+        onStop,
+        modifier,
+        true
+    )
+}

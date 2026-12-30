@@ -1,0 +1,70 @@
+package app.notekea.feature.suggestions.presentation.view
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.core.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.designsystem.components.NotekeaMutedText
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.designsystem.theme.NotekeaIcons
+import app.notekea.feature.suggestions.domain.tips.Tip
+import app.notekea.resources.Res
+import app.notekea.resources.suggestions_tip_done
+import app.notekea.resources.suggestions_tip_try
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun TipCard(
+    tip: Tip,
+    onTry: () -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                NotekeaIcons.Suggestions,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Text(
+                stringResource(titleOf(tip)),
+                Modifier.padding(start = NotekeaDimensions.SpacingS),
+                style = MaterialTheme.typography.titleSmall
+            )
+        }
+
+        NotekeaMutedText(stringResource(bodyOf(tip)))
+
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
+            if (tip.tryIt != null) {
+                NotekeaButton(
+                    stringResource(Res.string.suggestions_tip_try),
+                    onTry,
+                    style = NotekeaButtonStyle.SECONDARY
+                )
+            }
+
+            NotekeaButton(
+                stringResource(Res.string.suggestions_tip_done),
+                onDone,
+                style = NotekeaButtonStyle.TEXT
+            )
+        }
+    }
+}

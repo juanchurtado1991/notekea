@@ -1,11 +1,11 @@
 package app.notekea.cards.eval
 
-import app.notekea.chat.data.GhostModelJson
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ReplyText
+import app.notekea.feature.chat.data.GhostModelJson
 
 /**
  * The study cards' judge (`resources/cards`): a card, studied without its note, passes when it names its subject, is

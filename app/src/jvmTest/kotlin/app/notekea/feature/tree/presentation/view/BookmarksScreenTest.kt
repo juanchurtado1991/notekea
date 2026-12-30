@@ -1,0 +1,140 @@
+package app.notekea.feature.tree.presentation.view
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerButton
+import androidx.compose.ui.input.pointer.PointerButtons
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.use
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.preview.PreviewPlatformConventions
+import app.notekea.core.designsystem.theme.NotekeaTheme
+import app.notekea.core.ui.SceneClock
+import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.click
+import app.notekea.core.ui.clickDescription
+import app.notekea.core.ui.drag
+import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.editor.presentation.model.EditorState
+import app.notekea.feature.editor.presentation.view.EditorContent
+import app.notekea.feature.tree.domain.bookmarks.Bookmarks
+import app.notekea.feature.tree.presentation.model.BookmarkIntent
+import app.notekea.feature.tree.presentation.model.TreePreviewData
+import app.notekea.feature.tree.presentation.model.VaultTreeIntent
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class BookmarksScreenTest {
+    private val base = TreePreviewData.state()
+    private val missing = RelativePath("Old plan.md")
+    private val clock = SceneClock()
+
+    @Test
+    fun `the section folds, a bookmark opens, moves when dragged and goes with its cross, and the star toggles`() {
+        val treeIntents = mutableListOf<VaultTreeIntent>()
+        val editorIntents = mutableListOf<EditorIntent>()
+
+        UiThread.run {
+            scene(treeIntents = treeIntents, editorIntents = editorIntents).use { scene ->
+                clock.settle(scene)
+
+                listOf(HEADER, FIRST_BOOKMARK, MISSING_REMOVE).forEach {
+                    click(scene, it)
+                }
+
+                scene.clickDescription("Remove the bookmark") {
+                    clock.settle(scene)
+                }
+
+                drag(scene, FIRST_BOOKMARK, SECOND_BOOKMARK)
+            }
+        }
+
+        assertEquals(
+            listOf<VaultTreeIntent>(
+                BookmarkIntent.OnSectionToggle,
+                BookmarkIntent.OnClick(base.rows[2].path),
+                BookmarkIntent.OnRemove(missing),
+                BookmarkIntent.OnMove(0, 1)
+            ) to listOf<EditorIntent>(EditorIntent.OnBookmarkToggle),
+            treeIntents.filterIsInstance<BookmarkIntent>() to
+                editorIntents.filter { it == EditorIntent.OnBookmarkToggle }
+        )
+    }
+
+    @Test
+    fun `a bookmarked row's menu removes its bookmark with the whole label in view`() {
+        val treeIntents = mutableListOf<VaultTreeIntent>()
+
+        UiThread.run {
+            scene(treeIntents = treeIntents, editorIntents = mutableListOf()).use { scene ->
+                clock.settle(scene)
+
+                scene.sendPointerEvent(PointerEventType.Move, IDEAS_ROW)
+
+                clock.settle(scene)
+
+                listOf(PointerEventType.Press, PointerEventType.Release).forEach { type ->
+                    scene.sendPointerEvent(
+                        type,
+                        IDEAS_ROW,
+                        buttons = PointerButtons(isSecondaryPressed = type == PointerEventType.Press),
+                        button = PointerButton.Secondary
+                    )
+
+                    clock.settle(scene)
+                }
+
+                click(scene, REMOVE_BOOKMARK_ITEM)
+            }
+        }
+
+        assertEquals(
+            listOf<VaultTreeIntent>(BookmarkIntent.OnToggle(base.rows[0].path)),
+            treeIntents.filterIsInstance<BookmarkIntent>()
+        )
+    }
+
+    private fun scene(
+        treeIntents: MutableList<VaultTreeIntent>,
+        editorIntents: MutableList<EditorIntent>
+    ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
+        NotekeaTheme(false) {
+            VaultTreeContent(
+                base.copy(bookmarks = Bookmarks(listOf(base.rows[2].path, base.rows[0].path, missing))),
+                TreePreviewData.VAULT_NAME,
+                { treeIntents += it },
+                SidebarRailActions()
+            ) {
+                EditorContent(
+                    EditorState(RelativePath(NOTE)),
+                    TextFieldState(BODY),
+                    PreviewPlatformConventions.linux,
+                    { editorIntents += it },
+                    isBookmarked = true
+                )
+            }
+        }
+    }
+
+    private fun click(scene: ImageComposeScene, position: Offset) = scene.click(position) { clock.settle(scene) }
+
+    private fun drag(scene: ImageComposeScene, from: Offset, to: Offset) =
+        scene.drag(from, to, DRAG_STEPS) { clock.settle(scene) }
+
+    companion object {
+        private const val BODY = "Plant in March.\n"
+        private const val DRAG_STEPS = 8
+        private const val HEIGHT = 520
+        private const val NOTE = "Projects/Garden/Tomato plan.md"
+        private const val WIDTH = 1100
+        private val FIRST_BOOKMARK = Offset(140f, 93f)
+        private val HEADER = Offset(110f, 65f)
+        private val IDEAS_ROW = Offset(110f, 217f)
+        private val REMOVE_BOOKMARK_ITEM = Offset(220f, 189f)
+        private val MISSING_REMOVE = Offset(354f, 149f)
+        private val SECOND_BOOKMARK = Offset(140f, 121f)
+    }
+}

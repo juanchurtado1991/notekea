@@ -1,12 +1,11 @@
 package app.notekea.core.platform.data
 
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.platform.domain.LinkProblem
-import kotlinx.coroutines.runBlocking
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
 
 class DesktopLinkOpenerTest {
     private val opened = mutableListOf<String>()

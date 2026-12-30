@@ -1,7 +1,7 @@
 package app.notekea.core.notes.domain.index
 
-import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.StringPatterns
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.StringPatterns
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.TextEmbedder
 

@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.presentation.viewmodel.ChatViewModel
+import app.notekea.feature.chat.presentation.viewmodel.ChatViewModel
 import kotlinx.coroutines.delay
 
 /** How full a probed chat's memory is, for the probe's report. */

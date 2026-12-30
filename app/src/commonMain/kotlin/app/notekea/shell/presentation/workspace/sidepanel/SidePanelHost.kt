@@ -6,8 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
-import app.notekea.core.presentation.requestFocusWhenLaidOut
-import app.notekea.editor.presentation.outline.OutlineFocus
+import app.notekea.core.ui.window.requestFocusWhenLaidOut
+import app.notekea.feature.editor.presentation.outline.OutlineFocus
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 
 @Stable

@@ -1,16 +1,16 @@
 package app.notekea.core.platform.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
 import app.notekea.core.platform.domain.LinkAddress
 import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.LinkProblem
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.io.IOException
 import java.net.URI
 import java.net.URISyntaxException
+import kotlinx.coroutines.withContext
 
 class DesktopLinkOpener(
     private val dispatchers: AppDispatchers,

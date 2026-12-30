@@ -30,9 +30,9 @@ class ArgumentMarksTest {
                 "package app.ext\nobject Rows {\n    const val SEPARATOR = \"|\"\n    const val PIPE = \"|\"\n" +
                     "    const val CELL_SEPARATOR = \"\$PIPE\"\n}",
                 "package app.ext\nconst val TOP_SEPARATOR = \"|\"",
-                "package app.notekea.core.domain.markdown.sub\nobject SubSyntax {\n" +
+                "package app.notekea.core.common.markdown.sub\nobject SubSyntax {\n" +
                     "    const val CELL_SEPARATOR = \"|\"\n}",
-                "package app.notekea.core.domain.markdown\nobject MarkdownSyntax {\n" +
+                "package app.notekea.core.common.markdown\nobject MarkdownSyntax {\n" +
                     "    const val TABLE_COLUMN = \"|\"\n}"
             )
         )
@@ -41,7 +41,7 @@ class ArgumentMarksTest {
             "import app.ext.Rows.PIPE as CELL_SEPARATOR\n" +
                 "fun f(l: String) = l.split(CELL_SEPARATOR)",
             "import app.ext.Rows\nfun f(l: String) = l.split(Rows.CELL_SEPARATOR)",
-            "import app.notekea.core.domain.markdown.sub.SubSyntax\n" +
+            "import app.notekea.core.common.markdown.sub.SubSyntax\n" +
                 "fun f(l: String) = l.split(SubSyntax.CELL_SEPARATOR)",
             "typealias Sep = String\nobject A {\n    val SEPARATOR: Sep = \"|\"\n" +
                 "    fun f(l: String) = l.split(SEPARATOR)\n}",
@@ -53,7 +53,7 @@ class ArgumentMarksTest {
             "object A {\n    const val PIPE = \"|\"\n" +
                 "    const val CELL_SEPARATOR = \"\$PIPE\"\n" +
                 "    fun f(l: String) = l.split(CELL_SEPARATOR)\n}",
-            "import app.notekea.core.domain.markdown.MarkdownSyntax\nobject A {\n" +
+            "import app.notekea.core.common.markdown.MarkdownSyntax\nobject A {\n" +
                 "    const val CELL_SEPARATOR = \"\${MarkdownSyntax.TABLE_COLUMN}\"\n" +
                 "    fun f(l: String) = l.split(CELL_SEPARATOR)\n}",
             "object A {\n    const val SEPARATOR = \"|\"\n" +

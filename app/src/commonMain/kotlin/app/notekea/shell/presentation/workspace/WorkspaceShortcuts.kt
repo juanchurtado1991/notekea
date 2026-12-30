@@ -2,7 +2,7 @@ package app.notekea.shell.presentation.workspace
 
 import androidx.compose.runtime.Composable
 import app.notekea.core.platform.domain.PlatformConventions
-import app.notekea.core.presentation.platform.WindowShortcut
+import app.notekea.core.ui.shortcuts.WindowShortcut
 
 @Composable
 fun WorkspaceShortcuts(

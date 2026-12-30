@@ -1,0 +1,100 @@
+package app.notekea.feature.search.domain
+
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NaturalNameComparator
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.match.FuzzyMatcher
+
+class SearchNotesUseCase(
+    private val fuzzyMatcher: FuzzyMatcher,
+    private val naturalNameComparator: NaturalNameComparator
+) {
+    operator fun invoke(
+        notes: Collection<NoteEntry>,
+        query: String,
+        limit: Int = DEFAULT_LIMIT
+    ): List<NoteSearchResult> {
+        if (query.isBlank()) {
+            return recent(notes, limit)
+        }
+
+        val byName = compareBy(naturalNameComparator) { result: ScoredResult ->
+            result.result.note.file.path.name
+        }
+
+        return notes
+            .mapNotNull { bestMatch(it, query) }
+            .firstSorted(
+                n = limit,
+                comparator = compareByDescending<ScoredResult> { it.score }
+                    .thenBy { it.result.note.file.path.nameWithoutExtension.length }
+                    .then(byName)
+                    .thenBy { it.result.note.file.path.value }
+            ).map { it.result }
+    }
+
+    private fun bestMatch(note: NoteEntry, query: String): ScoredResult? {
+        val name = note.file.path.nameWithoutExtension
+
+        val aliases = (note.metadata.aliases + listOfNotNull(note.metadata.title)).filter {
+            it != name
+        }
+
+        val candidates = buildList {
+            add(Candidate(NoteMatchField.NAME, name, NAME_BONUS))
+
+            aliases.forEach {
+                add(Candidate(NoteMatchField.ALIAS, it, 0))
+            }
+
+            if (RelativePath.SEPARATOR in query) {
+                val path = RelativePath.withoutMarkdownExtension(note.file.path.value)
+
+                add(Candidate(NoteMatchField.PATH, path, 0))
+            }
+        }
+
+        return candidates
+            .mapNotNull { candidate ->
+                fuzzyMatcher.match(query, candidate.text)?.let { match ->
+                    ScoredResult(
+                        NoteSearchResult(
+                            note,
+                            candidate.field,
+                            candidate.text,
+                            match.ranges
+                        ),
+                        match.score + candidate.bonus
+                    )
+                }
+            }.maxByOrNull { it.score }
+    }
+
+    private fun recent(notes: Collection<NoteEntry>, limit: Int): List<NoteSearchResult> = notes
+        .firstSorted(
+            n = limit,
+            comparator = compareByDescending<NoteEntry, Long?>(nullsFirst()) {
+                it.file.modifiedAt?.toEpochMilliseconds()
+            }.then(compareBy(naturalNameComparator) { it.file.path.name })
+        ).map { note ->
+            NoteSearchResult(
+                note,
+                NoteMatchField.RECENT,
+                note.file.path.nameWithoutExtension,
+                emptyList()
+            )
+        }
+
+    private class Candidate(
+        val field: NoteMatchField,
+        val text: String,
+        val bonus: Int
+    )
+
+    private class ScoredResult(val result: NoteSearchResult, val score: Int)
+
+    companion object {
+        const val DEFAULT_LIMIT = 10
+        private const val NAME_BONUS = 4
+    }
+}

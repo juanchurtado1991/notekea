@@ -1,15 +1,15 @@
 package app.notekea.autotest
 
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.data.PropertiesFileSettingsFactory
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.core.platform.data.PropertiesFileSettingsFactory
 import app.notekea.core.preferences.data.SettingsAppPreferencesStore
 import app.notekea.core.preferences.domain.AppLanguage
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 class QaLanguageTest {
     private val folder = Files.createTempDirectory("qa-language")

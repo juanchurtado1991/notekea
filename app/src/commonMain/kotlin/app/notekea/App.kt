@@ -5,7 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.designsystem.theme.NotekeaTheme
 
 @Composable
 fun App(content: @Composable () -> Unit) {

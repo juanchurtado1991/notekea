@@ -1,18 +1,18 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkResolver
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runTest
-import okio.FileSystem
+import app.notekea.core.notes.domain.text.NoteDocument
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
+import okio.FileSystem
 
 class SampleVaultTest {
     private val testDispatcher = StandardTestDispatcher()

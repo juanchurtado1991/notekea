@@ -1,13 +1,13 @@
 package app.notekea.core.notes.domain.templates
 
-import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.LocalCalendar
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteDocument
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.common.time.LocalCalendar
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.notes.domain.files.NoteContentStore
+import app.notekea.core.notes.domain.settings.VaultSettingsReader
+import app.notekea.core.notes.domain.text.NoteDocument
 import kotlin.time.Clock
 
 class FillTemplateUseCase(

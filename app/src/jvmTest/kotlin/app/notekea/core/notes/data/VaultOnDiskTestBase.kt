@@ -1,12 +1,12 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.FakeAppDispatchers
-import kotlinx.coroutines.test.StandardTestDispatcher
+import app.notekea.core.common.FakeAppDispatchers
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 import kotlin.test.AfterTest
+import kotlinx.coroutines.test.StandardTestDispatcher
 
 abstract class VaultOnDiskTestBase {
     protected val testDispatcher = StandardTestDispatcher()

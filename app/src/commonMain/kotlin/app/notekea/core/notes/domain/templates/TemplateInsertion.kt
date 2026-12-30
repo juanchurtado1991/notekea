@@ -1,10 +1,10 @@
 package app.notekea.core.notes.domain.templates
 
-import app.notekea.core.domain.StringPatterns
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.TextEdit
+import app.notekea.core.common.StringPatterns
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterMerge
+import app.notekea.core.notes.domain.text.NoteDocument
+import app.notekea.core.notes.domain.text.TextEdit
 
 class TemplateInsertion {
     private val frontmatterMerge = FrontmatterMerge()

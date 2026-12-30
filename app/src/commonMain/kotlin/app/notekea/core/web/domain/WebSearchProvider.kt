@@ -1,6 +1,6 @@
 package app.notekea.core.web.domain
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 
 /** Only the [query] shown to the user and the country are sent, never the notes' text. */
 fun interface WebSearchProvider {

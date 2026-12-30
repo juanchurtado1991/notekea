@@ -6,8 +6,8 @@ import app.notekea.autotest.cases.m1.WELCOME
 import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.clickLast
 import app.notekea.autotest.relaunch
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.settings.presentation.files.DateFormatChoice
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.feature.settings.presentation.files.DateFormatChoice
 import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder

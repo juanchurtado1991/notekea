@@ -1,6 +1,6 @@
 package app.notekea.autotest
 
-import app.notekea.editor.domain.AttachmentPicker
+import app.notekea.feature.editor.domain.attachments.AttachmentPicker
 
 class ScriptedAttachmentPicker : AttachmentPicker {
     var nextPick: String? = null

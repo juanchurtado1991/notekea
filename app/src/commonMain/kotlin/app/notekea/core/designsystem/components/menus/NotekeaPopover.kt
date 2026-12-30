@@ -1,0 +1,19 @@
+package app.notekea.core.designsystem.components.menus
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+
+private const val WIDTH_DP = 340
+
+@Composable
+fun NotekeaPopover(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    NotekeaPopupCard(onDismiss, Modifier.width(WIDTH_DP.dp)) {
+        Column(Modifier.padding(NotekeaDimensions.SpacingL), content = content)
+    }
+}

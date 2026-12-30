@@ -1,9 +1,9 @@
 package app.notekea.shell.presentation.workspace
 
-import app.notekea.core.presentation.platform.WindowDialog
+import app.notekea.core.ui.window.WindowDialog
+import app.notekea.feature.tree.presentation.view.SidebarRailActions
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
-import app.notekea.tree.presentation.view.SidebarRailActions
 
 internal fun railActionsOf(
     viewModels: WorkspaceViewModels,

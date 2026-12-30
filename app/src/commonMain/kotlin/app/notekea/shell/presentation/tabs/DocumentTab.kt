@@ -1,8 +1,8 @@
 package app.notekea.shell.presentation.tabs
 
 import androidx.compose.runtime.Composable
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.documents.presentation.DocumentViewerScreen
+import app.notekea.core.common.files.RelativePath
+import app.notekea.feature.documents.presentation.DocumentViewerScreen
 import app.notekea.shell.presentation.workspace.PaneContext
 
 @Composable

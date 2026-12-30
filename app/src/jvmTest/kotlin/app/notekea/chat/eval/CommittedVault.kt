@@ -1,13 +1,13 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.ChatScope
-import app.notekea.chat.domain.ChatTurn
-import app.notekea.chat.domain.FakeChatHistoryStore
-import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.core.notes.domain.ChartFile
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.ChartFile
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.feature.chat.domain.ChatScope
+import app.notekea.feature.chat.domain.ChatTurn
+import app.notekea.feature.chat.domain.FakeChatHistoryStore
+import app.notekea.feature.chat.domain.TurnOutcome
+import app.notekea.feature.chat.presentation.model.ChatIntent
 import java.io.File
 import java.nio.file.Files
 

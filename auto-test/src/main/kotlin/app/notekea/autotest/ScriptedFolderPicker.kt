@@ -1,6 +1,6 @@
 package app.notekea.autotest
 
-import app.notekea.vault.domain.FolderPicker
+import app.notekea.feature.vault.domain.FolderPicker
 
 class ScriptedFolderPicker : FolderPicker {
     var nextPick: String? = null

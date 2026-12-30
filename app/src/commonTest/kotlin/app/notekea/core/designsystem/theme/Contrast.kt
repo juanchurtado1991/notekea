@@ -1,0 +1,14 @@
+package app.notekea.core.designsystem.theme
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+
+internal fun contrastOf(first: Color, second: Color): Float {
+    val lighter = maxOf(first.luminance(), second.luminance())
+    val darker = minOf(first.luminance(), second.luminance())
+    return (lighter + LUMINANCE_FLARE) / (darker + LUMINANCE_FLARE)
+}
+
+internal const val WCAG_AA = 4.5f
+
+private const val LUMINANCE_FLARE = 0.05f

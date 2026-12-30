@@ -1,11 +1,10 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.platform.data.JvmAppDispatchers
 import app.notekea.core.platform.domain.OperatingSystem
-import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.deleteRecursively
@@ -13,6 +12,7 @@ import kotlin.io.path.writeText
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class ProcessFileOpenerTest {

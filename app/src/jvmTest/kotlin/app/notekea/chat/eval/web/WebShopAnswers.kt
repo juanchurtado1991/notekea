@@ -1,9 +1,9 @@
 package app.notekea.chat.eval.web
 
-import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.eval.AgentResult
 import app.notekea.chat.eval.web.WebExamCase.End
 import app.notekea.chat.eval.web.WebExamCase.Kind
+import app.notekea.feature.chat.domain.turn.AgentStep
 
 /**
  * The where-to-buy answers that named no shop of their exam's list, kept for [WebShopJudgeChatModelTest]. A line a

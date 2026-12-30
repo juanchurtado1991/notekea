@@ -1,7 +1,7 @@
 package app.notekea.core.notes.domain.links
 
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.nameKeyOf
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.files.nameKeyOf
 
 private const val CURRENT = "."
 private const val ENCODED_BYTE_LENGTH = 3

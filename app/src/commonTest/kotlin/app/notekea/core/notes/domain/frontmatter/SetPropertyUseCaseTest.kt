@@ -1,12 +1,12 @@
 package app.notekea.core.notes.domain.frontmatter
 
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.test.runTest
 
 class SetPropertyUseCaseTest {
     private val store = FakeNoteContentStore()

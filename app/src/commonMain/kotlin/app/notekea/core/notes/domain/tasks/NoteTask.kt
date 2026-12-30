@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain.tasks
 
-import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.common.time.CalendarDate
 
 data class NoteTask(
     val stateIndex: Int,

@@ -142,6 +142,17 @@ lines. Nothing it does changes, so the chat is not measured. To know to go on:
 - The files of the exams (`eval/`, `WebExam…`, `Blind…`) were left as they were.
 - **Left open:** nothing.
 
+**2026-12-29, `chore/folders` (one pull request, on top of `chore/less-lines`, for the developer to review):** the folders
+of the code, as if each feature and each part of `core` were a module (`ARCHITECTURE.md` §1). Files move; nothing they do
+changes. To know to go on:
+
+- **`feature/<name>` holds the features,** `core/<part>` what they share. `core/domain` is now `core/common`,
+  `core/presentation` is `core/designsystem` (the components) and `core/ui` (what screens share, by concept).
+- **Large flat `domain` folders are divided by concept,** such as `editor/domain/blocks`. A test is where what it tests is.
+- **No part of `core` uses another that uses it back,** and every package belongs to `core`, a feature, the shell or the
+  app's wiring. Konsist checks both.
+- The evaluations (`eval/`) keep their packages, which `scripts/loop-eval/measure.sh` names; only their imports change.
+
 **2026-12-29, `fix/tests-that-check` (one pull request into `main`):** the tests, the build and the CI of the review of
 fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To know to go on:
 

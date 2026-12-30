@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain.mentions
 
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 
 data class NoteMention(
     val source: RelativePath,

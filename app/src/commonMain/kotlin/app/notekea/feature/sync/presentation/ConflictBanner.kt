@@ -1,0 +1,33 @@
+package app.notekea.feature.sync.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.core.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.designsystem.components.feedback.ErrorBanner
+import app.notekea.resources.Res
+import app.notekea.resources.sync_conflict_banner
+import app.notekea.resources.sync_conflict_review
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun ConflictBanner(
+    notes: List<RelativePath>,
+    onReview: (RelativePath) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val first = notes.firstOrNull() ?: return
+
+    ErrorBanner(
+        stringResource(resource = Res.string.sync_conflict_banner, notes.joinToString { it.nameWithoutExtension }),
+        modifier,
+        action = {
+            NotekeaButton(
+                stringResource(Res.string.sync_conflict_review),
+                { onReview(first) },
+                style = NotekeaButtonStyle.TEXT
+            )
+        }
+    )
+}

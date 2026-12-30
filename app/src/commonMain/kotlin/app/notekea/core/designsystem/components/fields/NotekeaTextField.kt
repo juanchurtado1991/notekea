@@ -1,0 +1,133 @@
+package app.notekea.core.designsystem.components.fields
+
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import app.notekea.core.designsystem.theme.LocalNotekeaCodeTextStyle
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+
+private val FIELD_PADDING = PaddingValues(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs)
+private val TEXT_MIN_HEIGHT = NotekeaDimensions.ControlHeight - NotekeaDimensions.SpacingXs * 2
+
+@Composable
+fun NotekeaTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    singleLine: Boolean = true,
+    errorText: String? = null,
+    isSecret: Boolean = false,
+    isCode: Boolean = false,
+    onSubmit: (() -> Unit)? = null
+) {
+    val colors = MaterialTheme.colorScheme
+
+    val interaction = remember { MutableInteractionSource() }
+
+    val shown = if (isSecret) PasswordVisualTransformation() else VisualTransformation.None
+
+    val isError = errorText != null
+
+    val style = if (isCode) {
+        LocalNotekeaCodeTextStyle.current
+    } else {
+        MaterialTheme.typography.bodyMedium
+    }
+
+    BasicTextField(
+        value,
+        onValueChange,
+        modifier
+            .defaultMinSize(minWidth = OutlinedTextFieldDefaults.MinWidth)
+            .onPreviewKeyEvent { event ->
+                val isEnterDown = event.type == KeyEventType.KeyDown && event.key in SUBMIT_KEYS
+
+                val isSubmit =
+                    singleLine &&
+                        onSubmit != null &&
+                        isEnterDown
+
+                if (isSubmit) onSubmit()
+                isSubmit
+            },
+        textStyle = style.copy(colors.onSurface),
+        cursorBrush = SolidColor(if (isError) colors.error else colors.primary),
+        singleLine = singleLine,
+        visualTransformation = shown,
+        interactionSource = interaction
+    ) { innerField ->
+        FieldDecoration(
+            value,
+            singleLine,
+            isError,
+            interaction,
+            placeholder,
+            errorText,
+            innerField
+        )
+    }
+}
+
+@Composable
+private fun FieldDecoration(
+    value: String,
+    singleLine: Boolean,
+    isError: Boolean,
+    interaction: MutableInteractionSource,
+    placeholder: String?,
+    errorText: String?,
+    innerField: @Composable () -> Unit
+) {
+    OutlinedTextFieldDefaults.DecorationBox(
+        value,
+        {
+            Box(Modifier.heightIn(TEXT_MIN_HEIGHT), Alignment.CenterStart) { innerField() }
+        },
+        true,
+        singleLine,
+        VisualTransformation.None,
+        interaction,
+        isError,
+        placeholder = placeholder?.let { text ->
+            {
+                Text(
+                    text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        },
+        supportingText = errorText?.let { text ->
+            { Text(text, style = MaterialTheme.typography.bodySmall) }
+        },
+        contentPadding = FIELD_PADDING,
+        container = {
+            OutlinedTextFieldDefaults.Container(
+                true,
+                isError,
+                interaction,
+                shape = MaterialTheme.shapes.small
+            )
+        }
+    )
+}

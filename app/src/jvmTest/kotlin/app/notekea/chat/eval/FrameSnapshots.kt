@@ -1,13 +1,13 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.frame.FrameInputs
-import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.feature.chat.domain.frame.FrameInputs
+import app.notekea.feature.chat.domain.frame.TaskFrame
+import app.notekea.feature.chat.domain.turn.TurnTask
 import java.io.File
 import java.security.MessageDigest
 

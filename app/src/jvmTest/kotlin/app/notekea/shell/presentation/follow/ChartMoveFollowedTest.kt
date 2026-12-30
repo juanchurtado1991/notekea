@@ -1,23 +1,15 @@
 package app.notekea.shell.presentation.follow
 
-import app.notekea.charts.data.GhostChartCodec
-import app.notekea.charts.domain.Chart
-import app.notekea.charts.domain.ChartEdit
-import app.notekea.charts.domain.ChartShape
-import app.notekea.charts.presentation.ChartsIntent
-import app.notekea.charts.presentation.ChartsViewModel
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.feature.charts.data.GhostChartCodec
+import app.notekea.feature.charts.domain.Chart
+import app.notekea.feature.charts.domain.ChartEdit
+import app.notekea.feature.charts.domain.ChartShape
+import app.notekea.feature.charts.presentation.ChartsIntent
+import app.notekea.feature.charts.presentation.ChartsViewModel
+import app.notekea.feature.tree.presentation.model.VaultTreeEffect
+import app.notekea.feature.tree.presentation.model.VaultTreeIntent
 import app.notekea.shell.domain.ChatVaultChange
-import app.notekea.tree.presentation.model.VaultTreeEffect
-import app.notekea.tree.presentation.model.VaultTreeIntent
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import java.nio.file.Files
 import kotlin.io.path.createDirectories
 import kotlin.io.path.moveTo
@@ -27,6 +19,14 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChartMoveFollowedTest {

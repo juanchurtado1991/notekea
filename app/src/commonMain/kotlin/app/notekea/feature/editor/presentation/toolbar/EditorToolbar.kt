@@ -1,0 +1,124 @@
+package app.notekea.feature.editor.presentation.toolbar
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.components.NotekeaIconButton
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.designsystem.theme.NotekeaIcons
+import app.notekea.core.platform.domain.PlatformConventions
+import app.notekea.core.ui.shortcuts.label
+import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.editor.presentation.model.PropertyChoices
+import app.notekea.resources.Res
+import app.notekea.resources.editor_find
+import app.notekea.resources.editor_source
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+private const val LEADING_MAX_WIDTH_DP = 220
+
+@Composable
+fun EditorToolbar(
+    isSource: Boolean,
+    active: Set<ToolbarFormat>,
+    propertyChoices: PropertyChoices,
+    platformConventions: PlatformConventions,
+    onIntent: (EditorIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    leading: @Composable () -> Unit = {}
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(color = MaterialTheme.colorScheme.surface)
+            .padding(vertical = NotekeaDimensions.SpacingXs),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.widthIn(max = LEADING_MAX_WIDTH_DP.dp)) { leading() }
+
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val fit = ToolbarFit.of(maxWidth)
+
+            Row(
+                Modifier.fillMaxWidth(),
+                Arrangement.End,
+                Alignment.CenterVertically
+            ) {
+                FormattingGroups(
+                    fit,
+                    active,
+                    propertyChoices,
+                    platformConventions,
+                    onIntent
+                )
+
+                Spacer(Modifier.width(NotekeaDimensions.SpacingS))
+
+                EndButtons(
+                    isSource,
+                    platformConventions,
+                    onIntent
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EndButtons(
+    isSource: Boolean,
+    platformConventions: PlatformConventions,
+    onIntent: (EditorIntent) -> Unit
+) {
+    val operatingSystem = platformConventions.operatingSystem
+
+    ToolbarButton(
+        NotekeaIcons.Source,
+        Res.string.editor_source,
+        { onIntent(EditorIntent.OnSourceModeToggle) },
+        platformConventions
+            .toggleSourceShortcut
+            .label(operatingSystem),
+        isSource
+    )
+
+    ToolbarButton(
+        NotekeaIcons.Find,
+        Res.string.editor_find,
+        { onIntent(EditorIntent.OnFindOpen) },
+        platformConventions.findShortcut.label(operatingSystem)
+    )
+}
+
+@Composable
+internal fun ToolbarButton(
+    icon: ImageVector,
+    label: StringResource,
+    onClick: () -> Unit,
+    shortcutHint: String? = null,
+    isMarked: Boolean = false
+) {
+    NotekeaIconButton(
+        icon,
+        stringResource(label),
+        onClick,
+        shortcutHint = shortcutHint,
+        takesFocus = false,
+        isMarked = isMarked,
+        isColoredOnHover = true
+    )
+}

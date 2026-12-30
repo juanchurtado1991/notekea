@@ -1,19 +1,19 @@
 package app.notekea.suggestions.eval
 
-import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.NoteMetadata
-import app.notekea.core.notes.domain.NoteText
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.files.NoteFile
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
+import app.notekea.core.notes.domain.text.NoteText
+import app.notekea.feature.suggestions.domain.VaultLook
+import app.notekea.feature.suggestions.domain.finders.MentionsFinder
 import app.notekea.search.eval.EvalVault
-import app.notekea.suggestions.domain.MentionsFinder
-import app.notekea.suggestions.domain.VaultLook
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue

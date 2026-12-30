@@ -1,11 +1,11 @@
 package app.notekea.chat.eval
 
-import app.notekea.charts.data.GhostChartCodec
-import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.notes.data.NioNoteFileAttributes
 import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.OkioNoteContentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.charts.data.GhostChartCodec
 import app.notekea.shell.data.chat.ChartsForChat
 import okio.FileSystem
 

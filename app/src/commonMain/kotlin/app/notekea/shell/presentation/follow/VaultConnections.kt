@@ -4,27 +4,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.connections.presentation.ConnectionActions
-import app.notekea.connections.presentation.FollowNoteMentions
-import app.notekea.connections.presentation.FollowRelatedNotes
-import app.notekea.connections.presentation.NoteMentionsState
-import app.notekea.connections.presentation.NoteMentionsViewModel
-import app.notekea.connections.presentation.RelatedNotesState
-import app.notekea.connections.presentation.RelatedNotesViewModel
-import app.notekea.connections.presentation.connectionItems
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.documents.domain.DocumentFormat
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkResolver
-import app.notekea.editor.domain.FormatAction
-import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.view.NoteFooter
-import app.notekea.editor.presentation.viewmodel.EditorViewModel
+import app.notekea.feature.chat.presentation.viewmodel.ChatViewModel
+import app.notekea.feature.connections.presentation.ConnectionActions
+import app.notekea.feature.connections.presentation.connectionItems
+import app.notekea.feature.connections.presentation.mentions.FollowNoteMentions
+import app.notekea.feature.connections.presentation.mentions.NoteMentionsState
+import app.notekea.feature.connections.presentation.mentions.NoteMentionsViewModel
+import app.notekea.feature.connections.presentation.related.FollowRelatedNotes
+import app.notekea.feature.connections.presentation.related.RelatedNotesState
+import app.notekea.feature.connections.presentation.related.RelatedNotesViewModel
+import app.notekea.feature.editor.domain.editing.FormatAction
+import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.editor.presentation.view.NoteFooter
+import app.notekea.feature.editor.presentation.viewmodel.EditorViewModel
+import app.notekea.feature.tree.presentation.model.VaultTreeState
 import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
-import app.notekea.tree.presentation.model.VaultTreeState
 
 internal fun chatSidePanel(workspace: WorkspaceViewModel, chat: ChatViewModel): SidePanelHost = SidePanelHost(
     workspace::onIntent,

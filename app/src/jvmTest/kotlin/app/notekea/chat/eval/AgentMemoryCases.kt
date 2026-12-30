@@ -1,10 +1,10 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.skill.VaultGuide
-import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.eval.AgentWideCase.End
 import app.notekea.chat.eval.AgentWideCase.Kind
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.skill.VaultGuide
+import app.notekea.feature.chat.domain.turn.AgentStep
 
 /**
  * The chat's memory measured over `Agent Eval` with a memory written in: ambiguous tasks it settles (they act, not

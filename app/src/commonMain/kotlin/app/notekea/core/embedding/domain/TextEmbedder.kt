@@ -1,6 +1,6 @@
 package app.notekea.core.embedding.domain
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 
 interface TextEmbedder {
     /** Vectors of different models are not comparable, so a new id rebuilds the index. */

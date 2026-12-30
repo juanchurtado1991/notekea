@@ -1,10 +1,10 @@
 package app.notekea
 
-import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.core.embedding.data.LlamaTextEmbedder
-import org.koin.core.Koin
+import app.notekea.feature.ai.data.LlamaLlmEngine
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import org.koin.core.Koin
 
 /**
  * Models leave memory however the process ends: none of those ways stops Koin, and the native exit aborts with a Metal

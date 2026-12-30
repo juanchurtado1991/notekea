@@ -1,6 +1,6 @@
 package app.notekea.core.web.domain
 
-import app.notekea.core.domain.markdown.WebAddress
+import app.notekea.core.common.markdown.WebAddress
 
 object WebHost {
     private val ENDS = setOf('/', '?', '#', '\\')

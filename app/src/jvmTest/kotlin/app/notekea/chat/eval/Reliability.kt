@@ -1,7 +1,7 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.turn.AgentStep
-import app.notekea.core.domain.figures.BackedFigures
+import app.notekea.core.common.figures.BackedFigures
+import app.notekea.feature.chat.domain.turn.AgentStep
 
 /**
  * How reliable a run is, the same for the chat's pool and the web's exams, beside its share of tasks right. Each

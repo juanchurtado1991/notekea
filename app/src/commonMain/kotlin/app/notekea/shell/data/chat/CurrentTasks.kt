@@ -1,13 +1,13 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.actions.TaskMatch
-import app.notekea.chat.domain.writing.LinePlace
-import app.notekea.core.domain.LineEnds
-import app.notekea.core.domain.StringPatterns
+import app.notekea.core.common.LineEnds
+import app.notekea.core.common.StringPatterns
 import app.notekea.core.notes.data.NoteTaskCollector
-import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.tasks.NoteTask
+import app.notekea.core.notes.domain.text.NoteDocument
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.actions.TaskMatch
+import app.notekea.feature.chat.domain.writing.LinePlace
 
 internal object CurrentTasks {
     fun of(text: String): List<NoteTask> {

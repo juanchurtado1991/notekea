@@ -1,9 +1,9 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.time.MomentFormat
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.MomentFormat
+import app.notekea.core.notes.domain.settings.VaultSettingsReader
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.TemplateSettings
 import co.touchlab.kermit.Logger

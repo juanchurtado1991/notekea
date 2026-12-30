@@ -1,9 +1,9 @@
 package app.notekea.chat.eval.web
 
-import app.notekea.chat.domain.tools.web.WebSearchTool
-import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.eval.web.WebExamCase.End
 import app.notekea.chat.eval.web.WebExamCase.Kind
+import app.notekea.feature.chat.domain.tools.web.WebSearchTool
+import app.notekea.feature.chat.domain.turn.AgentStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

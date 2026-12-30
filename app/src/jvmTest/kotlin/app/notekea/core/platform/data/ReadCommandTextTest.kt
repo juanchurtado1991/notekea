@@ -1,8 +1,7 @@
 package app.notekea.core.platform.data
 
-import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.core.common.FakeAppDispatchers
 import app.notekea.core.platform.domain.OperatingSystem.LINUX
-import kotlinx.coroutines.test.StandardTestDispatcher
 import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.Executors
@@ -11,6 +10,7 @@ import kotlin.io.path.absolutePathString
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.StandardTestDispatcher
 
 class ReadCommandTextTest {
     private val java = ProcessHandle

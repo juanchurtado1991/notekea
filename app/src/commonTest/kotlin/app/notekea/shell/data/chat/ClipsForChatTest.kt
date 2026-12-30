@@ -1,24 +1,24 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.clips.domain.ArticleChange
-import app.notekea.clips.domain.ClipSectionUseCase
-import app.notekea.clips.domain.ClipWebPageUseCase
-import app.notekea.clips.domain.DescribeSectionUseCase
-import app.notekea.clips.domain.FetchedPage
-import app.notekea.clips.domain.PageFetcher
-import app.notekea.clips.domain.SupportCheck
-import app.notekea.clips.domain.WebSourceNote
-import app.notekea.clips.domain.articleOf
-import app.notekea.clips.domain.findSectionWith
-import app.notekea.core.domain.FakeClock
-import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.time.FakeLocalCalendar
+import app.notekea.core.common.FakeClock
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
-import kotlinx.coroutines.test.runTest
+import app.notekea.feature.clips.domain.article.ArticleChange
+import app.notekea.feature.clips.domain.article.FetchedPage
+import app.notekea.feature.clips.domain.article.PageFetcher
+import app.notekea.feature.clips.domain.article.articleOf
+import app.notekea.feature.clips.domain.clip.ClipWebPageUseCase
+import app.notekea.feature.clips.domain.section.ClipSectionUseCase
+import app.notekea.feature.clips.domain.section.DescribeSectionUseCase
+import app.notekea.feature.clips.domain.section.SupportCheck
+import app.notekea.feature.clips.domain.section.findSectionWith
+import app.notekea.feature.clips.domain.update.WebSourceNote
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
+import kotlinx.coroutines.test.runTest
 
 class ClipsForChatTest {
     @Test

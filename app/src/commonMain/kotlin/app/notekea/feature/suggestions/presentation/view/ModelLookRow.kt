@@ -1,0 +1,58 @@
+package app.notekea.feature.suggestions.presentation.view
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.core.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.designsystem.components.NotekeaMutedText
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.feature.suggestions.domain.ModelLook
+import app.notekea.resources.Res
+import app.notekea.resources.suggestions_model_about
+import app.notekea.resources.suggestions_model_failed
+import app.notekea.resources.suggestions_model_look
+import app.notekea.resources.suggestions_model_looking
+import app.notekea.resources.suggestions_model_none
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun ModelLookRow(look: ModelLook, onLook: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
+    ) {
+        NotekeaMutedText(stringResource(Res.string.suggestions_model_about))
+
+        if (look == ModelLook.LOOKING) {
+            Text(stringResource(Res.string.suggestions_model_looking), style = MaterialTheme.typography.bodySmall)
+
+            return@Column
+        }
+
+        NotekeaButton(
+            stringResource(Res.string.suggestions_model_look),
+            onLook,
+            style = NotekeaButtonStyle.SECONDARY
+        )
+
+        val notice = when (look) {
+            ModelLook.NO_MODEL -> Res.string.suggestions_model_none
+            ModelLook.FAILED -> Res.string.suggestions_model_failed
+            else -> null
+        }
+
+        notice?.let {
+            Text(
+                stringResource(it),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}

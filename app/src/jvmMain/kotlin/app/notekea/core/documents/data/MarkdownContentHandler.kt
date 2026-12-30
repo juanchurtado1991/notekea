@@ -1,10 +1,10 @@
 package app.notekea.core.documents.data
 
+import app.notekea.core.common.StringPatterns
 import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.documents.domain.DocumentPart
 import app.notekea.core.documents.domain.DocumentPartKind
 import app.notekea.core.documents.domain.DocumentText
-import app.notekea.core.domain.StringPatterns
 import org.xml.sax.Attributes
 import org.xml.sax.SAXException
 import org.xml.sax.helpers.DefaultHandler

@@ -1,14 +1,14 @@
 package app.notekea.smokerun
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import app.notekea.core.domain.Outcome
-import app.notekea.sync.domain.RemoteAddress
-import app.notekea.sync.domain.SyncStatus
-import org.eclipse.jgit.api.Git
+import app.notekea.core.common.Outcome
+import app.notekea.feature.sync.domain.RemoteAddress
+import app.notekea.feature.sync.domain.SyncStatus
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.eclipse.jgit.api.Git
 
 @OptIn(ExperimentalTestApi::class)
 class SyncRunTest {
@@ -67,7 +67,7 @@ class SyncRunTest {
         )
     }
 
-    private fun awaitStatus(sync: app.notekea.sync.domain.VaultSync, isReached: (SyncStatus) -> Boolean) {
+    private fun awaitStatus(sync: app.notekea.feature.sync.domain.VaultSync, isReached: (SyncStatus) -> Boolean) {
         repeat(STATUS_TRIES) {
             if (isReached(sync.status.value)) return
             Thread.sleep(STATUS_EVERY_MILLIS)

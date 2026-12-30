@@ -1,6 +1,6 @@
 package app.notekea.core.download.data
 
-import app.notekea.core.domain.FakeClock
+import app.notekea.core.common.FakeClock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds

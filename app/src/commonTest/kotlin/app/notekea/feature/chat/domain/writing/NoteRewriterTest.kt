@@ -1,0 +1,196 @@
+package app.notekea.feature.chat.domain.writing
+
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.actions.ActionStep
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+
+class NoteRewriterTest {
+    private val store = FakeNoteContentStore()
+    private val engine = FakeLlmEngine()
+    private val cv = RelativePath("CV Daniela.md")
+
+    private val rewriter = NoteRewriter(engine, NoteTextCache(store))
+
+    private val step = ActionStep(
+        ActionKind.REWRITE_NOTE,
+        listOf(cv),
+        text = "formatéala con secciones"
+    )
+
+    private suspend fun rewritten(reply: String): Any = try {
+        engine.reply = { reply }
+
+        rewriter
+            .of(step, VAULT, listOf(entry(cv.value)))
+            .content
+            .single()
+            .text
+    } catch (problem: ComposeProblem) {
+        problem.problem
+    }
+
+    @Test
+    fun `a note is written again, and a figure it does not write fails it`() = runTest {
+        store.texts[cv] = "Daniela Pérez. Gestión de proyectos, 5 años. Inteligencia artificial."
+
+        val formatted = "## Perfil\n\n1. Gestión de proyectos, 5 años\n2. Inteligencia artificial"
+        val invented = "## Perfil\n\nGestión de proyectos, 5 años, 12 clientes."
+
+        assertEquals(
+            listOf<Any>("$formatted\n", ActionProblem.NotKept),
+            listOf(rewritten(formatted), rewritten(invented))
+        )
+    }
+
+    @Test
+    fun `a note written again keeps its links, pictures and block ids, or fails`() = runTest {
+        store.texts[cv] = "Daniela Pérez. ^perfil\n\n![[foto.png|240]] Ver [[Proyectos]]."
+
+        val kept = "## Perfil\n\nDaniela Pérez. ^perfil\n\n![[foto.png|240]]\n\nVer [[Proyectos]]."
+        val lost = "## Perfil\n\nDaniela Pérez.\n\n!240 Ver Proyectos."
+
+        assertEquals(listOf<Any>("$kept\n", ActionProblem.NotKept), listOf(rewritten(kept), rewritten(lost)))
+    }
+
+    @Test
+    fun `lines that are only a link or a tag, left out, are put back at the end`() = runTest {
+        store.texts[cv] = "# Dune\n\nRated 5.\n\n#Dune\n\n[[Dune]]"
+
+        assertEquals("| Rating | 5 |\n\n#Dune\n[[Dune]]\n", rewritten("| Rating | 5 |"))
+    }
+
+    @Test
+    fun `a block id left out is not put back, and the rewrite fails`() = runTest {
+        store.texts[cv] = "Rated 5.\n^rating\n\n[[Dune]]"
+        assertEquals(ActionProblem.NotKept, rewritten("| Rating | 5 |"))
+    }
+
+    @Test
+    fun `a note too long for one call is written again part by part`() = runTest {
+        val first = "# Terms\n\n" + "The freelancer works for the client. ".repeat(18).trim()
+        val second = "# Payment\n\n" + "The client pays through the site. ".repeat(18).trim()
+        store.texts[cv] = "$first\n\n$second"
+        engine.tokensOf = { it.length }
+
+        engine.reply = { it.last().text.substringAfter("The note:\n") }
+
+        assertEquals(listOf<Any>("$first\n\n$second\n", 2), listOf(written(), engine.generated.size))
+    }
+
+    @Test
+    fun `of a note in parts, one written back short is refused`() = runTest {
+        val first = "# Terms\n\n" + "The freelancer works for the client. ".repeat(18).trim()
+        val second = "# Payment\n\n" + "The client pays through the site. ".repeat(18).trim()
+        store.texts[cv] = "$first\n\n$second"
+        engine.tokensOf = { it.length }
+
+        engine.reply = {
+            val part = it.last().text.substringAfter("The note:\n")
+            if (part.startsWith("# Payment")) "# Payment" else part
+        }
+
+        assertEquals(ActionProblem.NotKept, written())
+    }
+
+    private suspend fun goneLines(): List<String> = rewriter
+        .of(step, VAULT, listOf(entry(cv.value)))
+        .gone
+
+    private suspend fun written(): Any = try {
+        engine.generated.clear()
+
+        rewriter
+            .of(step, VAULT, listOf(entry(cv.value)))
+            .content
+            .single()
+            .text
+    } catch (problem: ComposeProblem) {
+        problem.problem
+    }
+
+    @Test
+    fun `a figure left out is kept to show on the card, and one added still fails`() = runTest {
+        store.texts[cv] = "## Page 2\n\nContract Page 2 of 13\n\nThe fee is 450 a month."
+
+        val dropped = try {
+            engine.reply = { "## Fees\n\nThe fee is 450 a month." }
+
+            rewriter
+                .of(step, VAULT, listOf(entry(cv.value)))
+                .dropped
+        } catch (problem: ComposeProblem) {
+            problem.problem
+        }
+
+        assertEquals(
+            listOf<Any>(listOf("13"), ActionProblem.NotKept),
+            listOf(dropped, rewritten("## Fees\n\nThe fee is 450 a month, 99 clients."))
+        )
+    }
+
+    @Test
+    fun `a sentence left out is named in one more writing, and left out again the card lists it`() = runTest {
+        store.texts[cv] =
+            "Half strong coffee, half hot milk. Mornings in Lisbon taste like this too."
+
+        val recipe = "## Ingredients\n\n- Half strong coffee\n- Half hot milk"
+        val kept = "$recipe\n\nMornings in Lisbon taste like this too."
+
+        engine.reply = {
+            if ("left out" in it.last().text) kept else recipe
+        }
+
+        val named = written()
+
+        engine.reply = { recipe }
+
+        assertEquals(
+            listOf<Any>("$kept\n", listOf("Mornings in Lisbon taste like this too."), 4),
+            listOf(named, goneLines(), engine.generated.size)
+        )
+    }
+
+    @Test
+    fun `a note written in other words says it is replaced whole, one with its lines does not`() = runTest {
+        val note = "Yesterday we walked along the river until sunset and talked about moving abroad."
+        store.texts[cv] = note
+        val longer = "$note\n\nPacking boxes, selling furniture, learning Portuguese: everything waits."
+
+        val ends = listOf("A long stroll; perhaps leaving someday.", longer, "$note Again.").map { reply ->
+            engine.reply = { reply }
+            rewriter.of(step, VAULT, listOf(entry(cv.value))).isReplaced
+        }
+
+        assertEquals(listOf(true, false, false), ends)
+    }
+
+    @Test
+    fun `a rewrite that only ticked a task is refused, never shown with the tick undone`() = runTest {
+        store.texts[cv] = "- [ ] Milk\n- [ ] Bread"
+
+        val ticked = listOf("- [x] Milk\n- [ ] Bread", "- [ ] Bread\n- [x] Milk").map {
+            rewritten(it)
+        }
+
+        assertEquals(listOf<Any>(ActionProblem.NotKept, "- [ ] Bread\n- [ ] Milk\n"), ticked)
+    }
+
+    @Test
+    fun `a list put in order keeps each task's box as the note has it`() = runTest {
+        store.texts[cv] = "- [x] [[Pragmatic]]\n- [ ] [[Dune]]\n- [ ] [[Sapiens]]"
+
+        assertEquals(
+            "- [ ] [[Dune]]\n- [x] [[Pragmatic]]\n- [ ] [[Sapiens]]\n",
+            rewritten("- [x] [[Dune]]\n- [x] [[Pragmatic]]\n- [x] [[Sapiens]]")
+        )
+    }
+}
