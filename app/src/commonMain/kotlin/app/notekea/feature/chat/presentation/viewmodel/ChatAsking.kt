@@ -173,7 +173,7 @@ internal class ChatAsking(
             untickedSources = unticked
         )
 
-        host.reduce { it.copy(it.entries + entry) }
+        host.reduce { it.copy(it.entries + entry, isMemoryUnwritten = false) }
         keeping.keep()
 
         val turn = host.launch({ failed(id, it) }) {

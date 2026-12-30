@@ -145,7 +145,6 @@ class ChatViewModel(
             }
 
             ChatIntent.OnSend -> {
-                reduce { it.copy(isMemoryUnwritten = false) }
                 asking.send()
             }
 
@@ -298,7 +297,7 @@ class ChatViewModel(
         work.endAll()
         siteSearch.endSearches()
         keeping.clear()
-        reduce { it.copy(emptyList(), contextUsage = 0f) }
+        reduce { it.copy(emptyList(), contextUsage = 0f, isMemoryUnwritten = false) }
     }
 
     private fun checkModel() {
