@@ -12,8 +12,8 @@ import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.core.notes.domain.text.NoteTextCache
-import app.notekea.feature.chat.domain.FakeActionRunner
 import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.tools.lookup.ReadTool
 import app.notekea.feature.chat.domain.tools.reading.DigestTool
 import app.notekea.feature.chat.domain.tools.reading.LinksTool

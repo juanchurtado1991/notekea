@@ -1,0 +1,69 @@
+package app.notekea.feature.graph.presentation.view
+
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import app.notekea.core.designsystem.preview.PreviewPlatformConventions
+import app.notekea.core.designsystem.theme.NotekeaTheme
+import app.notekea.feature.graph.presentation.GraphContent
+import app.notekea.feature.graph.presentation.model.GraphPreviewData
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalTestApi::class)
+class GraphInspectorCardTest {
+    @Test
+    fun `the card shows the selected note with Open note while it is open, and nothing once hidden`() {
+        assertEquals(listOf(1, 0), listOf(openButtons(true), openButtons(false)))
+    }
+
+    @Test
+    fun `the card is as tall as what it says`() = runComposeUiTest {
+        setContent {
+            NotekeaTheme(false) {
+                GraphInspector(
+                    GraphPreviewData.state.copy(preview = null),
+                    {},
+                    Modifier.testTag(tag = CARD).heightIn(max = MAX_HEIGHT_DP.dp)
+                )
+            }
+        }
+
+        val height = onNodeWithTag(CARD).getUnclippedBoundsInRoot().height
+
+        assertTrue(height < (MAX_HEIGHT_DP / 2).dp, "$height")
+    }
+
+    private fun openButtons(isOpen: Boolean): Int {
+        var count = 0
+
+        runComposeUiTest {
+            setContent {
+                NotekeaTheme(false) {
+                    GraphContent(
+                        GraphPreviewData.state.copy(isInspectorOpen = isOpen),
+                        PreviewPlatformConventions.linux,
+                        {}
+                    )
+                }
+            }
+
+            count = onAllNodesWithText("Open note").fetchSemanticsNodes().size
+        }
+
+        return count
+    }
+
+    private companion object {
+        const val CARD = "card"
+        const val MAX_HEIGHT_DP = 460
+    }
+}

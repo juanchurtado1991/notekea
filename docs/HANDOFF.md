@@ -151,6 +151,8 @@ changes. To know to go on:
 - **Large flat `domain` folders are divided by concept,** such as `editor/domain/blocks`. A test is where what it tests is.
 - **No part of `core` uses another that uses it back,** and every package belongs to `core`, a feature, the shell or the
   app's wiring. Konsist checks both.
+- **`compose-stability.conf` names nested folders too** (`domain.**`), so the domain classes that were already in one are
+  now stable for Compose, as the others were. No domain class holds a `var` (Konsist), so nothing seen changes.
 - The evaluations (`eval/`) keep their packages, which `scripts/loop-eval/measure.sh` names; only their imports change.
 
 **2026-12-29, `fix/tests-that-check` (one pull request into `main`):** the tests, the build and the CI of the review of

@@ -5,7 +5,7 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.ui.mvi.ViewModelTestBase
-import app.notekea.feature.chat.domain.FakeActionRunner
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.loop.Toolsets
 import app.notekea.feature.chat.domain.tools.lookup.FetchTool
 import app.notekea.feature.chat.domain.tools.web.pagePassagesOf

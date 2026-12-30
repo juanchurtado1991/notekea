@@ -18,6 +18,7 @@ app.notekea
 │   ├── ui              What screens share: mvi/ (BaseViewModel, ViewModelHost), environment/, files/, language/,
 │   │                   links/, llm/, menu/, notes/, settings/, shortcuts/, text/, video/, window/, zoom/
 │   ├── appearance      App-wide look the user sets: color theme, window bounds and the UI zoom (UiZoomLevels, its store)
+│   ├── di              Koin module that binds the parts of core
 │   ├── documents       Reading documents (PDF, Office) as text, for the index and the chat
 │   ├── download        Downloading and installing what the app does not ship with
 │   ├── embedding       The embedding model's port, used by the index and search
@@ -25,8 +26,8 @@ app.notekea
 │   ├── logging         The log file and what Copy diagnostics reads
 │   ├── memory          The lines of what the chat remembers
 │   ├── notes           What features share about notes; in domain/ by concept: attachments/, cards/, charts/, files/,
-│   │                   frontmatter/, index/ (chunks, vectors, related notes), links/, match/, mentions/, settings/,
-│   │                   sidepanel/, tasks/, templates/, text/
+│   │                   frontmatter/, index/ (chunks, vectors, related notes), links/, match/, mentions/, properties/,
+│   │                   settings/, sidepanel/, tasks/, templates/, text/
 │   ├── platform        Platform abstraction (PLATFORM_GUIDELINES.md)
 │   ├── preferences     The app's own preferences (language, opening the last vault, the editor's text)
 │   ├── settings        What Settings and the chat share about Settings (topics, the spotlight)
@@ -54,6 +55,7 @@ type's subtypes stay in its package (Kotlin requires it), so `PropertyIntent` li
 
 - `app` also has an Android target, with two files in `androidMain`, only so Android Studio renders the common
   `@Preview`s; there is no Android app (`LIBRARIES.md`, Android Gradle Plugin).
+- **The parts of `core` never use each other in circles,** and `common` uses none of them. Enforced by Konsist.
 - `domain` depends on nothing but `core.common`, the `domain` of another part of `core`, and the Kotlin standard library / coroutines.
 - `data` depends on `domain`; platform implementations live in `jvmMain` under the same package.
 - `presentation` depends on `domain` (use cases), never on `data`.
