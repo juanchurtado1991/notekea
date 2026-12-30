@@ -1184,6 +1184,31 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   reached them: pasting over part of a link left the rest of its address as text. `MarkedText` gives them the same
   rules.
 
+### The rest of the review of the screens 2026-12-30
+
+`fix/review-screens-2`, after the one before.
+
+- **What was written in a dialog was lost.** The dialogs of a link, a video, code and a card kept the offsets they
+  opened with. Text that arrived above made them point elsewhere, `replaceIfStill` refused, its answer was ignored and
+  the dialog closed. They now hold their place (`KeptPlace`) as the pickers did.
+- **The first steps said nothing when a folder failed.** The error was drawn by the welcome screen, under the dialog.
+- **"Forget everything" failed with nothing to forget**, because the trash answers that a missing note is missing, and
+  the port kept only a yes or no. It now gives the reason. The failure also stayed for ever, as no later reading took it
+  away.
+- **A checked task stood 5 px to the right**, as the box was laid over `[x]`, which is wider than `[ ]`.
+- **Shortcuts of a US keyboard.** `\` needs AltGr on Spanish and German ones and `=` needs Shift, so `Ctrl+\` and
+  `Ctrl+=` did nothing there.
+- **A template that failed kept the picker's place**, and the next format went there.
+- **The title and the properties forgot what was typed** when their value changed, as the text was remembered by value.
+- **The autosave started its second again with each letter**, so nobody who typed without a pause was saved. The longest
+  wait is 5 seconds, half of what the sync waits after the last change, so a note being written never looks finished to
+  it.
+- **One failure stopped the autosave or the reading of embeds until the note was closed**, as the whole flow ended with
+  it. Each item is guarded on its own.
+- **Smaller ones:** the graph asked for the keyboard each time its selected note changed, a rename included; an embedded
+  note the disk refused was called missing; a conflict undone outside went on asking; a choice of Settings, Files not
+  saved stayed on screen; a number's start value took `1e5` and `NaN`; the scroll was tied to the path, so a rename went
+  to the top; a click could be placed with the text of one moment and the layout of another.
 ### The chat's review 2026-12-30
 
 `fix/review-chat`: what the review of the chat before the release found that needs no measuring. The causes:

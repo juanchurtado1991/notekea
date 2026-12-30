@@ -219,6 +219,22 @@ Everything done so far, in detail.
 - Typing over a selection with a link or part of a format in it writes the new text where the selection was. The letters
   came out in another order and one beside the selection moved. Text pasted there, a format or a tag no longer leave
   loose Markdown symbols either.
+- What you write in the dialog of a link, a video, a piece of code or a card is no longer lost when the note changes
+  meanwhile: it is saved where that piece is now, and if it is gone the dialog stays open and says so.
+- A folder that cannot be opened in the first steps says why there, and the choices wait while one opens.
+- Forget everything, with nothing remembered, no longer says that it failed.
+- A checked task's box and text stand in line with those of the other tasks.
+- The shortcuts shown work on Spanish, German and French keyboards. Files is Ctrl+Shift+E (Cmd+Shift+E on macOS), the
+  side panel Ctrl+Shift+L and zoom in Ctrl++. The old ones still work, and the number pad's keys zoom too.
+- After a template that could not be read, the next format goes where the cursor is.
+- What you are typing in a note's title or a property stays when the note is renamed or changed from outside.
+- Typing without a pause is saved every 5 seconds, not only once you stop.
+- The graph says when it is empty because of the folders you hid, and no longer takes the keyboard from the title.
+- A property's status and its Remove button are reached with the keyboard.
+- An embedded note that could not be read is no longer said not to exist.
+- A note changed outside and then put back as it was stops asking which version to keep.
+- A choice of Settings, Files that could not be saved goes back to what the vault has.
+- A note stays where it was scrolled when it is renamed.
 - The chat's card that sets a property says what each note has now beside the new value, a list too: "authors: Ana, Luis
   → Marta". It showed only the new one, so what it wrote over was lost without a word.
 - Every text the chat writes can be read whole on its card before Do it. One note is shown to its last line; several, or
