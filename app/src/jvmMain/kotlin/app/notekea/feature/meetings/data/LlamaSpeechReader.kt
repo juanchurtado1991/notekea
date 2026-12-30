@@ -109,13 +109,15 @@ class LlamaSpeechReader(
         return Outcome.Success(Unit)
     }
 
-    private fun parameters(): ModelParameters = LlamaParameters
+    /** No sound is read twice, and the engine would keep each one in case it were: gigabytes in a long meeting. */
+    internal fun parameters(): ModelParameters = LlamaParameters
         .of(folder.installed(SpeechModel.words).toString(), false)
         .setMmproj(folder.installed(SpeechModel.sound).toString())
         .setMmprojOffload(false)
         .setGpuLayers(0)
         .setParallel(1)
         .setCtxSize(CONTEXT_TOKENS)
+        .setCacheRamMib(0)
 
     private fun questionOf(sound: ByteArray): InferenceParameters = InferenceParameters("")
         .withMessages(listOf(ChatMessage(USER, listOf(ContentPart.inputAudio(sound, WAV)))))
