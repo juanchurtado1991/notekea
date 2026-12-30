@@ -46,6 +46,20 @@ class MarkEditingTest {
     }
 
     @Test
+    fun `text typed over a selection that begins with hidden marks goes where the selection was`() {
+        assertEquals(
+            listOf("See new| here", "See new| here", "See new| here", "See n|", "new|"),
+            listOf(
+                delete("See [**bold** words] here", "new"),
+                delete("See [[[Note]]] here", "new"),
+                delete("See [[docs](https://a.b)] here", "new"),
+                delete("See [[[Note]]]", "n"),
+                delete("[# Title **bold**]", "new")
+            )
+        )
+    }
+
+    @Test
     fun `a line that joins the one above loses its marks, a line selected whole goes with them`() {
         assertEquals(
             listOf("one|two", "- one|two", "# |Two", "one\n|three", "|"),
@@ -62,6 +76,11 @@ class MarkEditingTest {
     @Test
     fun `two halves of a format that come together are one`() {
         assertEquals(listOf("**on|e**", "- **on|e**"), listOf(delete("**on**<\n>**e**"), delete("- **on**<\n>- **e**")))
+    }
+
+    @Test
+    fun `a format deleted whole beside another of its kind leaves the other as it was`() {
+        assertEquals("|**two**", delete("[**one** ]**two**"))
     }
 
     @Test
@@ -144,20 +163,9 @@ class MarkEditingTest {
         return applied(note, edit)
     }
 
-    private fun applied(text: String, edit: MarkEdit): String = buildString {
-        text
-            .indices
-            .plus(element = text.length)
-            .forEach { index ->
-                if (index == edit.insertAt) append(edit.inserted)
-                if (index == edit.cursorAfter) append('|')
-
-                val isDeleted = edit.deleted.any {
-                    index in it
-                }
-
-                if (index < text.length && !isDeleted) append(text[index])
-            }
+    private fun applied(text: String, edit: MarkEdit): String {
+        val change = edit.on(text)
+        return change.on(text).replaceRange(change.selectionStart, change.selectionEnd, "|")
     }
 
     private fun unmark(marked: String, isSelection: Boolean): Triple<String, Int, Int> {

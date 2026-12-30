@@ -45,20 +45,22 @@ internal class MarkEditing(private val shown: ShownText) {
                 charAt(offset = place - 1)?.isWhitespace() == false &&
                 text.firstOrNull()?.isWhitespace() == false
 
-        val inserted = if (isTagTouched) StringPatterns.SPACE + text else text
+        val spaced = if (isTagTouched) StringPatterns.SPACE + text else text
+        val edit = besideLink(MarkEdit(insertAt = place, inserted = spaced))
 
-        return MarkEdit(insertAt = place, inserted = inserted).takeIf {
-            place != offset || inserted != text
+        return edit.takeIf {
+            it.insertAt != offset || it.inserted != text
         }
     }
 
     fun replacement(start: Int, end: Int, text: String, isSelection: Boolean): MarkEdit {
-        val chosen = if (isSelection) start until end else withoutHiddenEnds(start, end)
-        val range = withWholeFiles(chosen)
+        val chosen = if (isSelection) outsideLineMark(start) until end else withoutHiddenEnds(start, end)
 
-        if (range.all { shown.isHidden(it) }) {
-            return MarkEdit(cursorAt(start), inserted = text)
+        if (chosen.all { isMark(it) }) {
+            return besideLink(MarkEdit(afterOpening(cursorAt(start)), inserted = text))
         }
+
+        val range = withWholeFiles(chosen)
 
         val gone = BooleanArray(window.length) {
             window.min + it in range
@@ -74,7 +76,7 @@ internal class MarkEditing(private val shown: ShownText) {
             (mark.start until mark.end).forEach { gone[it - window.min] = isGone }
         }
 
-        if (text.isEmpty()) join(gone)
+        if (StringPatterns.NEW_LINE !in text) join(gone)
 
         val first = range.firstOrNull {
             !shown.isHidden(it) && gone[it - window.min]
@@ -82,13 +84,35 @@ internal class MarkEditing(private val shown: ShownText) {
 
         val cursor = if (text.isEmpty()) afterKeptMark(first, gone) else first
 
-        return MarkEdit(
-            first,
-            rangesOf(gone),
-            text,
-            cursor
+        return besideLink(
+            MarkEdit(
+                first,
+                rangesOf(gone),
+                text,
+                cursor
+            )
         )
     }
+
+    /** A link is on one line: pasted lines go after it or, with more of its text behind them, become spaces. */
+    private fun besideLink(edit: MarkEdit): MarkEdit {
+        if (StringPatterns.NEW_LINE !in edit.inserted) return edit
+
+        val link = shown.elements.firstOrNull {
+            it.isLink && edit.insertAt in it.start + 1 until it.end && !edit.deletes(it.start)
+        } ?: return edit
+
+        val hasTextAfter = (edit.insertAt until link.contentEnd).any { !edit.deletes(it) }
+
+        return if (hasTextAfter) {
+            edit.copy(inserted = edit.inserted.replace(StringPatterns.NEW_LINE, StringPatterns.SPACE))
+        } else {
+            edit.copy(insertAt = link.end, cursorAfter = link.end)
+        }
+    }
+
+    private fun isMark(offset: Int): Boolean =
+        shown.isHidden(offset) || shown.lineMarks.any { offset in it.start until it.end }
 
     private fun withWholeFiles(range: IntRange): IntRange {
         val files = shown.elements.filter { file ->
@@ -158,6 +182,7 @@ internal class MarkEditing(private val shown: ShownText) {
     private fun join(gone: BooleanArray) {
         shown
             .elements
+            .filterNot { gone[it.start - window.min] }
             .sortedBy { it.start }
             .zipWithNext()
             .forEach { (before, after) ->
@@ -232,6 +257,12 @@ internal class MarkEditing(private val shown: ShownText) {
         .lineMarks
         .firstOrNull {
             offset in it.start until it.end
+        }?.end ?: offset
+
+    private fun outsideLineMark(offset: Int): Int = shown
+        .lineMarks
+        .firstOrNull {
+            offset in it.start + 1 until it.end
         }?.end ?: offset
 
     private fun afterOpening(offset: Int): Int {
