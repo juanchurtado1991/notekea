@@ -1205,5 +1205,9 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   card. The value before was that of a step the person could untick. Any error in the search of a site blamed the
   browser. Stop on one answer ended another's search. A quick Cancel deleted an installed model, as nothing was known
   yet of what was missing. The plan's own Undo could fail and nobody was told.
+- **What the third reading found.** A rename was kept for Undo only after its links were updated, so a break there was
+  told as nothing changed with the note renamed; a move already kept it before. A value written between the check and
+  the write was lost. JNA throws `NoClassDefFoundError` from its second failure on, which the memory of Windows did not
+  catch. An `Error` while taking back a plan was told as nothing changed.
 - **Decided before, and changed:** `ChatActionCardRewriteTest` held that a new note's card showed its first lines alone.
   `ModelManagerViewModelTest` had a model in use without its search part, which cannot answer.

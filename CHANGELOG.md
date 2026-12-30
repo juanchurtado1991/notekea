@@ -227,13 +227,15 @@ Everything done so far, in detail.
 - Do it leaves a property as it is when it changed after the card was shown, and says so. A list you had just written
   was written over.
 - A change of the chat that breaks half way says so on its card, instead of "doing it" for ever with no button: that
-  nothing was changed, or which notes stayed changed when it could not all be taken back.
+  nothing was changed, or why it stopped and which notes stayed changed or in the trash when it could not all be taken
+  back.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.
 - Dropping a file the chat cannot read, or stopping its reading, no longer takes away the file already attached.
-- The chat's card says when its notes are too many to check one by one that each is what you asked for,
-  and when a folder has more than it can read, so some may be missing from the card.
+- The chat's card says when its notes are too many to check one by one that each is what you asked for, and when a
+  folder has more than it can read, so some may be missing from the card, unless they are just those of a tag, a value
+  or another list.
 - An AI model whose search part is missing says so and downloads that part alone. It said "In use" while the chat could
   not start. Stopping that download keeps the model.
 - A computer with two memory modules of different sizes (40 GB, 20 GB) is told its real memory, not the next usual size,
