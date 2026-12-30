@@ -90,12 +90,53 @@ class JvmHardwareProbeTest {
         assertEquals(OperatingSystem.entries.map { it == OperatingSystem.MACOS }, shares)
     }
 
-    @Test
-    fun `two memory modules of any sizes are told, and none is told as more than they make`() {
-        val sizes = listOf(38.9, 19.4, 13.9, 46.7, 11.6).map { JvmHardwareProbe.installedGb((it * GIBIBYTE).toLong()) }
+    private fun installed(visibleGb: Double, record: String): Int {
+        val dmi = drm.resolve("dmi")
+        dmi.writeText(record)
+        val memory = InstalledMemory(OperatingSystem.LINUX, dmi)
 
-        assertEquals(listOf(40, 20, 16, 48, 12), sizes)
+        return JvmHardwareProbe(OperatingSystem.LINUX, { null }, JvmAppDispatchers(), drm, memory::bytes)
+            .memoryGb((visibleGb * GIBIBYTE).toLong())
     }
+
+    @Test
+    fun `Linux tells the modules the computer has, whatever its graphics take of them`() {
+        assertEquals(
+            listOf(32, 64, 40, 24),
+            listOf(
+                installed(27.5, modules(16, 16)),
+                installed(55.3, modules(32, 32)),
+                installed(38.9, modules(8, 32)),
+                installed(22.9, modules(24))
+            )
+        )
+    }
+
+    @Test
+    fun `a computer that does not tell its modules, or fewer than are seen, has the usual size above`() {
+        assertEquals(
+            listOf(32, 64, 32),
+            listOf(installed(27.5, ""), installed(55.3, "E:MEMORY_DEVICE_0_PRESENT=0"), installed(30.8, modules(16)))
+        )
+    }
+
+    @Test
+    fun `Windows tells what is installed, and without it the usual size is taken`() {
+        val sizes = listOf(33_554_432L, null).map { kilobytes ->
+            val memory = InstalledMemory(OperatingSystem.WINDOWS, windowsKilobytes = { kilobytes })
+
+            JvmHardwareProbe(OperatingSystem.WINDOWS, { null }, JvmAppDispatchers(), drm, memory::bytes)
+                .memoryGb((23.4 * GIBIBYTE).toLong())
+        }
+
+        assertEquals(listOf(32, 24), sizes)
+    }
+
+    private fun modules(vararg sizesGb: Int): String = sizesGb
+        .mapIndexed { index, size ->
+            val bytes = size * GIBIBYTE.toLong()
+            "E:MEMORY_DEVICE_${index}_SIZE=$bytes\nE:MEMORY_DEVICE_${index}_VOLATILE_SIZE=$bytes"
+        }.joinToString("\n")
 
     private companion object {
         const val GIBIBYTE = 1073741824.0
