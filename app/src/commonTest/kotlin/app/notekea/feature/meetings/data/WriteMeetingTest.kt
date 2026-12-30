@@ -15,6 +15,7 @@ import app.notekea.feature.meetings.domain.WriteMeetingUseCase
 import app.notekea.feature.meetings.domain.WritingStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
@@ -35,18 +36,56 @@ class WriteMeetingTest {
     fun `what each one said is written as it was, in order and with its time`() = runTest {
         val store = store()
         val meeting = recorded(store, others = listOf(2..5, 310..312), you = listOf(8..9))
-        val reader = FakeSpeechReader(listOf("Hello, shall we start?", " Yes. ", "Bye."))
+        val reader = FakeSpeechReader(listOf(" Yes. ", "Hello, shall we start?", "Bye."))
 
         val steps = writer(store, reader)(meeting, WORDS).toList()
 
         val note = RelativePath("Meetings/Meeting.md")
         assertEquals(WritingStep.Done(note), steps.last())
         assertEquals(
-            "## 00:00\n\n**Others** (00:01): Hello, shall we start?\n\n**You** (00:07): Yes.\n\n" +
-                "## 05:00\n\n**Others** (05:09): Bye.\n",
+            "## 00:00\n\n**Others** (00:02): Hello, shall we start?\n\n**You** (00:08): Yes.\n\n" +
+                "## 05:00\n\n**Others** (05:10): Bye.\n",
             notes.read(VAULT, note)
         )
         assertEquals(note, store.all().single().note)
+    }
+
+    @Test
+    fun `what one says while the other goes on talking is in its place`() = runTest {
+        val store = store()
+        val meeting = recorded(store, others = listOf(0..59), you = listOf(10..11))
+        val reader = FakeSpeechReader(listOf("Wait.", "One", "two", "three"))
+
+        val note = assertIs<WritingStep.Done>(writer(store, reader)(meeting, WORDS).toList().last()).note
+
+        assertEquals(
+            "## 00:00\n\n**Others** (00:00): One\n\n**You** (00:10): Wait.\n\n**Others** (00:15): two three\n",
+            notes.read(VAULT, note)
+        )
+    }
+
+    @Test
+    fun `a noise of the microphone does not cut what the others say`() = runTest {
+        val store = store()
+        val meeting = recorded(store, others = listOf(2..5, 8..9), you = listOf(6..6))
+        val reader = FakeSpeechReader(listOf("", "Shall we start with the budget?"))
+
+        val steps = writer(store, reader)(meeting, WORDS).toList()
+
+        assertIs<WritingStep.Done>(steps.last())
+        assertEquals(listOf(SECOND, 8 * SECOND), reader.sounds.map { it.size - HEADER })
+        assertEquals(9, steps.filterIsInstance<WritingStep.Writing>().last().done)
+    }
+
+    @Test
+    fun `a track left empty by a crash does not take the other one with it`() = runTest {
+        val store = store()
+        val meeting = recorded(store, others = listOf(2..5), you = emptyList())
+        files.write("/data/recordings".toPath() / meeting.id / "you.wav") { }
+
+        val steps = writer(store, FakeSpeechReader(listOf("Hello")))(meeting, WORDS).toList()
+
+        assertIs<WritingStep.Done>(steps.last())
     }
 
     @Test
@@ -120,6 +159,8 @@ class WriteMeetingTest {
         const val VAULT = "/vault"
         const val SECONDS = 315
         const val LOUD: Byte = 20
+        const val SECOND = SoundFrames.BYTES_PER_SECOND
+        const val HEADER = 44
         val WORDS = MeetingWords(
             "Meetings",
             "Meeting",

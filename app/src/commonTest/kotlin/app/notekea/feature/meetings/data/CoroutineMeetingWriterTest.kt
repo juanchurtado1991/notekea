@@ -79,7 +79,7 @@ class CoroutineMeetingWriterTest {
         WriteMeetingUseCase(
             store(),
             PlanTurnsUseCase(),
-            FakeSpeechReader(listOf("Hello")),
+            FakeSpeechReader(listOf("Hello", "Hello again")),
             FakeNoteFileOperations(),
             FakeNoteContentStore()
         ),

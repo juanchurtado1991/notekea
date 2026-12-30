@@ -32,39 +32,52 @@ class WriteMeetingUseCase(
     private suspend fun ProducerScope<WritingStep>.saidIn(
         id: String
     ): Outcome<List<Pair<SpeechTurn, String>>, MeetingError> {
-        val turns = when (val energies = store.energies(id)) {
-            is Outcome.Failure -> return energies
-            is Outcome.Success -> planTurns(energies.value)
+        val energies = when (val found = store.energies(id)) {
+            is Outcome.Failure -> return found
+            is Outcome.Success -> found.value
         }
 
-        if (turns.isEmpty()) return Outcome.Failure(MeetingError.NoSpeech)
+        val read = mutableListOf<Pair<SpeechTurn, String>>()
+        val voices = READING_ORDER.filter { it in energies }
 
-        val total = turns.sumOf { it.length }
-        val said = mutableListOf<Pair<SpeechTurn, String>>()
-        var done = 0
+        voices.forEachIndexed { index, voice ->
+            val turns = planTurns(energies, voice, read.filter { it.second.isEmpty() }.map { it.first })
+            val after = voices.drop(index + 1).flatMap { planTurns(energies, it) }
+            val total = lengthOf(read.map { it.first } + turns + after)
+            val outcome = read(id, turns, total, read)
+            if (outcome is Outcome.Failure) return outcome
+        }
+
+        val said = read.filter { it.second.isNotEmpty() }.sortedBy { it.first.frames.first }
+        return if (said.isEmpty()) Outcome.Failure(MeetingError.NoSpeech) else Outcome.Success(said)
+    }
+
+    /** Adds to [read] what is said in each of [turns]. */
+    private suspend fun ProducerScope<WritingStep>.read(
+        id: String,
+        turns: List<SpeechTurn>,
+        total: Int,
+        read: MutableList<Pair<SpeechTurn, String>>
+    ): Outcome<Unit, MeetingError> {
+        if (turns.isEmpty()) return Outcome.Success(Unit)
 
         fun step(isPaused: Boolean) = WritingStep.Writing(
-            done / SoundFrames.FRAMES_PER_SECOND,
+            lengthOf(read.map { it.first }) / SoundFrames.FRAMES_PER_SECOND,
             total / SoundFrames.FRAMES_PER_SECOND,
             isPaused
         )
 
-        val read = speechReader.read(
+        return speechReader.read(
             turns.size,
             { store.soundOf(id, turns[it]) },
             { send(step(true)) }
         ) { index, text ->
-            if (text.isNotBlank()) said += turns[index] to text.trim()
-            done += turns[index].length
+            read += turns[index] to text.trim()
             send(step(false))
         }
-
-        return when {
-            read is Outcome.Failure -> read
-            said.isEmpty() -> Outcome.Failure(MeetingError.NoSpeech)
-            else -> Outcome.Success(said)
-        }
     }
+
+    private fun lengthOf(turns: List<SpeechTurn>): Int = turns.sumOf { it.length }
 
     private suspend fun noteOf(
         meeting: Meeting,
@@ -87,5 +100,10 @@ class WriteMeetingUseCase(
         val note = created.valueOrNull() ?: return WritingStep.Failed(MeetingError.NoteNotWritten)
         store.saveNote(meeting.id, note)
         return WritingStep.Done(note)
+    }
+
+    private companion object {
+        // The microphone hears the room too: once it is read, its noise is known and does not cut what the others say.
+        val READING_ORDER = listOf(MeetingVoice.YOU, MeetingVoice.OTHERS)
     }
 }

@@ -60,7 +60,7 @@ class OkioMeetingStore(
         }
 
     override suspend fun energies(id: String): Outcome<Map<MeetingVoice, FloatArray>, MeetingError> = onDisk {
-        MeetingVoice.entries.filter { fileSystem.exists(trackOf(id, it)) }.associateWith { voice ->
+        MeetingVoice.entries.filter { soundBytesOf(id, it) > 0 }.associateWith { voice ->
             fileSystem.source(trackOf(id, voice)).buffer().use { track ->
                 track.skip(WaveHeader.BYTES)
 
