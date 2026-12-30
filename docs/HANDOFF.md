@@ -128,6 +128,20 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-29, `feat/notices-and-readme` (one pull request into `main`):** licences and presentation, before 1.0.0.
+
+- **`LICENSES.txt` is never written by hand.** `LicensesTask` (buildSrc) takes each library's licence from its POM and its
+  texts from its jar. A new dependency whose jar has no text, and whose licence is not the Apache License 2.0, fails the
+  build: put the text of its project's page in `app/packaging/licenses/libraries/<group>.txt`. A text whose library is
+  gone fails it too.
+- **Skiko's jar says nothing of what its native library holds.** `org.jetbrains.skiko.txt` lists what its Linux library
+  names inside (Skia, ICU, HarfBuzz, FreeType and others): look again when Compose brings a new Skiko.
+- **A change of what uses the internet changes `PRIVACY.md`,** as it changes `GUIDELINES.md` §13. A new version of FFmpeg
+  changes `app/packaging/licenses/downloaded.txt`; `DownloadedLicensesTest` fails until it does.
+- **Left:** the README's pictures, commented out until they are attached to the release. The chat's is taken again first
+  with the real model: the answer in the one prepared was written by hand. And a screen reader tried on Windows with the
+  installed app.
+
 **2026-12-29, `chore/less-lines` (one pull request into `main`, for the developer to review):** the same app in fewer
 lines. Nothing it does changes, so the chat is not measured. To know to go on:
 

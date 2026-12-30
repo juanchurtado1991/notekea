@@ -348,6 +348,13 @@ Release with checksums.
 - **Later, when there are users to justify it:** free signing for open source projects (SignPath Foundation) for
   Windows, and an Apple Developer ID with notarization for macOS. Neither blocks the release.
 
+- **Licences and presentation** (2026-12-29, `feat/notices-and-readme`):
+  - **Licences:** each installer carries `licenses/LICENSES.txt`, written by the build (`writeLicenses`) from the
+    libraries it ships, the texts kept in `app/packaging/licenses` and what is downloaded later. Settings → About →
+    Open licenses opens it (case 5.3-01). A library with no known licence fails `check`.
+  - **`PRIVACY.md`** and the README for people who are not technical. The README's pictures go with the release.
+  - **Screen readers on Windows:** the runtime carries `jdk.accessibility`; `checkRuntimeModules` guards it.
+
 ### 🚧 5.4 Performance and memory — `feature/videos` (measured on Linux in [notekea#142](https://github.com/juanchurtado1991/notekea/pull/142); Windows and macOS in the release run)
 
 M5's performance pass, the last one (see "Closing a milestone"). Notekea should run well on the laptop a
