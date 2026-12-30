@@ -1,7 +1,7 @@
 package app.notekea.feature.editor.data
 
 import app.notekea.core.common.AppDispatchers
-import app.notekea.core.notes.data.writeWhole
+import app.notekea.core.platform.data.writeWhole
 import app.notekea.core.notes.domain.attachments.YouTubeLinks
 import app.notekea.feature.editor.domain.attachments.YouTubeDetails
 import co.touchlab.kermit.Logger

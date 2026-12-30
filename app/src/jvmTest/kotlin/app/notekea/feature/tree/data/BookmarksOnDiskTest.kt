@@ -42,9 +42,9 @@ class BookmarksOnDiskTest {
         store().update(VAULT) { bookmarks }
 
         assertEquals(
-            bookmarks to listOf("settings.properties"),
+            bookmarks to setOf("settings.copy.properties", "settings.properties"),
             store().read(vaultPath = VAULT) to
-                appData.listDirectoryEntries().map { it.fileName.toString() }
+                appData.listDirectoryEntries().map { it.fileName.toString() }.toSet()
         )
     }
 

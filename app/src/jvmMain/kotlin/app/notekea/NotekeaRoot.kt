@@ -35,6 +35,7 @@ import app.notekea.core.ui.files.LocalFileDrop
 import app.notekea.core.ui.files.awtFileDrop
 import app.notekea.core.ui.language.AppLocale
 import app.notekea.core.ui.links.LinkOpening
+import app.notekea.core.ui.settings.DamagedSettingsNotice
 import app.notekea.core.ui.shortcuts.LocalShortcutDispatcher
 import app.notekea.core.ui.video.DesktopVideoPlayer
 import app.notekea.core.ui.video.LocalVideoPlayer
@@ -199,6 +200,8 @@ private fun WindowContent(host: WindowHost) {
                 )
 
                 WindowCloseQuestion(host.closeGuard)
+
+                DamagedSettingsNotice()
 
                 OnboardingHost()
             }

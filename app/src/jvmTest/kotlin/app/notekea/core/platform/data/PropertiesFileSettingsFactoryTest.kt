@@ -1,22 +1,28 @@
 package app.notekea.core.platform.data
 
+import app.notekea.core.notes.data.RecordingFileHandle
+import app.notekea.core.notes.data.refusingMoves
+import app.notekea.core.platform.domain.SettingsDamage
 import java.nio.file.Files
-import java.nio.file.Path
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.Executors
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.exists
+import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import okio.FileSystem
+import okio.ForwardingFileSystem
+import okio.Path
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class PropertiesFileSettingsFactoryTest {
-    private val root: Path = createTempDirectory(TEMP_PREFIX)
-    private val appData: Path = root.resolve(APP_DATA_FOLDER)
+    private val root: java.nio.file.Path = createTempDirectory(TEMP_PREFIX)
+    private val appData: java.nio.file.Path = root.resolve(APP_DATA_FOLDER)
 
     @AfterTest
     fun tearDown() {
@@ -34,10 +40,8 @@ class PropertiesFileSettingsFactoryTest {
         assertEquals(VALUE, reloaded.getStringOrNull(KEY))
 
         assertEquals(
-            listOf(SETTINGS_FILE),
-            Files.list(appData).use { files ->
-                files.map { it.fileName.toString() }.toList()
-            }
+            listOf(COPY_FILE, SETTINGS_FILE),
+            filesThere()
         )
     }
 
@@ -130,10 +134,8 @@ class PropertiesFileSettingsFactoryTest {
         pool.shutdown()
 
         assertEquals(
-            emptyList<Throwable>() to listOf(SETTINGS_FILE),
-            failures.toList() to Files.list(appData).use { files ->
-                files.map { it.fileName.toString() }.toList()
-            }
+            emptyList<Throwable>() to listOf(COPY_FILE, SETTINGS_FILE),
+            failures.toList() to filesThere()
         )
     }
 
@@ -179,12 +181,104 @@ class PropertiesFileSettingsFactoryTest {
         )
     }
 
+    @Test
+    fun `a damaged file gives back the settings of the last save, and is kept beside the new one`() {
+        val damages = mapOf("cut" to MALFORMED, "emptied" to "", "blanked by a power cut" to "\u0000".repeat(4_096))
+
+        damages.forEach { (name, damaged) ->
+            PropertiesFileSettingsFactory(appData.toString()).create().putString("vaults.recent", "/home/ana/$name")
+            appData.resolve(SETTINGS_FILE).writeText(damaged)
+
+            val factory = PropertiesFileSettingsFactory(appData.toString())
+            val settings = factory.create()
+            settings.putString("theme", "forest")
+
+            val after = PropertiesFileSettingsFactory(appData.toString())
+            val reloaded = after.create()
+
+            assertEquals(
+                listOf<Any?>("/home/ana/$name", SettingsDamage.RESTORED, "forest", null),
+                listOf(
+                    settings.getStringOrNull("vaults.recent"),
+                    factory.damage,
+                    reloaded.getStringOrNull("theme"),
+                    after.damage
+                ),
+                name
+            )
+        }
+
+        val aside = filesThere().filter { "unread" in it }.map { appData.resolve(it).readText() }
+        assertEquals(damages.values.toSet(), aside.toSet())
+    }
+
+    @Test
+    fun `a damaged file with no good copy starts empty, says so, and is not written over`() {
+        Files.createDirectories(appData)
+        appData.resolve(SETTINGS_FILE).writeText(MALFORMED)
+
+        val factory = PropertiesFileSettingsFactory(appData.toString())
+        factory.create().putString("theme", "forest")
+
+        assertEquals(
+            SettingsDamage.LOST to MALFORMED,
+            factory.damage to appData.resolve("settings.unread-1.properties").readText()
+        )
+    }
+
+    @Test
+    fun `with no settings file the app starts anew, whatever the copy says`() {
+        PropertiesFileSettingsFactory(appData.toString()).create().putString("theme", "forest")
+        Files.delete(appData.resolve(SETTINGS_FILE))
+
+        val factory = PropertiesFileSettingsFactory(appData.toString())
+        val settings = factory.create()
+        settings.putString("language", "es")
+
+        assertEquals(
+            Triple(null, null, setOf("language")),
+            Triple(
+                settings.getStringOrNull("theme"),
+                factory.damage,
+                PropertiesFileSettingsFactory(appData.toString()).create().keys
+            )
+        )
+    }
+
+    @Test
+    fun `settings reach the disk before they take the file's place, which another program may hold a moment`() {
+        val events = mutableListOf<String>()
+
+        val watched = object : ForwardingFileSystem(FileSystem.SYSTEM) {
+            override fun openReadWrite(file: Path, mustCreate: Boolean, mustExist: Boolean) =
+                RecordingFileHandle(super.openReadWrite(file, mustCreate, mustExist)) { events += "flushed" }
+
+            override fun atomicMove(source: Path, target: Path) {
+                events += "moved"
+                super.atomicMove(source, target)
+            }
+        }
+
+        PropertiesFileSettingsFactory(appData.toString(), watched.refusingMoves(2)).create().putString(KEY, VALUE)
+
+        val reloaded = PropertiesFileSettingsFactory(appData.toString()).create()
+        assertEquals(
+            listOf("flushed", "moved", "flushed", "moved") to VALUE,
+            events.toList() to reloaded.getStringOrNull(KEY)
+        )
+    }
+
+    private fun filesThere(): List<String> = Files.list(appData).use { files ->
+        files.map { it.fileName.toString() }.sorted().toList()
+    }
+
     companion object {
         private const val THREADS = 8
         private const val WRITES = 50
         private const val APP_DATA_FOLDER = "notekea"
         private const val KEY = "vaults.recent.count"
         private const val MALFORMED = "broken=\\u12"
+        private const val COPY_FILE = "settings.copy.properties"
         private const val SETTINGS_FILE = "settings.properties"
         private const val TEMP_PREFIX = "notekea-settings"
         private const val VALUE = "1"

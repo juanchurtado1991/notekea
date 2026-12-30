@@ -15,6 +15,7 @@ import app.notekea.core.platform.data.PropertiesFileSettingsFactory
 import app.notekea.core.platform.data.SqliteDatabaseFactory
 import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.PlatformConventions
+import app.notekea.core.platform.domain.SettingsHealth
 import app.notekea.core.platform.domain.SystemAccent
 import app.notekea.core.platform.domain.SystemAppearance
 import app.notekea.core.platform.domain.SystemEnvironment
@@ -23,6 +24,7 @@ import app.notekea.core.ui.environment.AppEnvironment
 import app.notekea.db.NotekeaDatabase
 import com.russhwolf.settings.Settings
 import org.koin.core.module.dsl.factoryOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val jvmPlatformModule = module {
@@ -32,9 +34,11 @@ val jvmPlatformModule = module {
 
     single<CalendarLanguages> { JvmCalendarLanguages() }
 
-    single<Settings> {
-        PropertiesFileSettingsFactory(appDataDirectory = get<PlatformConventions>().appDataDirectory).create()
-    }
+    single {
+        PropertiesFileSettingsFactory(appDataDirectory = get<PlatformConventions>().appDataDirectory)
+    } bind SettingsHealth::class
+
+    single<Settings> { get<PropertiesFileSettingsFactory>().create() }
 
     single<NotekeaDatabase> {
         SqliteDatabaseFactory(appDataDirectory = get<PlatformConventions>().appDataDirectory).create()
