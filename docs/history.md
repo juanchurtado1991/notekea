@@ -1315,8 +1315,8 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   change that held it, so its dialog said it was gone (it is now found when it is written once, checked with 3,000
   random notes); "Remove link" on a piece that was gone emptied the dialog; and a reading that broke was told as a note
   not saved.
-- **What Auto-Test 1.12-04 found in it on slow computers:** a renamed note took its old name back. The title now follows its
-  value a moment after it changes, and if the focus left it in between, the old name counted as typed. Only a text
+- **What Auto-Test 1.12-04 found in it on slow computers:** a renamed note took its old name back. The title now follows
+  its value a moment after it changes, and if the focus left it in between, the old name counted as typed. Only a text
   that differs from the last value the title showed is saved now.
 
 ### The chat's review 2026-12-30
