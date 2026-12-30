@@ -7,6 +7,7 @@ enum class Told {
     BLANK_LEFT,
     PATH_OFFERED,
     MEMBERS_CHOSEN,
+    MEMBERS_TOO_MANY,
     UNREAD_NAMED,
     UNREAD_SEARCHED,
     PAGE_AHEAD,

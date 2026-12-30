@@ -173,7 +173,21 @@ class ChatActionProblemTest {
         onNodeWithText(ENDED_EARLY).assertExists()
     }
 
+    @Test
+    fun `notes too many to check are said to be so, as no change left out`() = runComposeUiTest {
+        val step = ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Trip.md")), tag = "x")
+        val action =
+            ChatAction(ActionStatus.PROPOSED, steps = listOf(step), leftOut = listOf(ActionProblem.NotesUnreviewed))
+        setContent { NotekeaTheme(false) { ChatActionView(1, action, {}) } }
+
+        onNodeWithText(UNREVIEWED).assertExists()
+    }
+
     private companion object {
+        const val UNREVIEWED =
+            "There are too many notes here for me to check one by one that each is what you asked for. Look through " +
+                "them before you go on."
+
         const val PAGE = "https://es.wikipedia.org/wiki/Arepa"
         const val UNREAD = "The page $PAGE was not read in this turn, so nothing is written from it."
 

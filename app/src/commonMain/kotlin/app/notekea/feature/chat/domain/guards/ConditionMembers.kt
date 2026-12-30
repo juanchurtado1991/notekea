@@ -26,7 +26,13 @@ internal class ConditionMembers(
         val chosen = chosenOf(state) ?: return null
 
         if (oneOrMore.openIn(state).isNotEmpty()) return null
-        val candidates = candidatesOf(chosen, state) ?: return null
+        val candidates = candidatesOf(chosen, state)
+
+        if (candidates.size > MOST_NOTES) {
+            state.told.add(Told.MEMBERS_TOO_MANY)
+            return null
+        }
+
         state.told.add(Told.MEMBERS_CHOSEN)
 
         val meeting = meetingOf(candidates, state) ?: return null
@@ -47,7 +53,7 @@ internal class ConditionMembers(
             .takeIf { it.isNotEmpty() }
     }
 
-    private fun candidatesOf(chosen: Set<RelativePath>, state: TurnState): List<NoteEntry>? {
+    private fun candidatesOf(chosen: Set<RelativePath>, state: TurnState): List<NoteEntry> {
         val folders = chosen.map { it.parent }.toSet()
 
         val beside = state.turn.looked.filter { note ->
@@ -58,9 +64,7 @@ internal class ConditionMembers(
             note.file.path in chosen
         }
 
-        return (picked + beside)
-            .distinctBy { it.file.path }
-            .takeIf { it.size <= MOST_NOTES }
+        return (picked + beside).distinctBy { it.file.path }
     }
 
     private suspend fun meetingOf(candidates: List<NoteEntry>, state: TurnState): Set<RelativePath>? {

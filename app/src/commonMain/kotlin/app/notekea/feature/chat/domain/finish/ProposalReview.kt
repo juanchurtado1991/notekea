@@ -7,6 +7,7 @@ import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.frame.FramePrompts
 import app.notekea.feature.chat.domain.model.ModelJson
 import app.notekea.feature.chat.domain.model.YesNoMarks
+import app.notekea.feature.chat.domain.tools.work.Told
 import app.notekea.feature.chat.domain.turn.TurnState
 import app.notekea.feature.chat.domain.writing.NoteProperties
 
@@ -32,6 +33,12 @@ internal class ProposalReview(private val llmEngine: LlmEngine, private val mode
         }
 
         return dropped.map(RelativePath::withoutMarkdownExtension)
+    }
+
+    /** Told on the card: with so many notes, a wrong one is the hardest to see. */
+    fun isLeftUndone(state: TurnState): Boolean {
+        val isUnread = state.told.has(Told.MEMBERS_TOO_MANY) && !state.told.has(Told.MEMBERS_CHOSEN)
+        return isUnread || notesOf(state).size > MOST
     }
 
     private suspend fun marksOf(
