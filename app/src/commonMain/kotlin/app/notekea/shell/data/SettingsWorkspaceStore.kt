@@ -12,9 +12,8 @@ import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
 /**
- * One key per vault (`workspace.<hash>`, [VaultKeyHash]) holding lines: the active pane first, then each pane as
- * `/<active tab>` followed by its tabs' paths, one per line. A path never starts with `/`, so the two never mix.
- * Anything unreadable is no workspace.
+ * One key per vault holding lines: the active pane, then each pane as `/<active tab>` and its tabs' paths. A path never
+ * starts with `/`, so the two never mix.
  */
 class SettingsWorkspaceStore(private val settings: Settings, private val dispatchers: AppDispatchers) : WorkspaceStore {
     override suspend fun read(vaultPath: String): Workspace? = withContext(dispatchers.io) {

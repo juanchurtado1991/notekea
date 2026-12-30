@@ -113,7 +113,7 @@ internal class ChatAgent(
         return replies.firstOrNull()
     }
 
-    // Memory lines are kept without a card, except one that may hold an account number.
+    // Memory lines are done at once, their card shown with its Undo; one with an account number waits for Do it.
     private fun isKeptAtOnce(card: AgentStep.Proposed): Boolean = card.steps.all {
         it.kind == ActionKind.REMEMBER && !AccountNumbers.mayBeIn(it.text.orEmpty())
     }

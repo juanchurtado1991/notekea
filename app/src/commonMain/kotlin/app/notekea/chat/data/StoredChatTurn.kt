@@ -8,6 +8,7 @@ data class StoredChatTurn(
     val scope: String? = null,
     val scopeName: String? = null,
     val outcome: String? = null,
+    // Never written now: only histories of version 1 hold an answer and sources, lost if these two go.
     val answer: String = "",
     val sources: List<StoredAnswerSource> = emptyList(),
     val items: List<StoredTurnItem> = emptyList(),

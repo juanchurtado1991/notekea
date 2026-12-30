@@ -31,6 +31,7 @@ class KeyringTokenStore(
         try {
             openKeyring().use { block(it) }
         } catch (exception: Exception) {
+            // The class alone: a message could hold the token.
             logger.w { "The system's keychain could not be used: ${exception::class.simpleName}" }
             null
         }

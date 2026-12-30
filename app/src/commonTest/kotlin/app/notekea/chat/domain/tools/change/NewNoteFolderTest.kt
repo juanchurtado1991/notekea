@@ -64,7 +64,6 @@ class NewNoteFolderTest {
             )
         }
 
-    // Baking and Cooking tie, so the first by path wins; templates' folders, the root and nested tags do not count.
     private suspend fun writtenFolderOf(sources: List<String>): String? {
         val context = ToolContext(
             VAULT,
@@ -89,6 +88,7 @@ class NewNoteFolderTest {
             ?.get(ActionField.FOLDER)
     }
 
+    // Baking and Cooking tie, so the first by path wins; templates' folders, the root and nested tags do not count.
     @Test
     fun `a note written from a template and other notes goes where the notes with its tags are`() = runTest {
         assertEquals(
