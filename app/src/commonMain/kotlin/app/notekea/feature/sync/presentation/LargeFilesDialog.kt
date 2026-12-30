@@ -1,22 +1,15 @@
 package app.notekea.feature.sync.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.designsystem.components.NotekeaButton
 import app.notekea.core.designsystem.components.NotekeaFormDialog
-import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.sync_large_kept
 import app.notekea.resources.sync_large_ok
@@ -25,7 +18,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val DIALOG_WIDTH_DP = 480
 
-// Past this the list scrolls, or many files would push OK out of the window.
 private const val LIST_MAX_HEIGHT_DP = 240
 
 @Composable
@@ -36,14 +28,7 @@ fun LargeFilesDialog(files: List<RelativePath>, onDismiss: () -> Unit) {
         Modifier.width(DIALOG_WIDTH_DP.dp),
         stringResource(Res.string.sync_large_kept)
     ) {
-        Column(
-            Modifier
-                .heightIn(max = LIST_MAX_HEIGHT_DP.dp)
-                .verticalScroll(rememberScrollState()),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-        ) {
-            files.forEach { Text(it.value, style = MaterialTheme.typography.bodyMedium) }
-        }
+        FileNames(files.map { it.value }, LIST_MAX_HEIGHT_DP.dp)
 
         Row(Modifier.fillMaxWidth(), Arrangement.End) {
             NotekeaButton(stringResource(Res.string.sync_large_ok), onDismiss)
