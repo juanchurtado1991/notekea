@@ -164,6 +164,85 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
     }
 
     @Test
+    fun `a note another program saves while the vault goes back is kept`() {
+        laptop.write("Home.md", "# Home")
+        laptop.write("Plan.md", "# Plan")
+        connect(laptop, url)
+        fillOther("Home.md" to "# Their home")
+        lateinit var saving: ListenerHandle
+
+        tryOther {
+            laptop.write("Plan.md", "# Plan, longer")
+
+            // Set aside, and the vault not yet back.
+            saving = Repository.getGlobalListenerList().addConfigChangedListener {
+                if (File(laptop, ".trash").exists() && laptop.read("Home.md") == "# Their home") {
+                    laptop.write("Home.md", "# Home, saved in Obsidian")
+                    laptop.write("Plan.md", "# Plan, longer still")
+                }
+            }
+        }
+
+        saving.remove()
+        val texts = laptop.notes().values
+
+        assertEquals(
+            listOf(true, true, "# Plan, longer still"),
+            listOf("# Home" in texts, "# Home, saved in Obsidian" in texts, laptop.read("Plan.md"))
+        )
+    }
+
+    @Test
+    fun `a note saved just before the other remote's notes, which clash, is kept as saved`() {
+        laptop.write("Home.md", "# Home")
+        laptop.write("Box", "# Box")
+        connect(laptop, url)
+        fillOther("Box/Film.md" to "# Film")
+
+        var isSaved = false
+
+        val saving = Repository.getGlobalListenerList().addConfigChangedListener {
+            val isBringing = "branch = main\n\tcommit" in File(laptop, ".git/config").readText()
+            if (isBringing && !isSaved) laptop.write("Home.md", "# Home, saved just now").also { isSaved = true }
+        }
+
+        val connected = tryOther {}
+        saving.remove()
+
+        assertEquals(
+            listOf<Any?>(true, mapOf("Box" to "# Box", "Home.md" to "# Home, saved just now")),
+            listOf(connected is Outcome.Failure, laptop.notes())
+        )
+    }
+
+    @Test
+    fun `going back again never writes over a note edited since, even one Git was told to ignore meanwhile`() {
+        laptop.write("Home.md", "# Home")
+        connect(laptop, url)
+        fillOther("Home.md" to "# Their home", "Trips/Lima.md" to "# Lima")
+        val before = headOf(laptop)
+
+        lateinit var stop: ListenerHandle
+
+        tryOther {
+            laptop.write("Diary.md", "# Diary")
+
+            stop = Repository.getGlobalListenerList().addRefsChangedListener {
+                val isLaptop = it.repository.directory.canonicalFile == File(laptop, ".git").canonicalFile
+                val isBack = isLaptop && headOf(laptop) == before
+                check(!isBack) { "Stopped" }
+            }
+        }
+
+        stop.remove()
+        laptop.write("Diary.md", "# Diary, longer")
+        laptop.write(".gitignore", "Diary.md")
+        sync()
+
+        assertEquals("# Diary, longer", laptop.read("Diary.md"))
+    }
+
+    @Test
     fun `what the person committed with their own Git meanwhile is kept`() {
         laptop.write("Home.md", "# Home")
         laptop.write("Old.md", "# Old")

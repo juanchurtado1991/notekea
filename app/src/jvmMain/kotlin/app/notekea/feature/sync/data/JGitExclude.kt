@@ -2,10 +2,13 @@ package app.notekea.feature.sync.data
 
 import org.eclipse.jgit.api.Git
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /** The person may write in exclude too: only paths after a [MARK] line are ever taken back. */
 internal object JGitExclude {
     private const val FILE = "info/exclude"
+    private const val NEW_FILE = "exclude.notekea-tmp"
     private const val MARK = "# Left out by Notekea:"
     private const val NEW_LINE = "\n"
     private const val VAULT_ROOT = "/"
@@ -24,6 +27,13 @@ internal object JGitExclude {
 
     fun keepOut(git: Git, path: String) = ensure(git, listOf(patternOf(path)))
 
+    fun takeBack(git: Git, path: String) {
+        val exclude = fileOf(git)
+        val written = exclude.readText()
+        val pattern = NEW_LINE + patternOf(path) + NEW_LINE
+        write(exclude, written.replace(NEW_LINE + MARK + pattern, "").replace(pattern, ""))
+    }
+
     fun leftOut(git: Git): Set<String> {
         val exclude = fileOf(git)
         if (!exclude.isFile) return emptySet()
@@ -36,8 +46,8 @@ internal object JGitExclude {
         val missing = patterns - lines.toSet()
         if (missing.isEmpty()) return
 
-        exclude.parentFile.mkdirs()
-        exclude.appendText(missing.joinToString(NEW_LINE, NEW_LINE, NEW_LINE) { mark + it })
+        val written = if (exclude.isFile) exclude.readText() else ""
+        write(exclude, written + missing.joinToString(NEW_LINE, NEW_LINE, NEW_LINE) { mark + it })
     }
 
     fun review(git: Git, isLeftOut: (path: String) -> Boolean) {
@@ -50,7 +60,15 @@ internal object JGitExclude {
             if (isLeftOut(pathOf(it))) it.value else ""
         }
 
-        if (kept != written) exclude.writeText(kept)
+        if (kept != written) write(exclude, kept)
+    }
+
+    // Whole or not at all: cut half way, what the person keeps out would be synced.
+    private fun write(exclude: File, text: String) {
+        exclude.parentFile.mkdirs()
+        val whole = File(exclude.parentFile, NEW_FILE)
+        whole.writeText(text)
+        Files.move(whole.toPath(), exclude.toPath(), StandardCopyOption.ATOMIC_MOVE)
     }
 
     private fun patternOf(path: String): String = VAULT_ROOT + path.replace(SPECIAL, ESCAPED)

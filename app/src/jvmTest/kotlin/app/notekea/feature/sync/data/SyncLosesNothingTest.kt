@@ -13,6 +13,7 @@ import java.nio.file.attribute.PosixFilePermissions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
+import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Repository
 
 class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
@@ -219,6 +220,128 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
         )
     }
 
+    @Test
+    fun `a note put over another of one length and one instant, alone, is shared too`() {
+        laptop.write(".gitignore", "Ignored.md")
+        laptop.write("Bread.md", "- [x] buy bread")
+        laptop.write("Ignored.md", "- [ ] buy Bread")
+        val instant = System.currentTimeMillis() - AGO_MILLIS
+        listOf("Bread.md", "Ignored.md").forEach { File(laptop, it).setLastModified(instant) }
+        connect(laptop)
+
+        File(laptop, "Bread.md").delete()
+        File(laptop, "Ignored.md").renameTo(File(laptop, "Bread.md"))
+        sync(laptop)
+
+        assertEquals("- [ ] buy Bread", shared().read("Bread.md"))
+    }
+
+    @Test
+    fun `a file no other device has, grown too large and then renamed, leaves its old name free`() {
+        laptop.write("Home.md", "# Home")
+        bothConnected()
+        laptop.write("Box", "# Box")
+        sync(laptop)
+        desktop.write("Box/Film.mp4", SHORT)
+        runBlocking { git.commitAll(desktop.path, "change") }
+        desktop.grow("Box/Film.mp4")
+
+        val clashing = sync(desktop)
+        File(desktop, "Box").renameTo(File(desktop, "Films"))
+        val renamed = sync(desktop)
+
+        assertEquals(
+            listOf(true, DONE, "# Box", GROWN),
+            listOf(
+                clashing is Outcome.Failure,
+                renamed,
+                desktop.read("Box"),
+                File(desktop, "Films/Film.mp4").length()
+            )
+        )
+    }
+
+    @Test
+    fun `an ignored file too large to share, set aside by a pull, is shared once it fits`() {
+        laptop.write("Home.md", "# Home")
+        bothConnected()
+        laptop.grow("Film.mp4")
+        sync(laptop)
+        desktop.write("Film.mp4", "Another film.")
+        sync(desktop)
+        sync(laptop)
+
+        laptop.write("Film (conflict).mp4", "Compressed.")
+        sync(laptop)
+
+        assertEquals(
+            listOf("Another film.", "Compressed."),
+            shared().let { listOf(it.read("Film.mp4"), it.read("Film (conflict).mp4")) }
+        )
+    }
+
+    @Test
+    fun `the list of what is kept out is replaced whole, never written over`() {
+        laptop.write("Film.mp4", SHORT)
+        connect(laptop)
+        laptop.grow("Film.mp4")
+        sync(laptop)
+        val list = File(laptop, ".git/info/exclude")
+        val asItWas = File(root, "exclude as it was")
+        Files.createLink(asItWas.toPath(), list.toPath())
+        val before = list.readText()
+
+        laptop.write("Film.mp4", "Compressed.")
+        sync(laptop)
+
+        assertEquals(listOf(true, before), listOf("Film" !in list.readText(), asItWas.readText()))
+    }
+
+    @Test
+    fun `a note deleted whose name is now an empty folder is deleted on the other devices`() {
+        laptop.write("Home.md", "# Home")
+        laptop.write("Box", "# Box")
+        bothConnected()
+        File(laptop, "Box").delete()
+        File(laptop, "Box").mkdirs()
+
+        sync(laptop)
+        sync(desktop)
+
+        assertEquals(
+            0 to mapOf("Home.md" to "# Home"),
+            runBlocking { git.pendingChanges(laptop.path) } to desktop.notes()
+        )
+    }
+
+    @Test
+    fun `a branch's lock left by an app that was closed does not stop the sync for good`() {
+        laptop.write("Home.md", "# Home")
+        connect(laptop)
+        laptop.write("New.md", "# New")
+        val locks = listOf("refs/heads/main.lock", "HEAD.lock", "config.lock").map { File(laptop, ".git/$it") }
+        locks.forEach { it.writeText("") }
+
+        val recent = sync(laptop)
+        locks.forEach { it.setLastModified(0) }
+        val old = sync(laptop)
+
+        assertEquals(listOf(true, DONE), listOf(recent is Outcome.Failure, old))
+    }
+
+    @Test
+    fun `a vault whose Git is on no branch is not synced, and says why`() {
+        laptop.write("Home.md", "# Home")
+        connect(laptop)
+        Git.open(laptop).use { it.checkout().setName(it.repository.resolve("HEAD").name).call() }
+        laptop.write("New.md", "# New")
+
+        val outcomes = listOf(sync(laptop), connect(laptop))
+        val messages = outcomes.map { (it.errorOrNull() as? SyncError.Failed)?.message.orEmpty() }
+
+        assertEquals(listOf(true, true), messages.map { "on no branch" in it })
+    }
+
     private fun fillRemote() {
         NOTES.forEach { (path, text) -> laptop.write(path, text) }
         connect(laptop)
@@ -262,6 +385,7 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
         .associate { it.relativeTo(this).invariantSeparatorsPath to it.readText() }
 
     private companion object {
+        const val AGO_MILLIS = 10_000
         const val SHORT = "A short cut."
         const val GROWN = FileLimits.MAX_SYNCED_BYTES + 1
         val DONE = Outcome.Success(Unit)

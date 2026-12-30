@@ -5,7 +5,6 @@ import app.notekea.feature.sync.domain.ConflictCopies
 import java.io.File
 import java.nio.file.Files
 import org.eclipse.jgit.api.Git
-import org.eclipse.jgit.api.ResetCommand
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.ObjectId
 import org.eclipse.jgit.revwalk.RevWalk
@@ -29,8 +28,15 @@ internal class JGitStart(private val git: Git) {
     val address: String?
         get() = config.getString(SECTION, null, ADDRESS)
 
+    /** The ignored notes the remote holds too, with the same text: Git would call them its own. */
+    val ignoredAlike: Set<String>
+        get() = ignored.filter { (path, place) -> path == place }.keys
+
     private val folders: List<String>
-        get() = config.getStringList(SECTION, null, FOLDER).toList()
+        get() = valuesOf(FOLDER)
+
+    private val ignored: Map<String, String>
+        get() = valuesOf(IGNORED).zip(valuesOf(PLACE)).toMap()
 
     fun begin(address: String?) {
         config.setBoolean(SECTION, null, OPEN, true)
@@ -40,12 +46,26 @@ internal class JGitStart(private val git: Git) {
 
     fun bringing() {
         config.setString(SECTION, null, BRANCH, repository.branch)
+        saved()
+    }
+
+    /** The last commit of the person's own, to go back to: one that is not told would be taken for the remote's. */
+    fun saved() {
         config.setString(SECTION, null, COMMIT, repository.resolve(Constants.HEAD)?.name)
         config.save()
     }
 
     fun brought() {
         config.setString(SECTION, null, BROUGHT, repository.resolve(Constants.HEAD)?.name)
+        config.save()
+    }
+
+    /** The remote brings a note where an ignored one is, kept at [place] meanwhile. */
+    fun meetIgnored(path: String, place: String) {
+        if (!isOpen) return
+        val met = ignored + (path to place)
+        config.setStringList(SECTION, null, IGNORED, met.keys.toList())
+        config.setStringList(SECTION, null, PLACE, met.values.toList())
         config.save()
     }
 
@@ -56,35 +76,40 @@ internal class JGitStart(private val git: Git) {
 
     /** Stopped half way, it is redone from the start: what was set aside stays until all is back. */
     fun goBack() {
+        goBackToBranch()
+
+        ignored.filter { (path, place) -> path != place && File(vault, place).exists() }.forEach { (path, place) ->
+            if (!File(vault, path).exists()) {
+                Files.createDirectories(File(vault, path).parentFile.toPath())
+                Files.move(File(vault, place).toPath(), File(vault, path).toPath())
+                JGitExclude.takeBack(git, place)
+            }
+        }
+    }
+
+    private fun goBackToBranch() {
         val branch = config.getString(SECTION, null, BRANCH) ?: return
         val commit = commitOf(COMMIT) ?: return
         val head = repository.resolve(Constants.HEAD) ?: return
         val isAsBefore = head == commit && repository.branch == branch
         if (isAsBefore && !isGoingBack) return
 
-        // With another Git holding the index, a reset would move the branch and leave the files.
+        // With another Git holding the index, nothing can be taken back.
         repository.lockDirCache().unlock()
 
         val brought = commitOf(BROUGHT) ?: head
-        val theirs = JGitPending.between(git, brought, commit)
         val touched = JGitPending.uncommitted(git) + JGitPending.between(git, head, brought)
-        val deleted = touched.filterNot { File(vault, it).exists() } - theirs
 
         setAside(touched, commit, brought)
-        reset(branch, commit)
-
-        // A file another program holds open is silently skipped by the reset.
-        git
-            .status()
-            .call()
-            .untracked
-            .filter { it in theirs }
-            .forEach { Files.delete(File(vault, it).toPath()) }
-
-        deleted.forEach { File(vault, it).delete() }
-        putBack(theirs)
+        val move = VaultMove(git)
+        move.back(brought, commit)
+        follow(branch)
+        move.point(repository.fullBranch, commit, repository.resolve(Constants.HEAD))
+        putBack()
         folders.forEach { File(vault, it).deleteRecursively() }
     }
+
+    private fun valuesOf(key: String): List<String> = config.getStringList(SECTION, null, key).toList()
 
     private fun commitOf(key: String): ObjectId? = config.getString(SECTION, null, key)?.let { ObjectId.fromString(it) }
 
@@ -124,7 +149,7 @@ internal class JGitStart(private val git: Git) {
         }
     }
 
-    private fun reset(branch: String, commit: ObjectId) {
+    private fun follow(branch: String) {
         val isElsewhere = repository.branch != branch
         val hasNone = repository.exactRef(Constants.R_HEADS + branch) == null
 
@@ -137,24 +162,16 @@ internal class JGitStart(private val git: Git) {
         } else if (isElsewhere) {
             repository.updateRef(Constants.HEAD).link(Constants.R_HEADS + branch)
         }
-
-        git
-            .reset()
-            .setMode(ResetCommand.ResetType.HARD)
-            .setRef(commit.name)
-            .call()
     }
 
-    private fun putBack(theirs: Set<String>) {
-        val taken = theirs.toMutableSet()
-
+    // What is in the vault is newer, or what the commit holds.
+    private fun putBack() {
         folders.reversed().map { File(vault, it) }.forEach { folder ->
             folder.walkTopDown().filter { it.isFile }.forEach { file ->
                 val path = file.relativeTo(folder).invariantSeparatorsPath
                 val note = File(vault, path)
-                val isFirst = taken.add(path)
 
-                if (isFirst || !note.exists()) {
+                if (!note.exists()) {
                     aside.copy(file, note)
                 } else if (!aside.isSame(file, note)) {
                     aside.keepBeside(file, File(vault, ConflictCopies.copyOf(RelativePath(path)).value))
@@ -172,5 +189,7 @@ internal class JGitStart(private val git: Git) {
         const val COMMIT = "commit"
         const val BROUGHT = "brought"
         const val FOLDER = "folder"
+        const val IGNORED = "ignored"
+        const val PLACE = "place"
     }
 }

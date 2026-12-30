@@ -3,10 +3,14 @@ package app.notekea.feature.sync.data
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.Ref
+import org.eclipse.jgit.lib.RepositoryState
 
 /** A first connect takes the remote's branch, so a vault on `main` does not start a second history beside `master`. */
 internal object JGitBranches {
     const val REMOTE_REFS = "refs/remotes/origin/"
+
+    private const val DETACHED =
+        "This vault's Git repository is on no branch, so what is saved would reach no device: check out a branch first"
 
     private val PREFERRED = listOf("main", "master")
 
@@ -21,7 +25,20 @@ internal object JGitBranches {
         }
     }
 
+    /** On no branch, a commit belongs to none and no device would get it. */
+    fun refuseDetached(git: Git) {
+        val repository = git.repository
+        val isOnBranch = repository.fullBranch.startsWith(Constants.R_HEADS)
+        check(isOnBranch || repository.repositoryState != RepositoryState.SAFE) { DETACHED }
+    }
+
     fun remoteRefs(git: Git): List<Ref> = git.repository.refDatabase.getRefsByPrefix(REMOTE_REFS)
+
+    /** What the other devices get, as far as this one knows. */
+    fun sharedFiles(git: Git): Set<String> {
+        val repository = git.repository
+        return GitTree.filesOf(repository, repository.resolve(REMOTE_REFS + repository.branch)).keys
+    }
 
     fun rememberRemote(git: Git, refs: List<Ref>) {
         refs.forEach {
