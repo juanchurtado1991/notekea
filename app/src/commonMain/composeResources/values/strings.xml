@@ -1034,6 +1034,8 @@
     <string name="chat_day_new">A new note for today</string>
     <string name="chat_problem_day_unclear">Today may already have its note: %1$s. I can’t read that date for certain, so I wrote nothing in it yet. Which note is today’s?</string>
     <string name="chat_problem_note">There is no note called “%1$s” in this vault.</string>
+    <string name="chat_problem_not_trashed">“%1$s” could not be moved to the trash and is still where it was. It may be open in another program.</string>
+    <string name="chat_problem_vault_unread">Notekea could not read this vault’s folders just now, so nothing was moved: the links to it would have broken. Try again.</string>
     <string name="chat_problem_folder">There is no folder called “%1$s” in this vault.</string>
     <string name="chat_problem_page">The page %1$s was not read in this turn, so nothing is written from it.</string>
     <string name="chat_problem_missing">I need to know the %1$s to do that.</string>

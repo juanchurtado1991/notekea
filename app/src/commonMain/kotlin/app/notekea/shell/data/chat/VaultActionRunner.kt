@@ -180,7 +180,7 @@ class VaultActionRunner(
         val stayed = takenBack(journal, vaultPath)
         if (stayed.isEmpty() && journal.trashed.isEmpty()) return problem
 
-        logger.w { "$STAYED_MESSAGE: $problem" }
+        logger.w { "$STAYED_MESSAGE: ${problem::class.simpleName}" }
         return ActionProblem.PartStayed(stayed, journal.trashed.map { it.bare() }, problem)
     }
 

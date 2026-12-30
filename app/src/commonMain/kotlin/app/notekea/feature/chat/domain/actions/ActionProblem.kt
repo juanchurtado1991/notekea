@@ -9,6 +9,10 @@ import app.notekea.feature.chat.domain.writing.SectionAsked
 sealed interface ActionProblem {
     data class UnknownNote(val name: String) : ActionProblem
 
+    data class NotTrashed(val name: String) : ActionProblem
+
+    data object VaultUnread : ActionProblem
+
     data class UnknownFolder(val name: String) : ActionProblem
 
     data class SharedName(val name: String, val paths: List<String>) : ActionProblem

@@ -81,7 +81,7 @@ class VaultActionRunnerBrokenTest {
             ActionStep(ActionKind.TRASH, listOf(HOME, LAST))
         )
 
-        val refused = ActionProblem.UnknownNote("Last.md")
+        val refused = ActionProblem.NotTrashed("Last.md")
 
         assertEquals(
             Outcome.Failure(ActionProblem.PartStayed(emptyList(), listOf("Work/Home"), refused)),

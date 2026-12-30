@@ -78,7 +78,8 @@ internal class EntryMoves(
         folder: RelativePath,
         journal: ActionJournal
     ): Outcome<Unit, ActionProblem> {
-        val before = listingOf(vaultPath)
+        // Moved without knowing the vault's notes, every link to it would break unseen.
+        val before = listingOf(vaultPath) ?: return Outcome.Failure(ActionProblem.VaultUnread)
 
         val to = when (val moved = moveEntry(vaultPath, from, folder)) {
             is Outcome.Success -> moved.value
@@ -120,7 +121,7 @@ internal class EntryMoves(
     }
 
     private suspend fun movedBack(vaultPath: String, from: RelativePath, to: RelativePath): Boolean {
-        val before = listingOf(vaultPath)
+        val before = listingOf(vaultPath) ?: return false
         val moved = noteFileOperations.move(vaultPath, from, to)
         if (moved is Outcome.Failure) return false
         val links = updateLinks(vaultPath, before, from, to)
@@ -145,7 +146,7 @@ internal class EntryMoves(
 
         paths.forEach { path ->
             val moved = trash.moveToTrash(vaultPath, path)
-            val refused = ActionProblem.UnknownNote(path.value)
+            val refused = ActionProblem.NotTrashed(path.value)
             if (moved is Outcome.Failure) return Outcome.Failure(refused)
             journal.trashed += path
             reporter.trashed(vaultPath, path)
@@ -167,8 +168,5 @@ internal class EntryMoves(
         to
     )
 
-    private suspend fun listingOf(vaultPath: String): VaultListing = when (val listing = noteScanner.scan(vaultPath)) {
-        is Outcome.Success -> listing.value
-        is Outcome.Failure -> VaultListing(emptySet(), emptyList())
-    }
+    private suspend fun listingOf(vaultPath: String): VaultListing? = noteScanner.scan(vaultPath).valueOrNull()
 }
