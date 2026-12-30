@@ -385,7 +385,8 @@ Release with checksums. Since 2026-12-29 (`chore/ready-to-release`):
   app anyway: Windows SmartScreen ("More info" → "Run anyway") and macOS Gatekeeper (System Settings → Privacy &
   Security → "Open Anyway"), as the QA guides explain it.
 - **Later, when there are users to justify it:** free signing for open source projects (SignPath Foundation) for
-  Windows, and an Apple Developer ID with notarization for macOS. Neither blocks the release.
+  Windows, and an Apple Developer ID with notarization for macOS. Neither blocks the release. A signed Mac app also needs the
+  entitlement `com.apple.security.device.audio-input`, or Meetings (5.6) hears no microphone.
 
 - **Licences and presentation** (2026-12-29, `feat/notices-and-readme`):
   - **Licences:** each installer carries `licenses/LICENSES.txt`, written by the build (`writeLicenses`) from the
@@ -437,6 +438,30 @@ Done in #142, on Linux (`docs/performance.md`, M5):
   - the chat's undo journals;
   - a cancelled FFmpeg.
 - **The long note's preview** was already done by One editing mode: the note is a lazy list of blocks.
+
+### 🚧 5.6 Meetings — `feature/meeting-recording` (asked for by the developer on 2026-12-30, before 1.0.0; `m5-rc1` does not wait for it)
+
+Record a meeting and have it as a note: what was said, as it was said, not a summary. Then it is edited, searched and
+asked about as any note.
+
+- **Where:** Meetings in the tool rail, after Tasks. One card (design A, picked by the developer among three): the clock,
+  a row for each voice with its level, Record or Stop and write the note, and the notice to tell the others first. Below,
+  the recordings with their note, Try again and Delete. The status bar shows the time from any tab.
+- **What is heard:** two tracks, the sound of the computer (**Others**) and the microphone (**You**), so who speaks is
+  known without a model. Linux: PulseAudio's API, which PipeWire has too. Windows: WASAPI in loopback. macOS 14.4 or
+  later: a process tap. When the system changes device, so does the recording; one that is missing is tried again.
+- **Nothing is lost:** each tenth of a second is written as it is heard, in WAV files any player opens, in the app's
+  data (`recordings`), about 230 MB an hour. The developer decided to keep them until the person deletes them. A crash, a
+  full disk or a failed writing leaves them there, and the meeting can be written again.
+- **Writing:** Qwen3-ASR 0.6B (1.0 GB, 30 languages, which it tells apart itself), on the processor, with the engine the
+  app already ships. Only the stretches with speech are read, so silence is never written. A heading every five
+  minutes keeps a long meeting in parts that search and the chat can find.
+- **Memory:** recording needs no model. Where the chat's model and this one do not fit at once, they take turns
+  (`ModelTurn`): the chat goes first, the meeting says "Waiting for the chat" and goes on alone.
+- **Why that model:** `docs/history.md`, "Recording meetings". **Not in it:** choosing the language, telling several people in Others apart, and
+  taking the others' voice out of the microphone when there are no headphones.
+- **Done when:** a real call on Windows, macOS and Linux is written with what each side said (5.6-06), in its language
+  (5.6-07), and cases 5.6-01 to 5.6-05 pass.
 
 ### ⬜ 5.5 Release v1.0.0
 
