@@ -14,11 +14,10 @@ public class AutoTestFolders(public val root: Path, version: String) {
     }
 
     public companion object {
+        /** Not in Documents: macOS asks before an app writes there, and OneDrive uploads it. */
         public fun default(appName: String, version: String): AutoTestFolders {
             val home = Path.of(System.getProperty("user.home"))
-            val documents = home.resolve("Documents")
-            val parent = if (Files.isDirectory(documents)) documents else home
-            return AutoTestFolders(parent.resolve("$appName QA"), version)
+            return AutoTestFolders(home.resolve("$appName QA"), version)
         }
     }
 }
