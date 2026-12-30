@@ -60,9 +60,10 @@ fun NotekeaTitleField(
         snapshotFlow { state.text.toString() }.drop(count = 1).collect { currentOnEdit() }
     }
 
+    // The new value is here before the field shows it: a text nobody typed is then the old one.
     val commit = {
         val text = state.text.toString()
-        if (text != value) onCommit(text)
+        if (text != known && text != value) onCommit(text)
     }
 
     // Closing the window does not take the focus from the field.

@@ -2,10 +2,12 @@ package app.notekea.core.designsystem.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
@@ -73,6 +75,29 @@ class OutsideChangeFieldsTest {
 
         field().assertTextEquals("From outside")
         assertEquals(listOf("Pancakes"), saved)
+    }
+
+    @Test
+    fun `a title that loses the focus as the note is renamed does not take the old name back`() =
+        leftAsItChanges { NotekeaTitleField(value, ::save, "Title") }
+
+    @Test
+    fun `a property that loses the focus as its value changes does not take the old one back`() =
+        leftAsItChanges { NotekeaPropertyField(value, ::save) }
+
+    private fun leftAsItChanges(content: @Composable () -> Unit) = runComposeUiTest {
+        show {
+            val focusManager = LocalFocusManager.current
+            content()
+            val isRenamed = value != "Arepas"
+            SideEffect { if (isRenamed) focusManager.clearFocus() }
+        }
+        field().requestFocus()
+        runOnIdle { value = "From outside" }
+        waitForIdle()
+
+        field().assertTextEquals("From outside")
+        assertEquals(emptyList(), saved)
     }
 
     private fun takenBack(content: @Composable () -> Unit) = runComposeUiTest {
