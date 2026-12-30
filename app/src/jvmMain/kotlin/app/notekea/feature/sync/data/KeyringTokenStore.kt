@@ -17,6 +17,8 @@ class KeyringTokenStore(
         it.getPassword(SERVICE, remoteUrl)
     }
 
+    override fun isUnkept(remoteUrl: String): Boolean = refused.containsKey(remoteUrl)
+
     override suspend fun save(remoteUrl: String, token: String) {
         val isKept = withKeyring { it.setPassword(SERVICE, remoteUrl, token) } != null
         if (isKept) refused.remove(remoteUrl) else refused[remoteUrl] = token
