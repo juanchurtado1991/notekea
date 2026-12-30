@@ -70,7 +70,8 @@ public class SuiteRunner(
                 describe(failure),
                 duration,
                 screenshot,
-                steps.toList()
+                steps.toList(),
+                failure
             )
         }
     }
