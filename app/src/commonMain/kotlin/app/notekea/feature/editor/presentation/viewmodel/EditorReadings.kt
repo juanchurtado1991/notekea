@@ -47,7 +47,7 @@ internal class EditorReadings(
     private suspend fun read(body: String) = coroutineScope {
         launch { files.read(body) }
         noteInfo.read(body)
-    }
+    }.also { host.reduce { it.copy(hasReadingFailed = false) } }
 
     companion object {
         private val PAUSE = 150.milliseconds

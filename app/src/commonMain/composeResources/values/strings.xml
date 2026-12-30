@@ -187,6 +187,7 @@
     <string name="editor_load_theirs">Load theirs</string>
     <string name="editor_next_day">Next daily note</string>
     <string name="editor_previous_day">Previous daily note</string>
+    <string name="editor_reading_failed">Some of what this note shows, such as its embeds or its outline, couldn’t be read again. Your text is not affected.</string>
     <string name="editor_restore">Restore</string>
     <string name="editor_retry">Try again</string>
     <string name="editor_save_failed">Not saved yet: %1$s</string>
