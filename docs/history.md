@@ -219,7 +219,7 @@ review's fixes 324, 330, 163; Q5 327, 338, 160. Superseded by the move to Gemma.
 ### Whole-project review 2026-11-22
 
 `docs/code-review-2026-11-22.md`. Nine read-only reviewers over the app, its tests and the other modules; the bugs
-were fixed in `dba8eb15`. A synced file past 100 MB leaves the repository with a dialog (`LargeFiles`,
+were fixed in `dba8eb15`. A synced file past 100 MB leaves the repository with a dialog (until 2026-12-29; `LargeFiles`,
 `LargeFilesDialog`, case 4.2-08). The refactor went block by block, tests green after each; block 7 pinned the blind
 exams as measured (`BlindGoldenTest`). The Q4 and Q5 measures were overtaken by the move to Gemma.
 
@@ -980,6 +980,31 @@ The twelfth, a synced file grown past 100 MB that leaves the other devices, was 
 last version that fitted, the large file had to be moved out of Git's way at each pull, and a second Notekea on the
 vault, or one killed midway, could lose it here. A sound way would merge in memory and write only the paths that are not
 large.
+
+### Sync loses nothing 2026-12-29
+
+A review before the release tried bare JGit calls against real repositories; each fault was then shown by a test on two
+vaults and a remote that failed.
+
+- **A file grown past 100 MB** was taken out of the repository, and the commit said it was deleted. When the remote had
+  another new commit, the rebase checked the old version out over it, now ignored, and replayed the deletion: it was
+  lost on its own computer and on the others. It stays in the index as it was last committed. Its deletion here is not
+  synced either: what is left out is left out whole, and a rename of it would otherwise delete it elsewhere.
+- **JGit protects an untracked file from a checkout only when it is not ignored**, so a pull wrote over ignored notes.
+- **The first pull moved the branch and then wrote the files.** Killed between the two, everything not yet written was
+  missing against the new branch, and the next connection committed and pushed that. `VaultMove` writes the files first
+  and names its goal in `refs/notekea/moving`, so any cut is finished, or undone when the connection is given up.
+- **The rebase went away with this.** It kept the history in one line, but wrote the remote's files and then replayed
+  each commit, half way for as long as it took. A merge made in memory writes once.
+- **A pulled `.gitignore` came before the files it had kept out**, so a private file kept beside the remote's was no
+  longer ignored, and the next sync shared it. What is ignored is now settled before anything is written.
+- **What counts as many deletions:** more than one, that the app neither moved nor deleted (`AppRemovals`, a list beside
+  the repository) and whose content is in no new file of the vault. A share of the vault or a number of notes would be
+  a guess; who made the deletion is known. One is let through, as a person who deletes a note in the file manager means
+  it. The app's own trash is the system's, so looking there was not possible.
+- **Settling a conflict** moved or deleted before it committed, so edits of the last seconds were gone.
+- **Closing** waited for the preferences and the links, not for the bookmarks. **A token the keychain refused** lived in
+  memory, and Settings said it was saved.
 
 ### Text kept right 2026-12-29
 
