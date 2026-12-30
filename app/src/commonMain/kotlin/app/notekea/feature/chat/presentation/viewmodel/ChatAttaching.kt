@@ -28,7 +28,7 @@ internal class ChatAttaching(
             }
 
             ChatIntent.OnAttachedRemove -> {
-                taken()
+                if (host.state.value.isReading) stopReading() else taken()
             }
 
             is ChatIntent.OnAttachedAsk -> {
@@ -38,12 +38,17 @@ internal class ChatAttaching(
     }
 
     fun taken() {
+        stopReading()
+        host.reduce { it.copy(attached = null) }
+    }
+
+    private fun stopReading() {
         reading?.cancel()
-        host.reduce { it.copy(attached = null, attachProblem = null, isReading = false) }
+        host.reduce { it.copy(attachProblem = null, isReading = false) }
     }
 
     private fun drop(paths: List<String>) {
-        taken()
+        stopReading()
         host.reduce { it.copy(isDropping = false, isReading = true) }
         reading = host.launch { take(paths) }
     }
@@ -71,7 +76,7 @@ internal class ChatAttaching(
             else -> null
         }
 
-        host.reduce { it.copy(attached = attached, attachProblem = problem, isReading = false) }
+        host.reduce { it.copy(attached = attached ?: it.attached, attachProblem = problem, isReading = false) }
     }
 
     // A parser may throw an Error; it must not leave the chat waiting.
