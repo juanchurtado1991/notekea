@@ -9,19 +9,31 @@ class PlanTurnsUseCaseTest {
 
     @Test
     fun `a pause does not end a turn and the other one speaking does`() {
-        val others = track(40, 4..9, 13..16, 30..35)
-        val you = track(40, 20..25)
-
-        val turns = planTurns(mapOf(MeetingVoice.OTHERS to others, MeetingVoice.YOU to you))
-
-        assertEquals(
-            listOf(
-                SpeechTurn(MeetingVoice.OTHERS, 3..17),
-                SpeechTurn(MeetingVoice.YOU, 19..26),
-                SpeechTurn(MeetingVoice.OTHERS, 29..36)
-            ),
-            turns
+        val tracks = mapOf(
+            MeetingVoice.OTHERS to track(40, 4..9, 13..16, 30..35),
+            MeetingVoice.YOU to track(40, 20..25)
         )
+
+        assertEquals(listOf(0..28, 29..39), framesOf(tracks, MeetingVoice.OTHERS))
+        assertEquals(listOf(0..18, 19..39), framesOf(tracks, MeetingVoice.YOU))
+    }
+
+    @Test
+    fun `what was read and had no words cuts nobody`() {
+        val tracks = mapOf(
+            MeetingVoice.OTHERS to track(40, 4..9, 30..35),
+            MeetingVoice.YOU to track(40, 20..25)
+        )
+        val noise = planTurns(tracks, MeetingVoice.YOU)
+
+        assertEquals(listOf(0..39), planTurns(tracks, MeetingVoice.OTHERS, noise).map { it.frames })
+    }
+
+    @Test
+    fun `a low voice beside a loud one is read too`() {
+        val track = FloatArray(60) { if (it < 30) LOUD else LOUD / 10_000 }
+
+        assertEquals(listOf(0..59), framesOf(mapOf(MeetingVoice.OTHERS to track), MeetingVoice.OTHERS))
     }
 
     @Test
@@ -36,15 +48,11 @@ class PlanTurnsUseCaseTest {
     }
 
     @Test
-    fun `a track with no sound at all has no turns`() {
-        assertEquals(emptyList(), planTurns(mapOf(MeetingVoice.OTHERS to FloatArray(50))))
-    }
+    fun `where there is no sound at all nothing is read`() {
+        assertEquals(emptyList(), framesOf(mapOf(MeetingVoice.OTHERS to FloatArray(500)), MeetingVoice.OTHERS))
 
-    @Test
-    fun `a long silence between two turns of one voice is left out`() {
-        val turns = planTurns(mapOf(MeetingVoice.OTHERS to track(2_000, 10..20, 1_900..1_910)))
-
-        assertEquals(listOf(9..21, 1_899..1_911), turns.map { it.frames })
+        val track = track(2_000, 10..20, 1_900..1_910, quiet = 0f)
+        assertEquals(listOf(10..20, 1_900..1_910), framesOf(mapOf(MeetingVoice.OTHERS to track), MeetingVoice.OTHERS))
     }
 
     @Test
@@ -52,12 +60,15 @@ class PlanTurnsUseCaseTest {
         val most = PlanTurnsUseCase.MAX_SECONDS * SoundFrames.FRAMES_PER_SECOND
         val track = track(most * 3, 0..most * 3 - 3).also { it[most - 10] = LOUD / 2 }
 
-        val turns = planTurns(mapOf(MeetingVoice.OTHERS to track))
+        val parts = framesOf(mapOf(MeetingVoice.OTHERS to track), MeetingVoice.OTHERS)
 
-        assertEquals(most - 10, turns.first().frames.last)
-        assertTrue(turns.all { it.length <= most })
-        assertEquals((0 until most * 3 - 1).toList(), turns.flatMap { it.frames })
+        assertEquals(most - 10, parts.first().last)
+        assertTrue(parts.all { it.count() <= most })
+        assertEquals((0 until most * 3).toList(), parts.flatten())
     }
+
+    private fun framesOf(tracks: Map<MeetingVoice, FloatArray>, voice: MeetingVoice) =
+        planTurns(tracks, voice).map { it.frames }
 
     private fun track(frames: Int, vararg speech: IntRange, quiet: Float = QUIET, loud: Float = LOUD) =
         FloatArray(frames) { frame -> if (speech.any { frame in it }) loud else quiet }
