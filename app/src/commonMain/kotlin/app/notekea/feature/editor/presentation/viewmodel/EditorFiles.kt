@@ -8,7 +8,6 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.core.common.markdown.MarkdownBlocks
 import app.notekea.core.common.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.attachments.YouTubeLinks
-import app.notekea.core.notes.domain.text.TextEdit
 import app.notekea.core.notes.domain.text.isInTable
 import app.notekea.feature.editor.domain.attachments.AttachmentSource
 import app.notekea.feature.editor.domain.attachments.FilesShownHere
@@ -139,8 +138,7 @@ internal class EditorFiles(
 
         val isInCell = table != null && start <= table.end
         val kept = if (isInCell) CellInput.cellText(pasted) else pasted
-        val end = start + kept.length
-        val edit = TextEdit(start, target.max, kept, end, end)
+        val edit = textEdits.pasted(target, kept)
         if (isUntouched) textEdits.apply(edit) else textEdits.applyAside(edit)
     }
 
