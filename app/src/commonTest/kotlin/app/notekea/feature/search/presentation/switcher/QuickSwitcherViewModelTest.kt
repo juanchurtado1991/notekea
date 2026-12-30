@@ -252,6 +252,23 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
         }
 
     @Test
+    fun `an error in one search is not said over the results of the next`() = runViewModelTest(::viewModel) {
+        store.onRead = { error("The disk broke") }
+        send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.CONTENT, "corn"))
+        val failed = viewModel.state.value.hasUnexpectedError
+
+        store.onRead = {}
+        send(QuickSwitcherIntent.OnQueryChange("beans"))
+        advanceTimeBy(AFTER_DEBOUNCE_MILLIS)
+        runCurrent()
+
+        assertEquals(
+            Triple(true, false, listOf("Pasta e fagioli")),
+            Triple(failed, viewModel.state.value.hasUnexpectedError, names())
+        )
+    }
+
+    @Test
     fun `closing the palette keeps what it knows about the index`() = runViewModelTest(::viewModel) {
         send(QuickSwitcherIntent.OnIndexChange(false))
         send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.CONTENT))
