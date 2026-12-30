@@ -82,7 +82,7 @@ internal fun ChatAttachedFile(
     if (attached != null) shown = attached
 
     AnimatedVisibility(
-        attached != null,
+        attached != null && !isReading,
         enter = fadeIn() + slideInVertically(LANDING) {
             it / 2
         } + scaleIn(initialScale = CARD_SCALE),

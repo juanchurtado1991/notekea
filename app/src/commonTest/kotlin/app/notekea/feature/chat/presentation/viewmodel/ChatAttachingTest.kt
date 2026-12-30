@@ -242,6 +242,30 @@ class ChatAttachingTest : ViewModelTestBase() {
         assertTrue(!viewModel.state.value.isReading)
     }
 
+    @Test
+    fun aFileThatCannotBeTakenLeavesTheOneAttached() = runTest {
+        val viewModel = dropped("/home/ana/Clase.pdf")
+
+        val kept = listOf("/home/ana/fotos.zip", "/home/ana/Escaneo.pdf").map { path ->
+            viewModel.onIntent(ChatIntent.OnFilesDrop(listOf(path)))
+            advanceUntilIdle()
+            viewModel.state.value.let { it.attached?.name to it.attachProblem }
+        }
+
+        val expected = listOf("Clase.pdf" to AttachProblem.UNSUPPORTED, "Clase.pdf" to AttachProblem.UNREADABLE)
+        assertEquals(expected, kept)
+    }
+
+    @Test
+    fun aNewReadThatIsStoppedLeavesTheFileAttached() = runTest {
+        val viewModel = dropped("/home/ana/Clase.pdf")
+        reader.isSlow = true
+        viewModel.onIntent(ChatIntent.OnFilesDrop(listOf("/home/ana/Otra.docx")))
+        viewModel.onIntent(ChatIntent.OnAttachedRemove)
+        advanceUntilIdle()
+        assertEquals("Clase.pdf" to false, viewModel.state.value.let { it.attached?.name to it.isReading })
+    }
+
     private fun tasksOf(viewModel: ChatViewModel): List<String> = viewModel.state.value.entries
         .map { it.task.text }
 
