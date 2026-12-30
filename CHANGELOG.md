@@ -266,7 +266,7 @@ Everything done so far, in detail.
 - On Windows, a note deleted on a drive with no Recycle Bin (a network folder, some USB drives) is no longer erased: it
   goes to the vault's .trash folder, with its date, and Notekea says so. If the app is stopped half way, the note is
   there too.
-- The zoom, the theme and the window's size chosen just before closing are kept.
+- A bookmark, the zoom, the theme and the window's size changed just before closing are kept.
 - Clipping the pages of a site that cannot all be written, as on a full disk, stops at the first refused. The index
   lists only the pages that are there.
 - A link to a note that another program has just made opens it, instead of making a second one.
