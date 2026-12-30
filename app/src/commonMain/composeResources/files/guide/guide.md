@@ -155,10 +155,10 @@ is. Image or file in the toolbar picks one with the system's picker.
 Drop or pick a video file (mp4, mov, m4v, webm, mkv, ogv) into a note: it shows as a card with a play mark. Click it
 to play it right there, with pause, a bar to move in it and ✕ back to the card. A format this computer can't play
 opens with its app instead. Paste a YouTube link alone on a line: it becomes a card, and Notekea asks YouTube once for
-its title and picture; click it to watch the video in
-your browser. Showing a note never goes on the
-internet: a video of your computer has a picture on its card only once Notekea has the video tool below. A video over 100 MB, GitHub's limit for one file, is made smaller before it is attached, at the best
-quality that fits; the first time, Notekea downloads the video tool FFmpeg (up to 30 MB). Cancel stops it, and the
+its title and picture; click it to watch the video in your browser. Showing a note never goes on the internet: a video
+of your computer has a picture on its card only once Notekea has the video tool below. A video over 100 MB, GitHub's
+limit for one file, is made smaller before it is attached, at the best quality that fits; the first time, Notekea asks
+before it downloads the video tool, FFmpeg (up to 30 MB), and Not now leaves the video out. Cancel stops it, and the
 video stays where it was.
 
 # Color theme and appearance: light, dark, less motion
@@ -185,9 +185,9 @@ larger models Notekea has not tested; the line at the bottom says which folder k
 # First-run welcome: its steps, the sample vault, show it again
 The first time Notekea starts, a welcome in three steps shows over the welcome screen: what Notekea does, choose your
 notes (open a folder, create a vault, or try the sample vault, a copy made in Documents), and get the AI, the model
-size that fits this computer with all it downloads, in the background; a computer it does not fit is told so. Skip or Esc closes it and it does not come back; Settings
-→ General → Welcome → Show again brings it back the next time Notekea starts. The welcome screen also has Open the
-sample vault.
+size that fits this computer with all it downloads, in the background; a computer it does not fit is told so. Skip or
+Esc closes it and it does not come back; Settings → General → Welcome → Show again brings it back the next time
+Notekea starts. The welcome screen also has Open the sample vault.
 
 # Settings, General: the app's language and what shows at startup
 Open Settings (the gear at the bottom of the tool rail; {settings} where the system has it), then General. Language
@@ -214,9 +214,11 @@ folder, the same settings Obsidian uses, so both apps agree.
 
 # Settings: keyboard shortcuts, version, diagnostics, licenses
 Settings → Shortcuts lists every keyboard shortcut of your system. Settings → About shows Notekea's version, Copy
-diagnostics (what helps fix a problem, without any note's text, to paste in a bug report), Report a problem (copies your version and system and opens a form on
-GitHub to paste them in; it needs a free GitHub account), the privacy promise, which lists all that Notekea uses the
-internet for, and the licenses, with the project on GitHub.
+diagnostics (what helps fix a problem, without any note's text, to paste in a bug report), Report a problem (copies
+your version and system and opens a form on GitHub to paste them in; it needs a free GitHub account), the privacy
+promise, which lists all that Notekea uses the internet for, and the licenses, with the project on GitHub. The
+licenses and the whole privacy page open from there. Check for updates asks GitHub for the newest version only when
+you click it, and a button then opens its download page.
 
 # Ask about Settings: the chat beside Settings
 Beside Settings, Ask about Settings answers what an option does or how to do something, about the section open, in
@@ -226,10 +228,11 @@ need no model. Questions need the AI model: without one that fits this computer,
 with a button to Settings → AI model.
 
 # Open another vault
-Press {openFolder} to open a folder as a vault, or click the vaults button at the bottom of the tool rail to switch to a
-recent one. An Obsidian vault opens as it is: links, embeds, callouts, tags, tasks, properties, charts (.canvas), templates
-and daily notes work. What does not: Obsidian's plugins (such as Dataview), its themes and bases, Mermaid diagrams, formulas
-(LaTeX) and footnotes. In a note they show as the text they are written in, and Notekea leaves them as they are.
+Press {openFolder} to open a folder as a vault, or click the vaults button at the bottom of the tool rail to switch to
+a recent one. An Obsidian vault opens as it is: links, embeds, callouts, tags, tasks, properties, charts (.canvas),
+templates and daily notes work. What does not: Obsidian's plugins (such as Dataview), its themes and bases, Mermaid
+diagrams, formulas (LaTeX) and footnotes. In a note they show as the text they are written in, and Notekea leaves them
+as they are.
 
 # Copy or clear the chat
 Click ⋯ at the top right of the chat: Copy chat puts the conversation on the clipboard, and Clear history empties it.
@@ -243,12 +246,16 @@ Compact chat, in the ⋯ menu, does it at once, and Clear history forgets everyt
 you write in, or the one you ask for ("in Spanish please").
 
 # Sync with Git: automatic sync, Sync now, stop syncing
-New to GitHub? See Set up GitHub sync, step by step. Open Settings (the gear at the bottom of the tool rail), then Sync: paste the HTTPS address of a Git repository (for
-example on GitHub) and an access token that can write to it, then Connect. Under Automatic sync, Sync by itself sends
-your changes 10 seconds after you stop typing and brings the ones made on your other computers, looking for them as
-often as Look for changes every says; turned off, nothing moves until Sync now; the status bar says Up to date,
-Syncing… or how many changes are pending, and a click on it opens Settings → Sync. Sync now sends everything at once,
-and Stop syncing forgets the repository and the token. When a sync fails, Settings → Sync says why. The token is kept in your system's keychain.
+New to GitHub? See Set up GitHub sync, step by step. Open Settings (the gear at the bottom of the tool rail), then
+Sync: paste the HTTPS address of a Git repository (for example on GitHub) and an access token that can write to it,
+then Connect. Under Automatic sync, Sync by itself sends your changes 10 seconds after you stop typing and brings the
+ones made on your other computers, looking for them as often as Look for changes every says; turned off, nothing moves
+until Sync now; the status bar says Up to date, Syncing… or how many changes are pending, and a click on it opens
+Settings → Sync. Sync now sends everything at once, and Stop syncing forgets the repository and the token. When a sync
+fails, Settings → Sync says why; with no connection, the status bar says Offline. The token is kept in your system's
+password store when it accepts it; if it does not, Notekea says so and you type it again next time. When several files
+are gone and it was not Notekea that moved or deleted them, it asks before syncing: Bring them back, or Delete them on
+every device.
 
 # Set up GitHub sync, step by step
 GitHub is a free website that keeps folders of files online. Notekea saves your vault there, in a private place only
@@ -264,8 +271,8 @@ vault that stays on this computer needs nothing. Five steps, once:
    Repository permissions set Contents to Read and write. Click Generate token and copy it: GitHub shows it once.
 5. In Notekea open Settings (the gear at the bottom of the tool rail), then Sync: paste the address and the token,
    and click Connect. On your other computer, open the same Settings → Sync with the same address and a token.
-Your token stays in your system's keychain, never in the vault. Beside Settings, Ask about Settings shows these steps
-when Sync is open and answers questions on them, as on every setting.
+Your token is never kept in the vault, only in your system's password store, if it accepts it. Beside Settings, Ask
+about Settings shows these steps when Sync is open and answers questions on them, as on every setting.
 
 # Sync sign-in failed: the token refused or expired
 The repository refused the token. Most often the token expired (GitHub tokens last the time you chose), was made for
@@ -275,8 +282,9 @@ another repository, or cannot write: Contents must be Read and write. Make a new
 # GitHub's limits for your vault
 GitHub refuses any single file over 100 MB, and asks that a repository stay under about 1 GB (5 GB at most). When a
 vault over 1 GB is synced with GitHub, or its GitHub address is typed in Settings → Sync, Large vault for GitHub says
-how much it takes, since a free account may refuse or slow it. Keep large videos outside the vault, or use another
-Git host. A vault that stays on this computer, or syncs elsewhere, is never warned.
+how much it takes, since a free account may refuse or slow it. Keep large videos outside the vault, or use another Git
+host. A file over 100 MB stays as it is on this computer, and your other devices keep the last version that fitted. A
+vault that stays on this computer, or syncs elsewhere, is never warned.
 
 # Settle a sync conflict
 When a note changed on this computer and on another one, a banner over the notes names it. Review shows both versions
@@ -335,7 +343,8 @@ your notes first, and the sources are listed under it apart, From your notes and
   x.com"; a site you name there in other words always waits for you. You can write rules in
   notekea/Notekea.md ("I prefer official sources"). If none of the pages you ticked can be read, the chat says why and
   offers the sources you left, to tick others.
-- **Answers and notes:** answers cite each page's link, and a link to an address the chat never saw is left out, its words kept. To make notes, the chat clips the pages it read.
+- **Answers and notes:** answers cite each page's link, and a link to an address the chat never saw is left out, its
+  words kept. To make notes, the chat clips the pages it read.
 - **Limits:** at most three searches and eight pages a request. Searches go to DuckDuckGo, which may stop
   working. The pages are read with a browser (see Clip a web page), and some sites refuse it.
 
