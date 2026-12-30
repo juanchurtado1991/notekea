@@ -137,6 +137,16 @@
     <string name="menu_note">Nota</string>
     <string name="menu_view">Visualización</string>
     <string name="about_tagline">Tus notas, en tu computadora, en Markdown simple.</string>
+    <string name="about_update_available">Ya salió la versión %1$s</string>
+    <string name="about_update_check">Buscar actualizaciones</string>
+    <string name="about_update_checking">Buscando…</string>
+    <string name="about_update_hint">Notekea nunca busca actualizaciones por su cuenta. Le pregunta a GitHub solo cuando haces clic, y no envía nada sobre ti ni sobre tus notas.</string>
+    <string name="about_update_newest">Tienes la versión más reciente</string>
+    <string name="about_update_no_answer">GitHub no respondió como se esperaba. Inténtalo más tarde</string>
+    <string name="about_update_none">Todavía no hay ninguna versión final publicada</string>
+    <string name="about_update_offline">No se pudo conectar con GitHub. Revisa tu conexión a internet e inténtalo de nuevo</string>
+    <string name="about_update_open">Abrir la página de descarga</string>
+    <string name="about_updates">Actualizaciones</string>
     <string name="about_version">Versión %1$s</string>
     <string name="appearance_mode">Modo</string>
     <string name="appearance_mode_dark">Oscuro</string>

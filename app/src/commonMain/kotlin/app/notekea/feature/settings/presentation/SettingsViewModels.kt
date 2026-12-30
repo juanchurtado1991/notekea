@@ -2,6 +2,7 @@ package app.notekea.feature.settings.presentation
 
 import androidx.compose.runtime.Composable
 import app.notekea.feature.settings.presentation.about.AboutViewModel
+import app.notekea.feature.settings.presentation.about.update.UpdateViewModel
 import app.notekea.feature.settings.presentation.appearance.AppearanceViewModel
 import app.notekea.feature.settings.presentation.files.FilesSettingsViewModel
 import app.notekea.feature.settings.presentation.help.SettingsHelpViewModel
@@ -20,6 +21,7 @@ class SettingsViewModels(
     val suggestions: SuggestionSettingsViewModel,
     val properties: PropertySettingsViewModel,
     val about: AboutViewModel,
+    val update: UpdateViewModel,
     val help: SettingsHelpViewModel
 ) {
     companion object {
@@ -29,6 +31,7 @@ class SettingsViewModels(
             koinViewModel(),
             koinViewModel(key = "FilesSettings:$vaultPath") { parametersOf(vaultPath) },
             koinViewModel(key = "MemorySettings:$vaultPath") { parametersOf(vaultPath) },
+            koinViewModel(),
             koinViewModel(),
             koinViewModel(),
             koinViewModel(),
