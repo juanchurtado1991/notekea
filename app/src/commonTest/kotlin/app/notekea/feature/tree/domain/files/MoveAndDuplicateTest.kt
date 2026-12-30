@@ -106,4 +106,14 @@ class MoveAndDuplicateTest {
             listOf(copy, operations.existing)
         )
     }
+
+    @Test
+    fun `a copy of a note that is there but cannot be read says so, not that it is gone`() = runTest {
+        contents.unreadable += note
+
+        assertEquals(
+            Outcome.Failure(NotesError.Unreadable(note.value)),
+            DuplicateNoteUseCase(operations, contents)(VAULT, note, "copy")
+        )
+    }
 }
