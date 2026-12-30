@@ -24,7 +24,11 @@ class VaultErrorMessageTest {
             VaultError.RepositoryNotSecure,
             VaultError.RepositorySameNames(listOf("Ideas.md", "ideas.md")),
             VaultError.RepositoryBusy,
-            VaultError.RepositoryFilesBlocked("AccessDeniedException: Plan.md")
+            VaultError.RepositoryFilesBlocked("AccessDeniedException: Plan.md"),
+            VaultError.RepositoryFolderUnreadable("Trips"),
+            VaultError.RepositoryNotesGone,
+            VaultError.RepositoryNoBranch,
+            VaultError.RepositoryBranchTaken("draft", "main")
         )
 
         setContent {
@@ -48,7 +52,11 @@ class VaultErrorMessageTest {
                 "date and time",
                 "Ideas.md, ideas.md",
                 "are in use",
-                "could not read or save a file"
+                "could not read or save a file",
+                "folder “Trips” cannot be read",
+                "Several files are missing",
+                "is not on any branch",
+                "on the branch “draft” and also has another one called “main”"
             ).map {
                 onAllNodesWithText(it, true).fetchSemanticsNodes().size
             }

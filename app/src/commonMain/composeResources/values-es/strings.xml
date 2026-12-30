@@ -1158,6 +1158,8 @@
     <string name="sync_error_busy">Los archivos de Git de esta bóveda están en uso. Puede que otro programa los tenga abiertos o que una sincronización anterior se cortara. Inténtalo de nuevo en un rato.</string>
     <string name="sync_error_files">Notekea no pudo leer o guardar un archivo de esta bóveda. Los detalles dicen cuál y por qué.</string>
     <string name="sync_error_same_names">Estos archivos tienen el mismo nombre en esta computadora: %1$s. Dale otro nombre a uno de cada par en la otra computadora o en el repositorio, e inténtalo de nuevo.</string>
+    <string name="sync_error_no_branch">El repositorio Git de esta bóveda no está en ninguna rama, así que lo que escribas no llegaría a ningún otro dispositivo. En tu programa de Git, cambia a una rama y vuelve a sincronizar.</string>
+    <string name="sync_error_branch_taken">El repositorio Git de esta bóveda está en la rama «%1$s» y además tiene otra llamada «%2$s», la que usan tus otros dispositivos. En tu programa de Git, cambia a «%2$s» o dale otro nombre, y vuelve a conectar.</string>
     <string name="error_details">Detalles técnicos</string>
     <string name="sync_error_failed">La sincronización no pudo terminar. Tus notas siguen en esta computadora. Inténtalo de nuevo en un rato; si sigue fallando, usa Informar de un problema en Ajustes → Acerca de.</string>
     <string name="sync_error_interrupted">Una sincronización interrumpida dejó esta bóveda a medio combinar. Repárala antes de conectar.</string>

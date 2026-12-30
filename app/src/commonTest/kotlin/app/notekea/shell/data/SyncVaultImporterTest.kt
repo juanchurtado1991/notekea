@@ -1,6 +1,7 @@
 package app.notekea.shell.data
 
 import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.sync.domain.FakeVaultSync
 import app.notekea.feature.sync.domain.SyncError
 import app.notekea.feature.vault.domain.VaultError
@@ -53,7 +54,11 @@ class SyncVaultImporterTest {
             SyncError.SameNames(listOf("Ideas.md", "ideas.md")),
             SyncError.Refused("protected branch"),
             SyncError.Busy,
-            SyncError.FilesBlocked("AccessDeniedException: Plan.md")
+            SyncError.FilesBlocked("AccessDeniedException: Plan.md"),
+            SyncError.FolderUnreadable(RelativePath("Trips")),
+            SyncError.NotesGone(listOf(RelativePath("Plan.md"))),
+            SyncError.NoBranch,
+            SyncError.BranchTaken("draft", "main")
         ).map { error ->
             sync.connectFailure = error
             (import() as Outcome.Failure).error
@@ -70,7 +75,11 @@ class SyncVaultImporterTest {
                 VaultError.RepositorySameNames(listOf("Ideas.md", "ideas.md")),
                 VaultError.RepositoryFailed("protected branch"),
                 VaultError.RepositoryBusy,
-                VaultError.RepositoryFilesBlocked("AccessDeniedException: Plan.md")
+                VaultError.RepositoryFilesBlocked("AccessDeniedException: Plan.md"),
+                VaultError.RepositoryFolderUnreadable("Trips"),
+                VaultError.RepositoryNotesGone,
+                VaultError.RepositoryNoBranch,
+                VaultError.RepositoryBranchTaken("draft", "main")
             ),
             problems
         )

@@ -27,6 +27,14 @@ sealed interface VaultError {
 
     data class RepositorySameNames(val names: List<String>) : VaultError
 
+    data class RepositoryFolderUnreadable(val folder: String) : VaultError
+
+    data object RepositoryNotesGone : VaultError
+
+    data object RepositoryNoBranch : VaultError
+
+    data class RepositoryBranchTaken(val current: String, val taken: String) : VaultError
+
     /** `message` is what Git said. */
     data class RepositoryFailed(val message: String) : VaultError
 }

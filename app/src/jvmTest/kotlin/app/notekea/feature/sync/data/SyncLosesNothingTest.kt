@@ -360,6 +360,33 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
     }
 
     @Test
+    fun `a vault on a branch of its own beside one called as the remote's says so, and stays as it was`() {
+        fillRemote()
+        desktop.write("Draft.md", "# Draft")
+        Git.init().setDirectory(desktop).setInitialBranch("main").call().use {
+            it.add().addFilepattern(".").call()
+            it
+                .commit()
+                .setMessage("mine")
+                .setSign(false)
+                .call()
+            it
+                .checkout()
+                .setCreateBranch(true)
+                .setName("draft")
+                .call()
+        }
+
+        val connected = connect(desktop)
+        val branch = Git.open(desktop).use { it.repository.branch }
+
+        assertEquals(
+            listOf<Any?>(SyncError.BranchTaken("draft", "main"), "draft", "# Draft", null),
+            listOf(connected.errorOrNull(), branch, desktop.read("Draft.md"), desktop.read(NOTES.keys.first()))
+        )
+    }
+
+    @Test
     fun `a vault whose Git is on no branch is not synced, and says why`() {
         laptop.write("Home.md", "# Home")
         connect(laptop)
@@ -367,9 +394,8 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
         laptop.write("New.md", "# New")
 
         val outcomes = listOf(sync(laptop), connect(laptop))
-        val messages = outcomes.map { (it.errorOrNull() as? SyncError.Failed)?.message.orEmpty() }
 
-        assertEquals(listOf(true, true), messages.map { "on no branch" in it })
+        assertEquals(List(2) { SyncError.NoBranch }, outcomes.map { it.errorOrNull() })
     }
 
     private fun fillRemote() {
