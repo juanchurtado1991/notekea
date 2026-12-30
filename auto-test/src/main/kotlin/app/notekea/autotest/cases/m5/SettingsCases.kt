@@ -18,6 +18,7 @@ import java.time.LocalDate
 private const val LANGUAGE = "Language"
 private const val LICENSES = "licenses/LICENSES.txt"
 private const val PRIVACY_PAGE = "/PRIVACY.md"
+private const val REPORT_FORM = "/issues/new?template=bug_report.yml"
 private const val OPEN_LAST = "Open the last vault at startup"
 
 fun SuiteBuilder.settingsCases() {
@@ -29,6 +30,7 @@ fun SuiteBuilder.settingsCases() {
     memorySettings()
     webUpdateSettingCases()
     licensesAndPrivacy()
+    reportProblem()
 }
 
 private fun SuiteBuilder.licensesAndPrivacy() {
@@ -44,6 +46,25 @@ private fun SuiteBuilder.licensesAndPrivacy() {
         ui.waitUntil(timeoutMillis = waitMillis) { RelativePath(LICENSES) in notekea().fileOpener.opened }
         click("Read the privacy page")
         ui.waitUntil(timeoutMillis = waitMillis) { notekea().linkOpener.opened.any { it.endsWith(PRIVACY_PAGE) } }
+    }
+}
+
+private fun SuiteBuilder.reportProblem() {
+    automated("5.2-11", "Report a problem copies the version and the system, and opens the form on GitHub") {
+        openPlayground()
+        press(Mod + Key.Comma)
+        clickLast("About")
+        expectText("You need a free GitHub account", true)
+        click("Open the form")
+        expectText("Copied: paste it in the form.")
+
+        ui.waitUntil(timeoutMillis = waitMillis) {
+            notekea().linkOpener.opened.any { it.endsWith(REPORT_FORM) } &&
+                notekea()
+                    .clipboard.copied
+                    .orEmpty()
+                    .startsWith("Version: ")
+        }
     }
 }
 

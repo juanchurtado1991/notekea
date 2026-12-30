@@ -9,6 +9,7 @@ import app.notekea.core.notes.domain.files.FakeFileOpener
 import app.notekea.core.platform.domain.FakeSystemEnvironment
 import app.notekea.core.ui.mvi.ViewModelTestBase
 import app.notekea.feature.settings.domain.GetDiagnosticsUseCase
+import app.notekea.feature.settings.domain.GetSystemDetailsUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -19,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 class AboutViewModelTest : ViewModelTestBase() {
     private val environment = FakeSystemEnvironment("Linux", "/home/ana")
     private val clipboard = FakeTextClipboard()
+    private val details = GetSystemDetailsUseCase(environment)
     private val fileOpener = FakeFileOpener()
 
     @Test
@@ -45,6 +47,25 @@ class AboutViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(AboutIntent.OnOpenLicenses)
         advanceUntilIdle()
         assertEquals(AboutState(), viewModel.state.value)
+    }
+
+    @Test
+    fun `a problem reported takes the version and the system, never the log nor a folder`() = runTest(testDispatcher) {
+        val viewModel = viewModel(FakeLogStore(listOf("a line of the log")))
+
+        viewModel.onIntent(AboutIntent.OnReportProblem)
+        advanceUntilIdle()
+
+        val copied = clipboard.copied.single()
+
+        assertEquals(AboutState(isReportCopied = true), viewModel.state.value)
+
+        assertEquals(
+            listOf("Version", "OS", "Java"),
+            copied.lines().map { it.substringBefore(":") }
+        )
+
+        assertEquals(false, "/home/ana" in copied)
     }
 
     @Test
@@ -91,5 +112,11 @@ class AboutViewModelTest : ViewModelTestBase() {
     private fun viewModel(
         log: FakeLogStore = FakeLogStore(emptyList()),
         clipboard: TextClipboard = this.clipboard
-    ) = AboutViewModel(GetDiagnosticsUseCase(environment, log), clipboard, environment, fileOpener)
+    ) = AboutViewModel(
+        GetDiagnosticsUseCase(details, log),
+        details,
+        clipboard,
+        environment,
+        fileOpener
+    )
 }

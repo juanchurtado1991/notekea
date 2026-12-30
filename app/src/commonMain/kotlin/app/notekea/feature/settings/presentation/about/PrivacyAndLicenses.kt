@@ -19,7 +19,6 @@ import app.notekea.resources.settings_about_privacy_text
 import app.notekea.resources.settings_about_source
 import org.jetbrains.compose.resources.stringResource
 
-private const val REPOSITORY_URL = "https://github.com/juanchurtado1991/notekea"
 private const val PRIVACY_URL = "$REPOSITORY_URL/blob/main/PRIVACY.md"
 
 @Composable
