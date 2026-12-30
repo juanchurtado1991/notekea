@@ -8,7 +8,8 @@ set -euo pipefail
 readonly settings="$2/settings.properties"
 readonly vault="$HOME/Upgrade notes"
 readonly kept="$HOME/upgrade-notes-as-written"
-readonly own_setting="upgrade.check=kept"
+# The tree's order, in m1-rc1 as now; a new install has the other order.
+readonly own_setting="tree.sort=MODIFIED"
 
 write_data() {
   mkdir -p "$(dirname "$settings")" "$vault/Journal"

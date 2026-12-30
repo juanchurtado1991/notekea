@@ -53,7 +53,8 @@ watch_app() {
 
 "$app" >"$output" 2>&1 &
 app_pid=$!
-trap 'kill "$app_pid" 2>/dev/null' EXIT
+# What starts it next, or installs over it, must not find it still closing.
+trap 'kill "$app_pid" 2>/dev/null; wait "$app_pid" 2>/dev/null' EXIT
 
 watch_app "$open_seconds" window_opened || fail "the log does not say \"$opened\" after $open_seconds seconds"
 watch_app "$stay_seconds" false
