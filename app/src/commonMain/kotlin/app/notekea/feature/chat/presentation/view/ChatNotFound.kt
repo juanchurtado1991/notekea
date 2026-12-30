@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import app.notekea.core.designsystem.components.NotekeaButton
-import app.notekea.resources.chat_stop
 import app.notekea.core.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.designsystem.components.NotekeaMutedText
 import app.notekea.core.designsystem.components.NotekeaOptionRow
@@ -34,7 +33,9 @@ import app.notekea.resources.chat_site_none
 import app.notekea.resources.chat_site_search
 import app.notekea.resources.chat_site_search_hint
 import app.notekea.resources.chat_site_sources
+import app.notekea.resources.chat_stop
 import app.notekea.resources.chat_stopped
+import app.notekea.resources.error_unexpected
 
 @Composable
 internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
@@ -48,6 +49,7 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
         ChatWebLines(entry)
 
         entry.siteProblem?.takeUnless { isBrowserOffered }?.let { NotekeaMutedText(pageProblemText(it)) }
+        if (entry.isSiteSearchBroken) NotekeaMutedText(replyString(Res.string.error_unexpected))
 
         when {
             entry.isLookingInSites -> {

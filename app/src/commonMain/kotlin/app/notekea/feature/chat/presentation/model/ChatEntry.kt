@@ -50,6 +50,7 @@ data class ChatEntry(
     val pickedPages: Set<String> = emptySet(),
     val isLookingInSites: Boolean = false,
     val siteProblem: PageProblem? = null,
+    val isSiteSearchBroken: Boolean = false,
     val options: List<String> = emptyList(),
     val choices: Map<String, Chosen> = emptyMap(),
     val remembering: Remembering? = null,
