@@ -1394,3 +1394,39 @@ the screen reads from another thread.
 - **Tooltips that did not show in the tests, on a slow Windows.** Material's tooltip frees a lock, one for the whole
   process, after a second and a half of real time. `headlessScene` kept what a timer resumed for the next frame, and a
   scene closed before one never ran it: no later test could show a tooltip. Closing now runs what waited.
+
+### Recording meetings 2026-12-30
+
+`feature/meeting-recording`: the developer asked to record a meeting from the left bar and have it word for word as a
+note, before 1.0.0.
+
+- **The model: Qwen3-ASR 0.6B, not the 1.7B.** Both run on the engine the app ships, so there was no library to add. On a
+  Ryzen 9 7900X, processor only, with voices made by a synthesizer: 0 wrong words in 10 clean recordings in 8 languages
+  (121 s of sound in 13.8 s); with strong noise, 55 wrong of 310 against 28 for the 1.7B, and 11 against 5 over a phone
+  with people talking behind. The 1.7B is better there, but **it made up whole sentences** in silence and in hiss ("La
+  primera vez que vi a la niña…"), and the 0.6B wrote nothing in any of the 11 recordings without speech. In a note that
+  must have only what was said, that decides. It also takes a third of the time. On a laptop's Ryzen 7
+  5800U, busy with other work, a minute of sound took 19 s. Real voices were not measured.
+- **The whole chain, with generated voices:** Spanish and German in one track and English in the other, recorded by
+  the real recorder, cut into turns and read by the real model on that laptop's processor. 54 s became a note in 10.5 s
+  with every word, each turn in its language and with who said it; one question lost its question marks.
+- **On the processor, and by turns with the chat's model.** Reading takes 1.6 GB of memory; recording needs no model.
+  Where the chat's model still fits with 2 GB less, both stay loaded. Where it does not, `ModelTurn` lets one in at a
+  time: a question to the chat takes the memory after the 30 seconds of sound being read, and the writing goes on alone
+  once the chat has been quiet for half a minute, instead of the five minutes its model is otherwise kept. A meeting
+  can wait and a person asking cannot, so the chat goes first.
+- **No language to choose.** The model finds it for each turn, and the choice was tried: told a wrong one, it
+  **translates**. Told German, a Spanish recording came out in German with a day changed; told Spanish, a German one
+  came out in Spanish. In a meeting with two languages, choosing one would write what nobody said.
+- **Silence is left out before the model.** `SpeechFinder` parts the loud frames from the quiet ones by the recording's
+  own levels (Otsu's method), so there is no threshold chosen by hand.
+- **Two tracks instead of a model that tells voices apart:** the computer's sound and the microphone are different
+  devices, and that says who speaks for free. The price is that without headphones the microphone hears the others too,
+  and they are written twice.
+- **Linux opens a device stopped, and checks its name before it starts.** Asked for a device it does not have, the sound
+  server answers with the default one, which can be the microphone.
+- **macOS: a tap read as if it were a microphone.** A tap needs no virtual driver, but needs macOS 14.4 and a permission.
+  An app without Apple's signature does get that permission's window. While it waits for an answer the device does not
+  open, so the recording keeps trying. Reading the tap through `AudioQueue` failed with -66628 on macOS 26 even with the
+  permission; Java's own sound reads it. Java lists the devices again only when their number changes, so the tap's is
+  made after asking for the list.

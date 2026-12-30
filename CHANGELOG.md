@@ -19,6 +19,7 @@ The first version of Notekea: your notes, in a folder of your computer, with an 
 - **Study cards, a Kanban board and queries** over your notes, web pages and PDFs kept beside them.
 - **Sync with your own Git repository**, if you turn it on, with both versions kept when a note changed in two places.
 - **Private.** No account and no telemetry. Notekea goes on the internet only for what you ask of it.
+- **Records a meeting and writes it as a note,** word for word, on your computer.
 - In English and Spanish.
 
 ### Before you install it
@@ -33,6 +34,10 @@ Everything done so far, in detail.
 
 ### Added
 
+- Meetings, in the tool rail: record what plays on the computer, a call for example, and your microphone, and have it
+  written word for word as a note of the vault, in the language it was spoken. It runs on the computer, with a speech
+  model of 1.0 GB downloaded once. The sound is kept until you delete it, so a meeting can be written again. On a Mac it
+  needs macOS 14.4 or later. Not tried yet with a real call on Windows.
 - Settings → About → Open licenses opens the licenses of everything Notekea is built with, in a file that comes with the
   app. The build writes it from what the installer really carries, and fails when a library's license is not known.
 - `PRIVACY.md` says everything that uses the internet, what is sent, to whom and when, and where your data is kept.

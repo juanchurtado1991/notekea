@@ -97,6 +97,19 @@ Write "- [ ] " at the start of a line (or use Checklist in the toolbar) to make 
 {toggleTask} on its line to check it. The Tasks tab, in the tool rail on the left, shows the tasks of every note, by
 note or by date, with filters by folder, tag and done.
 
+# Meetings: record one, a call for example, and have it written word for word as a note
+Click Meetings in the tool rail on the left, then Record. Notekea hears what plays on the computer (Others) and your
+microphone (You); either can be turned off, not both. The clock runs there and in the status bar while you use other
+tabs. Stop and write the note makes a note in the Meetings folder with everything said as it was said, not a summary,
+in the language it was spoken, each voice with its minute; then you can edit it or ask this chat about it. Writing
+needs a speech model, downloaded once (1.0 GB); you can record without it and write the note later. An hour of
+talk takes from 7 minutes on a fast computer to 20 on a laptop. When the memory does not hold the speech model and
+this chat's at once, they take turns: writing stops while the chat answers and goes on alone half a minute after. All
+of it runs on this computer. The sound is kept in Recordings, about 230 MB an hour, until you delete it there; the note
+stays. Wear headphones, or the microphone hears the others too and they are written twice. Several people in Others are
+not told apart. A Mac needs macOS 14.4 or later and asks for permission the first time. Tell the others before you
+record.
+
 # Tags
 try: tag … with …
 Write #tag in the text, or add it under the note's Properties. Click a tag to search its notes. The chat can tag
@@ -223,7 +236,7 @@ the newest version only when you click it, and a button then opens its download 
 # Privacy: when Notekea uses the internet, and what it sends
 Your notes stay on this computer unless you turn on sync, and the AI runs here too; nothing is measured or reported.
 Notekea goes on the internet only for this: sync, with the repository you choose; downloads you accept (the AI model,
-the browser that reads web pages, the video tool FFmpeg); the chat's web searches, which send the words searched and,
+the speech model, the browser that reads web pages, the video tool FFmpeg); the chat's web searches, which send the words searched and,
 when it helps, your country to DuckDuckGo; the web pages you clip or give the chat, those its search finds, and your
 Web sources; the title and picture of a YouTube video whose link you add; and Check for updates in Settings → About,
 which asks GitHub for the newest version only when you click it. Settings → About has the whole list.
