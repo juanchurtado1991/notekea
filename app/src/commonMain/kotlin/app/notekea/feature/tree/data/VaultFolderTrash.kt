@@ -36,10 +36,9 @@ class VaultFolderTrash(
         }
 
         return try {
-            val trashFolder = vaultPath.toPath() / VaultTrash.NAME
-            fileSystem.createDirectories(trashFolder)
-
-            fileSystem.atomicMove(source, freeTarget(trashFolder, path))
+            val target = freeTarget(vaultPath, path)
+            target.parent?.let { fileSystem.createDirectories(it) }
+            fileSystem.atomicMove(source, target)
 
             Outcome.Success(TrashLocation.VAULT_TRASH_FOLDER)
         } catch (_: IOException) {
@@ -47,7 +46,9 @@ class VaultFolderTrash(
         }
     }
 
-    private fun freeTarget(trashFolder: Path, path: RelativePath): Path {
+    /** Free only while the caller holds [NoteLocks.moving]. */
+    fun freeTarget(vaultPath: String, path: RelativePath): Path {
+        val trashFolder = vaultPath.toPath() / VaultTrash.NAME
         val extension = path.name.removePrefix(path.nameWithoutExtension)
 
         return generateSequence(seed = FIRST_SUFFIX) {

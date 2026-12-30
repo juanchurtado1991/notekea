@@ -22,13 +22,10 @@ class SystemFirstTrash(
     override suspend fun moveToTrash(vaultPath: String, path: RelativePath): Outcome<TrashLocation, NotesError> {
         val entry = vaultPath.toPath() / path.value
 
-        val metadata = withContext(dispatchers.io) { fileSystem.metadataOrNull(entry) }
+        val isFile = withContext(dispatchers.io) { fileSystem.metadataOrNull(entry)?.isRegularFile == true }
 
-        // A system that answers too late still moved it: an entry that is gone is in its trash.
-        val isInSystemTrash = apart(path, metadata?.isRegularFile == true) {
-            withContext(dispatchers.io) {
-                moveToSystemTrash(entry.toString()) || (metadata != null && !fileSystem.exists(entry))
-            }
+        val isInSystemTrash = apart(path, isFile) {
+            withContext(dispatchers.io) { moveToSystemTrash(entry.toString()) }
         }
 
         return if (isInSystemTrash) {
