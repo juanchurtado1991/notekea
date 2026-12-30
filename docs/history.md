@@ -1361,14 +1361,18 @@ the screen reads from another thread.
 `fix/review-chat-measured`: the second part, one commit for each point, so that one that measures worse is left out:
 
 - **Changes lost between cards.** Only some kinds of change were compared with the card that waited, each by one field.
-  Every kind that asks for a yes is now compared, by note and by all it says.
+  Every kind that asks for a yes is now compared, by note and by all it says. A change alike in nothing passed for the
+  old one corrected, and a step the person had unticked was asked back: both mended.
 - **Names of notes in a web search.** Short names of one word were skipped by their length.
 - **What is the person's, left out.** Only the first paragraph of a message is read as typed. A mark for each paste,
   made as it went in, was written and taken out: it compared the field before and after, so a paragraph that shares its
   start or end with what was there, or that is corrected later, passed for typed, and an order in it for the person's.
 - **Weekdays and months.** They were two lists by hand, in English and Spanish. Java's calendar gives them in the app's
   languages and the turn's. English and the turn's alone were tried first: a day in Spanish in an English turn was lost.
-- **Reasons of a change not done.** The next answer was given the name of a class.
+  Then a day was told for "3 Wochen nach dem 5. Mai", the 5th: the words that move a day are known in the app's
+  languages alone, so in another one a day beside words not read is none.
+- **Reasons of a change not done.** The next answer was given the name of a class. An Undo that failed was told as a
+  change never made.
 - **The model's JSON.** Some readers cut it by its marks, so a name with a bracket or a quote was broken.
   Measured, the one reader lost 3 of 314 conversations: the model at times ends before the last brace, and
   `{"holds": "nothing"` was then no reply, so what the notes did not hold was written anyway. A reply that lacks only
