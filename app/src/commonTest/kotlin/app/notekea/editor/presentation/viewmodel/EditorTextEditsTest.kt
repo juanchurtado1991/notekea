@@ -73,10 +73,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
                 afterEdit
             )
 
-            assertEquals(
-                null to TextRange(8, 11),
-                viewModel.state.value.find to viewModel.buffer.selection
-            )
+            assertEquals(null to TextRange(8, 11), viewModel.state.value.find to viewModel.buffer.selection)
         }
 
     // The code review of 2026-12-11: kept by its index, the current match became an earlier one.
@@ -109,10 +106,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
         viewModel.onIntent(EditorIntent.OnFindQueryChange("pizza"))
         viewModel.onIntent(EditorIntent.OnFindNext)
 
-        assertEquals(
-            FindState("pizza", emptyList(), null),
-            viewModel.state.value.find
-        )
+        assertEquals(FindState("pizza", emptyList(), null), viewModel.state.value.find)
     }
 
     @Test
@@ -128,10 +122,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
         advanceTimeBy(TWO_SECONDS_MILLIS)
         runCurrent()
 
-        assertEquals(
-            "- [x] Buy flour\n- [x] Soak beans\n",
-            store.texts.getValue(TASKS)
-        )
+        assertEquals("- [x] Buy flour\n- [x] Soak beans\n", store.texts.getValue(TASKS))
     }
 
     @Test
@@ -144,10 +135,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
 
         viewModel.onIntent(EditorIntent.OnTaskToggleShortcut)
 
-        assertEquals(
-            "- [ ] Buy flour\n- [ ] Soak beans\n",
-            viewModel.buffer.text.toString()
-        )
+        assertEquals("- [ ] Buy flour\n- [ ] Soak beans\n", viewModel.buffer.text.toString())
     }
 
     @Test
@@ -159,10 +147,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
         viewModel.onIntent(EditorIntent.OnTaskToggle(0))
         viewModel.onIntent(EditorIntent.OnTaskToggle(TASKS_TEXT.length + 5))
 
-        assertEquals(
-            TASKS_TEXT,
-            viewModel.buffer.text.toString()
-        )
+        assertEquals(TASKS_TEXT, viewModel.buffer.text.toString())
     }
 
     @Test
@@ -178,10 +163,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
                 viewModel.onIntent(EditorIntent.OnTaskToggle(index))
             }
 
-            assertEquals(
-                text,
-                viewModel.buffer.text.toString()
-            )
+            assertEquals(text, viewModel.buffer.text.toString())
         }
 
     @Test
@@ -195,17 +177,10 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
             val flour = TASKS_TEXT.indexOf("flour")
 
             viewModel.buffer.edit {
-                selection = TextRange(
-                    flour,
-                    flour + "flour".length
-                )
+                selection = TextRange(flour, flour + "flour".length)
             }
 
-            viewModel.onIntent(
-                EditorIntent.OnFormat(
-                    FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text")
-                )
-            )
+            viewModel.onIntent(EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text")))
 
             runCurrent()
             val selected = viewModel.buffer.selection
@@ -216,10 +191,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
             assertEquals(
                 Triple(
                     "- [ ] Buy **flour**\n- [x] Soak beans\n",
-                    TextRange(
-                        flour + 2,
-                        flour + 2 + "flour".length
-                    ),
+                    TextRange(flour + 2, flour + 2 + "flour".length),
                     listOf<EditorEffect>(EditorEffect.FocusText)
                 ),
                 Triple(store.texts.getValue(TASKS), selected, effects.toList())
@@ -236,10 +208,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
 
             val select = {
                 viewModel.buffer.edit {
-                    selection = TextRange(
-                        flour,
-                        flour + "flour".length
-                    )
+                    selection = TextRange(flour, flour + "flour".length)
                 }
             }
 
@@ -265,10 +234,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
             viewModel.onIntent(EditorIntent.OnNotePicked(link))
 
             assertEquals(
-                TextRange(
-                    start = flour,
-                    end = flour + "flour".length
-                ) to
+                TextRange(start = flour, end = flour + "flour".length) to
                     "- [ ] Buy [[Flour|flour]]\n- [x] Soak beans\n",
                 restored to viewModel.buffer.text.toString()
             )
@@ -285,10 +251,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
             val flour = TASKS_TEXT.indexOf("flour")
 
             viewModel.buffer.edit {
-                selection = TextRange(
-                    flour,
-                    flour + "flour".length
-                )
+                selection = TextRange(flour, flour + "flour".length)
             }
 
             viewModel.onIntent(EditorIntent.OnTagRequest)
@@ -296,9 +259,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
 
             viewModel.buffer.edit { selection = TextRange(0) }
 
-            viewModel.onIntent(
-                EditorIntent.OnFormat(FormatAction.Tag("flour"))
-            )
+            viewModel.onIntent(EditorIntent.OnFormat(FormatAction.Tag("flour")))
 
             runCurrent()
 
@@ -319,10 +280,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
         val edit = ListEditing().edit(TASKS_TEXT, cursor, cursor, ListAction.NEW_ITEM)!!
         viewModel.onIntent(EditorIntent.OnListKey(edit))
 
-        assertEquals(
-            "- [ ] Buy flour\n- [ ] \n- [x] Soak beans\n",
-            viewModel.buffer.text.toString()
-        )
+        assertEquals("- [ ] Buy flour\n- [ ] \n- [x] Soak beans\n", viewModel.buffer.text.toString())
     }
 
     @Test
@@ -333,10 +291,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
         viewModel.onIntent(EditorIntent.OnTagClick("recipe/venezuelan"))
         runCurrent()
 
-        assertEquals(
-            listOf<EditorEffect>(EditorEffect.SearchTag("recipe/venezuelan")),
-            effects
-        )
+        assertEquals(listOf<EditorEffect>(EditorEffect.SearchTag("recipe/venezuelan")), effects)
     }
 
     @Test
@@ -344,19 +299,10 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
         val effects = collectEffects()
         open(AREPAS)
 
-        viewModel.onIntent(
-            EditorIntent.OnLinkClick(
-                ReadLink.Note("Welcome", LinkKind.WIKI)
-            )
-        )
+        viewModel.onIntent(EditorIntent.OnLinkClick(ReadLink.Note("Welcome", LinkKind.WIKI)))
 
         runCurrent()
 
-        assertEquals(
-            listOf<EditorEffect>(
-                EditorEffect.OpenLink(AREPAS, "Welcome", LinkKind.WIKI)
-            ),
-            effects
-        )
+        assertEquals(listOf<EditorEffect>(EditorEffect.OpenLink(AREPAS, "Welcome", LinkKind.WIKI)), effects)
     }
 }

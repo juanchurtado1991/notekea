@@ -39,16 +39,12 @@ internal object ChangeQuestions {
             ActionKind.SET_PROPERTY to "setz den Status von Loft auf fertig",
             ActionKind.APPEND_TEXT to "schreib dazu, dass die Schlüssel da sind"
         ),
-        "ya pagué la luz, táchala" to mapOf(
-            ActionKind.COMPLETE_TASK to "táchala"
-        )
+        "ya pagué la luz, táchala" to mapOf(ActionKind.COMPLETE_TASK to "táchala")
     )
 
     private val QUESTIONS = MEANINGS.mapValues { (kind, meaning) ->
         WordsQuestion(
-            listOf(
-                FIELD to "the words that ask $meaning. \"\" when the message asks only for other things."
-            ),
+            listOf(FIELD to "the words that ask $meaning. \"\" when the message asks only for other things."),
             EXAMPLES.map { (message, words) ->
                 message to "{\"$FIELD\":\"${words[kind].orEmpty()}\"}"
             }

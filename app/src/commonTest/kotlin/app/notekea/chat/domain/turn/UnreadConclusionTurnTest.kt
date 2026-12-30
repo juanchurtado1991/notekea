@@ -95,10 +95,7 @@ class UnreadConclusionTurnTest {
             )
         )
 
-        assertEquals(
-            listOf<Any?>(listOf("read"), true),
-            listOf(movesOf(steps), steps.last() is AgentStep.Finished)
-        )
+        assertEquals(listOf<Any?>(listOf("read"), true), listOf(movesOf(steps), steps.last() is AgentStep.Finished))
     }
 
     // The E2B's blind pool, seed 10, 2026-11-28: Home links [[Suppliers]], with no figure, and the figures were
@@ -168,10 +165,7 @@ class UnreadConclusionTurnTest {
             TurnTask(task),
             VAULT,
             listOf(entry(readings.value), entry(suppliers.value)),
-            ActionContext(
-                "2026-11-26",
-                notes = listOf("Health/Glucose", "Studio/Suppliers")
-            ),
+            ActionContext("2026-11-26", notes = listOf("Health/Glucose", "Studio/Suppliers")),
             null
         ).toList()
     }

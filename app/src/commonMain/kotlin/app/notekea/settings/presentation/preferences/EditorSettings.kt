@@ -31,16 +31,10 @@ internal fun EditorSettings(
     spotlight: SettingsSpotlight?,
     modifier: Modifier = Modifier
 ) {
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_editor),
-        modifier
-    ) {
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_editor), modifier) {
         NotekeaSettingsGroup(
             header = stringResource(Res.string.settings_editor_group),
-            rows = listOf(
-                { TextSize(preferences, onIntent, spotlight) },
-                { Width(preferences, onIntent, spotlight) }
-            ),
+            rows = listOf({ TextSize(preferences, onIntent, spotlight) }, { Width(preferences, onIntent, spotlight) }),
             footnote = stringResource(Res.string.settings_editor_hint)
         )
     }
@@ -56,10 +50,7 @@ private fun TextSize(
 
     NotekeaSettingsChoiceRow(
         label,
-        stringResource(
-            resource = Res.string.settings_text_size_points,
-            preferences.textSize
-        ),
+        stringResource(resource = Res.string.settings_text_size_points, preferences.textSize),
         AppPreferences.TEXT_SIZES.map {
             NotekeaMenuItem(
                 stringResource(resource = Res.string.settings_text_size_points, it),

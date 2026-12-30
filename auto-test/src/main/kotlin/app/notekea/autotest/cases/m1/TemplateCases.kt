@@ -61,9 +61,7 @@ private fun SuiteBuilder.firstTemplate() {
         press(Mod + Key.T)
         expectText("No templates folder yet")
 
-        expectText(
-            "Create a templates folder to add templates. It starts with an example you can change."
-        )
+        expectText("Create a templates folder to add templates. It starts with an example you can change.")
 
         click("Create")
         expectFile("$PLAYGROUND/templates/Meeting notes.md")
@@ -80,10 +78,7 @@ private fun SuiteBuilder.firstTemplate() {
 }
 
 private fun SuiteBuilder.templatesFromSettings() {
-    automated(
-        "1.12-02",
-        "Obsidian's template settings decide the folder and the formats"
-    ) {
+    automated("1.12-02", "Obsidian's template settings decide the folder and the formats") {
         openVault(TEMPLATES_VAULT, "Projects")
 
         openNote(KICKOFF, KICKOFF_TEXT)
@@ -159,10 +154,7 @@ private fun SuiteBuilder.newNoteFromTemplate() {
 
         expectFile(note, containing = "# Team sync")
 
-        expectFile(
-            note,
-            containing = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-        )
+        expectFile(note, containing = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
     }
 }
 
@@ -183,10 +175,7 @@ private fun SuiteBuilder.templateForFolder() {
 }
 
 private fun SuiteBuilder.templateReplacesSelection() {
-    automated(
-        "1.12-06",
-        "A template replaces the selection, and one undo takes it back"
-    ) {
+    automated("1.12-06", "A template replaces the selection, and one undo takes it back") {
         openVault(TEMPLATES_VAULT, "Projects")
 
         openNote(KICKOFF, KICKOFF_TEXT)
@@ -200,12 +189,7 @@ private fun SuiteBuilder.templateReplacesSelection() {
             .editableText()
             .indexOf("Goals")
 
-        field.performTextInputSelection(
-            TextRange(
-                start,
-                start + "Goals".length
-            )
-        )
+        field.performTextInputSelection(TextRange(start, start + "Goals".length))
 
         press(Mod + Key.T)
         type("weekly")
@@ -242,10 +226,7 @@ private fun SuiteBuilder.templatesInObsidian() {
 }
 
 private fun SuiteBuilder.panelsFirstWidth() {
-    automated(
-        "1.12-08",
-        "On a first launch the sidebar and the side panel are as wide"
-    ) {
+    automated("1.12-08", "On a first launch the sidebar and the side panel are as wide") {
         openPlaygroundNote("Outline practice", "Arepas guide")
         expectSameWidths()
         relaunch()

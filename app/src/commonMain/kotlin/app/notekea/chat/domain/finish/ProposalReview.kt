@@ -15,10 +15,7 @@ import app.notekea.core.notes.domain.RelativePath
  * and those it does not ask taken out before the card. Asked to name the ones to drop, a model names the ones it
  * means to keep and empties its own proposal: it marks each one, as the frame's questions do.
  */
-internal class ProposalReview(
-    private val llmEngine: LlmEngine,
-    private val modelJson: ModelJson
-) {
+internal class ProposalReview(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     /** Takes out of the turn's changes the notes the task does not ask for, and gives their paths. */
     suspend fun review(state: TurnState, found: List<String>): List<String> {
         val notes = notesOf(state)

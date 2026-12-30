@@ -23,10 +23,7 @@ class SystemFirstTrashTest {
     fun `the system trash is used when it takes the entry`() = runTest(testDispatcher) {
         val outcome = trash(systemTrashAccepts = true).moveToTrash(VAULT, NOTE)
 
-        assertEquals(
-            Outcome.Success(TrashLocation.SYSTEM_TRASH),
-            outcome
-        )
+        assertEquals(Outcome.Success(TrashLocation.SYSTEM_TRASH), outcome)
 
         assertEquals(
             listOf(listOf("$VAULT/${NOTE.value}"), emptyList()),
@@ -35,17 +32,12 @@ class SystemFirstTrashTest {
     }
 
     @Test
-    fun `the vault trash folder takes over when the system trash refuses`() = runTest(
-        testDispatcher
-    ) {
+    fun `the vault trash folder takes over when the system trash refuses`() = runTest(testDispatcher) {
         vaultTrash.outcome = Outcome.Failure(NotesError.EntryMissing(NOTE.value))
 
         val outcome = trash(systemTrashAccepts = false).moveToTrash(VAULT, NOTE)
 
-        assertEquals(
-            Outcome.Failure(NotesError.EntryMissing(NOTE.value)),
-            outcome
-        )
+        assertEquals(Outcome.Failure(NotesError.EntryMissing(NOTE.value)), outcome)
 
         assertEquals(listOf(NOTE), vaultTrash.trashed)
     }

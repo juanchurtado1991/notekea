@@ -347,10 +347,7 @@ class ComposeNotesUseCase(
         }
 
         if (!asked.isOnly) {
-            val section = clipping.sectionOf(
-                url,
-                SpokenLanguage.of(request.text)
-            )
+            val section = clipping.sectionOf(url, SpokenLanguage.of(request.text))
 
             val linked = section.valueOrNull()?.takeIf { found ->
                 found.count > 0 && !found.isOtherSubjects
@@ -398,10 +395,7 @@ class ComposeNotesUseCase(
         val pasted = request.given
 
         if (pasted != null) {
-            val draft = NoteDraft(
-                NoteFileName.pathIn(title, step.folder),
-                "# $title\n\n$pasted\n"
-            )
+            val draft = NoteDraft(NoteFileName.pathIn(title, step.folder), "# $title\n\n$pasted\n")
 
             return Drafted(listOf(draft), isKept = true, isGiven = true)
         }
@@ -416,10 +410,7 @@ class ComposeNotesUseCase(
 
         val body = links.knowing(step.pages, listOf(request.text)).kept(written)
 
-        val draft = NoteDraft(
-            NoteFileName.pathIn(title, step.folder),
-            "# $title\n\n$body\n"
-        )
+        val draft = NoteDraft(NoteFileName.pathIn(title, step.folder), "# $title\n\n$body\n")
 
         return Drafted(listOf(draft))
     }
@@ -476,10 +467,7 @@ class ComposeNotesUseCase(
 
         val title = step.title.orEmpty()
 
-        val draft = NoteDraft(
-            NoteFileName.pathIn(title, step.newNoteFolder),
-            "# $title\n\n${written.text}\n"
-        )
+        val draft = NoteDraft(NoteFileName.pathIn(title, step.newNoteFolder), "# $title\n\n${written.text}\n")
 
         return Drafted(
             listOf(draft),
@@ -525,10 +513,7 @@ class ComposeNotesUseCase(
     // The body [write] gives, or, when what it is written from gives none (a note about something else, or left empty),
     // the text the request gives the note, which is then the person's own (true): no source makes it "not found". The
     // addresses of the pages to write it from are no text of it.
-    private suspend fun givenOr(
-        request: TurnTask,
-        write: suspend () -> WrittenBody
-    ): Pair<WrittenBody, Boolean> = try {
+    private suspend fun givenOr(request: TurnTask, write: suspend () -> WrittenBody): Pair<WrittenBody, Boolean> = try {
         write() to false
     } catch (problem: ComposeProblem) {
         val given = request.given?.takeUnless { UrlsNamed.isOnlyIn(it) }

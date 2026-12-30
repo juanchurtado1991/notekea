@@ -104,22 +104,13 @@ internal fun MoreMenu(
                     Res.string.format_web_link,
                     shortcut
                 ) { onIntent(EditorIntent.OnPieceAdd(FormatActions.NEW_WEB_LINK)) },
-                moreItem(
-                    NotekeaIcons.NumberedList,
-                    Res.string.format_numbered_list
-                ) { format(actions.numberedList) }
+                moreItem(NotekeaIcons.NumberedList, Res.string.format_numbered_list) { format(actions.numberedList) }
             ),
             insertItems(actions, format, onIntent),
             listOf(addPropertyItem(propertyChoices, onIntent)),
             listOf(
-                moreItem(
-                    NotekeaIcons.Quote,
-                    Res.string.format_quote
-                ) { format(actions.quote) },
-                moreItem(
-                    NotekeaIcons.Divider,
-                    Res.string.format_divider
-                ) { format(FormatAction.Divider) },
+                moreItem(NotekeaIcons.Quote, Res.string.format_quote) { format(actions.quote) },
+                moreItem(NotekeaIcons.Divider, Res.string.format_divider) { format(FormatAction.Divider) },
                 tableItem(actions, format),
                 NotekeaMenuItem(
                     stringResource(Res.string.format_chart),
@@ -168,22 +159,10 @@ private fun insertItems(
 )
 
 @Composable
-private fun textItems(
-    actions: FormatActions,
-    format: (FormatAction) -> Unit
-): List<NotekeaMenuItem> = listOf(
-    moreItem(
-        NotekeaIcons.Strikethrough,
-        Res.string.format_strikethrough
-    ) { format(actions.strikethrough) },
-    moreItem(
-        NotekeaIcons.Highlight,
-        Res.string.format_highlight
-    ) { format(actions.highlight) },
-    moreItem(
-        NotekeaIcons.InlineCode,
-        Res.string.format_inline_code
-    ) { format(actions.inlineCode) }
+private fun textItems(actions: FormatActions, format: (FormatAction) -> Unit): List<NotekeaMenuItem> = listOf(
+    moreItem(NotekeaIcons.Strikethrough, Res.string.format_strikethrough) { format(actions.strikethrough) },
+    moreItem(NotekeaIcons.Highlight, Res.string.format_highlight) { format(actions.highlight) },
+    moreItem(NotekeaIcons.InlineCode, Res.string.format_inline_code) { format(actions.inlineCode) }
 )
 
 /** Add property: the properties the note does not have yet, in a menu beside it. */
@@ -208,9 +187,7 @@ private fun calloutItem(actions: FormatActions, format: (FormatAction) -> Unit):
         NotekeaMenuItem(
             actions.calloutTitles.getValue(kind),
             {
-                format(
-                    actions.callout(kind, isFolded.value)
-                )
+                format(actions.callout(kind, isFolded.value))
             },
             calloutIcon(kind)
         )
@@ -241,16 +218,10 @@ private fun codeBlockItem(onIntent: (EditorIntent) -> Unit): NotekeaMenuItem {
         onIntent(EditorIntent.OnPieceAdd(code))
     }
 
-    val plain = NotekeaMenuItem(
-        stringResource(Res.string.format_code_plain),
-        { add("") }
-    )
+    val plain = NotekeaMenuItem(stringResource(Res.string.format_code_plain), { add("") })
 
     val languages = CodeLanguages.BY_NAME.map { (name, fence) ->
-        NotekeaMenuItem(
-            name,
-            { add(fence) }
-        )
+        NotekeaMenuItem(name, { add(fence) })
     }
 
     return NotekeaMenuItem(
@@ -263,10 +234,7 @@ private fun codeBlockItem(onIntent: (EditorIntent) -> Unit): NotekeaMenuItem {
 
 /** Table: its size picked on a grid beside the menu. */
 @Composable
-private fun tableItem(
-    actions: FormatActions,
-    format: (FormatAction) -> Unit
-): NotekeaMenuItem = NotekeaMenuItem(
+private fun tableItem(actions: FormatActions, format: (FormatAction) -> Unit): NotekeaMenuItem = NotekeaMenuItem(
     stringResource(Res.string.format_table),
     {},
     NotekeaIcons.Table,
@@ -274,9 +242,7 @@ private fun tableItem(
         fun pick(columns: Int, rows: Int) {
             onChosen()
 
-            format(
-                actions.table(columns, rows)
-            )
+            format(actions.table(columns, rows))
         }
 
         NotekeaGridSizePicker(

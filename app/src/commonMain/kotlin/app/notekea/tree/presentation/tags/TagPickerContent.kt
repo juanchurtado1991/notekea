@@ -103,9 +103,7 @@ private fun NoTags(query: String) {
 @Composable
 private fun TagPickerPreviewFrame(state: TagPickerState) {
     NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) { TagPickerContent(state, {}) }
+        Box(Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)) { TagPickerContent(state, {}) }
     }
 }
 

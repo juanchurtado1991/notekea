@@ -235,10 +235,7 @@ class AnswerFactsTest {
         val drafted = "Kickoff: the launch is planned for mid-November. Record a demo video."
 
         assertEquals(
-            listOf(
-                emptyList(),
-                listOf("Record a demo video (a task of Notekea launch)")
-            ),
+            listOf(emptyList(), listOf("Record a demo video (a task of Notekea launch)")),
             listOf(
                 "Kickoff: the launch is planned for mid-November; [[Notekea launch]] tracks it.",
                 "Kickoff: Notekea launch is planned for mid-November."
@@ -421,10 +418,7 @@ class AnswerFactsTest {
             )
         }
 
-        assertEquals(
-            listOf(emptyList(), listOf("Lisbon"), listOf("Lisbon")),
-            lost
-        )
+        assertEquals(listOf(emptyList(), listOf("Lisbon"), listOf("Lisbon")), lost)
     }
 
     @Test
@@ -457,10 +451,7 @@ class AnswerFactsTest {
             )
         }
 
-        assertEquals(
-            listOf(emptyList(), listOf("Ana")),
-            lost
-        )
+        assertEquals(listOf(emptyList(), listOf("Ana")), lost)
     }
 
     private companion object {

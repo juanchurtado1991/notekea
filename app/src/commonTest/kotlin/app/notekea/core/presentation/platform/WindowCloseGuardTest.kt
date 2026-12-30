@@ -24,10 +24,7 @@ class WindowCloseGuardTest {
         removeEditor()
         guard.beforeClose()
 
-        assertEquals(
-            listOf("editor", "tree", "tree"),
-            ran
-        )
+        assertEquals(listOf("editor", "tree", "tree"), ran)
     }
 
     @Test
@@ -89,9 +86,6 @@ class WindowCloseGuardTest {
             closing.await()
         }
 
-        assertEquals(
-            Triple(true, listOf(false, true), null),
-            Triple(withoutAsking, answered, guard.question)
-        )
+        assertEquals(Triple(true, listOf(false, true), null), Triple(withoutAsking, answered, guard.question))
     }
 }

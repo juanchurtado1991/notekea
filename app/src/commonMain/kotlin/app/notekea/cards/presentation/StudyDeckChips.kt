@@ -109,10 +109,7 @@ private fun DeckChip(
             .focusProperties { canFocus = false }
             .clickable(role = Role.Tab, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
-            .padding(
-                NotekeaDimensions.SpacingM,
-                NotekeaDimensions.SpacingXs
-            ),
+            .padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs),
         Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
         Alignment.CenterVertically
     ) {

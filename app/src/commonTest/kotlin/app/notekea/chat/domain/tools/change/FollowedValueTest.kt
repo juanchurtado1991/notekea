@@ -41,10 +41,7 @@ class FollowedValueTest {
             listOf(0, 1, 1, 1),
             listOf(
                 rated(moved.goingOn("sapiens también")),
-                rated(
-                    TurnTask("ponle rating 5 a dune").goingOn("sapiens también"),
-                    listOf("rating")
-                ),
+                rated(TurnTask("ponle rating 5 a dune").goingOn("sapiens también"), listOf("rating")),
                 rated(moved.goingOn("sapiens también, con rating 5")),
                 rated(TurnTask("ponle rating 5 a sapiens"))
             )

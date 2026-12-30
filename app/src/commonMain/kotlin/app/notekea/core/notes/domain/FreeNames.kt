@@ -23,9 +23,7 @@ suspend fun createUnderFreeName(
     val place = noteFileOperations.placeOf(vaultPath, folder)
 
     for (number in 0 until MAX_CANDIDATES) {
-        val path = place.child(
-            candidateOf(baseName, extension, number)
-        )
+        val path = place.child(candidateOf(baseName, extension, number))
 
         if (noteFileOperations.exists(vaultPath, path)) continue
 

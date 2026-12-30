@@ -30,18 +30,12 @@ internal class KanbanViewModelTest : QueryViewModelTestBase(PropertyPreferences(
         runTest(testDispatcher) {
             show()
 
-            assertEquals(
-                listOf("TODO" to emptyList<String>(), "DONE" to emptyList()),
-                columns()
-            )
+            assertEquals(listOf("TODO" to emptyList<String>(), "DONE" to emptyList()), columns())
 
             properties.kept.value = PropertyPreferences(statuses = listOf("TODO", "WAITING", "DONE"))
             advanceUntilIdle()
 
-            assertEquals(
-                listOf("TODO", "WAITING", "DONE"),
-                columns().map { it.first }
-            )
+            assertEquals(listOf("TODO", "WAITING", "DONE"), columns().map { it.first })
         }
 
     @Test
@@ -53,15 +47,9 @@ internal class KanbanViewModelTest : QueryViewModelTestBase(PropertyPreferences(
             viewModel.onIntent(QueryIntent.OnCardMove(DUNE, "DONE"))
             advanceUntilIdle()
 
-            assertEquals(
-                "---\nstatus: DONE\n---\nDune\n",
-                store.texts[DUNE]
-            )
+            assertEquals("---\nstatus: DONE\n---\nDune\n", store.texts[DUNE])
 
-            assertEquals(
-                "DONE" to listOf("Dune"),
-                columns()[1]
-            )
+            assertEquals("DONE" to listOf("Dune"), columns()[1])
         }
 
     // The whole list was replaced by the column's value: "authors: [Ana, Luis]" became "authors: Eva".
@@ -122,14 +110,8 @@ internal class KanbanViewModelTest : QueryViewModelTestBase(PropertyPreferences(
 
         collector.cancel()
 
-        assertEquals(
-            "---\nstatus: TODO\n---\n",
-            store.texts[created]
-        )
+        assertEquals("---\nstatus: TODO\n---\n", store.texts[created])
 
-        assertEquals(
-            QueryEffect.OpenNote(created),
-            opened.last()
-        )
+        assertEquals(QueryEffect.OpenNote(created), opened.last())
     }
 }

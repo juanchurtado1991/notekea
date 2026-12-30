@@ -28,10 +28,7 @@ class TagPickerContentTest {
                         TagPickerState(
                             true,
                             "rec",
-                            listOf(
-                                TagPickerRow("recipe"),
-                                TagPickerRow("rec", true)
-                            )
+                            listOf(TagPickerRow("recipe"), TagPickerRow("rec", true))
                         ),
                         {
                             if (it is TagPickerIntent.OnRowClick) intents += it
@@ -48,13 +45,7 @@ class TagPickerContentTest {
             }
         }
 
-        assertEquals(
-            listOf<TagPickerIntent>(
-                TagPickerIntent.OnRowClick(0),
-                TagPickerIntent.OnRowClick(1)
-            ),
-            intents
-        )
+        assertEquals(listOf<TagPickerIntent>(TagPickerIntent.OnRowClick(0), TagPickerIntent.OnRowClick(1)), intents)
     }
 
     companion object {

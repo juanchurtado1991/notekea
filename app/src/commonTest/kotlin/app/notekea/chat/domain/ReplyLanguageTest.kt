@@ -108,10 +108,7 @@ class ReplyLanguageTest {
 
     @Test
     fun `a few shared words among many others tell no language`() {
-        assertEquals(
-            null,
-            SpokenLanguage.of("Welke recepten heb ik met kip en rijst en wat kost de maaltijd?")
-        )
+        assertEquals(null, SpokenLanguage.of("Welke recepten heb ik met kip en rijst en wat kost de maaltijd?"))
     }
 
     @Test

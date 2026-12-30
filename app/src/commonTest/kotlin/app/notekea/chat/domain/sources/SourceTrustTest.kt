@@ -74,14 +74,8 @@ class SourceTrustTest {
         ).map { WebResult("", it, "").domain }
 
         assertEquals(
-            listOf<Any>(
-                listOf("evil.com", "evil.com", "evil.com", "evil.com", "fao.org"),
-                SourceTrust.Trust.NEW
-            ),
-            listOf(
-                domains,
-                trust.of("evil.com?x=.fao.org")
-            )
+            listOf<Any>(listOf("evil.com", "evil.com", "evil.com", "evil.com", "fao.org"), SourceTrust.Trust.NEW),
+            listOf(domains, trust.of("evil.com?x=.fao.org"))
         )
     }
 }

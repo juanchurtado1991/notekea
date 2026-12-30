@@ -56,9 +56,6 @@ class JvmLocalCalendarTest {
         val before = calendar.momentOf(instant).date
         zone = ZoneId.of("Asia/Tokyo")
 
-        assertEquals(
-            listOf(26, 27).map { CalendarDate(2026, 10, it) },
-            listOf(before, calendar.momentOf(instant).date)
-        )
+        assertEquals(listOf(26, 27).map { CalendarDate(2026, 10, it) }, listOf(before, calendar.momentOf(instant).date))
     }
 }

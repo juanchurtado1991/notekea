@@ -67,10 +67,7 @@ internal fun PropertyRow(
 
     val isHovered by hover.collectIsHoveredAsState()
 
-    RowFrame(
-        isHovered,
-        Modifier.fillMaxWidth().hoverable(hover)
-    ) {
+    RowFrame(isHovered, Modifier.fillMaxWidth().hoverable(hover)) {
         PropertyKey(property, keys, onIntent)
 
         Box(
@@ -93,9 +90,7 @@ internal fun PropertyRow(
                 PropertyValueEditor(
                     property,
                     {
-                        onIntent(
-                            PropertyIntent.OnValueChange(property.key, it)
-                        )
+                        onIntent(PropertyIntent.OnValueChange(property.key, it))
                     },
                     today
                 )
@@ -131,9 +126,8 @@ private fun RowFrame(
 
     Row(
         modifier
-            .heightIn(
-                min = minHeight
-            ).clip(shape = shape)
+            .heightIn(min = minHeight)
+            .clip(shape = shape)
             .background(
                 color = if (isHighlighted) highlight else Color.Transparent,
                 shape = shape
@@ -159,9 +153,8 @@ private fun PropertyKey(
             PropertyIcons.of(property),
             null,
             Modifier
-                .padding(
-                    start = NotekeaDimensions.SpacingXs
-                ).size(NotekeaDimensions.IconSize),
+                .padding(start = NotekeaDimensions.SpacingXs)
+                .size(NotekeaDimensions.IconSize),
             MaterialTheme.colorScheme.onSurfaceVariant
         )
 
@@ -169,9 +162,7 @@ private fun PropertyKey(
             NotekeaPropertyField(
                 property.key,
                 {
-                    onIntent(
-                        PropertyIntent.OnRename(property.key, it)
-                    )
+                    onIntent(PropertyIntent.OnRename(property.key, it))
                 },
                 placeholder = stringResource(Res.string.properties_key_label),
                 textColor = MaterialTheme.colorScheme.onSurfaceVariant,

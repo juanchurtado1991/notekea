@@ -33,10 +33,7 @@ class EditorLinkEditTest {
     fun `the pointer over a link of the cursor's block shows its button, which edits that link`() = runComposeUiTest {
         show(0)
 
-        edit(
-            onAllNodes(matcher = hasSetTextAction())[1],
-            SITE
-        )
+        edit(onAllNodes(matcher = hasSetTextAction())[1], SITE)
 
         assertEquals(listOf(rangeOf(FIRST)), edited())
     }
@@ -74,10 +71,7 @@ class EditorLinkEditTest {
                 val place = button.fetchSemanticsNode().boundsInRoot
                 val shown = link.translate(text.fetchSemanticsNode().boundsInRoot.topLeft)
 
-                assertFalse(
-                    place.deflate(delta = 1f).overlaps(shown),
-                    "$place over $shown"
-                )
+                assertFalse(place.deflate(delta = 1f).overlaps(shown), "$place over $shown")
             }
         }
 
@@ -132,10 +126,7 @@ class EditorLinkEditTest {
             NotekeaTheme(false) {
                 EditorContent(
                     EditorState(RelativePath("Note.md")),
-                    TextFieldState(
-                        note,
-                        TextRange(cursor)
-                    ),
+                    TextFieldState(note, TextRange(cursor)),
                     PreviewPlatformConventions.linux,
                     { sent += it }
                 )

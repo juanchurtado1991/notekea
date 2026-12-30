@@ -103,9 +103,7 @@ private fun SuiteBuilder.dialogButtonOrder() {
         val isPrimaryFirst = left(text = "Delete note") < left("Cancel")
 
         if (isPrimaryFirst != (system == HostSystem.WINDOWS)) {
-            throw CaseFailure(
-                "expected Delete note ${if (system == HostSystem.WINDOWS) "before" else "after"} Cancel"
-            )
+            throw CaseFailure("expected Delete note ${if (system == HostSystem.WINDOWS) "before" else "after"} Cancel")
         }
 
         click("Cancel")
@@ -121,14 +119,10 @@ private fun SuiteBuilder.appDataFolder() {
             HostSystem.LINUX -> "/notekea"
         }
 
-        val resolved = ResolvePlatformConventionsUseCase(
-            JvmSystemEnvironment()
-        )().appDataDirectory
+        val resolved = ResolvePlatformConventionsUseCase(JvmSystemEnvironment())().appDataDirectory
 
         if (!resolved.endsWith(expected)) {
-            throw CaseFailure(
-                "expected the app data folder to end with $expected, it is $resolved"
-            )
+            throw CaseFailure("expected the app data folder to end with $expected, it is $resolved")
         }
 
         val before = filesIn(folders.data.resolve(PERSONAL_NOTES))
@@ -147,9 +141,7 @@ private fun SuiteBuilder.xdgDataHome() {
     automated("1.1-05", "On Linux, XDG_DATA_HOME moves the app data folder") {
         val environment = XdgEnvironment("/tmp/xdg-test")
 
-        val resolved = ResolvePlatformConventionsUseCase(
-            environment
-        )().appDataDirectory
+        val resolved = ResolvePlatformConventionsUseCase(environment)().appDataDirectory
 
         val isWrongDirectory = system == HostSystem.LINUX && resolved != "/tmp/xdg-test/notekea"
 
@@ -175,9 +167,7 @@ private fun filesIn(folder: Path): Set<String> = Files.walk(folder).use { paths 
 }
 
 /** The machine as JvmSystemEnvironment reads it, with XDG_DATA_HOME set. */
-private class XdgEnvironment(
-    private val xdgDataHome: String
-) : SystemEnvironment by JvmSystemEnvironment() {
+private class XdgEnvironment(private val xdgDataHome: String) : SystemEnvironment by JvmSystemEnvironment() {
     override val operatingSystemName: String = "Linux"
 
     override fun environmentVariable(name: String): String? = if (name == "XDG_DATA_HOME") {

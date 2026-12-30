@@ -17,10 +17,7 @@ sealed interface ChartEdit {
     ) : ChartEdit
 
     /** The box [id] says [text]. */
-    data class Write(
-        val id: String,
-        val text: String
-    ) : ChartEdit
+    data class Write(val id: String, val text: String) : ChartEdit
 
     /** An arrow from the box [from] to the box [to]. */
     data class Join(
@@ -41,22 +38,13 @@ sealed interface ChartEdit {
     ) : ChartEdit
 
     /** The boxes [ids] in [color], a JSON Canvas color; none takes it off. */
-    data class Paint(
-        val ids: Set<String>,
-        val color: String?
-    ) : ChartEdit
+    data class Paint(val ids: Set<String>, val color: String?) : ChartEdit
 
     /** The boxes [ids] drawn as [shape]. */
-    data class Reshape(
-        val ids: Set<String>,
-        val shape: ChartShape
-    ) : ChartEdit
+    data class Reshape(val ids: Set<String>, val shape: ChartShape) : ChartEdit
 
     /** The arrow [id] says [text]. */
-    data class Label(
-        val id: String,
-        val text: String
-    ) : ChartEdit
+    data class Label(val id: String, val text: String) : ChartEdit
 
     /** Copies of [nodes], and of the arrows of [edges] between them, [dx], [dy] away, each with an id of its own. */
     data class Paste(

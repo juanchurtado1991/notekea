@@ -20,9 +20,6 @@ class OnlyNewLinesTest {
 
         onNode(matcher = hasSetTextAction()).performTextInput("one\r\ntwo\r\n")
 
-        assertEquals(
-            "Start\none\ntwo\n",
-            buffer.text.toString()
-        )
+        assertEquals("Start\none\ntwo\n", buffer.text.toString())
     }
 }

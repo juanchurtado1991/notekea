@@ -12,20 +12,11 @@ class TokenEstimateTest {
     // Audit: without spaces a run of ideographs was one word, and counted half of what the model reads.
     @Test
     fun `scripts written without spaces count a token a character`() {
-        assertEquals(
-            8,
-            TokenEstimate.of("日本語のテキスト")
-        )
+        assertEquals(8, TokenEstimate.of("日本語のテキスト"))
 
-        assertEquals(
-            5,
-            TokenEstimate.of("สวัสดี".take(5))
-        )
+        assertEquals(5, TokenEstimate.of("สวัสดี".take(5)))
 
-        assertEquals(
-            2 + 2,
-            TokenEstimate.of("中文abcd")
-        )
+        assertEquals(2 + 2, TokenEstimate.of("中文abcd"))
     }
 
     @Test

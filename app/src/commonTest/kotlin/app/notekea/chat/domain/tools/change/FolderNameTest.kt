@@ -9,10 +9,7 @@ import kotlin.test.assertEquals
 
 /** A folder the task does not name is asked for, never named by the model. */
 class FolderNameTest {
-    private fun folder(name: String) = PlannedStep(
-        ActionKind.CREATE_FOLDER,
-        mapOf(ActionField.FOLDER to name)
-    )
+    private fun folder(name: String) = PlannedStep(ActionKind.CREATE_FOLDER, mapOf(ActionField.FOLDER to name))
 
     @Test
     fun `a folder the task does not name is asked for, one it names or answers is made`() {
@@ -25,10 +22,7 @@ class FolderNameTest {
             ChangeMisuse.folderUnnamed(task = TurnTask(task), step = folder(name)) != null
         }
 
-        assertEquals(
-            listOf(true, true, false, false),
-            held
-        )
+        assertEquals(listOf(true, true, false, false), held)
     }
 
     // A fresh batch, 2026-12-13: "write a new note called Focus" put the note in a folder "Focus", then asked where.
@@ -43,9 +37,6 @@ class FolderNameTest {
             ChangeMisuse.isPlaceWritten(folder, title = title, task = TurnTask(task))
         }
 
-        assertEquals(
-            listOf(false, true, false, true),
-            written
-        )
+        assertEquals(listOf(false, true, false, true), written)
     }
 }

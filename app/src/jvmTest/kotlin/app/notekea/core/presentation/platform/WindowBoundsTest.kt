@@ -13,10 +13,7 @@ import kotlin.test.assertTrue
 
 /** The window comes back as it was left, on a screen that shows it. */
 class WindowBoundsTest {
-    private val sizes = WindowSizes(
-        { SCREEN_AREA },
-        { listOf(SCREEN) }
-    )
+    private val sizes = WindowSizes({ SCREEN_AREA }, { listOf(SCREEN) })
 
     @Test
     fun `the window comes back at its size and position, maximized if it was`() {
@@ -33,18 +30,13 @@ class WindowBoundsTest {
                     WindowPosition.Absolute(40.dp, 60.dp)
                 )
             ),
-            listOf(
-                sizes.opening(KEPT),
-                sizes.opening(KEPT.copy(isMaximized = true))
-            )
+            listOf(sizes.opening(KEPT), sizes.opening(KEPT.copy(isMaximized = true)))
         )
     }
 
     @Test
     fun `a screen that is gone centers the window, and a size beyond the limits is brought back`() {
-        val opening = sizes.opening(
-            KEPT.copy(100, 5_000, xDp = 4_000, yDp = 60)
-        )
+        val opening = sizes.opening(KEPT.copy(100, 5_000, xDp = 4_000, yDp = 60))
 
         assertEquals(
             WindowOpening(

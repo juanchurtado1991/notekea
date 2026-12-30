@@ -24,17 +24,11 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
         "the open tasks of the vault, each with when it is due and its date: look here for what is late, " +
             "overdue, due or next. from and to (2027-01-01), both optional, keep only the tasks dated between them."
 
-    override val arguments = listOf(
-        ToolArgument(FROM, false),
-        ToolArgument(TO, false)
-    )
+    override val arguments = listOf(ToolArgument(FROM, false), ToolArgument(TO, false))
 
     override val effect = ToolEffect.READS
 
-    override suspend fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = listOf(call.text(FROM), call.text(TO))
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = listOf(call.text(FROM), call.text(TO))
         .filter { it.isNotEmpty() }
         .joinToString(" to ")
 
@@ -56,9 +50,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
         }
 
         if (unread.isNotEmpty()) {
-            return ToolResult(
-                "tasks: I cannot tell which day ${unread.joinToString()} is. Write it as 2026-12-06."
-            )
+            return ToolResult("tasks: I cannot tell which day ${unread.joinToString()} is. Write it as 2026-12-06.")
         }
 
         val (asked, to) = days

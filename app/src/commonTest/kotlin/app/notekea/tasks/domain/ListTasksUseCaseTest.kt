@@ -30,10 +30,7 @@ class ListTasksUseCaseTest {
             titles(result)
         )
 
-        assertEquals(
-            6 to 7,
-            result.open to result.total
-        )
+        assertEquals(6 to 7, result.open to result.total)
     }
 
     @Test
@@ -89,20 +86,11 @@ class ListTasksUseCaseTest {
             }
         )
 
-        assertEquals(
-            1 to 1,
-            inFolder.open to inFolder.total
-        )
+        assertEquals(1 to 1, inFolder.open to inFolder.total)
 
-        assertEquals(
-            5 to 6,
-            tagged.open to tagged.total
-        )
+        assertEquals(5 to 6, tagged.open to tagged.total)
 
-        assertEquals(
-            listOf("Projects", "Travel"),
-            inFolder.folders
-        )
+        assertEquals(listOf("Projects", "Travel"), inFolder.folders)
 
         assertEquals(listOf("work"), inFolder.tags)
     }
@@ -141,10 +129,7 @@ class ListTasksUseCaseTest {
             path: String,
             tasks: List<NoteTask> = emptyList(),
             tags: List<String> = emptyList()
-        ) = NoteEntry(
-            NoteFile(RelativePath(path), null, null),
-            NoteMetadata.NONE.copy(tags, tasks = tasks)
-        )
+        ) = NoteEntry(NoteFile(RelativePath(path), null, null), NoteMetadata.NONE.copy(tags, tasks = tasks))
 
         val NOTES = listOf(
             note("Travel/Trip.md", listOf(task("Book"))),
@@ -152,10 +137,7 @@ class ListTasksUseCaseTest {
                 "Projects/Launch.md",
                 tags = listOf("work"),
                 tasks = listOf(
-                    task(
-                        "Old",
-                        -1
-                    ),
+                    task("Old", -1),
                     task("Now", 0),
                     task("Soon", 7),
                     task("Far", 8),

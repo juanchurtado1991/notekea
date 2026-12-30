@@ -54,10 +54,8 @@ class MarkdownLineStripperTest {
         assertEquals(
             "Read Dune tonight.",
             stripper
-                .strip(
-                    "Read [Dune](https://en.wikipedia.org/wiki/Dune_(novel)#Plot) tonight.",
-                    emptyList()
-                ).text
+                .strip("Read [Dune](https://en.wikipedia.org/wiki/Dune_(novel)#Plot) tonight.", emptyList())
+                .text
         )
     }
 
@@ -81,10 +79,7 @@ class MarkdownLineStripperTest {
         val linked = line.indexOf("Tomato plan")
         val brackets = line.indexOf("[[")
 
-        val plain = stripper.strip(
-            line,
-            listOf(tomato..tomato + 5, linked..linked + 5, brackets..brackets + 1)
-        )
+        val plain = stripper.strip(line, listOf(tomato..tomato + 5, linked..linked + 5, brackets..brackets + 1))
 
         assertEquals(
             "Planted tomato seedlings; notes in Tomato plan." to listOf("tomato", "Tomato"),

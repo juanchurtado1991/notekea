@@ -19,10 +19,7 @@ private const val ANSWER = "Corn flour"
  * menu by the chat.
  */
 internal fun SuiteBuilder.studyCardCases() {
-    automated(
-        "4.6-05",
-        "More › Study card adds a card written by hand at the note's end"
-    ) {
+    automated("4.6-05", "More › Study card adds a card written by hand at the note's end") {
         openPlaygroundNote(FORMATTING, FORMATTING_TEXT)
         clickIcon("More")
         click("Study card")

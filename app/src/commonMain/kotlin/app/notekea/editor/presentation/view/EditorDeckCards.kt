@@ -55,18 +55,12 @@ internal fun EditorDeckCards(
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier.fillMaxWidth(),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Column(modifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         deck
             .cards
             .chunked(size = COLUMNS)
             .forEach { row ->
-                Row(
-                    Modifier.height(IntrinsicSize.Min),
-                    Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-                ) {
+                Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
                     row.forEach {
                         DeckCard(
                             it,
@@ -102,10 +96,8 @@ private fun DeckCard(
             .clip(shape = MaterialTheme.shapes.medium)
             .background(color = colors.surfaceVariant)
             .hoverable(interactionSource = interaction)
-            .clickable(
-                role = Role.Button,
-                onClick = { onIntent(edit) }
-            ).pointerHoverIcon(icon = PointerIcon.Hand)
+            .clickable(role = Role.Button, onClick = { onIntent(edit) })
+            .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(NotekeaDimensions.SpacingM),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
@@ -129,10 +121,7 @@ private fun DeckCard(
 
         HorizontalDivider(color = colors.outlineVariant)
 
-        NotekeaMutedText(
-            card.card.answer,
-            style = MaterialTheme.typography.bodyMedium
-        )
+        NotekeaMutedText(card.card.answer, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

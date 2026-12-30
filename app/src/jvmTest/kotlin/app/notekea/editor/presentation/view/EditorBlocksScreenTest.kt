@@ -49,10 +49,7 @@ class EditorBlocksScreenTest {
 
             assertEquals(anchor, buffer.selection.start)
 
-            assertTrue(
-                buffer.selection.end in rangeOf(SERVE),
-                "The selection is ${buffer.selection}"
-            )
+            assertTrue(buffer.selection.end in rangeOf(SERVE), "The selection is ${buffer.selection}")
         }
     }
 
@@ -70,41 +67,23 @@ class EditorBlocksScreenTest {
                 press(scene, it)
             }
 
-            assertEquals(
-                TextRange(BODY.indexOf(REST)),
-                buffer.selection
-            )
+            assertEquals(TextRange(BODY.indexOf(REST)), buffer.selection)
 
             press(scene, Key.DirectionLeft)
 
-            assertEquals(
-                TextRange(BODY.indexOf(string = REST) - 1),
-                buffer.selection
-            )
+            assertEquals(TextRange(BODY.indexOf(string = REST) - 1), buffer.selection)
 
             press(scene, Key.DirectionDown)
 
-            assertEquals(
-                TextRange(BODY.indexOf(REST)),
-                buffer.selection
-            )
+            assertEquals(TextRange(BODY.indexOf(REST)), buffer.selection)
 
             press(scene, Key.DirectionUp)
 
-            assertEquals(
-                TextRange(BODY.indexOf(string = REST) - 1),
-                buffer.selection
-            )
+            assertEquals(TextRange(BODY.indexOf(string = REST) - 1), buffer.selection)
 
             press(scene, Key.DirectionDown, true)
 
-            assertEquals(
-                TextRange(
-                    BODY.indexOf(string = REST) - 1,
-                    BODY.indexOf(REST)
-                ),
-                buffer.selection
-            )
+            assertEquals(TextRange(BODY.indexOf(string = REST) - 1, BODY.indexOf(REST)), buffer.selection)
         }
     }
 
@@ -119,15 +98,9 @@ class EditorBlocksScreenTest {
 
             press(scene, Key.Backspace)
 
-            assertEquals(
-                BODY.replace("\n\n$REST", "\n$REST"),
-                buffer.text.toString()
-            )
+            assertEquals(BODY.replace("\n\n$REST", "\n$REST"), buffer.text.toString())
 
-            assertEquals(
-                TextRange(rest - 1),
-                buffer.selection
-            )
+            assertEquals(TextRange(rest - 1), buffer.selection)
 
             // The heading's block ends before its blank line's break, which Delete takes.
             buffer.edit { selection = TextRange("# Arepas\n".length) }
@@ -135,10 +108,7 @@ class EditorBlocksScreenTest {
 
             press(scene, Key.Delete)
 
-            assertTrue(
-                buffer.text.startsWith("# Arepas\n$MIX"),
-                "The text is ${buffer.text}"
-            )
+            assertTrue(buffer.text.startsWith("# Arepas\n$MIX"), "The text is ${buffer.text}")
         }
     }
 
@@ -181,26 +151,17 @@ class EditorBlocksScreenTest {
 
             press(scene, Key.Backspace)
 
-            assertEquals(
-                long.dropLast(1),
-                buffer.text.toString()
-            )
+            assertEquals(long.dropLast(1), buffer.text.toString())
         }
     }
 
-    private fun buffer(cursor: Int) = TextFieldState(
-        BODY,
-        TextRange(cursor)
-    )
+    private fun buffer(cursor: Int) = TextFieldState(BODY, TextRange(cursor))
 
     private fun rangeOf(part: String): IntRange = BODY.indexOf(string = part).let {
         it..it + part.length
     }
 
-    private fun render(
-        buffer: TextFieldState,
-        actions: (ImageComposeScene, FocusRequester) -> Unit
-    ) {
+    private fun render(buffer: TextFieldState, actions: (ImageComposeScene, FocusRequester) -> Unit) {
         val focus = FocusRequester()
 
         UiThread.run {
@@ -235,9 +196,7 @@ class EditorBlocksScreenTest {
 
     private fun press(scene: ImageComposeScene, key: Key, isShiftPressed: Boolean = false) {
         listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach {
-            scene.sendKeyEvent(
-                KeyEvent(key, it, isShiftPressed = isShiftPressed)
-            )
+            scene.sendKeyEvent(KeyEvent(key, it, isShiftPressed = isShiftPressed))
         }
 
         clock.settle(scene)

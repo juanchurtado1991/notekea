@@ -208,10 +208,7 @@ object SpokenLanguage {
 
     // Words only one language says, each worth two: enough alone ("gracias!", "merci").
     private val OWN = mapOf(
-        ENGLISH to setOf(
-            "thanks",
-            "hello"
-        ),
+        ENGLISH to setOf("thanks", "hello"),
         SPANISH to setOf(
             "qué",
             "cuál",
@@ -241,23 +238,14 @@ object SpokenLanguage {
             "cuándo",
             "mueve"
         ),
-        FRENCH to setOf(
-            "bonjour",
-            "merci"
-        ),
+        FRENCH to setOf("bonjour", "merci"),
         PORTUGUESE to setOf(
             "obrigado",
             "obrigada",
             "olá"
         ),
-        GERMAN to setOf(
-            "danke",
-            "hallo"
-        ),
-        ITALIAN to setOf(
-            "ciao",
-            "grazie"
-        )
+        GERMAN to setOf("danke", "hallo"),
+        ITALIAN to setOf("ciao", "grazie")
     )
 
     // Letters several of the languages write, each worth a common word, and then those of one alone.
@@ -315,10 +303,7 @@ object SpokenLanguage {
                 .findAll(input = text)
                 .lastOrNull { it.range.first < match.range.first }
 
-            val end = CLAUSE_END.find(
-                text,
-                match.range.last + 1
-            )
+            val end = CLAUSE_END.find(text, match.range.last + 1)
 
             val isQuestion = start?.value == OPENING_QUESTION || end?.value == QUESTION
 

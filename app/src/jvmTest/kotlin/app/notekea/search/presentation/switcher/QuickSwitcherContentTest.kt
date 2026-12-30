@@ -39,9 +39,7 @@ class QuickSwitcherContentTest {
 
         assertEquals(
             listOf(
-                QuickSwitcherIntent.OnRowClick(
-                    RelativePath("Recipes/Café con leche.md")
-                ),
+                QuickSwitcherIntent.OnRowClick(RelativePath("Recipes/Café con leche.md")),
                 QuickSwitcherIntent.OnClose
             ),
             intents
@@ -82,12 +80,7 @@ class QuickSwitcherContentTest {
             }
         }
 
-        assertEquals(
-            listOf<QuickSwitcherIntent>(
-                QuickSwitcherIntent.OnRowClick(rows.last().path)
-            ),
-            intents
-        )
+        assertEquals(listOf<QuickSwitcherIntent>(QuickSwitcherIntent.OnRowClick(rows.last().path)), intents)
     }
 
     @Test
@@ -121,10 +114,7 @@ class QuickSwitcherContentTest {
         Density(DENSITY)
     ) {
         NotekeaTheme(false) {
-            QuickSwitcherContent(
-                state.value,
-                { intents += it }
-            )
+            QuickSwitcherContent(state.value, { intents += it })
         }
     }
 

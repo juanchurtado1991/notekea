@@ -47,10 +47,7 @@ internal object KeptSentences {
     }
 
     // A sentence's words, folded, of four letters or more: the ones a rewrite has no reason to change.
-    private fun wordsOf(text: String): List<String> = TextFolder.words(
-        text,
-        SHORTEST
-    )
+    private fun wordsOf(text: String): List<String> = TextFolder.words(text, SHORTEST)
 
     private const val SHORTEST = 4
 

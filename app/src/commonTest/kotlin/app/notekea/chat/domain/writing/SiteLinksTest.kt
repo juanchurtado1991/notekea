@@ -5,10 +5,7 @@ import kotlin.test.assertEquals
 
 /** The sites of a note from the web are links, not bare names at its end. */
 class SiteLinksTest {
-    private val pepper = ReadPage(
-        "https://www.kardes.org/pimiento",
-        "El pimiento."
-    )
+    private val pepper = ReadPage("https://www.kardes.org/pimiento", "El pimiento.")
     private val basil = ReadPage("https://kardes.org/albahaca", "La albahaca.")
     private val link = "[kardes.org](https://www.kardes.org/pimiento)"
 
@@ -26,21 +23,13 @@ class SiteLinksTest {
         assertEquals(
             listOf("Aleja pulgones ($link).", link, "- $link") + text.drop(3),
             SiteLinks
-                .of(
-                    text.joinToString("\n"),
-                    listOf(pepper)
-                ).lines()
+                .of(text.joinToString("\n"), listOf(pepper))
+                .lines()
         )
     }
 
     @Test
     fun `of two pages of one site, it stays as written`() {
-        assertEquals(
-            "kardes.org\n[[kardes.org]]",
-            SiteLinks.of(
-                "kardes.org\n[[kardes.org]]",
-                listOf(pepper, basil)
-            )
-        )
+        assertEquals("kardes.org\n[[kardes.org]]", SiteLinks.of("kardes.org\n[[kardes.org]]", listOf(pepper, basil)))
     }
 }

@@ -60,10 +60,7 @@ internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
             isMoving.value = true
 
             try {
-                toTheEnd(
-                    list,
-                    count - 1
-                )
+                toTheEnd(list, count - 1)
             } catch (interrupted: CancellationException) {
                 // The person's scroll cut this one short: the following waits for the next change.
                 currentCoroutineContext().ensureActive()

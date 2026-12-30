@@ -23,10 +23,7 @@ class SystemFirstTrash(
     private val dispatchers: AppDispatchers,
     private val locks: NoteLocks
 ) : Trash {
-    override suspend fun moveToTrash(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<TrashLocation, NotesError> {
+    override suspend fun moveToTrash(vaultPath: String, path: RelativePath): Outcome<TrashLocation, NotesError> {
         val entry = vaultPath.toPath() / path.value
 
         val metadata = withContext(dispatchers.io) { fileSystem.metadataOrNull(entry) }

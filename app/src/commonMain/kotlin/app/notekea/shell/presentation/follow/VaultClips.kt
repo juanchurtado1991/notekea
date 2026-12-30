@@ -81,9 +81,7 @@ private fun ReportWebSources(clip: ClipViewModel) {
     }
 }
 
-private fun updateAll(clip: ClipViewModel) = clip.onIntent(
-    ClipIntent.OnUpdate(WebSourcesFolder.PATH, false)
-)
+private fun updateAll(clip: ClipViewModel) = clip.onIntent(ClipIntent.OnUpdate(WebSourcesFolder.PATH, false))
 
 // The window is told once this vault's first scan ended, and that it is gone when the vault closes.
 @Composable

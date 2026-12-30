@@ -36,10 +36,7 @@ class WebSourceSearch(
 
         if (candidates.isEmpty()) return emptyList()
 
-        return closest(
-            question,
-            candidates.distinctBy { PageAddress.keyOf(it.url) }
-        )
+        return closest(question, candidates.distinctBy { PageAddress.keyOf(it.url) })
     }
 
     /** [pages] clipped into their sections, without the model, each told to [onPage] first; the notes written. */
@@ -56,10 +53,7 @@ class WebSourceSearch(
             .flatMap { (index, chosen) ->
                 val section = sections[index] ?: return@flatMap emptyList()
 
-                UpdatedSection(section, notes, vaultPath, today).add(
-                    chosen.map { it.url },
-                    onPage
-                )
+                UpdatedSection(section, notes, vaultPath, today).add(chosen.map { it.url }, onPage)
             }
     }
 
@@ -100,10 +94,7 @@ class WebSourceSearch(
 
     // By meaning, with the model the notes are searched with; by the words they share when it cannot say. Only
     // pages close to the best one: a page that merely exists answers nothing.
-    private suspend fun closest(
-        question: String,
-        candidates: List<FoundSourcePage>
-    ): List<FoundSourcePage> {
+    private suspend fun closest(question: String, candidates: List<FoundSourcePage>): List<FoundSourcePage> {
         val alike = scoresOf(textEmbedder, question, candidates.map { it.about })
         val scores = alike ?: candidates.map { shared(question, it.about) }
 

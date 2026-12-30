@@ -36,10 +36,7 @@ class HelpTopicReaderTest {
         titlesOf("""{"topics":["1"]}""")
         val asked = engine.generated.single()
 
-        assertEquals(
-            true,
-            "1: A tour\n2: Tags\n3: Tasks" in asked.first().text
-        )
+        assertEquals(true, "1: A tour\n2: Tags\n3: Tasks" in asked.first().text)
     }
 
     @Test

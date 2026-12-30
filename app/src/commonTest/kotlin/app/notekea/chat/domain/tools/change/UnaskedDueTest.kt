@@ -101,10 +101,7 @@ class UnaskedDueTest {
         val before = UnaskedDue.settled(copied, turn)[ActionField.DUE]
         turn.tables += FoundNotes(rows = listOf(row), isTasks = true)
 
-        assertEquals(
-            listOf(null, "2026-12-20"),
-            listOf(before, UnaskedDue.settled(copied, turn)[ActionField.DUE])
-        )
+        assertEquals(listOf(null, "2026-12-20"), listOf(before, UnaskedDue.settled(copied, turn)[ActionField.DUE]))
     }
 
     // The measurement of 2026-12-27: the answer before said the day the chat had made up, and proved it. "Add those
@@ -265,10 +262,7 @@ class UnaskedDueTest {
         val task = taskOf("船を予約する", "2027-01-10")
         val days = listOf("2026-10-05", "2026-10-05 2027-01-10", "2026-10-05 1月10日")
 
-        assertEquals(
-            listOf(null, "2027-01-10", "2027-01-10"),
-            days.map { dueOf(task, read = listOf("船を予約する $it")) }
-        )
+        assertEquals(listOf(null, "2027-01-10", "2027-01-10"), days.map { dueOf(task, read = listOf("船を予約する $it")) })
     }
 
     @Test
@@ -311,10 +305,7 @@ class UnaskedDueTest {
     fun `a month the request names apart from its day moves nothing`() {
         val march = task.copy(fields = task.fields + (ActionField.DUE to "2026-03-01"))
 
-        assertEquals(
-            listOf("2026-03-01", "2027-03-01"),
-            listOf("for friday", "for march 1").map { dueOf(march, it) }
-        )
+        assertEquals(listOf("2026-03-01", "2027-03-01"), listOf("for friday", "for march 1").map { dueOf(march, it) })
     }
 
     // A turn whose request was read, and names no day.

@@ -16,10 +16,7 @@ class GraphMotionTest {
             null
         )
 
-        assertEquals(
-            Offset(40f, 0f),
-            motion.placeOf(dotAt(A, 40f))
-        )
+        assertEquals(Offset(40f, 0f), motion.placeOf(dotAt(A, 40f)))
     }
 
     @Test
@@ -34,20 +31,11 @@ class GraphMotionTest {
 
         val around = GraphMotion.after(dots, vault, A)
 
-        assertEquals(
-            Offset(300f, 0f),
-            around.placeOf(dotAt(A, 0f))
-        )
+        assertEquals(Offset(300f, 0f), around.placeOf(dotAt(A, 0f)))
 
-        assertEquals(
-            Offset(300f, 0f),
-            around.placeOf(dotAt(C, 170f))
-        )
+        assertEquals(Offset(300f, 0f), around.placeOf(dotAt(C, 170f)))
 
-        assertEquals(
-            listOf(B),
-            around.leaving.map { it.path }
-        )
+        assertEquals(listOf(B), around.leaving.map { it.path })
     }
 
     @Test
@@ -60,10 +48,7 @@ class GraphMotionTest {
             A
         )
 
-        assertEquals(
-            Offset.Zero,
-            around.placeOf(dotAt(C, 170f))
-        )
+        assertEquals(Offset.Zero, around.placeOf(dotAt(C, 170f)))
     }
 
     private fun dotAt(path: RelativePath, x: Float) = GraphDot(

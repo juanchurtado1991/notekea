@@ -134,10 +134,7 @@ internal class ChatAgent(
     }
 
     // [notes] as a turn sees them: without the memory's note when the memory is turned off.
-    private fun seenOf(
-        notes: Collection<NoteEntry>,
-        isRemembering: Boolean
-    ): Collection<NoteEntry> {
+    private fun seenOf(notes: Collection<NoteEntry>, isRemembering: Boolean): Collection<NoteEntry> {
         if (isRemembering) return notes
         return notes.filterNot { MemoryNote.isMemory(it.file.path) }
     }

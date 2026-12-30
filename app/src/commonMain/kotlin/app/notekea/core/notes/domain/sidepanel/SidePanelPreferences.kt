@@ -1,19 +1,13 @@
 package app.notekea.core.notes.domain.sidepanel
 
 /** Kept the same for every vault; width between [MIN_WIDTH_DP] and [MAX_WIDTH_DP]. */
-data class SidePanelPreferences(
-    val widthDp: Int = DEFAULT_WIDTH_DP,
-    val isVisible: Boolean = true
-) {
+data class SidePanelPreferences(val widthDp: Int = DEFAULT_WIDTH_DP, val isVisible: Boolean = true) {
     companion object {
         const val DEFAULT_WIDTH_DP = 340
         const val MAX_WIDTH_DP = 560
         const val MIN_WIDTH_DP = 280
         val DEFAULT = SidePanelPreferences()
 
-        fun clampWidth(widthDp: Int): Int = widthDp.coerceIn(
-            MIN_WIDTH_DP,
-            MAX_WIDTH_DP
-        )
+        fun clampWidth(widthDp: Int): Int = widthDp.coerceIn(MIN_WIDTH_DP, MAX_WIDTH_DP)
     }
 }

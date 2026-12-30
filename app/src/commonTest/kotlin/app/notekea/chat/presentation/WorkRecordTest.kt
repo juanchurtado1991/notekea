@@ -43,9 +43,7 @@ class WorkRecordTest {
         TurnOutcome.ACTED,
         null,
         ChatAction(status, steps = listOf(step), problem = problem),
-        moves = listOf(
-            AgentMoveLine("read", "Contract/contract")
-        )
+        moves = listOf(AgentMoveLine("read", "Contract/contract"))
     )
 
     private fun remembered(entry: ChatEntry): String = memory
@@ -71,10 +69,7 @@ class WorkRecordTest {
                     listOf(contract),
                     title = "Pros and cons",
                     content = listOf(
-                        NoteDraft(
-                            RelativePath("Pros and cons.md"),
-                            "# Pros and cons\n\nA lease of 12 months."
-                        )
+                        NoteDraft(RelativePath("Pros and cons.md"), "# Pros and cons\n\nA lease of 12 months.")
                     )
                 )
             )
@@ -93,16 +88,9 @@ class WorkRecordTest {
 
     @Test
     fun `a note written from the request alone is remembered as the model's own example`() {
-        val reply = remembered(
-            acted(
-                ActionStep(ActionKind.CREATE_NOTE, title = "Pros and cons")
-            )
-        )
+        val reply = remembered(acted(ActionStep(ActionKind.CREATE_NOTE, title = "Pros and cons")))
 
-        assertEquals(
-            true,
-            "without reading any note or document: it is my own example" in reply
-        )
+        assertEquals(true, "without reading any note or document: it is my own example" in reply)
     }
 
     // Code review, 2026-11-14: an agent's proposal carries a summary, and with one the record was left out.
@@ -134,13 +122,7 @@ class WorkRecordTest {
             )
         )
 
-        assertEquals(
-            listOf(true, false),
-            listOf(
-                "No note was written or changed." in reply,
-                "my own example" in reply
-            )
-        )
+        assertEquals(listOf(true, false), listOf("No note was written or changed." in reply, "my own example" in reply))
     }
 
     // "Improve the chart" made "FODA 1" (dogfood 2026-12-07): the chart is remembered by its file and by the text the
@@ -153,12 +135,7 @@ class WorkRecordTest {
                     ActionKind.CREATE_CHART,
                     title = "FODA",
                     text = "## Fortalezas\nConstancia",
-                    content = listOf(
-                        NoteDraft(
-                            RelativePath("CV/FODA.canvas"),
-                            "{\"nodes\":[]}"
-                        )
-                    )
+                    content = listOf(NoteDraft(RelativePath("CV/FODA.canvas"), "{\"nodes\":[]}"))
                 )
             )
         )
@@ -175,9 +152,7 @@ class WorkRecordTest {
 
     @Test
     fun `a text the person gave is remembered as theirs, and one written from pages names them`() {
-        val given = remembered(
-            acted(ActionStep(ActionKind.CREATE_NOTE, title = "Install notes", isGiven = true))
-        )
+        val given = remembered(acted(ActionStep(ActionKind.CREATE_NOTE, title = "Install notes", isGiven = true)))
 
         val fromPages = remembered(
             acted(

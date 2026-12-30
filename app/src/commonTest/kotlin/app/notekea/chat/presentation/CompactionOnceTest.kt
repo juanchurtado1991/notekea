@@ -48,10 +48,7 @@ class CompactionOnceTest {
     private val gate = CompletableDeferred<Unit>()
 
     private val engine = object : LlmEngine by fake {
-        override fun generate(
-            messages: List<ChatMessage>,
-            options: GenerationOptions
-        ): Flow<String> = flow {
+        override fun generate(messages: List<ChatMessage>, options: GenerationOptions): Flow<String> = flow {
             gate.await()
             emitAll(fake.generate(messages, options))
         }
@@ -69,10 +66,7 @@ class CompactionOnceTest {
         gate.complete(Unit)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf<Any>(1, false),
-            listOf(fake.generated.size, host.state.value.isCompacting)
-        )
+        assertEquals(listOf<Any>(1, false), listOf(fake.generated.size, host.state.value.isCompacting))
     }
 
     // The Auto-Test on the real app, 2026-11-11: a long chat that failed to compact was compacted after every reply.
@@ -146,16 +140,11 @@ class CompactionOnceTest {
     private class Host(private val scope: CoroutineScope) : ViewModelHost<ChatState, ChatEffect> {
         override val state = MutableStateFlow(ChatState())
 
-        override fun reduce(
-            transform: (ChatState) -> ChatState
-        ) = state.update(transform)
+        override fun reduce(transform: (ChatState) -> ChatState) = state.update(transform)
 
         override fun emit(effect: ChatEffect) = Unit
 
-        override fun launch(
-            onError: ((Throwable) -> Unit)?,
-            block: suspend () -> Unit
-        ): Job = scope.launch { block() }
+        override fun launch(onError: ((Throwable) -> Unit)?, block: suspend () -> Unit): Job = scope.launch { block() }
     }
 
     private companion object {

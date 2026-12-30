@@ -130,10 +130,7 @@ class RequestReaderTest {
             TurnTask("dime en una frase qué es Dune").goingOn("y quién lo escribió?")
         ).map { reader.of(it)?.short }
 
-        assertEquals(
-            listOf("en una frase", ""),
-            said
-        )
+        assertEquals(listOf("en una frase", ""), said)
     }
 
     // Suite3 27: a follow-up that names no week of its own asks for every task, and the task added keeps its day.
@@ -154,10 +151,7 @@ class RequestReaderTest {
             }
         }
 
-        assertEquals(
-            listOf("next week" to true, "" to true, "" to false),
-            said
-        )
+        assertEquals(listOf("next week" to true, "" to true, "" to false), said)
     }
 
     // The review of 2026-12-27: two days copied as one are of no message, and the request named none.
@@ -174,10 +168,7 @@ class RequestReaderTest {
             ReadingReply.of(time = replies.entries.first { it.key in said }.value)
         }
 
-        assertEquals(
-            listOf(null, "january 5", ""),
-            replies.keys.map { reader.of(TurnTask(it))?.timed }
-        )
+        assertEquals(listOf(null, "january 5", ""), replies.keys.map { reader.of(TurnTask(it))?.timed })
     }
 
     @Test

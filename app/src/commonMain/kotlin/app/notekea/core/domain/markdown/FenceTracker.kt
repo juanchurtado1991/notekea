@@ -78,9 +78,7 @@ class FenceTracker {
     private fun followList(text: CharSequence, at: Int, end: Int, indent: Int) {
         if (at >= end) return
 
-        val marker = LIST_MARKER.find(
-            text.subSequence(at, end)
-        )
+        val marker = LIST_MARKER.find(text.subSequence(at, end))
 
         listContent = when {
             marker != null -> indent + marker.value.length

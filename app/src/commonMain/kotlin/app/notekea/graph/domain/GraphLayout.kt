@@ -84,23 +84,14 @@ class GraphLayout {
             val heat = 1f - round.toFloat() / rounds
 
             for (i in x.indices) {
-                x[i] += limited(
-                    pushX[i] - x[i] * GRAVITY,
-                    heat
-                )
+                x[i] += limited(pushX[i] - x[i] * GRAVITY, heat)
 
-                y[i] += limited(
-                    pushY[i] - y[i] * GRAVITY,
-                    heat
-                )
+                y[i] += limited(pushY[i] - y[i] * GRAVITY, heat)
             }
         }
 
         return graph.nodes.indices.associate {
-            graph.nodes[it].path to Point(
-                x[it],
-                y[it]
-            )
+            graph.nodes[it].path to Point(x[it], y[it])
         }
     }
 
@@ -108,12 +99,7 @@ class GraphLayout {
         val cells = HashMap<Long, MutableList<Int>>()
 
         for (i in x.indices) {
-            cells.getOrPut(
-                key = cellOf(
-                    x[i],
-                    y[i]
-                )
-            ) { mutableListOf() } += i
+            cells.getOrPut(key = cellOf(x[i], y[i])) { mutableListOf() } += i
         }
 
         for (i in x.indices) {
@@ -167,31 +153,16 @@ class GraphLayout {
         }
     }
 
-    private fun limited(value: Float, heat: Float): Float = value.coerceIn(
-        -MAX_STEP * heat,
-        MAX_STEP * heat
-    )
+    private fun limited(value: Float, heat: Float): Float = value.coerceIn(-MAX_STEP * heat, MAX_STEP * heat)
 
-    private fun cellOf(x: Float, y: Float): Long = keyOf(
-        (x / CELL).toInt(),
-        (y / CELL).toInt()
-    )
+    private fun cellOf(x: Float, y: Float): Long = keyOf((x / CELL).toInt(), (y / CELL).toInt())
 
-    private fun keyOf(
-        column: Int,
-        row: Int
-    ): Long = (column.toLong() shl Int.SIZE_BITS) xor (row.toLong() and INT_MASK)
+    private fun keyOf(column: Int, row: Int): Long = (column.toLong() shl Int.SIZE_BITS) xor (row.toLong() and INT_MASK)
 
     // A sunflower spiral: an even start, and the same one every time.
-    private fun spiral(index: Int): Point = pointAt(
-        index * GOLDEN_ANGLE,
-        SPIRAL_STEP * sqrt(index.toFloat())
-    )
+    private fun spiral(index: Int): Point = pointAt(index * GOLDEN_ANGLE, SPIRAL_STEP * sqrt(index.toFloat()))
 
-    private fun pointAt(angle: Float, radius: Float): Point = Point(
-        cos(angle) * radius,
-        sin(angle) * radius
-    )
+    private fun pointAt(angle: Float, radius: Float): Point = Point(cos(angle) * radius, sin(angle) * radius)
 
     private companion object {
         val ORIGIN = Point(0f, 0f)

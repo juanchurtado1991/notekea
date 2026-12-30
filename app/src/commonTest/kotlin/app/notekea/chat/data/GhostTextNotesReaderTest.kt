@@ -23,10 +23,7 @@ class GhostTextNotesReaderTest {
         assertEquals(
             broken.map { listOf(null, null) },
             broken.map {
-                listOf(
-                    reader.readNotes(it),
-                    queries.read(it)
-                )
+                listOf(reader.readNotes(it), queries.read(it))
             }
         )
     }

@@ -26,10 +26,7 @@ sealed interface ChatIntent {
     data class OnRetry(val id: Long) : AnswerButton
 
     /** The thumbs up ([isGood]) or down on how entry [id] went; the same thumb again takes it back. */
-    data class OnFeedback(
-        val id: Long,
-        val isGood: Boolean
-    ) : FeedbackIntent
+    data class OnFeedback(val id: Long, val isGood: Boolean) : FeedbackIntent
 
     /** What the person says of an answer already there, kept with it. */
     sealed interface FeedbackIntent : ChatIntent
@@ -49,25 +46,16 @@ sealed interface ChatIntent {
      * Save as note under entry [id]'s answer: [request], in the reply's language, is asked with the answer as the new
      * note's text.
      */
-    data class OnAnswerSave(
-        override val id: Long,
-        val request: String
-    ) : FollowIntent
+    data class OnAnswerSave(override val id: Long, val request: String) : FollowIntent
 
     /** New note of the offer to keep what the web said under entry [id]: [request] asked, and the offer goes. */
-    data class OnWebSave(
-        override val id: Long,
-        val request: String
-    ) : FollowIntent
+    data class OnWebSave(override val id: Long, val request: String) : FollowIntent
 
     /** The offer to keep what the web said under entry [id], answered: it goes. */
     data class OnWebSaveClose(val id: Long) : FeedbackIntent, AnswerButton
 
     /** What the person expected of entry [id], chosen under its thumbs down. */
-    data class OnFeedbackExpected(
-        val id: Long,
-        val expected: FeedbackExpected
-    ) : FeedbackIntent
+    data class OnFeedbackExpected(val id: Long, val expected: FeedbackExpected) : FeedbackIntent
 
     data object OnClearHistory : ChatIntent
 
@@ -123,16 +111,10 @@ sealed interface ChatIntent {
     ) : CardIntent
 
     /** The card's step [step] checked again, or left out of what Do it makes. */
-    data class OnActionStepToggle(
-        val id: Long,
-        val step: Int
-    ) : CardIntent
+    data class OnActionStepToggle(val id: Long, val step: Int) : CardIntent
 
     /** The card's changes to today's note are to go to [note], or to a new one when null. */
-    data class OnActionDayChoose(
-        val id: Long,
-        val note: RelativePath?
-    ) : CardIntent
+    data class OnActionDayChoose(val id: Long, val note: RelativePath?) : CardIntent
 
     data class OnActionCancel(val id: Long) : CardIntent
 
@@ -151,10 +133,7 @@ sealed interface ChatIntent {
     data class OnSiteSearch(val id: Long) : SiteIntent
 
     /** A page found there, ticked or not, to be clipped. */
-    data class OnSitePageToggle(
-        val id: Long,
-        val url: String
-    ) : SiteIntent
+    data class OnSitePageToggle(val id: Long, val url: String) : SiteIntent
 
     /** "Clip and answer": the ticked pages join their section, and the question is answered from them. */
     data class OnSiteClip(val id: Long) : SiteIntent, AnswerButton
@@ -169,16 +148,10 @@ sealed interface ChatIntent {
      * A question the chat suggested under entry [id]'s answer ([FollowUps]), or an answer it offered to choose:
      * asked as following that entry, of what it was asked of.
      */
-    data class OnFollowUp(
-        override val id: Long,
-        val text: String
-    ) : FollowIntent
+    data class OnFollowUp(override val id: Long, val text: String) : FollowIntent
 
     /** The web search offered under entry [id], shown as the message [request]. */
-    data class OnWebSearch(
-        override val id: Long,
-        val request: String
-    ) : FollowIntent
+    data class OnWebSearch(override val id: Long, val request: String) : FollowIntent
 
     /** A file dropped on the chat: taken, dragged over, removed, or asked of with one of its actions. */
     sealed interface AttachIntent : ChatIntent
@@ -205,16 +178,10 @@ sealed interface ChatIntent {
     data class OnMemoryForget(val line: String) : MemoryIntent
 
     /** A source found on the web ticked or unticked, by its [url], under the entry [id]. */
-    data class OnSourceToggle(
-        val id: Long,
-        val url: String
-    ) : MemoryIntent
+    data class OnSourceToggle(val id: Long, val url: String) : MemoryIntent
 
     /** Always or never trust the site [domain]: a line of the memory's Sources. */
-    data class OnSourceTrust(
-        val domain: String,
-        val isTrusted: Boolean
-    ) : MemoryIntent
+    data class OnSourceTrust(val domain: String, val isTrusted: Boolean) : MemoryIntent
 
     /** Read the ticked sources of the entry [id]: the request is asked again with their addresses. */
     data class OnSourcesRead(val id: Long) : MemoryIntent, AnswerButton

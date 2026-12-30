@@ -85,10 +85,7 @@ class StudyViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(StudyIntent.OnShownChange(true))
         advanceUntilIdle()
 
-        assertEquals(
-            null to 2,
-            viewModel.state.value.current to viewModel.state.value.reviewed
-        )
+        assertEquals(null to 2, viewModel.state.value.current to viewModel.state.value.reviewed)
     }
 
     // The card left the sitting as reviewed though its note was never written, and nothing said so.
@@ -154,12 +151,7 @@ class StudyViewModelTest : ViewModelTestBase() {
             advanceUntilIdle()
             collector.cancel()
 
-            assertEquals(
-                listOf<StudyEffect>(
-                    StudyEffect.NoteRewritten(note)
-                ),
-                effects
-            )
+            assertEquals(listOf<StudyEffect>(StudyEffect.NoteRewritten(note)), effects)
         }
 
     @Test

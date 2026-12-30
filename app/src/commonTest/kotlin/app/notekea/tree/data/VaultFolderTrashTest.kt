@@ -25,15 +25,9 @@ class VaultFolderTrashTest {
         fakeFileSystem.writeNote("Recipes/Arepas.md")
         fakeFileSystem.writeNote("Travel/Lisbon trip.md")
 
-        val outcomes = listOf(
-            "Recipes/Arepas.md",
-            "Travel"
-        ).map { trash().moveToTrash(VAULT, path(it)) }
+        val outcomes = listOf("Recipes/Arepas.md", "Travel").map { trash().moveToTrash(VAULT, path(it)) }
 
-        assertEquals(
-            List(2) { Outcome.Success(TrashLocation.VAULT_TRASH_FOLDER) },
-            outcomes
-        )
+        assertEquals(List(2) { Outcome.Success(TrashLocation.VAULT_TRASH_FOLDER) }, outcomes)
 
         assertEquals(
             listOf(false, false, CONTENT, CONTENT),
@@ -80,10 +74,7 @@ class VaultFolderTrashTest {
             ),
             listOf(
                 trash().moveToTrash(VAULT, path("Gone.md")),
-                trash(fakeFileSystem.refusingMoves()).moveToTrash(
-                    VAULT,
-                    path("Arepas.md")
-                )
+                trash(fakeFileSystem.refusingMoves()).moveToTrash(VAULT, path("Arepas.md"))
             )
         )
     }

@@ -18,13 +18,7 @@ class NewNoteTitleTest {
     ): List<String?> {
         val inFolder = folder?.let { mapOf(ActionField.FOLDER to it) }.orEmpty()
 
-        val step = NewNoteTitle.placed(
-            PlannedStep(
-                kind,
-                inFolder + (ActionField.TITLE to title)
-            ),
-            notes
-        )
+        val step = NewNoteTitle.placed(PlannedStep(kind, inFolder + (ActionField.TITLE to title)), notes)
 
         return listOf(step[ActionField.TITLE], step[ActionField.FOLDER])
     }
@@ -33,10 +27,7 @@ class NewNoteTitleTest {
     fun `a title with its folder is the title in that folder, written with it or alone`() {
         assertEquals(
             List(2) { listOf<String?>("2026-11-11", "Diary") },
-            listOf(
-                placed("Diary/2026-11-11", "Diary"),
-                placed("Diary/2026-11-11")
-            )
+            listOf(placed("Diary/2026-11-11", "Diary"), placed("Diary/2026-11-11"))
         )
     }
 
@@ -91,17 +82,11 @@ class NewNoteTitleTest {
             "Call" to "Meetings/Stone call"
         ).map { (note, title) ->
             NewNoteTitle.placed(
-                step = PlannedStep(
-                    ActionKind.RENAME,
-                    mapOf(ActionField.NOTE to note, ActionField.TITLE to title)
-                ),
+                step = PlannedStep(ActionKind.RENAME, mapOf(ActionField.NOTE to note, ActionField.TITLE to title)),
                 notes = notes + entry("Work/Meetings/Call.md")
             )[ActionField.TITLE]
         }
 
-        assertEquals(
-            listOf("First day", "Queen live", "Diary/Queen", "AC/DC", "Stone call"),
-            titles
-        )
+        assertEquals(listOf("First day", "Queen live", "Diary/Queen", "AC/DC", "Stone call"), titles)
     }
 }

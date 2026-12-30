@@ -33,10 +33,7 @@ fun SearchIndexStatus(state: SearchIndexState, onIntent: (SearchIndexIntent) -> 
         when {
             state.isRunning && state.progress != null -> {
                 NotekeaStatusLabel(
-                    stringResource(
-                        Res.string.search_index_indexing,
-                        (state.fraction * PERCENT).toInt()
-                    ),
+                    stringResource(Res.string.search_index_indexing, (state.fraction * PERCENT).toInt()),
                     tooltip = tooltip,
                     onClick = toggle,
                     leading = { NotekeaStatusRing(state.fraction) }

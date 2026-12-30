@@ -54,9 +54,7 @@ class ChatTasksTest {
     // The review of 2026-12-07: a greeting got "What I did · 2 steps". A reply that made no move folds nothing.
     @Test
     fun `a reply that made no move shows no steps`() = runComposeUiTest {
-        val entry = ChatPreviewData.answered.copy(
-            passed = listOf(ChatStep.PLANNING, ChatStep.WRITING)
-        )
+        val entry = ChatPreviewData.answered.copy(passed = listOf(ChatStep.PLANNING, ChatStep.WRITING))
 
         setContent {
             NotekeaTheme(false) { ChatTasks(entry) }

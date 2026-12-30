@@ -26,9 +26,7 @@ class RenameEntryUseCase(
             }
 
             fileName.startsWith(HIDDEN_PREFIX) -> {
-                Outcome.Failure(
-                    NotesError.HiddenName
-                )
+                Outcome.Failure(NotesError.HiddenName)
             }
 
             target == path -> {

@@ -55,14 +55,8 @@ internal fun NewVaultPanel(
     LaunchedEffect(Unit) { nameFocus.requestFocus() }
 
     NotekeaCard(Modifier.fillMaxWidth().cancelOnEscape(onCancel)) {
-        Column(
-            Modifier.padding(NotekeaDimensions.SpacingL),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
-        ) {
-            Text(
-                stringResource(Res.string.welcome_new_vault_title),
-                style = MaterialTheme.typography.titleMedium
-            )
+        Column(Modifier.padding(NotekeaDimensions.SpacingL), Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
+            Text(stringResource(Res.string.welcome_new_vault_title), style = MaterialTheme.typography.titleMedium)
 
             NameField(
                 form.name,
@@ -73,9 +67,7 @@ internal fun NewVaultPanel(
                 onConfirm.takeIf { !isBusy }
             )
 
-            NotekeaFieldLabel(
-                stringResource(Res.string.welcome_new_vault_location_label)
-            )
+            NotekeaFieldLabel(stringResource(Res.string.welcome_new_vault_location_label))
 
             val locationError = error?.takeUnless { isAboutName(it) }
 
@@ -87,10 +79,7 @@ internal fun NewVaultPanel(
                 locationError?.let {
                     vaultErrorMessage(it, platformConventions)
                 }
-                    ?: stringResource(
-                        Res.string.welcome_new_vault_summary,
-                        newFolderPath(form, platformConventions)
-                    ),
+                    ?: stringResource(Res.string.welcome_new_vault_summary, newFolderPath(form, platformConventions)),
                 locationError != null
             )
 
@@ -100,9 +89,7 @@ internal fun NewVaultPanel(
                 onConfirm,
                 isBusy
             ) {
-                NotekeaProgressIndicator(
-                    stringResource(Res.string.welcome_busy)
-                )
+                NotekeaProgressIndicator(stringResource(Res.string.welcome_busy))
             }
         }
     }

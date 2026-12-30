@@ -40,10 +40,7 @@ class BuildBoardUseCase {
             .sorted()
 
         return (order + others).map { value ->
-            BoardColumn(
-                value,
-                grouped.filter { it.first == value }.map { it.second }
-            )
+            BoardColumn(value, grouped.filter { it.first == value }.map { it.second })
         }
     }
 

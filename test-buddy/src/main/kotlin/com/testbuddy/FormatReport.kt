@@ -42,11 +42,7 @@ private fun StringBuilder.appendAutomatic(suite: Suite, results: List<CaseResult
         it is CaseResult.Skipped
     }
 
-    appendLine(
-        "Automatic: $passed passed, ${failed.size} failed, $skipped skipped (${totalTime(
-            results
-        )})"
-    )
+    appendLine("Automatic: $passed passed, ${failed.size} failed, $skipped skipped (${totalTime(results)})")
 
     failed.forEach { result ->
         val title = suite.automated

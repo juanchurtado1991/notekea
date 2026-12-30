@@ -34,10 +34,7 @@ class VaultActionRunnerChartTest {
         val opened = (done as Outcome.Success).value.opened
         fixture.undo(done)
 
-        assertEquals(
-            listOf(AFTER, FODA, BEFORE),
-            listOf(after, opened, store.texts[FODA])
-        )
+        assertEquals(listOf(AFTER, FODA, BEFORE), listOf(after, opened, store.texts[FODA]))
     }
 
     @Test

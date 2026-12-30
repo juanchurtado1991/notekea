@@ -3,9 +3,7 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.Outcome
 
 /** Records what was revealed and answers with [outcome]. */
-class FakeFileRevealer(
-    var outcome: Outcome<Unit, NotesError> = Outcome.Success(Unit)
-) : FileRevealer {
+class FakeFileRevealer(var outcome: Outcome<Unit, NotesError> = Outcome.Success(Unit)) : FileRevealer {
     val revealed = mutableListOf<RelativePath>()
 
     override suspend fun reveal(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> {

@@ -105,9 +105,7 @@ private fun SuiteBuilder.undoAndObsidian() {
     manual("1.17-09", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
-        title(
-            "Deshacer revierte un cambio de la barra, y Obsidian muestra los mismos formatos"
-        )
+        title("Deshacer revierte un cambio de la barra, y Obsidian muestra los mismos formatos")
 
         steps(
             "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre " +
@@ -129,15 +127,10 @@ private fun SuiteBuilder.undoAndObsidian() {
 }
 
 private fun SuiteBuilder.listEditing() {
-    automated(
-        "1.17-10",
-        "Enter, Tab and Backspace continue, nest and end lists and callouts"
-    ) {
+    automated("1.17-10", "Enter, Tab and Backspace continue, nest and end lists and callouts") {
         openFormatting()
 
-        editor().performTextReplacement(
-            editorText().replace(PLAIN_LINES, CHECKLIST) + "\n$TIP"
-        )
+        editor().performTextReplacement(editorText().replace(PLAIN_LINES, CHECKLIST) + "\n$TIP")
 
         cursorAt("- [x] Soak the beans")
         press(Key.Enter)

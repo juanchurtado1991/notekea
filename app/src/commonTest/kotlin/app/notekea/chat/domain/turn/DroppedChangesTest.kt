@@ -25,11 +25,7 @@ class DroppedChangesTest {
     private val runTurn = loopTurn(
         engine,
         NoteTextCache(FakeNoteContentStore()),
-        Toolsets(
-            mapOf(
-                WorkKind.ORGANIZE to listOf(ChangeTools.setProperty, ProposeTool(), AnswerTool())
-            )
-        )
+        Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ChangeTools.setProperty, ProposeTool(), AnswerTool())))
     )
 
     @Test
@@ -55,10 +51,7 @@ class DroppedChangesTest {
         ).toList()
             .last()
 
-        assertEquals(
-            listOf(true, 1),
-            listOf(last is AgentStep.Proposed, (last as? AgentStep.Proposed)?.steps?.size)
-        )
+        assertEquals(listOf(true, 1), listOf(last is AgentStep.Proposed, (last as? AgentStep.Proposed)?.steps?.size))
     }
 
     private companion object {

@@ -102,9 +102,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             onProgress(PageProgress(found = FOUND))
             progressShown()
 
-            onProgress(
-                PageProgress(1, FOUND, "https://x.com/docs/axiom")
-            )
+            onProgress(PageProgress(1, FOUND, "https://x.com/docs/axiom"))
 
             return clips()
         }
@@ -122,9 +120,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
         val asked = viewModel.state.value.entries
             .last()
 
-        viewModel.onIntent(
-            ChatIntent.OnSectionChoose(asked.id, true)
-        )
+        viewModel.onIntent(ChatIntent.OnSectionChoose(asked.id, true))
 
         advanceUntilIdle()
 
@@ -148,10 +144,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
         )
     }
 
-    private fun draft(name: String) = NoteDraft(
-        RelativePath("Web sources/$name.md"),
-        name
-    )
+    private fun draft(name: String) = NoteDraft(RelativePath("Web sources/$name.md"), name)
 
     // The developer's request of 2026-11-13: a documentation takes minutes, and the chat said nothing meanwhile.
     // A deep choice is counted first, and clipped once its count is confirmed.
@@ -206,12 +199,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             val question = "recorta esta página para mis notas: $URL"
             val viewModel = asked(question)
 
-            viewModel.onIntent(
-                ChatIntent.OnSectionChoose(
-                    last(viewModel).id,
-                    false
-                )
-            )
+            viewModel.onIntent(ChatIntent.OnSectionChoose(last(viewModel).id, false))
 
             advanceUntilIdle()
             val chosen = last(viewModel)

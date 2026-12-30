@@ -23,19 +23,13 @@ class LateTasksTest {
     fun `tasks from today keep the late ones, tasks from another day do not`() = runTest {
         runner.found = FoundNotes(
             isTasks = true,
-            rows = listOf(
-                row("write the announcement", LATE),
-                row("renew the passport", NEXT)
-            )
+            rows = listOf(row("write the announcement", LATE), row("renew the passport", NEXT))
         )
 
         val fromToday = keptOf("2026-12-12")
         val fromJanuary = keptOf("2027-01-01")
 
-        assertEquals(
-            listOf(2, 1),
-            listOf(fromToday, fromJanuary)
-        )
+        assertEquals(listOf(2, 1), listOf(fromToday, fromJanuary))
     }
 
     // Batch 17 (2026-12-12): "q tareas tengo pendientes?" asked for today listed the two late tasks, and the
@@ -54,10 +48,7 @@ class LateTasksTest {
 
         val said = saidOf("2026-12-12", "2026-12-12")
 
-        assertEquals(
-            true,
-            "(Left out: 1 open task with no date, 1 dated outside it." in said
-        )
+        assertEquals(true, "(Left out: 1 open task with no date, 1 dated outside it." in said)
     }
 
     // Suite3 27 (batches 13 to 17o): "q tareas tengo pendientes?" was asked for today or a year, and the 16 tasks
@@ -99,10 +90,7 @@ class LateTasksTest {
     fun `a range of days with no year is the one to come`() = runTest {
         runner.found = FoundNotes(
             isTasks = true,
-            rows = listOf(
-                row("write the announcement", LATE),
-                row("renew the passport", NEXT)
-            )
+            rows = listOf(row("write the announcement", LATE), row("renew the passport", NEXT))
         )
 
         val february = saidOf("February 1", "February 28", "what is due in February?", "in February")

@@ -8,10 +8,7 @@ class FrameShownTest {
     @Test
     fun `the note the last answer wrote is marked, and what the mark means is said once`() {
         val shown = FrameShown(
-            listOf(
-                candidate("Books/Reading list.md"),
-                candidate("Books/Deep Work.md", isTalkedAbout = true)
-            ),
+            listOf(candidate("Books/Reading list.md"), candidate("Books/Deep Work.md", isTalkedAbout = true)),
             emptyList()
         )
 

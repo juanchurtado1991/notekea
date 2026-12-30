@@ -20,18 +20,11 @@ class WebUpdateStatusTest {
         runComposeUiTest {
             val intents = mutableListOf<ClipIntent>()
 
-            var state by mutableStateOf(
-                ClipUpdateState(
-                    UpdateStep.Reading(11, 45, "https://x.com/docs")
-                )
-            )
+            var state by mutableStateOf(ClipUpdateState(UpdateStep.Reading(11, 45, "https://x.com/docs")))
 
             setContent {
                 NotekeaTheme(false) {
-                    WebUpdateStatus(
-                        state,
-                        { intents += it }
-                    )
+                    WebUpdateStatus(state, { intents += it })
                 }
             }
 

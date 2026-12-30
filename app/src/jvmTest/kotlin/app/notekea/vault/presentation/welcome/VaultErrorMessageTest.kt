@@ -27,12 +27,7 @@ class VaultErrorMessageTest {
             NotekeaTheme(false) {
                 Column {
                     errors.forEach {
-                        Text(
-                            vaultErrorMessage(
-                                it,
-                                PreviewPlatformConventions.linux
-                            )
-                        )
+                        Text(vaultErrorMessage(it, PreviewPlatformConventions.linux))
                     }
                 }
             }

@@ -101,10 +101,7 @@ private fun LetterBadge(letter: String, accent: Color?) {
     Box(
         Modifier
             .size(size = BADGE_DP.dp)
-            .background(
-                accent ?: colors.surfaceVariant,
-                MaterialTheme.shapes.extraSmall
-            ),
+            .background(accent ?: colors.surfaceVariant, MaterialTheme.shapes.extraSmall),
         Alignment.Center
     ) {
         Text(

@@ -17,13 +17,7 @@ import androidx.compose.ui.unit.sp
 internal fun StatusBadge(status: CaseStatus) {
     val color = status.color()
 
-    Box(
-        Modifier.size(size = 20.dp).background(
-            color.copy(0.15f),
-            CircleShape
-        ),
-        Alignment.Center
-    ) {
+    Box(Modifier.size(size = 20.dp).background(color.copy(0.15f), CircleShape), Alignment.Center) {
         Text(
             status.symbol(),
             color = color,

@@ -33,9 +33,7 @@ class ReadModeLinks {
 
     fun classify(uri: String): ReadLink? = when {
         uri.startsWith(TAG_SCHEME) -> {
-            ReadLink.Tag(
-                percentDecoded(uri.removePrefix(TAG_SCHEME))
-            )
+            ReadLink.Tag(percentDecoded(uri.removePrefix(TAG_SCHEME)))
         }
 
         uri.startsWith(FILE_SCHEME) -> {
@@ -43,10 +41,7 @@ class ReadModeLinks {
         }
 
         uri.startsWith(SCHEME) -> {
-            ReadLink.Note(
-                percentDecoded(uri.removePrefix(SCHEME)),
-                LinkKind.WIKI
-            )
+            ReadLink.Note(percentDecoded(uri.removePrefix(SCHEME)), LinkKind.WIKI)
         }
 
         MarkdownPatterns.isOwnNoteTarget(uri) -> {
@@ -58,10 +53,7 @@ class ReadModeLinks {
         }
 
         else -> {
-            ReadLink.Note(
-                MarkdownPatterns.noteOfTarget(uri),
-                LinkKind.MARKDOWN_ENCODED
-            )
+            ReadLink.Note(MarkdownPatterns.noteOfTarget(uri), LinkKind.MARKDOWN_ENCODED)
         }
     }
 
@@ -94,10 +86,7 @@ class ReadModeLinks {
 
                 match.groupValues[1] == MarkdownPatterns.EMBED_MARK &&
                     EmbedTarget.isFile(target) -> {
-                    fileEmbed(
-                        target.trim(),
-                        label
-                    )
+                    fileEmbed(target.trim(), label)
                 }
 
                 // Unescaped ([MarkdownPatterns.wikiPartsOf]), or a table's `[[A\|b]]` would lead to a note `A\`.
@@ -136,10 +125,7 @@ class ReadModeLinks {
                 }
 
                 else -> {
-                    link(
-                        match.value,
-                        TAG_SCHEME + encoded(match.groupValues[1])
-                    )
+                    link(match.value, TAG_SCHEME + encoded(match.groupValues[1]))
                 }
             }
         }
@@ -153,15 +139,9 @@ class ReadModeLinks {
 
         if (target.isEmpty()) return null
 
-        val escaped = shown.replace(
-            MarkdownSyntax.LINK_TEXT_CLOSE,
-            ESCAPED_LINK_TEXT_CLOSE
-        )
+        val escaped = shown.replace(MarkdownSyntax.LINK_TEXT_CLOSE, ESCAPED_LINK_TEXT_CLOSE)
 
-        return link(
-            escaped,
-            SCHEME + encoded(target)
-        )
+        return link(escaped, SCHEME + encoded(target))
     }
 
     /**
@@ -194,10 +174,7 @@ class ReadModeLinks {
         val written = address.removePrefix(FILE_SCHEME)
         val target = percentDecoded(written.substringBefore(WIDTH_QUERY))
 
-        val width = written.substringAfter(
-            WIDTH_QUERY,
-            StringPatterns.EMPTY
-        )
+        val width = written.substringAfter(WIDTH_QUERY, StringPatterns.EMPTY)
 
         return target to width.toIntOrNull()
     }

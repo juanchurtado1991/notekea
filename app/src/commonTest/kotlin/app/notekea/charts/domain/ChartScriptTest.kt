@@ -15,10 +15,7 @@ class ChartScriptTest {
 
         val expected = listOf("Pedido ROUNDED", "¿Pagó? DIAMOND", "Enviar ROUNDED", "n1>n2 ", "n2>n3 sí")
 
-        assertEquals(
-            expected,
-            boxes.orEmpty() + arrows.orEmpty()
-        )
+        assertEquals(expected, boxes.orEmpty() + arrows.orEmpty())
     }
 
     @Test
@@ -63,10 +60,7 @@ class ChartScriptTest {
         val chart = ChartScript.chartOf("Llega el pedido\nRevisar el pago\nEnviar")
         val arrows = chart?.edges?.map { "${it.from}>${it.to}" }
 
-        assertEquals(
-            listOf("n1>n2", "n2>n3"),
-            arrows
-        )
+        assertEquals(listOf("n1>n2", "n2>n3"), arrows)
     }
 
     // The charts review: a chain on one line, the longer arrows, and a colon in a step's own words.
@@ -86,9 +80,7 @@ class ChartScriptTest {
     // question that pointed at itself.
     @Test
     fun `an answer before its step inside a chain labels the arrow to it, and a step never points at itself`() {
-        val chart = ChartScript.chartOf(
-            "Llega -> ¿Pagó? -> Pagó: Preparar -> Enviar\n¿Pagó? -> ¿Pagó? -> Recordar: no"
-        )
+        val chart = ChartScript.chartOf("Llega -> ¿Pagó? -> Pagó: Preparar -> Enviar\n¿Pagó? -> ¿Pagó? -> Recordar: no")
 
         val byText = chart
             ?.nodes
@@ -98,18 +90,13 @@ class ChartScriptTest {
 
         val arrows = chart?.edges?.map { "${byText[it.from]}>${byText[it.to]} ${it.label}".trim() }
 
-        assertEquals(
-            listOf("Llega>¿Pagó?", "¿Pagó?>Preparar Pagó", "Preparar>Enviar", "¿Pagó?>Recordar no"),
-            arrows
-        )
+        assertEquals(listOf("Llega>¿Pagó?", "¿Pagó?>Preparar Pagó", "Preparar>Enviar", "¿Pagó?>Recordar no"), arrows)
     }
 
     // The E4B's hiring chart of the chart probe: the answer after the question, and chains split by ';'.
     @Test
     fun `an answer after its question labels the arrow from it, and chains split by a semicolon`() {
-        val chart = ChartScript.chartOf(
-            "Publicar -> ¿Sirve?: Sí -> Oferta; ¿Sirve?: No -> Publicar"
-        )
+        val chart = ChartScript.chartOf("Publicar -> ¿Sirve?: Sí -> Oferta; ¿Sirve?: No -> Publicar")
 
         val byText = chart
             ?.nodes
@@ -119,10 +106,7 @@ class ChartScriptTest {
 
         val arrows = chart?.edges?.map { "${byText[it.from]}>${byText[it.to]} ${it.label}".trim() }
 
-        assertEquals(
-            listOf("Publicar>¿Sirve?", "¿Sirve?>Oferta Sí", "¿Sirve?>Publicar No"),
-            arrows
-        )
+        assertEquals(listOf("Publicar>¿Sirve?", "¿Sirve?>Oferta Sí", "¿Sirve?>Publicar No"), arrows)
     }
 
     // The round's review: a step's own colon kept, the shorter side the answer after a question, a self-loop line
@@ -143,10 +127,7 @@ class ChartScriptTest {
         val arrows = chart?.edges?.map { "${byText[it.from]}>${byText[it.to]} ${it.label}".trim() }
 
         assertEquals(
-            listOf<Any?>(
-                listOf("Start>Meeting: 10:00", "Meeting: 10:00>Lunch", "Lunch>Paid?", "Paid?>Ship yes"),
-                true
-            ),
+            listOf<Any?>(listOf("Start>Meeting: 10:00", "Meeting: 10:00>Lunch", "Lunch>Paid?", "Paid?>Ship yes"), true),
             listOf(arrows, "Mix flour; add water" in byText.values)
         )
     }

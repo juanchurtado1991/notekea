@@ -53,10 +53,7 @@ class SetTaskDoneUseCase(
 
     /** Whether the task's line still ends where the list saw it end: if not, the line was edited since. */
     private fun endsWhereListed(noteBody: String, taskInNote: TaskMarker, row: TaskRow): Boolean {
-        val lineBreak = noteBody.indexOf(
-            StringPatterns.NEW_LINE_CHAR,
-            taskInNote.stateIndex
-        )
+        val lineBreak = noteBody.indexOf(StringPatterns.NEW_LINE_CHAR, taskInNote.stateIndex)
 
         val lineEnd = if (lineBreak >= 0) lineBreak else noteBody.length
 

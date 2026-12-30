@@ -68,9 +68,7 @@ class FrontmatterPatchTest {
                 PropertyValue.Text("2026-10-27"),
                 PropertyValue.Text("#tag"),
                 PropertyValue.Text("in progress"),
-                PropertyValue.Date(
-                    CalendarDate(2026, 10, 27)
-                ),
+                PropertyValue.Date(CalendarDate(2026, 10, 27)),
                 PropertyValue.Number("7")
             ).map {
                 patch
@@ -110,10 +108,7 @@ class FrontmatterPatchTest {
                 more,
                 renamed,
                 patch.remove(renamed, "state"),
-                patch.remove(
-                    patch.remove(renamed, "state"),
-                    "tags"
-                )
+                patch.remove(patch.remove(renamed, "state"), "tags")
             )
         )
     }
@@ -175,10 +170,7 @@ class FrontmatterPatchTest {
             PropertyValue.Items(listOf("a", "b"))
         )
 
-        assertEquals(
-            "---\nstatus: done # for now\ntags: [a, b] # mine\n---\n",
-            edited
-        )
+        assertEquals("---\nstatus: done # for now\ntags: [a, b] # mine\n---\n", edited)
     }
 
     // Seen on a blind evaluation vault (2026-11-17): writing back the value a property already has rewrote
@@ -190,10 +182,7 @@ class FrontmatterPatchTest {
 
         val properties = (reader.read(header = written) as FrontmatterContent.Properties).properties
 
-        assertEquals(
-            listOf(written, written),
-            properties.map { patch.set(written, it.key, it.value) }
-        )
+        assertEquals(listOf(written, written), properties.map { patch.set(written, it.key, it.value) })
     }
 
     // The code review of 2026-12-11: an item with brackets was written bare in an inline list, no YAML.

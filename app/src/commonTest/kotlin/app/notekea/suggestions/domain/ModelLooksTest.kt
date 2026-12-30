@@ -53,10 +53,7 @@ class ModelLooksTest {
         engine.failure = LlmError.NoModel
         val failed = looks.ask(look, kinds) {}
 
-        assertEquals(
-            listOf<Any>(ModelLook.FAILED, true),
-            listOf(failed, looks.of(look, kinds).hasQuestions)
-        )
+        assertEquals(listOf<Any>(ModelLook.FAILED, true), listOf(failed, looks.of(look, kinds).hasQuestions))
     }
 
     // The words were split without folding accents: a line without them was not taken for the same thing.

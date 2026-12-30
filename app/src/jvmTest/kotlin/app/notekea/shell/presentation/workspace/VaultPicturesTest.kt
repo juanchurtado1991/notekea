@@ -42,10 +42,7 @@ class VaultPicturesTest {
             async { pictures.cover(PHOTO, IntSize(CARD, CARD / 2))?.width }
         }.awaitAll()
 
-        assertEquals(
-            List(CARDS) { CARD } to VaultPictures.AT_ONCE,
-            widths to store.mostAtOnce
-        )
+        assertEquals(List(CARDS) { CARD } to VaultPictures.AT_ONCE, widths to store.mostAtOnce)
     }
 
     /** Counts the reads under way, each taking a moment as the disk does. */

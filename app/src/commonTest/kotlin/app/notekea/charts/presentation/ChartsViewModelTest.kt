@@ -67,18 +67,12 @@ class ChartsViewModelTest : ViewModelTestBase() {
 
             val refusals = listOf(NotesError.NameTaken("Chart"), NotesError.InvalidName)
 
-            assertEquals(
-                listOf(true) + refusals,
-                listOf(asked, taken, none)
-            )
+            assertEquals(listOf(true) + refusals, listOf(asked, taken, none))
 
             val opened = ChartsEffect.OpenChart(path)
             val isNaming = viewModel.state.value.isNaming
 
-            assertEquals(
-                listOf(Chart.EMPTY, opened, false),
-                listOf(chartIn(path), effect.await(), isNaming)
-            )
+            assertEquals(listOf(Chart.EMPTY, opened, false), listOf(chartIn(path), effect.await(), isNaming))
         }
 
     @Test
@@ -103,10 +97,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(ChartsIntent.OnCreateNamed("orders"))
         advanceUntilIdle()
 
-        assertEquals(
-            NotesError.NameTaken("orders"),
-            viewModel.state.value.nameError
-        )
+        assertEquals(NotesError.NameTaken("orders"), viewModel.state.value.nameError)
     }
 
     @Test
@@ -146,10 +137,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
         onDisk(FLOW)
         onDisk(GONE)
 
-        show(
-            setOf(FLOW, GONE),
-            false
-        )
+        show(setOf(FLOW, GONE), false)
 
         edited(FLOW)
         edited(GONE)
@@ -158,10 +146,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
         show(emptySet(), false)
         val saved = listOf(chartIn(FLOW)?.nodes?.size, chartIn(GONE))
 
-        assertEquals(
-            listOf(1, null),
-            saved
-        )
+        assertEquals(listOf(1, null), saved)
     }
 
     @Test
@@ -173,10 +158,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
         store.texts -= FLOW
         val isFlushed = flushed()
 
-        assertEquals(
-            listOf<Any?>(true, null, null),
-            listOf(isFlushed, chartIn(FLOW), viewModel.state.value.saveError)
-        )
+        assertEquals(listOf<Any?>(true, null, null), listOf(isFlushed, chartIn(FLOW), viewModel.state.value.saveError))
     }
 
     // Told of no move, the charts saved to the old place: its file was gone, and the edit with it.
@@ -361,10 +343,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
             viewModel.onIntent(ChartsIntent.OnFilesChange(emptyList()))
             advanceUntilIdle()
 
-            assertEquals(
-                listOf(0, null, null),
-                listOf(byOneNote, byNone, drawnIn(FLOW))
-            )
+            assertEquals(listOf(0, null, null), listOf(byOneNote, byNone, drawnIn(FLOW)))
         }
 
     // A chart the chat drew again while open was saved over at the next edit with the old drawing (review of
@@ -375,17 +354,11 @@ class ChartsViewModelTest : ViewModelTestBase() {
             onDisk(FLOW)
             onDisk(GONE)
 
-            show(
-                setOf(FLOW, GONE),
-                false
-            )
+            show(setOf(FLOW, GONE), false)
 
             edited(GONE)
 
-            val redrawn = Chart(
-                ChartSamples.ORDERS.nodes.take(2),
-                emptyList()
-            )
+            val redrawn = Chart(ChartSamples.ORDERS.nodes.take(2), emptyList())
 
             store.texts[FLOW] = codec.write(redrawn)
             store.texts[GONE] = codec.write(redrawn)
@@ -393,10 +366,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
             viewModel.onIntent(changed)
             advanceTimeBy(1)
 
-            assertEquals(
-                listOf(2, 1),
-                listOf(drawnIn(FLOW), drawnIn(GONE))
-            )
+            assertEquals(listOf(2, 1), listOf(drawnIn(FLOW), drawnIn(GONE)))
         }
 
     @Test
@@ -450,10 +420,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
         disk.complete(Unit)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf<Any?>(true, 1, 1),
-            listOf(flushed.await(), drawnIn(FLOW), chartIn(FLOW)?.nodes?.size)
-        )
+        assertEquals(listOf<Any?>(true, 1, 1), listOf(flushed.await(), drawnIn(FLOW), chartIn(FLOW)?.nodes?.size))
     }
 
     private fun onDisk(path: RelativePath) {
@@ -566,10 +533,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
         effect.await()
         val copy = RelativePath("Flows/Orders copy.canvas")
 
-        assertEquals(
-            listOf(1, 1),
-            listOf(savedWhenRenamed, chartIn(copy)?.nodes?.size)
-        )
+        assertEquals(listOf(1, 1), listOf(savedWhenRenamed, chartIn(copy)?.nodes?.size))
     }
 
     private suspend fun flushed(): Boolean {

@@ -126,10 +126,7 @@ class EditorDraftsScreenTest {
             waitUntilShown(CACHAPAS)
             onAllNodes(isPopup()).assertCountEquals(0)
 
-            assertEquals(
-                EDITED to NOTE,
-                fixture.store.texts[AREPAS] to fixture.store.texts[CACHAPAS]
-            )
+            assertEquals(EDITED to NOTE, fixture.store.texts[AREPAS] to fixture.store.texts[CACHAPAS])
         }
 
     @Test
@@ -138,10 +135,7 @@ class EditorDraftsScreenTest {
         path = null
         waitUntil(timeoutMillis = TIMEOUT) { told.isNotEmpty() }
 
-        assertEquals(
-            listOf<VaultTreeIntent>(VaultTreeIntent.OnEntryRenamed(AREPAS, REINA)),
-            told
-        )
+        assertEquals(listOf<VaultTreeIntent>(VaultTreeIntent.OnEntryRenamed(AREPAS, REINA)), told)
     }
 
     @Test

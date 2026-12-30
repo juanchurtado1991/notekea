@@ -18,10 +18,7 @@ internal class KeepInWindow(private val window: () -> TextRange) : InputTransfor
         val changed = originalChangedRange()
 
         if (changed == null) {
-            selection = TextRange(
-                shown.clamp(selection.start),
-                shown.clamp(selection.end)
-            )
+            selection = TextRange(shown.clamp(selection.start), shown.clamp(selection.end))
 
             return
         }
@@ -31,16 +28,10 @@ internal class KeepInWindow(private val window: () -> TextRange) : InputTransfor
         revertAllChanges()
         val from = shown.clamp(changed.min)
 
-        delete(
-            from,
-            shown.clamp(changed.max)
-        )
+        delete(from, shown.clamp(changed.max))
 
         selection = TextRange(from)
     }
 
-    private fun TextRange.clamp(offset: Int): Int = offset.coerceIn(
-        min,
-        max
-    )
+    private fun TextRange.clamp(offset: Int): Int = offset.coerceIn(min, max)
 }

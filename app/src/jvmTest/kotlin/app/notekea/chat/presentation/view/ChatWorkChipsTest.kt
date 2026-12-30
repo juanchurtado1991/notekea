@@ -43,10 +43,7 @@ class ChatWorkChipsTest {
         removes[0].performClick()
         waitForIdle()
 
-        assertEquals(
-            listOf(WorkPart.SELECTED, WorkPart.PLACE),
-            removed
-        )
+        assertEquals(listOf(WorkPart.SELECTED, WorkPart.PLACE), removed)
     }
 
     @Test

@@ -71,10 +71,7 @@ class PropertySettingsViewModelTest : ViewModelTestBase() {
         }
 
         assertEquals(
-            listOf(
-                CustomProperty("assignee", PropertyType.TEXT),
-                CustomProperty("budget", PropertyType.NUMBER)
-            ),
+            listOf(CustomProperty("assignee", PropertyType.TEXT), CustomProperty("budget", PropertyType.NUMBER)),
             store.kept.value.custom
         )
     }
@@ -98,9 +95,6 @@ class PropertySettingsViewModelTest : ViewModelTestBase() {
                     .start
             }
 
-            assertEquals(
-                listOf(null, "", "Juan", null),
-                starts
-            )
+            assertEquals(listOf(null, "", "Juan", null), starts)
         }
 }

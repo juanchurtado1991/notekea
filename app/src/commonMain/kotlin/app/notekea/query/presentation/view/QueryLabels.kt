@@ -70,17 +70,11 @@ internal fun conditionLabel(condition: QueryCondition): String = when (condition
 @Composable
 internal fun filterLabel(filter: QueryFilter): String = when (filter.condition) {
     QueryCondition.IN_FOLDER -> {
-        stringResource(
-            resource = Res.string.query_chip_folder,
-            filter.value
-        )
+        stringResource(resource = Res.string.query_chip_folder, filter.value)
     }
 
     QueryCondition.HAS_TAG -> {
-        stringResource(
-            resource = Res.string.query_chip_tag,
-            MarkdownSyntax.tagNameOf(filter.value)
-        )
+        stringResource(resource = Res.string.query_chip_tag, MarkdownSyntax.tagNameOf(filter.value))
     }
 
     else -> {
@@ -103,30 +97,18 @@ internal fun noteCountLabel(count: Int): String = if (count == 1) {
 @Composable
 internal fun invalidLabel(invalid: QueryParse.Invalid): String = when (invalid.problem) {
     QueryProblem.UNKNOWN_KEY -> {
-        stringResource(
-            resource = Res.string.query_invalid_key,
-            invalid.line
-        )
+        stringResource(resource = Res.string.query_invalid_key, invalid.line)
     }
 
     QueryProblem.UNKNOWN_CONDITION -> {
-        stringResource(
-            resource = Res.string.query_invalid_condition,
-            invalid.line
-        )
+        stringResource(resource = Res.string.query_invalid_condition, invalid.line)
     }
 
     QueryProblem.UNKNOWN_ORDER -> {
-        stringResource(
-            resource = Res.string.query_invalid_order,
-            invalid.line
-        )
+        stringResource(resource = Res.string.query_invalid_order, invalid.line)
     }
 
     QueryProblem.MISSING_PART -> {
-        stringResource(
-            resource = Res.string.query_invalid_part,
-            invalid.line
-        )
+        stringResource(resource = Res.string.query_invalid_part, invalid.line)
     }
 }

@@ -59,10 +59,7 @@ class SmokeEmbedsTest {
             val bin = shelf.nested.single() as AttachmentView.Note
             val loop = (views[1] as AttachmentView.Note).nested.single() as AttachmentView.Note
 
-            assertEquals(
-                AttachmentKind.IMAGE,
-                (pantry.nested.first() as AttachmentView.File).kind
-            )
+            assertEquals(AttachmentKind.IMAGE, (pantry.nested.first() as AttachmentView.File).kind)
 
             assertEquals(
                 listOf(EmbedProblem.TOO_DEEP, EmbedProblem.CIRCULAR),

@@ -52,54 +52,18 @@ object AboutShortcuts {
             AboutShortcutGroup(
                 Res.string.about_group_notes,
                 listOf(
-                    AboutShortcut(
-                        Res.string.about_shortcut_open_note,
-                        quickSwitcherShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_new_note,
-                        newNoteShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_search_notes,
-                        searchNotesShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_today,
-                        todayShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_previous_day,
-                        previousDayShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_next_day,
-                        nextDayShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_template,
-                        templateShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_bookmark,
-                        bookmarkShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_graph,
-                        graphShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_open_selected,
-                        openSelectedShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_rename,
-                        renameShortcut
-                    ),
-                    AboutShortcut(
-                        Res.string.about_shortcut_delete,
-                        deleteShortcut
-                    )
+                    AboutShortcut(Res.string.about_shortcut_open_note, quickSwitcherShortcut),
+                    AboutShortcut(Res.string.about_shortcut_new_note, newNoteShortcut),
+                    AboutShortcut(Res.string.about_shortcut_search_notes, searchNotesShortcut),
+                    AboutShortcut(Res.string.about_shortcut_today, todayShortcut),
+                    AboutShortcut(Res.string.about_shortcut_previous_day, previousDayShortcut),
+                    AboutShortcut(Res.string.about_shortcut_next_day, nextDayShortcut),
+                    AboutShortcut(Res.string.about_shortcut_template, templateShortcut),
+                    AboutShortcut(Res.string.about_shortcut_bookmark, bookmarkShortcut),
+                    AboutShortcut(Res.string.about_shortcut_graph, graphShortcut),
+                    AboutShortcut(Res.string.about_shortcut_open_selected, openSelectedShortcut),
+                    AboutShortcut(Res.string.about_shortcut_rename, renameShortcut),
+                    AboutShortcut(Res.string.about_shortcut_delete, deleteShortcut)
                 )
             ),
             writing(conventions),
@@ -111,25 +75,13 @@ object AboutShortcuts {
         AboutShortcutGroup(
             Res.string.about_group_writing,
             listOf(
-                AboutShortcut(
-                    Res.string.about_shortcut_source,
-                    toggleSourceShortcut
-                ),
+                AboutShortcut(Res.string.about_shortcut_source, toggleSourceShortcut),
                 AboutShortcut(Res.string.about_shortcut_find, findShortcut),
                 AboutShortcut(Res.string.about_shortcut_bold, boldShortcut),
                 AboutShortcut(Res.string.about_shortcut_italic, italicShortcut),
-                AboutShortcut(
-                    Res.string.about_shortcut_note_link,
-                    noteLinkShortcut
-                ),
-                AboutShortcut(
-                    Res.string.about_shortcut_web_link,
-                    webLinkShortcut
-                ),
-                AboutShortcut(
-                    Res.string.about_shortcut_task,
-                    toggleTaskShortcut
-                ),
+                AboutShortcut(Res.string.about_shortcut_note_link, noteLinkShortcut),
+                AboutShortcut(Res.string.about_shortcut_web_link, webLinkShortcut),
+                AboutShortcut(Res.string.about_shortcut_task, toggleTaskShortcut),
                 AboutShortcut(Res.string.about_shortcut_save, saveShortcut)
             )
         )
@@ -139,53 +91,20 @@ object AboutShortcuts {
         AboutShortcutGroup(
             Res.string.about_group_workspace,
             listOf(
-                AboutShortcut(
-                    Res.string.about_shortcut_sidebar,
-                    toggleSidebarShortcut
-                ),
-                AboutShortcut(
-                    Res.string.about_shortcut_side_panel,
-                    toggleSidePanelShortcut
-                ),
-                AboutShortcut(
-                    Res.string.about_shortcut_outline,
-                    outlineShortcut
-                ),
+                AboutShortcut(Res.string.about_shortcut_sidebar, toggleSidebarShortcut),
+                AboutShortcut(Res.string.about_shortcut_side_panel, toggleSidePanelShortcut),
+                AboutShortcut(Res.string.about_shortcut_outline, outlineShortcut),
                 AboutShortcut(Res.string.about_shortcut_chat, chatShortcut),
-                AboutShortcut(
-                    Res.string.about_shortcut_close_tab,
-                    closeTabShortcut
-                ),
-                AboutShortcut(
-                    Res.string.about_shortcut_close_window,
-                    closeWindowShortcut
-                ),
+                AboutShortcut(Res.string.about_shortcut_close_tab, closeTabShortcut),
+                AboutShortcut(Res.string.about_shortcut_close_window, closeWindowShortcut),
                 AboutShortcut(Res.string.about_shortcut_quit, quitShortcut),
-                AboutShortcut(
-                    Res.string.about_shortcut_next_tab,
-                    nextTabShortcut
-                ),
-                AboutShortcut(
-                    Res.string.about_shortcut_previous_tab,
-                    previousTabShortcut
-                ),
-                AboutShortcut(
-                    Res.string.about_shortcut_split,
-                    splitRightShortcut
-                ),
-                AboutShortcut(
-                    Res.string.about_shortcut_settings,
-                    settingsShortcut
-                ),
+                AboutShortcut(Res.string.about_shortcut_next_tab, nextTabShortcut),
+                AboutShortcut(Res.string.about_shortcut_previous_tab, previousTabShortcut),
+                AboutShortcut(Res.string.about_shortcut_split, splitRightShortcut),
+                AboutShortcut(Res.string.about_shortcut_settings, settingsShortcut),
                 AboutShortcut(Res.string.about_shortcut_zoom_in, zoomInShortcut),
-                AboutShortcut(
-                    Res.string.about_shortcut_zoom_out,
-                    zoomOutShortcut
-                ),
-                AboutShortcut(
-                    Res.string.about_shortcut_zoom_reset,
-                    zoomResetShortcut
-                )
+                AboutShortcut(Res.string.about_shortcut_zoom_out, zoomOutShortcut),
+                AboutShortcut(Res.string.about_shortcut_zoom_reset, zoomResetShortcut)
             )
         )
     }

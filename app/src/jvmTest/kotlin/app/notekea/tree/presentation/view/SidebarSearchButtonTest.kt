@@ -43,10 +43,7 @@ class SidebarSearchButtonTest {
                 listOf(SEARCH_BUTTON, TREE_ROW).forEach { position ->
                     scene.sendPointerEvent(PointerEventType.Press, position)
 
-                    scene.sendPointerEvent(
-                        PointerEventType.Release,
-                        position
-                    )
+                    scene.sendPointerEvent(PointerEventType.Release, position)
 
                     scene.render(FRAME_NANOS)
                 }

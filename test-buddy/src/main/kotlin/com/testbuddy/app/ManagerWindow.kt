@@ -33,10 +33,7 @@ internal fun ApplicationScope.ManagerWindow(
 
     val windowState = rememberWindowState(
         position = WindowPosition(Alignment.BottomStart),
-        size = DpSize(
-            WIDTH_DP.dp,
-            heightOnScreen().dp
-        )
+        size = DpSize(WIDTH_DP.dp, heightOnScreen().dp)
     )
 
     val machine = remember {
@@ -79,10 +76,7 @@ private fun managerActions(
     texts: TesterTexts
 ): ManagerActions {
     fun restart() {
-        AppProcess.start(
-            emptyList(),
-            session.launchEnvironment()
-        )
+        AppProcess.start(emptyList(), session.launchEnvironment())
 
         exitProcess(0)
     }

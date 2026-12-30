@@ -20,10 +20,7 @@ import kotlin.test.assertEquals
 class SidebarRailTest {
     @Test
     fun `the rail's buttons work with the sidebar shown or hidden, and the header expands, collapses and minimizes`() {
-        val shown = clicks(
-            false,
-            RAIL + HEADER
-        )
+        val shown = clicks(false, RAIL + HEADER)
 
         val hidden = clicks(true, RAIL)
 
@@ -82,10 +79,7 @@ class SidebarRailTest {
                 positions.forEachIndexed { index, position ->
                     scene.sendPointerEvent(PointerEventType.Press, position)
 
-                    scene.sendPointerEvent(
-                        PointerEventType.Release,
-                        position
-                    )
+                    scene.sendPointerEvent(PointerEventType.Release, position)
 
                     scene.render((index + 1) * FRAME_NANOS)
                 }

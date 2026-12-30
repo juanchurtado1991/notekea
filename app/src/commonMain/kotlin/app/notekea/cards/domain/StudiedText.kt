@@ -117,10 +117,7 @@ internal class StudiedText private constructor(
         )
 
         // A heading's level and its title, without the marks that may close it ("## Rent ##").
-        private class Heading(
-            val level: Int,
-            val title: String
-        )
+        private class Heading(val level: Int, val title: String)
 
         // The headings [line] is under: with itself when it is a heading, after those [above] it of a higher level
         // ("# A", "### B", "### C" puts C under A, not under B).
@@ -181,9 +178,7 @@ internal class StudiedText private constructor(
 
         // A blank a template leaves to fill in, in capitals between brackets or between braces: "[IMPORTE]",
         // "[NOMBRE DEL INQUILINO]", "{{date}}"; a link and a task's box are no blank.
-        private val BLANK = Regex(
-            "(?<!\\[)\\[\\p{Lu}[\\p{Lu} _-]{2,}](?![\\](])|\\{\\{[^}]+}}"
-        )
+        private val BLANK = Regex("(?<!\\[)\\[\\p{Lu}[\\p{Lu} _-]{2,}](?![\\](])|\\{\\{[^}]+}}")
 
         // A date where a line's text starts, past its marks (LineMarks) and what emphasises or links it:
         // "- 2026-11-02 — ice: $370", "| 02/11/2026 | water | $57 |", "- **2026-11-02**: …", "- [[2026-11-02]] …".

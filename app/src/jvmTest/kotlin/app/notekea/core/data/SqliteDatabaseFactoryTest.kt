@@ -47,9 +47,7 @@ class SqliteDatabaseFactoryTest {
     fun `a cache from before text tags is migrated and emptied, so every note is read again`() {
         createVersion1()
 
-        val queries = SqliteDatabaseFactory(
-            appData.toString()
-        ).create().noteCacheQueries
+        val queries = SqliteDatabaseFactory(appData.toString()).create().noteCacheQueries
 
         queries.insertTextTag(VAULT, NOTE, 0, TITLE)
 
@@ -70,9 +68,7 @@ class SqliteDatabaseFactoryTest {
     fun `an older database gains the reason a note is left out of the index`() {
         createVersion1()
 
-        val queries = SqliteDatabaseFactory(
-            appData.toString()
-        ).create().noteIndexStateQueries
+        val queries = SqliteDatabaseFactory(appData.toString()).create().noteIndexStateQueries
 
         queries.upsertState(
             VAULT,
@@ -134,10 +130,7 @@ class SqliteDatabaseFactoryTest {
 
         val database = SqliteDatabaseFactory(appData.toString()).create()
 
-        assertEquals(
-            emptyList(),
-            database.noteCacheQueries.selectNotes(VAULT).executeAsList()
-        )
+        assertEquals(emptyList(), database.noteCacheQueries.selectNotes(VAULT).executeAsList())
     }
 
     private fun assertReadAgain(cachedAt: Long) {
@@ -164,9 +157,8 @@ class SqliteDatabaseFactoryTest {
         Files.createDirectories(appData)
 
         DriverManager
-            .getConnection(
-                URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
-            ).use {
+            .getConnection(URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME))
+            .use {
                 it.createStatement().use { statement ->
                     VERSION_1_SCHEMA.forEach { sql -> statement.executeUpdate(sql) }
                 }

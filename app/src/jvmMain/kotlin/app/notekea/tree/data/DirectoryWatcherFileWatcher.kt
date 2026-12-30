@@ -91,10 +91,7 @@ class DirectoryWatcherFileWatcher(
             return VaultChange.Overflow
         }
 
-        val path = relativePathOf(
-            root,
-            event.path() ?: return null
-        ) ?: return VaultChange.Overflow
+        val path = relativePathOf(root, event.path() ?: return null) ?: return VaultChange.Overflow
 
         return when {
             path.isHidden -> {

@@ -14,10 +14,7 @@ class KeptSentencesTest {
 
         assertEquals(
             listOf(listOf("Mornings in Lisbon taste like this too."), emptyList()),
-            listOf(
-                KeptSentences.lostIn(recipe, body),
-                KeptSentences.lostIn(whole, body)
-            )
+            listOf(KeptSentences.lostIn(recipe, body), KeptSentences.lostIn(whole, body))
         )
     }
 
@@ -26,10 +23,7 @@ class KeptSentencesTest {
         val contract = "## Page 2\n\nThe client pays through the site within thirty days."
         val tidied = "## Payment\n\nThe client pays through the site within thirty days."
 
-        assertEquals(
-            emptyList(),
-            KeptSentences.lostIn(tidied, contract)
-        )
+        assertEquals(emptyList(), KeptSentences.lostIn(tidied, contract))
     }
 
     // Neither is a language told by its words: a Japanese or a Dutch text was refused as one that lost sentences.

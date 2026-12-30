@@ -56,15 +56,9 @@ class OkioNoteScannerTest {
             fakeFileSystem.createDirectories(vaultPath("Empty"))
             fakeFileSystem.writeNote("Ideas/Reading list.md")
 
-            fakeFileSystem.createSymlink(
-                vaultPath("Ideas/loop"),
-                VAULT.toPath()
-            )
+            fakeFileSystem.createSymlink(vaultPath("Ideas/loop"), VAULT.toPath())
 
-            fakeFileSystem.createSymlink(
-                vaultPath("link.md"),
-                vaultPath("Ideas/Reading list.md")
-            )
+            fakeFileSystem.createSymlink(vaultPath("link.md"), vaultPath("Ideas/Reading list.md"))
 
             assertEquals(
                 Outcome.Success(
@@ -82,18 +76,10 @@ class OkioNoteScannerTest {
     fun `a vault that is a symbolic link is followed`() = runTest(testDispatcher) {
         fakeFileSystem.writeNote("Welcome.md")
 
-        fakeFileSystem.createSymlink(
-            LINKED_VAULT.toPath(),
-            VAULT.toPath()
-        )
+        fakeFileSystem.createSymlink(LINKED_VAULT.toPath(), VAULT.toPath())
 
         assertEquals(
-            Outcome.Success(
-                VaultListing(
-                    emptySet(),
-                    listOf(expectedNoteFile("Welcome.md"))
-                )
-            ),
+            Outcome.Success(VaultListing(emptySet(), listOf(expectedNoteFile("Welcome.md")))),
             scanner().scan(LINKED_VAULT)
         )
     }
@@ -103,10 +89,7 @@ class OkioNoteScannerTest {
         runTest(testDispatcher) {
             fakeFileSystem.writeNote("Welcome.md")
 
-            fakeFileSystem.createSymlink(
-                LINKED_VAULT.toPath(),
-                MISSING.toPath()
-            )
+            fakeFileSystem.createSymlink(LINKED_VAULT.toPath(), MISSING.toPath())
 
             val file = "$VAULT/Welcome.md"
 
@@ -119,9 +102,7 @@ class OkioNoteScannerTest {
 
             assertEquals(
                 Outcome.Failure(NotesError.PermissionDenied(VAULT)),
-                scanner(
-                    fileSystem = unlistable(VAULT.toPath())
-                ).scan(VAULT)
+                scanner(fileSystem = unlistable(VAULT.toPath())).scan(VAULT)
             )
         }
 
@@ -131,15 +112,8 @@ class OkioNoteScannerTest {
         fakeFileSystem.writeNote("Private/secret.md")
 
         assertEquals(
-            Outcome.Success(
-                VaultListing(
-                    paths("Private"),
-                    listOf(expectedNoteFile("Welcome.md"))
-                )
-            ),
-            scanner(
-                fileSystem = unlistable(vaultPath("Private"))
-            ).scan(VAULT)
+            Outcome.Success(VaultListing(paths("Private"), listOf(expectedNoteFile("Welcome.md")))),
+            scanner(fileSystem = unlistable(vaultPath("Private"))).scan(VAULT)
         )
     }
 
@@ -153,10 +127,7 @@ class OkioNoteScannerTest {
         fakeFileSystem.createDirectories(vaultPath("Photos.png"))
 
         assertEquals(
-            listOf(
-                expectedNoteFile("Welcome.md"),
-                expectedNoteFile("attachments/plate.png")
-            ),
+            listOf(expectedNoteFile("Welcome.md"), expectedNoteFile("attachments/plate.png")),
             listOf(
                 "Welcome.md",
                 "attachments/plate.png",
@@ -198,9 +169,7 @@ class OkioNoteScannerTest {
         listing.copy(files = listing.files.sortedBy { it.path.value })
     }
 
-    private fun unlistable(folder: Path): FileSystem = object : ForwardingFileSystem(
-        fakeFileSystem
-    ) {
+    private fun unlistable(folder: Path): FileSystem = object : ForwardingFileSystem(fakeFileSystem) {
         override fun list(dir: Path): List<Path> = if (dir == folder) {
             throw IOException(DENIED)
         } else {

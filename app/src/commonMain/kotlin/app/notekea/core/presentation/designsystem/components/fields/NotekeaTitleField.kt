@@ -80,9 +80,7 @@ fun NotekeaTitleField(
                         focusManager.clearFocus()
                     }
                 }
-            ).titleUnderline(
-                underlineColor(isFocused, isError)
-            ),
+            ).titleUnderline(underlineColor(isFocused, isError)),
         // The note's H1, on the note's own scale (NotekeaTypography), not the interface's.
         textStyle = MaterialTheme
             .typography

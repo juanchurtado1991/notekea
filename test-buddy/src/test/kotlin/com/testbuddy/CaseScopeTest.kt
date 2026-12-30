@@ -83,9 +83,7 @@ class CaseScopeTest {
             }
         )
 
-        val stayed = assertIs<CaseResult.Failed>(
-            runCase { expectNoText("need a precise", true) }
-        )
+        val stayed = assertIs<CaseResult.Failed>(runCase { expectNoText("need a precise", true) })
 
         assertEquals("expected \"need a precise\" to go away, it stayed", stayed.message)
     }
@@ -157,10 +155,7 @@ class CaseScopeTest {
     fun `typing with no field focused says where to click`() {
         val result = assertIs<CaseResult.Failed>(runCase { type("lost") })
 
-        assertEquals(
-            "nothing was ready to type \"lost\" in: click a text field first",
-            result.message
-        )
+        assertEquals("nothing was ready to type \"lost\" in: click a text field first", result.message)
     }
 
     @Test
@@ -190,9 +185,7 @@ class CaseScopeTest {
 
     @Test
     fun `a text that never shows passes expectTextStaysAway`() {
-        assertIs<CaseResult.Passed>(
-            runCase { expectTextStaysAway("Never", settleMillis = 100) }
-        )
+        assertIs<CaseResult.Passed>(runCase { expectTextStaysAway("Never", settleMillis = 100) })
     }
 
     @Test
@@ -224,14 +217,9 @@ class CaseScopeTest {
 
     @Test
     fun `file expectations say what the file holds instead`() {
-        val wrong = assertIs<CaseResult.Failed>(
-            runCase { expectFile("notes/draft.txt", "other") }
-        )
+        val wrong = assertIs<CaseResult.Failed>(runCase { expectFile("notes/draft.txt", "other") })
 
-        assertEquals(
-            "expected \"notes/draft.txt\" to read \"other\", it reads \"first draft\"",
-            wrong.message
-        )
+        assertEquals("expected \"notes/draft.txt\" to read \"other\", it reads \"first draft\"", wrong.message)
 
         val missing = assertIs<CaseResult.Failed>(runCase { expectFile("notes/none.txt") })
 
@@ -248,10 +236,7 @@ class CaseScopeTest {
     fun `a file outside the case's data cannot be reached`() {
         val result = assertIs<CaseResult.Failed>(runCase { file("../../escape.txt") })
 
-        assertEquals(
-            "IllegalArgumentException: \"../../escape.txt\" is outside the case's data folder",
-            result.message
-        )
+        assertEquals("IllegalArgumentException: \"../../escape.txt\" is outside the case's data folder", result.message)
     }
 
     private fun runCase(body: CaseScope.() -> Unit): CaseResult {

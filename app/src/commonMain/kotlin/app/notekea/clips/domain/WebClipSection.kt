@@ -41,10 +41,7 @@ object WebClipSection {
         val taken = mutableSetOf<String>()
 
         val pages = done.pages.map { clip ->
-            val name = uniqueName(
-                WebClipNote.nameOf(clip.title),
-                taken
-            )
+            val name = uniqueName(WebClipNote.nameOf(clip.title), taken)
 
             val path = folder.child("$name${RelativePath.MARKDOWN_EXTENSION}")
 

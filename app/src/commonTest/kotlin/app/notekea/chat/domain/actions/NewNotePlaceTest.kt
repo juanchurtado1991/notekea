@@ -83,9 +83,7 @@ class NewNotePlaceTest {
         val step = ActionStep(
             ActionKind.WRITE_FROM_NOTES,
             title = "Summary",
-            content = listOf(
-                NoteDraft(RelativePath("Summary.md"), "# Summary")
-            )
+            content = listOf(NoteDraft(RelativePath("Summary.md"), "# Summary"))
         )
 
         val placed = NewNotePlace.placed(step, RelativePath("Recipes"))
@@ -105,12 +103,7 @@ class NewNotePlaceTest {
     @Test
     fun `a new note with no folder asked for goes beside the open note, not to the root`() {
         val checked = CheckPlanUseCase()(
-            listOf(
-                PlannedStep(
-                    ActionKind.CREATE_NOTE,
-                    mapOf(ActionField.TITLE to "Ideas")
-                )
-            ),
+            listOf(PlannedStep(ActionKind.CREATE_NOTE, mapOf(ActionField.TITLE to "Ideas"))),
             notes,
             RelativePath("Recipes/Arepas.md")
         )
@@ -131,12 +124,7 @@ class NewNotePlaceTest {
     fun `an index placed elsewhere is retitled at its title only`() {
         val step = ActionStep(
             ActionKind.NOTES_FROM_TEXT,
-            content = listOf(
-                NoteDraft(
-                    RelativePath("Journal/Journal.md"),
-                    "## Journal\nNotes\n# Journal\nEnd"
-                )
-            )
+            content = listOf(NoteDraft(RelativePath("Journal/Journal.md"), "## Journal\nNotes\n# Journal\nEnd"))
         )
 
         assertEquals(

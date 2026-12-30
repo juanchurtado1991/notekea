@@ -35,9 +35,6 @@ class LargeFilesDialogTest {
         onNodeWithText("OK").performClick()
         waitForIdle()
 
-        assertEquals(
-            listOf(3, 1),
-            listOf(named, closed)
-        )
+        assertEquals(listOf(3, 1), listOf(named, closed))
     }
 }

@@ -68,10 +68,7 @@ class ProcessFileOpenerTest {
             exitCode = 0
         ).open(vault.toString(), RelativePath("gone.pdf"))
 
-        assertEquals(
-            Outcome.Failure(NotesError.EntryMissing("gone.pdf")),
-            outcome
-        )
+        assertEquals(Outcome.Failure(NotesError.EntryMissing("gone.pdf")), outcome)
 
         assertEquals(emptyList(), commands)
     }

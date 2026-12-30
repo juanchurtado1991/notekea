@@ -44,9 +44,7 @@ internal object MeantNotes {
             ?.let { "The task means ${it.bare()}: call $tool again with only that note." }
             ?: open
 
-        return Refusal(
-            "$tool: not added yet. The task says $one, and this names ${step.notes.size} notes. $next"
-        )
+        return Refusal("$tool: not added yet. The task says $one, and this names ${step.notes.size} notes. $next")
     }
 
     // A note of a name others share that nothing said is the one meant ([Namesakes]): never added. Those a new note is

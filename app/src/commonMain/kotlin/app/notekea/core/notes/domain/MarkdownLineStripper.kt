@@ -20,15 +20,9 @@ class MarkdownLineStripper {
 
             match.range.forEach { code[it] = true }
 
-            remove(
-                removed,
-                match.range.first until match.range.first + ticks
-            )
+            remove(removed, match.range.first until match.range.first + ticks)
 
-            remove(
-                removed,
-                match.range.last - ticks + 1..match.range.last
-            )
+            remove(removed, match.range.last - ticks + 1..match.range.last)
         }
 
         removeLinkSyntax(line, removed, code)
@@ -47,15 +41,9 @@ class MarkdownLineStripper {
                 }.forEach { match ->
                     val marks = match.groupValues[1].length
 
-                    remove(
-                        removed,
-                        match.range.first until match.range.first + marks
-                    )
+                    remove(removed, match.range.first until match.range.first + marks)
 
-                    remove(
-                        removed,
-                        match.range.last - marks + 1..match.range.last
-                    )
+                    remove(removed, match.range.last - marks + 1..match.range.last)
                 }
         }
 
@@ -63,10 +51,7 @@ class MarkdownLineStripper {
     }
 
     private fun removeLeadingMarker(line: String, removed: BooleanArray) {
-        remove(
-            removed,
-            0 until LineMarks.of(line).textStart
-        )
+        remove(removed, 0 until LineMarks.of(line).textStart)
     }
 
     /** `[[target|alias]]` keeps the alias, `[[target]]` the target, `[text](address)` the text; an embed its caption. */
@@ -118,10 +103,7 @@ class MarkdownLineStripper {
             if (kept.isEmpty()) null else newIndex[kept.first()]..newIndex[kept.last()]
         }
 
-        return PlainLine(
-            text.trimEnd(),
-            moved
-        )
+        return PlainLine(text.trimEnd(), moved)
     }
 
     companion object {

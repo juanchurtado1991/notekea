@@ -60,10 +60,7 @@ internal fun QueryHeader(
             Modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingM),
             Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
-            HeaderText(
-                stringResource(Res.string.query_note_column),
-                NAME_WEIGHT
-            )
+            HeaderText(stringResource(Res.string.query_note_column), NAME_WEIGHT)
 
             columns.forEach { column ->
                 HeaderText(
@@ -72,9 +69,7 @@ internal fun QueryHeader(
                     stringResource(resource = Res.string.query_sort_by, column),
                     onSortChange?.let { change ->
                         {
-                            change(
-                                nextSort(column, sort)
-                            )
+                            change(nextSort(column, sort))
                         }
                     },
                     CELL_INSET_DP.dp,
@@ -165,10 +160,7 @@ internal fun QueryTableRow(
         Modifier
             .fillMaxWidth()
             .background(color = if (index % 2 == 1) stripe else Color.Transparent)
-            .padding(
-                NotekeaDimensions.SpacingM,
-                NotekeaDimensions.SpacingXs
-            ),
+            .padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs),
         Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
         Alignment.CenterVertically
     ) {
@@ -183,9 +175,7 @@ internal fun QueryTableRow(
                 QueryCell(
                     name,
                     {
-                        onIntent(
-                            QueryIntent.OnCellChange(row.path, it)
-                        )
+                        onIntent(QueryIntent.OnCellChange(row.path, it))
                     },
                     row.cells.getOrNull(column)
                 )
@@ -229,12 +219,7 @@ private fun QueryCell(column: String, onChange: (NoteProperty) -> Unit, property
             "",
             { text ->
                 if (text.isNotBlank()) {
-                    onChange(
-                        NoteProperty(
-                            column,
-                            reader.scalarValue(text.trim())
-                        )
-                    )
+                    onChange(NoteProperty(column, reader.scalarValue(text.trim())))
                 }
             }
         )

@@ -28,9 +28,7 @@ class SqlDelightNoteMetadataCache(
     private val queries = database.noteCacheQueries
     private val codec = CachedPropertyCodec()
 
-    override suspend fun read(vaultPath: String): List<NoteEntry> = withContext(
-        dispatchers.io
-    ) {
+    override suspend fun read(vaultPath: String): List<NoteEntry> = withContext(dispatchers.io) {
         guarded(logger, READ_FAILED, emptyList()) {
             // One transaction: the six reads share a connection and see the same snapshot.
             queries.transactionWithResult { readNotes(vaultPath) }

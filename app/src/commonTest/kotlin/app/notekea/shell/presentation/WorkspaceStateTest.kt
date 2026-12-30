@@ -11,45 +11,24 @@ import kotlin.test.assertEquals
 class WorkspaceStateTest {
     @Test
     fun `the note being read may be the one beside the active tab`() {
-        val workspace = Workspace(
-            listOf(
-                EditorPane(listOf(Workspace.GRAPH), 0),
-                EditorPane(listOf(NOTE), 0)
-            )
-        )
+        val workspace = Workspace(listOf(EditorPane(listOf(Workspace.GRAPH), 0), EditorPane(listOf(NOTE), 0)))
 
-        assertEquals(
-            NOTE,
-            WorkspaceState(workspace).noteShown
-        )
+        assertEquals(NOTE, WorkspaceState(workspace).noteShown)
     }
 
     @Test
     fun `with only the graph open no note is being read`() {
-        val workspace = Workspace(
-            listOf(
-                EditorPane(listOf(Workspace.GRAPH), 0)
-            )
-        )
+        val workspace = Workspace(listOf(EditorPane(listOf(Workspace.GRAPH), 0)))
 
-        assertEquals(
-            null,
-            WorkspaceState(workspace).noteShown
-        )
+        assertEquals(null, WorkspaceState(workspace).noteShown)
     }
 
     // With one pane the Query tab hides the note it is opened from, which Save in still has to offer.
     @Test
     fun `a note hidden behind a tool's tab is still at hand`() {
-        val pane = EditorPane(
-            listOf(NOTE, Workspace.QUERY),
-            1
-        )
+        val pane = EditorPane(listOf(NOTE, Workspace.QUERY), 1)
 
-        assertEquals(
-            NOTE,
-            WorkspaceState(Workspace(listOf(pane))).noteAtHand
-        )
+        assertEquals(NOTE, WorkspaceState(Workspace(listOf(pane))).noteAtHand)
     }
 
     private companion object {

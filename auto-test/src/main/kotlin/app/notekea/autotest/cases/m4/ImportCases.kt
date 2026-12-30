@@ -33,10 +33,7 @@ internal fun SuiteBuilder.importCases() {
         click("Change…")
         click("Import")
 
-        expectText(
-            "That is not the address of a repository Notekea can reach",
-            true
-        )
+        expectText("That is not the address of a repository Notekea can reach", true)
 
         click("https://github.com/you/notes.git")
         type(remote.toURI().toString())

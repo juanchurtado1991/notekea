@@ -91,10 +91,7 @@ fun QueryContent(
             }
 
             state.result.rows.isEmpty() -> {
-                Box(
-                    Modifier.weight(1f).fillMaxWidth(),
-                    Alignment.Center
-                ) {
+                Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
                     EmptyState(
                         stringResource(Res.string.query_no_matches),
                         stringResource(Res.string.query_no_matches_message)
@@ -125,18 +122,9 @@ private fun ResultTable(state: QueryState, onIntent: (QueryIntent) -> Unit, modi
             { onIntent(QueryIntent.OnSortChange(it)) }
         )
 
-        NotekeaLazyScrollArea(
-            list,
-            Modifier.weight(1f)
-        ) {
-            LazyColumn(
-                state = list,
-                modifier = Modifier.fillMaxSize()
-            ) {
-                itemsIndexed(
-                    result.rows,
-                    { _, row -> row.path.value }
-                ) { index, row ->
+        NotekeaLazyScrollArea(list, Modifier.weight(1f)) {
+            LazyColumn(state = list, modifier = Modifier.fillMaxSize()) {
+                itemsIndexed(result.rows, { _, row -> row.path.value }) { index, row ->
                     QueryTableRow(
                         row,
                         index,
@@ -154,17 +142,11 @@ private fun ResultTable(state: QueryState, onIntent: (QueryIntent) -> Unit, modi
 internal fun QueryNoticeLine(notice: QueryNotice?, onIntent: (QueryIntent) -> Unit) {
     val message = when (notice) {
         is QueryNotice.Saved -> {
-            stringResource(
-                resource = Res.string.query_saved,
-                notice.path.nameWithoutExtension
-            )
+            stringResource(resource = Res.string.query_saved, notice.path.nameWithoutExtension)
         }
 
         is QueryNotice.AlreadySaved -> {
-            stringResource(
-                resource = Res.string.query_already_saved,
-                notice.path.nameWithoutExtension
-            )
+            stringResource(resource = Res.string.query_already_saved, notice.path.nameWithoutExtension)
         }
 
         QueryNotice.WriteFailed -> {
@@ -248,10 +230,7 @@ internal fun UnknownProperties(unknown: List<String>) {
     unknown.forEach { property ->
         NotekeaMutedText(
             stringResource(resource = Res.string.query_unknown_property, property),
-            Modifier.padding(
-                NotekeaDimensions.SpacingM,
-                NotekeaDimensions.SpacingXs
-            )
+            Modifier.padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs)
         )
     }
 }

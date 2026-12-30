@@ -12,10 +12,7 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
  */
 object LineEdit {
     /** The marks [line] is written after ([LineMarks]), its indent first; empty when it has none. */
-    fun marksOf(line: String): String = line.substring(
-        0,
-        LineMarks.of(line).textStart
-    )
+    fun marksOf(line: String): String = line.substring(0, LineMarks.of(line).textStart)
 
     /** The task box [line] is written after, ticked or not, lowercase: "x", " ", or empty when it has none. */
     fun boxOf(line: String): String {

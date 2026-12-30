@@ -19,9 +19,7 @@ class BaseViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `effects are delivered once even when emitted before collection`() = runTest(
-        testDispatcher
-    ) {
+    fun `effects are delivered once even when emitted before collection`() = runTest(testDispatcher) {
         val viewModel = CounterViewModel()
 
         viewModel.onIntent(CounterIntent.Notify)
@@ -45,26 +43,18 @@ class BaseViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(CounterIntent.Increment)
         viewModel.onIntent(CounterIntent.Increment)
 
-        assertEquals(
-            INITIAL_COUNT + 2,
-            viewModel.state.value.count
-        )
+        assertEquals(INITIAL_COUNT + 2, viewModel.state.value.count)
     }
 
     @Test
-    fun `unexpected exceptions in guarded work are routed to onError`() = runTest(
-        testDispatcher
-    ) {
+    fun `unexpected exceptions in guarded work are routed to onError`() = runTest(testDispatcher) {
         val viewModel = CounterViewModel()
         viewModel.onIntent(CounterIntent.Fail)
         advanceUntilIdle()
         assertEquals(FAILURE_MESSAGE, viewModel.state.value.error)
     }
 
-    private data class CounterState(
-        val count: Int = INITIAL_COUNT,
-        val error: String? = null
-    )
+    private data class CounterState(val count: Int = INITIAL_COUNT, val error: String? = null)
 
     private sealed interface CounterIntent {
         data object Cancel : CounterIntent
@@ -80,9 +70,7 @@ class BaseViewModelTest : ViewModelTestBase() {
         data object Notified : CounterEffect
     }
 
-    private class CounterViewModel : BaseViewModel<CounterState, CounterIntent, CounterEffect>(
-        CounterState()
-    ) {
+    private class CounterViewModel : BaseViewModel<CounterState, CounterIntent, CounterEffect>(CounterState()) {
         override fun handleIntent(intent: CounterIntent) {
             when (intent) {
                 CounterIntent.Cancel -> {

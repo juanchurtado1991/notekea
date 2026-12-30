@@ -35,10 +35,8 @@ class AttachFileUseCase(
     ): Outcome<RelativePath, NotesError> {
         if (source is AttachmentSource.File) {
             attachmentStore
-                .pathInVault(
-                    vaultPath,
-                    source.absolutePath
-                )?.let {
+                .pathInVault(vaultPath, source.absolutePath)
+                ?.let {
                     return Outcome.Success(it)
                 }
         }

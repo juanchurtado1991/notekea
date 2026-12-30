@@ -18,14 +18,8 @@ class HeldAlreadyTest {
         metadata = NoteMetadata.NONE.copy(
             listOf("history"),
             properties = listOf(
-                NoteProperty(
-                    "finished",
-                    PropertyValue.Checkbox(true)
-                ),
-                NoteProperty(
-                    "rating",
-                    PropertyValue.Number("5")
-                )
+                NoteProperty("finished", PropertyValue.Checkbox(true)),
+                NoteProperty("rating", PropertyValue.Number("5"))
             )
         )
     )
@@ -38,10 +32,7 @@ class HeldAlreadyTest {
             null
         )
 
-        tool.run(
-            ToolCall(tool.name, arguments),
-            context
-        )
+        tool.run(ToolCall(tool.name, arguments), context)
 
         return context.work.changes.isNotEmpty()
     }
@@ -54,22 +45,13 @@ class HeldAlreadyTest {
             Triple("Books/Sapiens", "rating", "4"),
             Triple("Books/Sapiens\nBooks/Dune", "finished", "true")
         ).map { (notes, property, value) ->
-            isAdded(
-                ChangeTools.setProperty,
-                mapOf("notes" to notes, "property" to property, "value" to value)
-            )
+            isAdded(ChangeTools.setProperty, mapOf("notes" to notes, "property" to property, "value" to value))
         }
 
         val tags = listOf("history", "favorite").map { tag ->
-            isAdded(
-                ChangeTools.addTag,
-                mapOf("notes" to "Books/Sapiens", "tag" to tag)
-            )
+            isAdded(ChangeTools.addTag, mapOf("notes" to "Books/Sapiens", "tag" to tag))
         }
 
-        assertEquals(
-            listOf(false, false, true, true, false, true),
-            values + tags
-        )
+        assertEquals(listOf(false, false, true, true, false, true), values + tags)
     }
 }

@@ -33,10 +33,7 @@ internal object TurnSetup {
     fun ownOf(notes: Collection<NoteEntry>): List<NoteEntry> = notes.filterNot { MemoryNote.isOwn(it.file.path) }
 
     /** The [own] notes a task asked of a note or a folder means: those in its [scope], or all of them. */
-    fun lookedOf(
-        own: List<NoteEntry>,
-        scope: Set<RelativePath>?
-    ): List<NoteEntry> = scope?.let { only ->
+    fun lookedOf(own: List<NoteEntry>, scope: Set<RelativePath>?): List<NoteEntry> = scope?.let { only ->
         own.filter {
             it.file.path in only
         }
@@ -67,10 +64,7 @@ internal object TurnSetup {
             QuestionBeside.isIn(turn)
         )
 
-        return StepRecall.toolsOf(
-            given.without(route.withheld),
-            memory
-        )
+        return StepRecall.toolsOf(given.without(route.withheld), memory)
     }
 
     /**

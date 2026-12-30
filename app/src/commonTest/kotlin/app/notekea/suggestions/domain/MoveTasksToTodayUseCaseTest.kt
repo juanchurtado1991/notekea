@@ -69,10 +69,7 @@ class MoveTasksToTodayUseCaseTest {
         move(VAULT, left)
 
         assertEquals(
-            listOf(
-                "- [ ] Trip\n  - [ ] Tickets\n  - [x] Hotel\n",
-                "Plan\n- [ ] Call Ana\nDone."
-            ),
+            listOf("- [ ] Trip\n  - [ ] Tickets\n  - [x] Hotel\n", "Plan\n- [ ] Call Ana\nDone."),
             listOf(store.texts[today], store.texts[RelativePath(old)])
         )
     }

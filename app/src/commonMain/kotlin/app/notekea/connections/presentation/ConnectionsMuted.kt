@@ -9,11 +9,5 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 /** A line of Connections that says why a tab lists nothing, or what went wrong, in the muted color. */
 @Composable
 fun ConnectionsMuted(text: String) {
-    NotekeaMutedText(
-        text,
-        Modifier.padding(
-            NotekeaDimensions.SpacingM,
-            NotekeaDimensions.SpacingS
-        )
-    )
+    NotekeaMutedText(text, Modifier.padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS))
 }

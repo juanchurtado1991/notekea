@@ -175,12 +175,7 @@ class RunTurnTest {
         engine.scriptTurn("""{"tool":"ask_user","question":"Which lease?","options":["The flat's","The office's"]}""")
 
         assertEquals(
-            listOf<AgentStep>(
-                AgentStep.Asked(
-                    "Which lease?",
-                    listOf("The flat's", "The office's")
-                )
-            ),
+            listOf<AgentStep>(AgentStep.Asked("Which lease?", listOf("The flat's", "The office's"))),
             run("summarize the lease")
         )
     }
@@ -292,18 +287,12 @@ class RunTurnTest {
             frames.clear()
             frame?.let { frames += it }
 
-            engine.scriptTurn(
-                """{"tool":"add_tag","notes":["Home/Lease"],"tag":"vermietet"}""",
-                work = "organize"
-            )
+            engine.scriptTurn("""{"tool":"add_tag","notes":["Home/Lease"],"tag":"vermietet"}""", work = "organize")
 
             run("markiere Lease mit vermietet", notes + entry(office.value)).last()
         }
 
-        assertEquals(
-            List(3) { listOf("Home/Lease", "Work/Lease") },
-            ends.map { (it as AgentStep.Asked).options }
-        )
+        assertEquals(List(3) { listOf("Home/Lease", "Work/Lease") }, ends.map { (it as AgentStep.Asked).options })
     }
 
     // "All of them" said by the request is proof, and so is the folder of the one it names.
@@ -354,10 +343,7 @@ class RunTurnTest {
 
         engine.scriptTurn("""{"tool":"read","note":"Lease"}""", ask)
 
-        val steps = run(
-            "summarize the lease",
-            notes + entry(office.value)
-        )
+        val steps = run("summarize the lease", notes + entry(office.value))
 
         // Reading them would not say which lease "the lease" is: the question is asked at once.
         assertEquals(
@@ -395,10 +381,7 @@ class RunTurnTest {
 
         engine.scriptTurn(read, read, read, read, ask)
 
-        val steps = run(
-            "summarize the lease",
-            notes + entry(office.value)
-        )
+        val steps = run("summarize the lease", notes + entry(office.value))
 
         val last = engine.options
             .filter { it.jsonSchema != null }
@@ -427,10 +410,7 @@ class RunTurnTest {
 
         engine.scriptTurn(read, read, answer)
 
-        run(
-            "how much is the lease that is in no folder?",
-            notes + entry(root.value)
-        )
+        run("how much is the lease that is in no folder?", notes + entry(root.value))
 
         val tasks = engine.loopTasks()
 

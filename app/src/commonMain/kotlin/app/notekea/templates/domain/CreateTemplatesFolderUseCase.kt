@@ -36,10 +36,7 @@ class CreateTemplatesFolderUseCase(
             return it
         }
 
-        val example = noteFileOperations.placeOf(
-            vaultPath,
-            folder.child(exampleName + RelativePath.MARKDOWN_EXTENSION)
-        )
+        val example = noteFileOperations.placeOf(vaultPath, folder.child(exampleName + RelativePath.MARKDOWN_EXTENSION))
 
         val hasExample = noteFileOperations.exists(vaultPath, example)
 

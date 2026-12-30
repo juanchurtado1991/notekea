@@ -14,18 +14,12 @@ class FenceTrackerTest {
 
     @Test
     fun `a line with text after the fence stays inside, and tildes do not close backticks`() {
-        assertEquals(
-            listOf(true, true, true, true, false),
-            codeLines("```bash", "```bash", "~~~", "```", "after")
-        )
+        assertEquals(listOf(true, true, true, true, false), codeLines("```bash", "```bash", "~~~", "```", "after"))
     }
 
     @Test
     fun `a closing fence indented four spaces is code, as in CommonMark, and a line break after it does not count`() {
-        assertEquals(
-            listOf(true, true, true, false),
-            codeLines("```", "    ```", "```\r", "after")
-        )
+        assertEquals(listOf(true, true, true, false), codeLines("```", "    ```", "```\r", "after"))
     }
 
     // Bug hunt K5: a fence in a quote or under a list item was not code, so its sample tasks counted.
@@ -50,10 +44,7 @@ class FenceTrackerTest {
 
     @Test
     fun `text outside a block is not code`() {
-        assertEquals(
-            listOf(false, false),
-            codeLines("plain", "`` inline ``")
-        )
+        assertEquals(listOf(false, false), codeLines("plain", "`` inline ``"))
     }
 
     @Test

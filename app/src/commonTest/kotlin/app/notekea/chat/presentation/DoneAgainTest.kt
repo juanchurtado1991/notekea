@@ -16,17 +16,11 @@ class DoneAgainTest {
         val toAna = taskOn(ANA)
         val toLaunch = taskOn(LAUNCH)
 
-        val both = AgentStep.Proposed(
-            listOf(toAna, toLaunch),
-            ""
-        )
+        val both = AgentStep.Proposed(listOf(toAna, toLaunch), "")
 
         val again = both.copy(listOf(toAna))
 
-        assertEquals(
-            listOf(listOf(toLaunch), listOf(toAna)),
-            listOf(stepsOf(both, toAna), stepsOf(again, toAna))
-        )
+        assertEquals(listOf(listOf(toLaunch), listOf(toAna)), listOf(stepsOf(both, toAna), stepsOf(again, toAna)))
     }
 
     @Test
@@ -35,10 +29,7 @@ class DoneAgainTest {
         val dinner = food.copy(tag = "dinner")
         val toLaunch = taskOn(LAUNCH)
 
-        assertEquals(
-            listOf(dinner, toLaunch),
-            stepsOf(AgentStep.Proposed(listOf(food, dinner, toLaunch), ""), food)
-        )
+        assertEquals(listOf(dinner, toLaunch), stepsOf(AgentStep.Proposed(listOf(food, dinner, toLaunch), ""), food))
     }
 
     @Test

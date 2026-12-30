@@ -40,39 +40,18 @@ fun formatActions(): FormatActions {
     val listPlaceholder = stringResource(Res.string.format_list_placeholder)
 
     return FormatActions(
-        FormatAction.Wrap(
-            MarkdownSyntax.BOLD,
-            stringResource(Res.string.format_bold_placeholder)
-        ),
-        FormatAction.Wrap(
-            MarkdownSyntax.ITALIC,
-            stringResource(Res.string.format_italic_placeholder)
-        ),
-        FormatAction.Wrap(
-            MarkdownSyntax.STRIKETHROUGH,
-            stringResource(Res.string.format_strikethrough_placeholder)
-        ),
-        FormatAction.Wrap(
-            MarkdownSyntax.HIGHLIGHT,
-            stringResource(Res.string.format_highlight_placeholder)
-        ),
-        FormatAction.Wrap(
-            MarkdownSyntax.INLINE_CODE,
-            stringResource(Res.string.format_code_placeholder)
-        ),
+        FormatAction.Wrap(MarkdownSyntax.BOLD, stringResource(Res.string.format_bold_placeholder)),
+        FormatAction.Wrap(MarkdownSyntax.ITALIC, stringResource(Res.string.format_italic_placeholder)),
+        FormatAction.Wrap(MarkdownSyntax.STRIKETHROUGH, stringResource(Res.string.format_strikethrough_placeholder)),
+        FormatAction.Wrap(MarkdownSyntax.HIGHLIGHT, stringResource(Res.string.format_highlight_placeholder)),
+        FormatAction.Wrap(MarkdownSyntax.INLINE_CODE, stringResource(Res.string.format_code_placeholder)),
         (1..6).map {
             FormatAction.Line(LineStyle.Heading(it), headingPlaceholder)
         },
         FormatAction.Line(LineStyle.Bullet, listPlaceholder),
         FormatAction.Line(LineStyle.Numbered, listPlaceholder),
-        FormatAction.Line(
-            LineStyle.Checklist,
-            stringResource(Res.string.format_checklist_placeholder)
-        ),
-        FormatAction.Line(
-            LineStyle.Quote,
-            stringResource(Res.string.format_quote_placeholder)
-        ),
+        FormatAction.Line(LineStyle.Checklist, stringResource(Res.string.format_checklist_placeholder)),
+        FormatAction.Line(LineStyle.Quote, stringResource(Res.string.format_quote_placeholder)),
         (1..FormatActions.TABLE_MAX_COLUMNS).map {
             stringResource(Res.string.format_table_column, it)
         },

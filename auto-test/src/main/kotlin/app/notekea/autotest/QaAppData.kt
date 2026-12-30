@@ -11,11 +11,7 @@ object QaAppData {
         it.resolveSibling(it.fileName.toString() + SUFFIX)
     }
 
-    fun current(): Path = of(
-        ResolvePlatformConventionsUseCase(
-            JvmSystemEnvironment()
-        )()
-    )
+    fun current(): Path = of(ResolvePlatformConventionsUseCase(JvmSystemEnvironment())())
 
     private const val SUFFIX = " QA"
 }

@@ -134,10 +134,7 @@ private fun Steps(appName: String, case: ManualCase, step: Int, actions: Manager
 
     if (case.launchEnvironment.isNotEmpty()) {
         OutlinedButton(actions.onRestart) {
-            Text(
-                LocalTesterTexts.current.restartApp(appName),
-                fontSize = 12.sp
-            )
+            Text(LocalTesterTexts.current.restartApp(appName), fontSize = 12.sp)
         }
     }
 }
@@ -146,14 +143,8 @@ private fun Steps(appName: String, case: ManualCase, step: Int, actions: Manager
 private fun StepButtons(case: ManualCase, step: Int, actions: ManagerActions) {
     val texts = LocalTesterTexts.current
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        OutlinedButton(
-            actions.onPreviousStep,
-            enabled = step > 0
-        ) { Text(texts.back) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(actions.onPreviousStep, enabled = step > 0) { Text(texts.back) }
 
         Spacer(Modifier.weight(1f))
 

@@ -37,10 +37,7 @@ class PlaceNamedTest {
             isNamed(TurnTask("mets-la dans Boissons"), "Boissons", null)
         )
 
-        assertEquals(
-            listOf(false, true, true, true, true, true),
-            named
-        )
+        assertEquals(listOf(false, true, true, true, true, true), named)
     }
 
     // "Projects/Web" was a folder the vault lacks where it is Work/Projects/Web, and was left out (2026-12-21).

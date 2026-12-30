@@ -60,10 +60,7 @@ internal fun connectionsFooter(
 }
 
 /** What Connections' rows do on the tabs and the [editors]. */
-internal fun connectionActions(
-    editors: PaneEditors,
-    notes: () -> Set<RelativePath>
-): ConnectionActions {
+internal fun connectionActions(editors: PaneEditors, notes: () -> Set<RelativePath>): ConnectionActions {
     val workspace = editors.workspace
 
     fun reveal(path: RelativePath, range: IntRange, isShownOnly: Boolean = false) {

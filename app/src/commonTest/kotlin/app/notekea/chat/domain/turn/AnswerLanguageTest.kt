@@ -26,9 +26,7 @@ class AnswerLanguageTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(store)
 
-    private val toolsets = Toolsets(
-        mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()))
-    )
+    private val toolsets = Toolsets(mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool())))
 
     @Test
     fun `the answer is asked in the chat's language`() = runTest {

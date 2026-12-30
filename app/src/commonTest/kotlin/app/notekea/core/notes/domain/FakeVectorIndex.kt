@@ -86,20 +86,12 @@ class FakeVectorIndex : VectorIndex {
             }
         }
 
-        val hits = RankFusion.merge(
-            listOf(
-                byMeaning.map { it.first },
-                byWords.map { it.first }
-            )
-        )
+        val hits = RankFusion.merge(listOf(byMeaning.map { it.first }, byWords.map { it.first }))
 
         return Outcome.Success(
             hits.take(n = limit).map { (chunk, score) ->
                 val closeness = (
-                    1f + dot(
-                        chunks.first { it.first == chunk }.second,
-                        vector
-                    )
+                    1f + dot(chunks.first { it.first == chunk }.second, vector)
                 ) / 2f
 
                 val hasEvery = words.all {

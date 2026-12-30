@@ -96,10 +96,7 @@ class DailyNoteLanguagesTest {
         val polish = languages.of(notes, settings)
 
         assertEquals(
-            listOf(
-                CalendarDate(2026, 11, 23),
-                listOf("23 październik 2026.md", "23 October 2026.md")
-            ),
+            listOf(CalendarDate(2026, 11, 23), listOf("23 październik 2026.md", "23 October 2026.md")),
             listOf(
                 dailyNotes.dateOf(notes.first(), polish),
                 dailyNotes.pathsOf(CalendarDate(2026, 10, 23), polish).map { it.value }
@@ -215,10 +212,7 @@ class DailyNoteLanguagesTest {
         val notes = listOf("28-12-2026", "28.12.2026", "27-12-2026").map { RelativePath("$it.md") }
         val found = languages.of(notes, DailyNoteSettings("", "DD.MM.YYYY", null))
 
-        assertEquals(
-            mapOf(CalendarDate(2026, 12, 28) to notes[1], CalendarDate(2026, 12, 27) to notes[2]),
-            found.days
-        )
+        assertEquals(mapOf(CalendarDate(2026, 12, 28) to notes[1], CalendarDate(2026, 12, 27) to notes[2]), found.days)
     }
 
     @Test

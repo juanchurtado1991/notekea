@@ -105,9 +105,8 @@ private fun Scrim(onDismiss: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(
-                color = MaterialTheme.colorScheme.scrim.copy(SCRIM_ALPHA)
-            ).clickable(
+            .background(color = MaterialTheme.colorScheme.scrim.copy(SCRIM_ALPHA))
+            .clickable(
                 interactionSource,
                 null,
                 onClick = onDismiss
@@ -133,9 +132,8 @@ private fun PaletteCard(modifier: Modifier, content: @Composable ColumnScope.() 
     ) {
         Column(
             Modifier
-                .padding(
-                    all = NotekeaDimensions.SpacingS
-                ).testTag(TestTags.PALETTE_RESULTS),
+                .padding(all = NotekeaDimensions.SpacingS)
+                .testTag(TestTags.PALETTE_RESULTS),
             content = content
         )
     }
@@ -154,9 +152,7 @@ private fun PaletteField(
     val focusRequester = remember { FocusRequester() }
 
     var field by remember {
-        mutableStateOf(
-            TextFieldValue(query, TextRange(query.length))
-        )
+        mutableStateOf(TextFieldValue(query, TextRange(query.length)))
     }
 
     if (field.text != query) {

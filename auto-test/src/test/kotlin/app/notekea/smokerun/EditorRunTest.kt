@@ -19,9 +19,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class EditorRunTest {
     @Test
-    fun `typing in a note is saved to its file once typing pauses`() = smokeRun(
-        "editor-typing"
-    ) { app ->
+    fun `typing in a note is saved to its file once typing pauses`() = smokeRun("editor-typing") { app ->
         openVault(app, SAMPLE_VAULT, HOME)
         openNote(PANCAKES, PANCAKES_TEXT)
         editor(textPart = PANCAKES_TEXT).performTextInputSelection(TextRange(0))
@@ -30,16 +28,12 @@ class EditorRunTest {
     }
 
     @Test
-    fun `mod+enter checks the task on the cursor line, and the file says so`() = smokeRun(
-        "editor-tasks"
-    ) { app ->
+    fun `mod+enter checks the task on the cursor line, and the file says so`() = smokeRun("editor-tasks") { app ->
         openVault(app, SAMPLE_VAULT, HOME)
 
         openNote(TASKS, OPEN_TASK)
 
-        editor(
-            textPart = OPEN_TASK
-        ).performTextInputSelection(TextRange(TASKS_LINE_OFFSET))
+        editor(textPart = OPEN_TASK).performTextInputSelection(TextRange(TASKS_LINE_OFFSET))
 
         pressShortcut(Key.Enter)
 
@@ -47,9 +41,7 @@ class EditorRunTest {
     }
 
     @Test
-    fun `the outline lists the note's headings beside it`() = smokeRun(
-        "editor-outline"
-    ) { app ->
+    fun `the outline lists the note's headings beside it`() = smokeRun("editor-outline") { app ->
         openVault(app, SAMPLE_VAULT, HOME)
         openNote(AREPAS, INGREDIENTS)
 
@@ -63,27 +55,18 @@ class EditorRunTest {
             onNode(button).performClick()
         }
 
-        waitUntilAtLeastOneExists(
-            hasText(text = STEPS) and hasAnyAncestor(list)
-        )
+        waitUntilAtLeastOneExists(hasText(text = STEPS) and hasAnyAncestor(list))
     }
 
     @Test
-    fun `bold from the toolbar wraps the selection, saved like typing`() = smokeRun(
-        "editor-toolbar"
-    ) { app ->
+    fun `bold from the toolbar wraps the selection, saved like typing`() = smokeRun("editor-toolbar") { app ->
         openVault(app, SAMPLE_VAULT, HOME)
 
         openNote(PANCAKES, PANCAKES_TEXT)
 
         val start = PANCAKES_BODY.indexOf(FLOUR)
 
-        editor(textPart = PANCAKES_TEXT).performTextInputSelection(
-            TextRange(
-                start,
-                start + FLOUR.length
-            )
-        )
+        editor(textPart = PANCAKES_TEXT).performTextInputSelection(TextRange(start, start + FLOUR.length))
 
         onNode(hasContentDescription(BOLD)).performClick()
 

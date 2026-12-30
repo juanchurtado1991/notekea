@@ -15,10 +15,7 @@ import app.notekea.core.platform.composed
  * that can only be that note is taken: of two words or more ("Tía Rosa"), or one word with its capital in a sentence
  * ("Hogao", never "plan", nor "Home." starting one); a day's name, the note's own and those it links are left out.
  */
-class MentionsFinder(
-    private val linkFinder: LinkFinder,
-    private val mentionFinder: MentionFinder
-) {
+class MentionsFinder(private val linkFinder: LinkFinder, private val mentionFinder: MentionFinder) {
     fun of(look: VaultLook): List<Suggestion.Mentions> {
         val names = namesOf(look)
 
@@ -43,10 +40,7 @@ class MentionsFinder(
                 it != path && it !in linked
             }
 
-            val named = firstMentions(
-                body = body,
-                candidates = candidates
-            ).sortedBy { it.second.first }
+            val named = firstMentions(body = body, candidates = candidates).sortedBy { it.second.first }
 
             if (named.isEmpty()) return@mapNotNull null
             val first = named.first().second
@@ -70,10 +64,7 @@ class MentionsFinder(
             namesOf(note = note).map {
                 keyOf(name = it) to (note.file.path to it)
             }
-        }.groupBy(
-            keySelector = { it.first },
-            valueTransform = { it.second }
-        )
+        }.groupBy(keySelector = { it.first }, valueTransform = { it.second })
         // A name two notes have could be either: it is left out. A note's alias that repeats its name is not two.
         .filterValues { named ->
             named.map { it.first }.distinct().size == 1
@@ -110,10 +101,8 @@ class MentionsFinder(
                 if (start + length > words.size) continue
 
                 val phrase = words
-                    .subList(
-                        fromIndex = start,
-                        toIndex = start + length
-                    ).joinToString(" ")
+                    .subList(fromIndex = start, toIndex = start + length)
+                    .joinToString(" ")
 
                 names[phrase]?.let { (path, written) -> found[path] = written }
             }
@@ -124,10 +113,7 @@ class MentionsFinder(
 
     // Where each candidate first shows as plain words, all looked for at once so the longer of two names at a place
     // wins ("Abuela Rosa" over "Rosa"); one word counts only with its capital, inside a sentence.
-    private fun firstMentions(
-        body: String,
-        candidates: Map<RelativePath, String>
-    ): List<Pair<RelativePath, IntRange>> {
+    private fun firstMentions(body: String, candidates: Map<RelativePath, String>): List<Pair<RelativePath, IntRange>> {
         if (candidates.isEmpty()) return emptyList()
 
         val byKey = candidates.entries.associate { (path, written) ->
@@ -135,10 +121,8 @@ class MentionsFinder(
         }
 
         return mentionFinder
-            .find(
-                markdown = body,
-                names = candidates.values.toList()
-            ).mapNotNull { range ->
+            .find(markdown = body, names = candidates.values.toList())
+            .mapNotNull { range ->
                 val words = body.substring(range)
                 val (path, written) = byKey[keyOf(words)] ?: return@mapNotNull null
                 val isCapital = words.composed() == written && !isSentenceStart(body, range.first)

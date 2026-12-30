@@ -46,10 +46,7 @@ class KeyboardReachScreenTest {
             }
         }
 
-        assertEquals(
-            STOPS,
-            reached.map { it.orEmpty() }
-        )
+        assertEquals(STOPS, reached.map { it.orEmpty() })
     }
 
     @Test
@@ -87,22 +84,16 @@ class KeyboardReachScreenTest {
         NotekeaTheme(false) {
             Row {
                 NotekeaToolRail(
-                    listOf(
-                        NotekeaToolRailItem(NotekeaIcons.Find, DAILY, {})
-                    ),
+                    listOf(NotekeaToolRailItem(NotekeaIcons.Find, DAILY, {})),
                     RAIL,
-                    bottomItems = listOf(
-                        NotekeaToolRailItem(NotekeaIcons.Find, BOTTOM, {})
-                    )
+                    bottomItems = listOf(NotekeaToolRailItem(NotekeaIcons.Find, BOTTOM, {}))
                 )
 
                 Column {
                     NotekeaSectionHeader(HEADER, onToggle = {})
 
                     NotekeaSegmentedControl(
-                        listOf(
-                            NotekeaSegment(icon = NotekeaIcons.Chat, label = SEGMENT)
-                        ),
+                        listOf(NotekeaSegment(icon = NotekeaIcons.Chat, label = SEGMENT)),
                         0,
                         {}
                     )

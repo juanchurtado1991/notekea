@@ -23,13 +23,7 @@ internal fun FollowTasks(viewModels: WorkspaceViewModels, state: VaultTreeState)
     ) { effect ->
         when (effect) {
             is TasksEffect.OpenNote -> {
-                viewModels.openNote(
-                    effect.path,
-                    EditorIntent.OnRevealRequest(
-                        effect.path,
-                        effect.range
-                    )
-                )
+                viewModels.openNote(effect.path, EditorIntent.OnRevealRequest(effect.path, effect.range))
             }
 
             is TasksEffect.NoteRewritten -> {

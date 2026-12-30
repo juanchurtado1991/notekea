@@ -13,31 +13,19 @@ object ChartSides {
 
         return when (side) {
             ChartSide.TOP -> {
-                Point(
-                    middleX,
-                    node.y.toFloat()
-                )
+                Point(middleX, node.y.toFloat())
             }
 
             ChartSide.RIGHT -> {
-                Point(
-                    (node.x + node.width).toFloat(),
-                    middleY
-                )
+                Point((node.x + node.width).toFloat(), middleY)
             }
 
             ChartSide.BOTTOM -> {
-                Point(
-                    middleX,
-                    (node.y + node.height).toFloat()
-                )
+                Point(middleX, (node.y + node.height).toFloat())
             }
 
             ChartSide.LEFT -> {
-                Point(
-                    node.x.toFloat(),
-                    middleY
-                )
+                Point(node.x.toFloat(), middleY)
             }
         }
     }
@@ -50,10 +38,7 @@ object ChartSides {
     ): ChartSide = ChartSide.entries.minBy { side ->
         val point = pointOf(node, side)
 
-        distance(
-            x - point.x,
-            y - point.y
-        )
+        distance(x - point.x, y - point.y)
     }
 
     /**

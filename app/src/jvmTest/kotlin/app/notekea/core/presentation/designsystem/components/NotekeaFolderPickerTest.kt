@@ -40,10 +40,7 @@ class NotekeaFolderPickerTest {
         onAllNodesWithText(NATURE).onLast().performClick()
         waitForIdle()
 
-        assertEquals(
-            "$NATURE/Frogs",
-            chosen.last()
-        )
+        assertEquals("$NATURE/Frogs", chosen.last())
     }
 
     private companion object {

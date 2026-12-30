@@ -17,10 +17,7 @@ internal object ModelsAtExit {
     fun install(koin: Koin) {
         Runtime.getRuntime().addShutdownHook(
             Thread {
-                release(
-                    koin.getOrNull(),
-                    koin.getOrNull()
-                )
+                release(koin.getOrNull(), koin.getOrNull())
             }
         )
     }

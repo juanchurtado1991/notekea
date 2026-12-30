@@ -25,10 +25,7 @@ class ContextBudgetTest {
 
     @Test
     fun `everything is kept while it fits`() = runTest {
-        assertEquals(
-            entries,
-            budget(tokens = 2_000).fit(entries).entries
-        )
+        assertEquals(entries, budget(tokens = 2_000).fit(entries).entries)
     }
 
     @Test
@@ -69,22 +66,14 @@ class ContextBudgetTest {
         val budget = budget(710)
         val first = budget.fit(entries)
 
-        val next = budget.fit(
-            entries + "11".padEnd(400, 'x'),
-            first.dropped
-        )
+        val next = budget.fit(entries + "11".padEnd(400, 'x'), first.dropped)
 
-        assertEquals(
-            first.entries.take(5),
-            next.entries.take(5)
-        )
+        assertEquals(first.entries.take(5), next.entries.take(5))
     }
 
     @Test
     fun `a model's profile gives the loop its tokens, never more than is read in some seconds`() = runTest {
-        engine.readiness = Outcome.Success(
-            LlmModelInfo(contextTokens = 16_384)
-        )
+        engine.readiness = Outcome.Success(LlmModelInfo(contextTokens = 16_384))
 
         val wide = ModelProfile.of(engine)
         engine.readiness = Outcome.Failure(LlmError.NoModel)

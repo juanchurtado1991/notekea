@@ -26,10 +26,7 @@ internal object AnswerCited {
             val isAppended = step.kind == ActionKind.APPEND_TEXT && text != null
             if (!isAppended) return@map step
 
-            val cited = PageCited.of(
-                text.orEmpty(),
-                pages
-            )
+            val cited = PageCited.of(text.orEmpty(), pages)
 
             val sourced = PageCited.underOf(
                 cited,
@@ -69,14 +66,9 @@ internal object AnswerCited {
         }
 
         return cited
-            .groupBy(
-                keySelector = { it.first },
-                valueTransform = { it.second }
-            ).map { (address, lines) ->
-                ReadPage(
-                    address,
-                    lines.joinToString("\n")
-                )
+            .groupBy(keySelector = { it.first }, valueTransform = { it.second })
+            .map { (address, lines) ->
+                ReadPage(address, lines.joinToString("\n"))
             }
     }
 

@@ -44,15 +44,9 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
             send(EditorIntent.OnPaste)
             send(EditorIntent.OnSaveShortcut)
 
-            assertEquals(
-                "Intro\nOne\nTwo\n",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("Intro\nOne\nTwo\n", viewModel.buffer.text.toString())
 
-            assertEquals(
-                "Intro\r\nOne\r\nTwo\r\n",
-                fixture.store.texts[NOTE]
-            )
+            assertEquals("Intro\r\nOne\r\nTwo\r\n", fixture.store.texts[NOTE])
         }
 
     @Test
@@ -68,10 +62,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
             fixture.clipboard.text = "More"
             send(EditorIntent.OnPaste)
 
-            assertEquals(
-                "Intro\n\n![[Pasted image 20261026143005.png|1]]\n\nMore",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("Intro\n\n![[Pasted image 20261026143005.png|1]]\n\nMore", viewModel.buffer.text.toString())
 
             assertEquals(
                 true,
@@ -116,10 +107,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
             fixture.clipboard.image = Base64.decode(WIDE_PNG_BASE64)
             send(EditorIntent.OnPaste)
 
-            assertEquals(
-                "![[Pasted image 20261026143005.png|400]]\n\n",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("![[Pasted image 20261026143005.png|400]]\n\n", viewModel.buffer.text.toString())
         }
 
     @Test
@@ -142,11 +130,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
             open("")
             fixture.attachmentStore.outside[OUTSIDE] = PDF
 
-            send(
-                EditorIntent.OnFilesDrop(
-                    listOf(OUTSIDE, "$VAULT/attachments/plate.png")
-                )
-            )
+            send(EditorIntent.OnFilesDrop(listOf(OUTSIDE, "$VAULT/attachments/plate.png")))
 
             send(EditorIntent.OnAttachmentPick)
             fixture.picker.picked = OUTSIDE
@@ -155,10 +139,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
             send(EditorIntent.OnAttachmentPick)
 
-            assertEquals(
-                "![[recipe.pdf]]\n![[plate.png|1]]\n\n![[recipe 1.pdf]]\n\n",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("![[recipe.pdf]]\n![[plate.png|1]]\n\n![[recipe 1.pdf]]\n\n", viewModel.buffer.text.toString())
         }
 
     // The developer's request of 2026-11-11 (#141): a video over GitHub's 100 MB is made smaller before it is attached.
@@ -267,9 +248,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
                     EditorEffect.OpenFile(trip),
                     emptyList<RelativePath>()
                 ),
-                effects.filterIsInstance<EditorEffect.OpenFile>() + listOf(
-                    fixture.opener.opened.toList()
-                )
+                effects.filterIsInstance<EditorEffect.OpenFile>() + listOf(fixture.opener.opened.toList())
             )
         }
 
@@ -288,9 +267,6 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
                 )
             )
 
-            assertEquals(
-                "Before ![[found.png|250]] after",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("Before ![[found.png|250]] after", viewModel.buffer.text.toString())
         }
 }

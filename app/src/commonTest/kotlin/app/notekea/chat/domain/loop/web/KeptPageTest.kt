@@ -109,10 +109,7 @@ class KeptPageTest {
                 ReadingReply.ASKED in asked -> {
                     val isInto = "Add what" in messages.last().text
 
-                    ReadingReply.webOf(
-                        messages,
-                        if (isInto) AskedChange.ADD_TEXT else AskedChange.NEW_NOTE
-                    )
+                    ReadingReply.webOf(messages, if (isInto) AskedChange.ADD_TEXT else AskedChange.NEW_NOTE)
                 }
 
                 asked.startsWith(RouteReply.PERSON_ASKED) -> {
@@ -169,10 +166,7 @@ class KeptPageTest {
     fun `a page the person ticked under a request for a note is read ahead, with every tool offered`() = runTest {
         val (offered, moves) = run("research the bushel and write me a note\n\n$PAGE")
 
-        assertEquals(
-            listOf(true, listOf("fetch", "clip"), listOf(PAGE)),
-            listOf("append" in offered, moves, fetched)
-        )
+        assertEquals(listOf(true, listOf("fetch", "clip"), listOf(PAGE)), listOf("append" in offered, moves, fetched))
     }
 
     // The web's runs of 2026-12-03: in 14 of 27 such requests the E2B's frame picked a note about the page's subject,
@@ -181,10 +175,7 @@ class KeptPageTest {
     fun `a note the frame only picked is no note of the request, and one its words name is`() = runTest {
         val (kept, keptMoves) = run("Guarda en una nota la página $PAGE", picked)
 
-        val (added, addedMoves) = run(
-            "Add what $PAGE says to my bins note.",
-            picked
-        )
+        val (added, addedMoves) = run("Add what $PAGE says to my bins note.", picked)
 
         assertEquals(
             listOf(false, listOf("clip"), true, listOf("fetch", "read", "clip")),

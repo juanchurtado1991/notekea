@@ -78,9 +78,7 @@ internal fun GraphCanvas(
 
     var hovered by remember { mutableStateOf<RelativePath?>(null) }
 
-    val scale = rememberFit(
-        target = fitOf(state, size)
-    ) * zoom
+    val scale = rememberFit(target = fitOf(state, size)) * zoom
 
     val motion = rememberMotion(state)
 
@@ -158,10 +156,7 @@ private fun Modifier.mapGestures(
     }
 }
 
-private fun zoomedBy(
-    zoom: Float,
-    scroll: Float
-): Float = (zoom * (1f - scroll * ZOOM_STEP)).coerceIn(
+private fun zoomedBy(zoom: Float, scroll: Float): Float = (zoom * (1f - scroll * ZOOM_STEP)).coerceIn(
     MIN_ZOOM,
     MAX_ZOOM
 )
@@ -182,10 +177,7 @@ private fun RevealNote(
         val startZoom = zoom()
 
         animate(0f, 1f, animationSpec = spec) { value, _ ->
-            onMove(
-                lerp(startPan, Offset.Zero, value),
-                lerp(startZoom, 1f, value)
-            )
+            onMove(lerp(startPan, Offset.Zero, value), lerp(startZoom, 1f, value))
         }
     }
 }
@@ -234,10 +226,7 @@ private fun placesOf(
     pan: Offset,
     scale: Float
 ): Map<RelativePath, Offset> {
-    val middle = Offset(
-        size.width / 2f,
-        size.height / 2f
-    )
+    val middle = Offset(size.width / 2f, size.height / 2f)
 
     return (dots + motion.leaving).associate { dot ->
         dot.path to
@@ -346,10 +335,7 @@ private fun NoteTargets(
         Box(
             Modifier
                 .offset {
-                    IntOffset(
-                        (place.x - radius).toInt(),
-                        (place.y - radius).toInt()
-                    )
+                    IntOffset((place.x - radius).toInt(), (place.y - radius).toInt())
                 }.size(size = side)
                 .semantics {
                     contentDescription = dot.name

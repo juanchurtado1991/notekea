@@ -40,10 +40,7 @@ object CardsPrompt {
 
         return listOf(
             ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
-            ChatMessage(
-                ChatRole.USER,
-                "Note \"$title\"$place\nLanguage: $language\nLine: ${line.shown}"
-            )
+            ChatMessage(ChatRole.USER, "Note \"$title\"$place\nLanguage: $language\nLine: ${line.shown}")
         )
     }
 }

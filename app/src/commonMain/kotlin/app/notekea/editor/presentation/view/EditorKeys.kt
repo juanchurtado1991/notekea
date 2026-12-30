@@ -135,10 +135,7 @@ internal class EditorKeys(
         val target = target(event, isMod) ?: return false
 
         buffer.edit {
-            selection = TextRange(
-                if (event.isShiftPressed) selection.start else target,
-                target
-            )
+            selection = TextRange(if (event.isShiftPressed) selection.start else target, target)
         }
 
         return true
@@ -222,10 +219,7 @@ internal class EditorKeys(
         if (selectsCard(start)) return true
 
         page.buffer.edit {
-            delete(
-                start,
-                start + 1 + openingAfter(start)
-            )
+            delete(start, start + 1 + openingAfter(start))
 
             this.selection = TextRange(start)
         }
@@ -252,10 +246,7 @@ internal class EditorKeys(
         val text = page.buffer.text
         val isAfterText = start > text.lineStartAt(start)
 
-        val line = text.substring(
-            start + 1,
-            text.lineEndAt(start + 1)
-        )
+        val line = text.substring(start + 1, text.lineEndAt(start + 1))
 
         val opening = LineOpening.of(line, false, false)
         return opening?.length?.takeIf { isAfterText } ?: 0

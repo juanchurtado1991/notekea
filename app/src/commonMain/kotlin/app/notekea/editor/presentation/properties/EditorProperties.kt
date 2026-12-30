@@ -109,10 +109,7 @@ internal class EditorProperties(
         pendingHeader = header
 
         host.reduce {
-            it.copy(
-                properties = frontmatterReader.read(header),
-                propertiesSource = PropertyEditing.sourceOf(header)
-            )
+            it.copy(properties = frontmatterReader.read(header), propertiesSource = PropertyEditing.sourceOf(header))
         }
 
         writePending()

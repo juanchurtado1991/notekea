@@ -57,20 +57,14 @@ class NoteDocumentTest {
             ""
         )
 
-        assertEquals(
-            texts,
-            texts.map { NoteDocument.fromText(it).body }
-        )
+        assertEquals(texts, texts.map { NoteDocument.fromText(it).body })
     }
 
     // Bug hunt K2: a fence with trailing spaces was frontmatter for the metadata reader and body here.
     @Test
     fun `fences with trailing spaces hold frontmatter, and a dots line does not close it`() {
         assertEquals(
-            listOf(
-                "---  \na: 1\n--- \t\n" to "Body",
-                "" to "---\na: 1\n...\nBody"
-            ),
+            listOf("---  \na: 1\n--- \t\n" to "Body", "" to "---\na: 1\n...\nBody"),
             listOf("---  \na: 1\n--- \t\nBody", "---\na: 1\n...\nBody").map {
                 NoteDocument.fromText(text = it).let { document ->
                     document.header to document.body
@@ -81,10 +75,7 @@ class NoteDocumentTest {
 
     @Test
     fun `frontmatter without a body or a final line break is all header`() {
-        assertEquals(
-            NoteDocument("---\na: 1\n---", "", false),
-            NoteDocument.fromText("---\na: 1\n---")
-        )
+        assertEquals(NoteDocument("---\na: 1\n---", "", false), NoteDocument.fromText("---\na: 1\n---"))
     }
 
     @Test
@@ -104,10 +95,7 @@ class NoteDocumentTest {
 
             assertEquals(expected, saved)
 
-            assertEquals(
-                "hello",
-                NoteDocument.fromText(saved).body
-            )
+            assertEquals("hello", NoteDocument.fromText(saved).body)
         }
     }
 
@@ -115,10 +103,7 @@ class NoteDocumentTest {
     fun `a body after a byte order mark alone gets no line break before it`() {
         val document = NoteDocument.fromText(text = "\uFEFF").copy(body = "hello")
 
-        assertEquals(
-            "\uFEFFhello",
-            document.toText()
-        )
+        assertEquals("\uFEFFhello", document.toText())
     }
 
     @Test
@@ -133,10 +118,7 @@ class NoteDocumentTest {
             ""
         )
 
-        assertEquals(
-            texts,
-            texts.map { NoteDocument.fromText(it).toText() }
-        )
+        assertEquals(texts, texts.map { NoteDocument.fromText(it).toText() })
     }
 
     // The code review of 2026-12-11: a CRLF note whose body had no line break got LF lines typed after it.
@@ -144,10 +126,7 @@ class NoteDocumentTest {
     fun `a body without a line break of its own takes the header's windows line breaks`() {
         val document = NoteDocument.fromText("---\r\ntitle: x\r\n---\r\nHello")
 
-        assertEquals(
-            "---\r\ntitle: x\r\n---\r\nHello\r\nmore\r\n",
-            document.copy(body = "Hello\nmore\n").toText()
-        )
+        assertEquals("---\r\ntitle: x\r\n---\r\nHello\r\nmore\r\n", document.copy(body = "Hello\nmore\n").toText())
     }
 
     @Test

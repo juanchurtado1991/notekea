@@ -18,38 +18,21 @@ import kotlin.test.assertEquals
 class OkioNoteMetadataReaderTest {
     private val testDispatcher = StandardTestDispatcher()
     private val fakeFileSystem = FakeFileSystem()
-    private val reader = OkioNoteMetadataReader(
-        fakeFileSystem,
-        FakeAppDispatchers(testDispatcher)
-    )
+    private val reader = OkioNoteMetadataReader(fakeFileSystem, FakeAppDispatchers(testDispatcher))
 
     @Test
     fun `every property keeps its type, and frontmatter that is not properties gives none`() = runTest(testDispatcher) {
-        writeNote(
-            "---\nrating: 4\nfinished: true\nread: 2026-03-02\nauthor: Frank\n---\nDune\n"
-        )
+        writeNote("---\nrating: 4\nfinished: true\nread: 2026-03-02\nauthor: Frank\n---\nDune\n")
 
         val typed = readNote()?.properties
         writeNote("---\nrating: 4\nnot a property\n---\nDune\n")
 
         assertEquals(
             listOf(
-                NoteProperty(
-                    "rating",
-                    PropertyValue.Number("4")
-                ),
-                NoteProperty(
-                    "finished",
-                    PropertyValue.Checkbox(true)
-                ),
-                NoteProperty(
-                    "read",
-                    PropertyValue.Date(CalendarDate(2026, 3, 2))
-                ),
-                NoteProperty(
-                    "author",
-                    PropertyValue.Text("Frank")
-                )
+                NoteProperty("rating", PropertyValue.Number("4")),
+                NoteProperty("finished", PropertyValue.Checkbox(true)),
+                NoteProperty("read", PropertyValue.Date(CalendarDate(2026, 3, 2))),
+                NoteProperty("author", PropertyValue.Text("Frank"))
             ) to emptyList(),
             typed to readNote()?.properties
         )
@@ -83,9 +66,7 @@ class OkioNoteMetadataReaderTest {
 
     @Test
     fun `frontmatter at the top of a note is read, and the body only for its tags`() = runTest(testDispatcher) {
-        writeNote(
-            "---\ntags: [travel]\n---\n\n# Lisbon trip #trip\n\n---\ntags: [body]\n---\n"
-        )
+        writeNote("---\ntags: [travel]\n---\n\n# Lisbon trip #trip\n\n---\ntags: [body]\n---\n")
 
         assertEquals(
             NoteMetadata(
@@ -93,12 +74,7 @@ class OkioNoteMetadataReaderTest {
                 emptyList(),
                 null,
                 listOf("trip"),
-                listOf(
-                    NoteProperty(
-                        "tags",
-                        PropertyValue.Items(listOf("travel"))
-                    )
-                )
+                listOf(NoteProperty("tags", PropertyValue.Items(listOf("travel"))))
             ),
             readNote()
         )
@@ -108,10 +84,7 @@ class OkioNoteMetadataReaderTest {
     fun `a note without frontmatter keeps the tags of its first line`() = runTest(testDispatcher) {
         writeNote("#inbox to sort\nThen #later.\n")
 
-        assertEquals(
-            listOf("inbox", "later"),
-            readNote()?.textTags
-        )
+        assertEquals(listOf("inbox", "later"), readNote()?.textTags)
     }
 
     // The code review of 2026-11-13: a first line of "---" never closed took the whole note's tags with it.
@@ -119,10 +92,7 @@ class OkioNoteMetadataReaderTest {
     fun `a note that opens with a rule and never closes it keeps the tags of its text`() = runTest(testDispatcher) {
         writeNote("---\nA rule, then #inbox to sort.\nAnd #later.\n")
 
-        assertEquals(
-            listOf("inbox", "later"),
-            readNote()?.textTags
-        )
+        assertEquals(listOf("inbox", "later"), readNote()?.textTags)
     }
 
     @Test
@@ -130,10 +100,7 @@ class OkioNoteMetadataReaderTest {
         runTest(testDispatcher) {
             writeNote("#first " + "x".repeat(LONG_LINE) + " #lost\nThen #later.\n")
 
-            assertEquals(
-                listOf("first", "later"),
-                readNote()?.textTags
-            )
+            assertEquals(listOf("first", "later"), readNote()?.textTags)
         }
 
     // The cut line was read as ended by a line feed alone: every task of the note was one place off.
@@ -153,20 +120,14 @@ class OkioNoteMetadataReaderTest {
         runTest(testDispatcher) {
             writeNote("\uFEFF---  \r\ntitle: Arepas\r\n--- \r\nBody\r\n")
 
-            assertEquals(
-                "Arepas",
-                readNote()?.title
-            )
+            assertEquals("Arepas", readNote()?.title)
         }
 
     // Bug hunt K2: the reader closed on `...` and the editor did not, so a task listed there was never toggled.
     @Test
     fun `the frontmatter ends where the note's document says, so a task's place is in its body`() =
         runTest(testDispatcher) {
-            listOf(
-                "---\ntitle: Plan\n--- \n- [ ] Write\n",
-                "---\ntitle: Plan\n...\n- [ ] Write\n"
-            ).forEach { content ->
+            listOf("---\ntitle: Plan\n--- \n- [ ] Write\n", "---\ntitle: Plan\n...\n- [ ] Write\n").forEach { content ->
                 writeNote(content)
 
                 val task = requireNotNull(readNote()).tasks.single()
@@ -207,16 +168,10 @@ class OkioNoteMetadataReaderTest {
 
     @Test
     fun `a note that cannot be read gives no metadata at all`() = runTest(testDispatcher) {
-        assertEquals(
-            null,
-            reader.read(VAULT, RelativePath("Gone.md"))
-        )
+        assertEquals(null, reader.read(VAULT, RelativePath("Gone.md")))
     }
 
-    private suspend fun readNote(): NoteMetadata? = reader.read(
-        VAULT,
-        RelativePath(NOTE)
-    )
+    private suspend fun readNote(): NoteMetadata? = reader.read(VAULT, RelativePath(NOTE))
 
     private fun writeNote(content: String) {
         fakeFileSystem.createDirectories(VAULT.toPath())

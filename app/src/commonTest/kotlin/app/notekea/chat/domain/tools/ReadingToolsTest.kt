@@ -54,14 +54,7 @@ class ReadingToolsTest {
             entry(
                 soup.value,
                 1_000,
-                NoteMetadata.NONE.copy(
-                    properties = listOf(
-                        NoteProperty(
-                            "serves",
-                            PropertyValue.Text("4")
-                        )
-                    )
-                )
+                NoteMetadata.NONE.copy(properties = listOf(NoteProperty("serves", PropertyValue.Text("4"))))
             )
         ),
         TurnTask("what does the lease say about ending it?"),
@@ -101,10 +94,7 @@ class ReadingToolsTest {
         store.texts[arepas] = "# Arepas\n\n> [!warning] Waiting\n> No flour left."
         store.texts[lease] = "$LONG_LEASE\n# Notice\n\n> [!warning] Waiting\n> No flour left."
 
-        val replies = listOf(
-            said(read, "note" to "Arepas"),
-            said(read, "note" to "Lease", "section" to "Notice")
-        )
+        val replies = listOf(said(read, "note" to "Arepas"), said(read, "note" to "Lease", "section" to "Notice"))
 
         assertEquals(
             listOf(true, true),
@@ -150,10 +140,7 @@ class ReadingToolsTest {
         store.texts[lease] = LEASE
         val rent = said(ReadTool(cache), "note" to "Lease", "section" to "rent")
 
-        assertEquals(
-            true,
-            "Intro line." in rent && "Ana" in rent
-        )
+        assertEquals(true, "Intro line." in rent && "Ana" in rent)
     }
 
     @Test
@@ -279,22 +266,10 @@ class ReadingToolsTest {
         val registry = ToolRegistry(listOf(digest))
 
         val keys = listOf("how is it ended?", "how is it ended?", "who signed it?").map {
-            registry.keyOf(
-                ToolCall(
-                    digest.name,
-                    mapOf(
-                        "notes" to "Lease",
-                        "question" to it
-                    )
-                ),
-                context
-            )
+            registry.keyOf(ToolCall(digest.name, mapOf("notes" to "Lease", "question" to it)), context)
         }
 
-        assertEquals(
-            listOf(true, false),
-            listOf(keys[0] == keys[1], keys[0] == keys[2])
-        )
+        assertEquals(listOf(true, false), listOf(keys[0] == keys[1], keys[0] == keys[2]))
     }
 
     // The list took a top folder with every other of its name, where counting took it alone (2026-12-21).
@@ -314,10 +289,7 @@ class ReadingToolsTest {
                 "list, 1 notes in \"Projects/Web\":\nWork/Projects/Web/Site",
                 "list, 1 notes in \"Archive\":\nArchive/Old"
             ),
-            listOf(
-                replyOf(list, nested, "folder" to "Projects/Web"),
-                replyOf(list, nested, "folder" to "Archive")
-            )
+            listOf(replyOf(list, nested, "folder" to "Projects/Web"), replyOf(list, nested, "folder" to "Archive"))
         )
     }
 

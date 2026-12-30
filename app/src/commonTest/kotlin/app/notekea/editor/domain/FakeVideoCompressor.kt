@@ -16,10 +16,7 @@ class FakeVideoCompressor(
 ) : VideoCompressor {
     val discarded = mutableListOf<String>()
 
-    override suspend fun isOverLimit(
-        source: String,
-        maxBytes: Long
-    ): Boolean = (sizes[source] ?: 0L) > maxBytes
+    override suspend fun isOverLimit(source: String, maxBytes: Long): Boolean = (sizes[source] ?: 0L) > maxBytes
 
     override fun compress(source: String, maxBytes: Long): Flow<CompressStep> = flow {
         steps.forEach { emit(it) }

@@ -41,10 +41,7 @@ class KanbanModelLineTest {
             onNodeWithText("Describing filters in words needs an AI model.").assertExists()
             onNodeWithText("Choose a model").performClick()
 
-            assertEquals(
-                listOf<QueryIntent>(QueryIntent.OnModelSettingsOpen),
-                intents
-            )
+            assertEquals(listOf<QueryIntent>(QueryIntent.OnModelSettingsOpen), intents)
         }
 
     @Test

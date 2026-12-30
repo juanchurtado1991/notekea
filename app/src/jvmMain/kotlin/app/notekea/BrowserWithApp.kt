@@ -18,8 +18,6 @@ internal object BrowserWithApp {
                 .onFailure { logger.w(it) { "What an earlier browser left could not be looked for" } }
         }
 
-        Runtime.getRuntime().addShutdownHook(
-            Thread { koin.getOrNull<ChromiumPageFetcher>()?.close() }
-        )
+        Runtime.getRuntime().addShutdownHook(Thread { koin.getOrNull<ChromiumPageFetcher>()?.close() })
     }
 }

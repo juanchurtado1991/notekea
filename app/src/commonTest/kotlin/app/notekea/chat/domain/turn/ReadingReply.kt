@@ -12,10 +12,7 @@ object ReadingReply {
     fun webOf(messages: List<ChatMessage>, vararg changes: AskedChange): String {
         val said = messages.last().text.removePrefix("Request: ")
 
-        return of(
-            changes = changes,
-            web = said.take(60)
-        )
+        return of(changes = changes, web = said.take(60))
     }
 
     /** One that asks for [changes], and copies [web], [short] and [time] as its words for them. */

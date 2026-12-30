@@ -15,14 +15,8 @@ import kotlin.test.assertEquals
 
 class LinkMentionUseCaseTest {
     private val store = FakeNoteContentStore()
-    private val linkMention = LinkMentionUseCase(
-        store,
-        ApplyLinkUpdatesUseCase(store)
-    )
-    private val note = entry(
-        AREPAS,
-        metadata = NoteMetadata.NONE.copy(aliases = listOf("Corn cakes"))
-    )
+    private val linkMention = LinkMentionUseCase(store, ApplyLinkUpdatesUseCase(store))
+    private val note = entry(AREPAS, metadata = NoteMetadata.NONE.copy(aliases = listOf("Corn cakes")))
 
     @Test
     fun `the words become a link, keeping how they were written, and the frontmatter stays`() = runTest {
@@ -33,10 +27,7 @@ class LinkMentionUseCaseTest {
         )
 
         val linked = texts.map { text ->
-            link(
-                text,
-                text.substringAfter(delimiter = "ate ").dropLast(1)
-            )
+            link(text, text.substringAfter(delimiter = "ate ").dropLast(1))
         }
 
         assertEquals(
@@ -81,10 +72,7 @@ class LinkMentionUseCaseTest {
     // Audit: a plain `|` in a table row ended the cell in the middle of the link.
     @Test
     fun `in a table the bar before the words is escaped`() = runTest {
-        assertEquals(
-            true to "| We ate [[Arepas\\|arepas]]. | x |",
-            link("| We ate arepas. | x |", "arepas")
-        )
+        assertEquals(true to "| We ate [[Arepas\\|arepas]]. | x |", link("| We ate arepas. | x |", "arepas"))
     }
 
     @Test
@@ -98,10 +86,7 @@ class LinkMentionUseCaseTest {
             notesOf(note)
         ) != null
 
-        assertEquals(
-            false to "We ate tacos.",
-            linked to store.texts.getValue(LISBON)
-        )
+        assertEquals(false to "We ate tacos.", linked to store.texts.getValue(LISBON))
     }
 
     @Test
@@ -119,10 +104,7 @@ class LinkMentionUseCaseTest {
         val rewrite = linkMention(VAULT, LISBON, places, notesOf(note, bogota, hogao))
         val linked = "We ate [[Arepas|arepas]] in [[Bogotá]] with tacos."
 
-        assertEquals(
-            listOf(NoteRewrite(LISBON, text, linked), linked),
-            listOf(rewrite, store.texts[LISBON])
-        )
+        assertEquals(listOf(NoteRewrite(LISBON, text, linked), linked), listOf(rewrite, store.texts[LISBON]))
     }
 
     private suspend fun link(text: String, words: String): Pair<Boolean, String> {

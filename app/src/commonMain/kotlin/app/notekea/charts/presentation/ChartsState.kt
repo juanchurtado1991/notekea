@@ -30,10 +30,7 @@ data class ChartsState(
             paths
         } else {
             paths.filter {
-                ChartFile.nameOf(it).contains(
-                    find.trim(),
-                    true
-                )
+                ChartFile.nameOf(it).contains(find.trim(), true)
             }
         }
 }

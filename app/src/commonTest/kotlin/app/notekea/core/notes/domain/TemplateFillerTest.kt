@@ -55,9 +55,6 @@ class TemplateFillerTest {
         val text = "{{date:Mo}} {{time:LT}} {{date:YYYY [Lo]}}"
         val moment = LocalMoment(CalendarDate(2026, 10, 27), 14, 5)
 
-        assertEquals(
-            "{{date:Mo}} {{time:LT}} 2026 Lo",
-            TemplateFiller().fill(text, moment, "Plan", "YYYY-MM-DD")
-        )
+        assertEquals("{{date:Mo}} {{time:LT}} 2026 Lo", TemplateFiller().fill(text, moment, "Plan", "YYYY-MM-DD"))
     }
 }

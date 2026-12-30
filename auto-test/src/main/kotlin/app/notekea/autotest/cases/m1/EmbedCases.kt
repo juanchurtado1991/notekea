@@ -35,10 +35,7 @@ fun SuiteBuilder.embedCases() {
 }
 
 private fun SuiteBuilder.embedsInOrder() {
-    automated(
-        "1.15-01",
-        "Every embed shows as a frame, or a notice that says why it cannot"
-    ) {
+    automated("1.15-01", "Every embed shows as a frame, or a notice that says why it cannot") {
         openEmbeds()
 
         expectOrderInNote(
@@ -75,10 +72,7 @@ private fun SuiteBuilder.embedsInOrder() {
 }
 
 private fun SuiteBuilder.nestedEmbeds() {
-    automated(
-        "1.15-02",
-        "Embeds inside embeds stop three notes deep and where they loop"
-    ) {
+    automated("1.15-02", "Embeds inside embeds stop three notes deep and where they loop") {
         openEmbeds()
 
         listOf("Corn flour, rice and beans.", "Shelf", "Bin", "Deep corner", "Loop B").forEach {
@@ -119,10 +113,7 @@ private fun SuiteBuilder.blockEmbeds() {
 }
 
 private fun SuiteBuilder.embedNotices() {
-    automated(
-        "1.15-04",
-        "A notice opens the note, or creates the one that does not exist"
-    ) {
+    automated("1.15-04", "A notice opens the note, or creates the one that does not exist") {
         openEmbeds()
         clickTextOnRowOf("Shopping basics › Dessert", OPEN_NOTE)
         tab("Shopping basics")
@@ -140,10 +131,7 @@ private fun SuiteBuilder.embedNotices() {
 }
 
 private fun SuiteBuilder.embedsInEdit() {
-    automated(
-        "1.15-05",
-        "An embed's frame follows its line when text is typed above"
-    ) {
+    automated("1.15-05", "An embed's frame follows its line when text is typed above") {
         openEmbeds()
         expectText("Corn flour, rice and beans.")
         scrollNoteTo("Shopping basics › Dairy")
@@ -157,10 +145,7 @@ private fun SuiteBuilder.embedsInEdit() {
         field.performTextInputSelection(TextRange(above))
         field.performTextInput("Shopping\n")
 
-        expectFile(
-            "$PLAYGROUND/Editor/Embeds/$EMBEDS.md",
-            containing = "Shopping\n\n![[Pantry]]"
-        )
+        expectFile("$PLAYGROUND/Editor/Embeds/$EMBEDS.md", containing = "Shopping\n\n![[Pantry]]")
 
         // With the cursor on it the embed is still drawn.
         field.performTextInputSelection(TextRange(text.indexOf("![[Pantry]]")))
@@ -229,13 +214,7 @@ private fun CaseScope.noteColumn() = ui.onAllNodes(hasTestTag(TestTags.NOTE))[0]
  * before its text shows: a second pass waits at every step.
  */
 internal fun CaseScope.scrollNoteTo(text: String) {
-    val isFound = scrollPassTo(
-        text,
-        0L
-    ) || scrollPassTo(
-        text,
-        SLOW_STEP_MILLIS
-    )
+    val isFound = scrollPassTo(text, 0L) || scrollPassTo(text, SLOW_STEP_MILLIS)
 
     if (!isFound) throw CaseFailure("expected \"$text\" in the note")
 }
@@ -261,10 +240,7 @@ private fun CaseScope.scrollPassTo(text: String, stepMillis: Long): Boolean {
             val columnTop = column.top()
 
             column.performSemanticsAction(SemanticsActions.ScrollBy) {
-                it(
-                    0f,
-                    top - columnTop - TOP_MARGIN
-                )
+                it(0f, top - columnTop - TOP_MARGIN)
             }
 
             ui.waitForIdle()

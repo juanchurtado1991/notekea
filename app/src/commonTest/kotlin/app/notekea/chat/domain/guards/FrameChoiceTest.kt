@@ -81,10 +81,7 @@ class FrameChoiceTest {
             TurnTask("tag my call w marta as a meeting"),
             VAULT,
             listOf(vendor, review).map { entry(it.value) },
-            ActionContext(
-                "2026-12-12",
-                notes = listOf(vendor, review).map { it.bare() }
-            ),
+            ActionContext("2026-12-12", notes = listOf(vendor, review).map { it.bare() }),
             null
         ).toList()
 
@@ -111,10 +108,7 @@ class FrameChoiceTest {
             listOf(false, true).map { isGuessed -> isHeld(isGuessed, call) }
         }
 
-        assertEquals(
-            listOf(true, false, true, false),
-            held
-        )
+        assertEquals(listOf(true, false, true, false), held)
     }
 
     @Test

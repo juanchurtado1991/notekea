@@ -28,28 +28,11 @@ internal object EditorPreviewData {
     /** The sample frontmatter with one property of each type. */
     val typedProperties = FrontmatterContent.Properties(
         listOf(
-            NoteProperty(
-                "tags",
-                PropertyValue.Items(listOf("recipe", "venezuelan"))
-            ),
-            NoteProperty(
-                "status",
-                PropertyValue.Text("Tested")
-            ),
-            NoteProperty(
-                "servings",
-                PropertyValue.Number("4")
-            ),
-            NoteProperty(
-                "favorite",
-                PropertyValue.Checkbox(true)
-            ),
-            NoteProperty(
-                "cooked",
-                PropertyValue.Date(
-                    CalendarDate(2026, 10, 27)
-                )
-            )
+            NoteProperty("tags", PropertyValue.Items(listOf("recipe", "venezuelan"))),
+            NoteProperty("status", PropertyValue.Text("Tested")),
+            NoteProperty("servings", PropertyValue.Number("4")),
+            NoteProperty("favorite", PropertyValue.Checkbox(true)),
+            NoteProperty("cooked", PropertyValue.Date(CalendarDate(2026, 10, 27)))
         )
     )
 

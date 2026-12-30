@@ -44,27 +44,18 @@ internal fun NoteInfoRows(info: NoteInfo) {
         info.stats?.let { StatsRows(it) }
 
         info.createdAt?.let {
-            InfoRow(
-                stringResource(Res.string.note_info_created),
-                readableDate(it.date)
-            )
+            InfoRow(stringResource(Res.string.note_info_created), readableDate(it.date))
         }
 
         info.modifiedAt?.let {
-            InfoRow(
-                stringResource(Res.string.note_info_modified),
-                readableMoment(it)
-            )
+            InfoRow(stringResource(Res.string.note_info_modified), readableMoment(it))
         }
     }
 }
 
 @Composable
 private fun StatsRows(stats: NoteStats) {
-    InfoRow(
-        stringResource(Res.string.note_info_words),
-        stats.words.toString()
-    )
+    InfoRow(stringResource(Res.string.note_info_words), stats.words.toString())
 
     InfoRow(
         stringResource(Res.string.note_info_reading),
@@ -112,10 +103,7 @@ private fun InfoRow(
     }
 
     Row(
-        Modifier.fillMaxWidth().padding(
-            NotekeaDimensions.SpacingM,
-            INFO_ROW_PADDING_DP.dp
-        ),
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingM, INFO_ROW_PADDING_DP.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(

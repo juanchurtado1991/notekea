@@ -182,10 +182,7 @@ internal fun FeedbackSection() {
 @Composable
 internal fun AttachmentsSection() {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-        NotekeaAttachmentImage(
-            ImageBitmap(SAMPLE_IMAGE_WIDTH, SAMPLE_IMAGE_HEIGHT),
-            null
-        )
+        NotekeaAttachmentImage(ImageBitmap(SAMPLE_IMAGE_WIDTH, SAMPLE_IMAGE_HEIGHT), null)
 
         NotekeaFileChip(SAMPLE_FILE, SAMPLE_FILE_HINT, {})
 

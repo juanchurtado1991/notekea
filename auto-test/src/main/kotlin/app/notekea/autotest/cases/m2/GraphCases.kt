@@ -31,10 +31,7 @@ fun SuiteBuilder.graphCases() {
 }
 
 private fun SuiteBuilder.graphFromNote() {
-    automated(
-        "2.7-01",
-        "The graph opens around a note, and a note chosen on it opens"
-    ) {
+    automated("2.7-01", "The graph opens around a note, and a note chosen on it opens") {
         openSample()
         openNote("Arepas", "pre-cooked corn flour")
         press(Mod + Key.G)
@@ -55,13 +52,9 @@ private fun SuiteBuilder.aroundANote() {
     manual("2.7-02", ManualReason.EYES) {
         prepare(SAMPLE)
 
-        title(
-            "Alrededor de una nota el grafo se lee bien, y elegir una nota la lleva al centro"
-        )
+        title("Alrededor de una nota el grafo se lee bien, y elegir una nota la lleva al centro")
 
-        steps(
-            "$OPEN_GRAPH\n3. Pasa el puntero sobre un círculo.\n4. Haz clic en otro círculo."
-        )
+        steps("$OPEN_GRAPH\n3. Pasa el puntero sobre un círculo.\n4. Haz clic en otro círculo.")
 
         expected(
             "Arepas está en el centro con sus notas alrededor y un nombre bajo cada una. Los " +

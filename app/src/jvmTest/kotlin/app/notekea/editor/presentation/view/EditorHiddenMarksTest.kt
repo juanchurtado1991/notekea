@@ -25,10 +25,7 @@ class EditorHiddenMarksTest {
     fun `the field hides the marks of every line of the block`() = runComposeUiTest {
         show(false)
 
-        assertEquals(
-            "Made with corn flour\nand water, see the dough\n",
-            fieldText()
-        )
+        assertEquals("Made with corn flour\nand water, see the dough\n", fieldText())
     }
 
     // The developer's finding of 2026-12-18: the text turned to Markdown as the cursor passed over it.
@@ -37,10 +34,7 @@ class EditorHiddenMarksTest {
         show(false)
         focus()
 
-        assertEquals(
-            "Made with corn flour\nand water, see the dough\n",
-            fieldText()
-        )
+        assertEquals("Made with corn flour\nand water, see the dough\n", fieldText())
     }
 
     @Test
@@ -52,10 +46,7 @@ class EditorHiddenMarksTest {
         field().performKeyInput { pressKey(Key.DirectionRight) }
         field().performTextInput(" not")
 
-        assertEquals(
-            listOf("a **bolder**", "a **bolder** not"),
-            listOf(inside, buffer.text.toString())
-        )
+        assertEquals(listOf("a **bolder**", "a **bolder** not"), listOf(inside, buffer.text.toString()))
     }
 
     @Test
@@ -66,10 +57,7 @@ class EditorHiddenMarksTest {
         val one = buffer.text.toString()
         field().performKeyInput { pressKey(Key.Backspace) }
 
-        assertEquals(
-            listOf("a **b**", "a "),
-            listOf(one, buffer.text.toString())
-        )
+        assertEquals(listOf("a **b**", "a "), listOf(one, buffer.text.toString()))
     }
 
     @Test
@@ -126,10 +114,7 @@ class EditorHiddenMarksTest {
             intents.count { it == EditorIntent.OnLineComplete }
         }
 
-        assertEquals(
-            listOf(1, 0),
-            asked
-        )
+        assertEquals(listOf(1, 0), asked)
     }
 
     @Test
@@ -171,10 +156,7 @@ class EditorHiddenMarksTest {
         cursor: Int = BODY.indexOf("Made"),
         intents: MutableList<EditorIntent> = mutableListOf()
     ): TextFieldState {
-        val buffer = TextFieldState(
-            text,
-            TextRange(cursor)
-        )
+        val buffer = TextFieldState(text, TextRange(cursor))
 
         fun onIntent(intent: EditorIntent) {
             intents += intent

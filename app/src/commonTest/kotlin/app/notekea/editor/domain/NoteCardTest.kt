@@ -26,25 +26,16 @@ class NoteCardTest {
             "" to null
         )
 
-        assertEquals(
-            cards.values.toList(),
-            cards.keys.map { NoteCard.of(it, 0)?.kind }
-        )
+        assertEquals(cards.values.toList(), cards.keys.map { NoteCard.of(it, 0)?.kind })
     }
 
     @Test
     fun `a card knows its place in the note, without the blank lines after it`() {
         val card = NoteCard.of("![[photo.png]]\n\n", 10)
 
-        assertEquals(
-            10 until 24,
-            card?.range
-        )
+        assertEquals(10 until 24, card?.range)
 
-        assertEquals(
-            10 until 24,
-            card?.embed?.range
-        )
+        assertEquals(10 until 24, card?.embed?.range)
     }
 
     @Test

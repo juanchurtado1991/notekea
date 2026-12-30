@@ -23,10 +23,7 @@ class FrontmatterCommentLinesTest {
                 "---\nstatus: done\n# --- publishing ---\n\ndate: 2026-01-01\n---\n",
                 "---\n# --- publishing ---\n\ndate: 2026-01-01\n---\n"
             ),
-            listOf(
-                patch.set(header, "status", done),
-                patch.remove(header, "status")
-            )
+            listOf(patch.set(header, "status", done), patch.remove(header, "status"))
         )
     }
 

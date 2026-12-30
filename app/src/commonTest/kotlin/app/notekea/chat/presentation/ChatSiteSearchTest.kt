@@ -79,13 +79,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
             send(viewModel, ChatIntent.OnSiteSearch(id))
             val listed = last(viewModel)
 
-            send(
-                viewModel,
-                ChatIntent.OnSitePageToggle(
-                    id,
-                    pages.last().url
-                )
-            )
+            send(viewModel, ChatIntent.OnSitePageToggle(id, pages.last().url))
 
             val nothingYet = sites.clipped.toList()
             send(viewModel, ChatIntent.OnSiteClip(id))
@@ -149,10 +143,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
         send(viewModel, ChatIntent.OnSiteSearch(id))
         send(viewModel, ChatIntent.OnSiteClip(id))
 
-        assertEquals(
-            listOf(false, null),
-            listOf(judged?.isGood, last(viewModel).feedback)
-        )
+        assertEquals(listOf(false, null), listOf(judged?.isGood, last(viewModel).feedback))
     }
 
     // The code review of 2026-11-13: a suggestion or a question's button clicked mid-answer ran two turns at once.
@@ -165,18 +156,13 @@ class ChatSiteSearchTest : ViewModelTestBase() {
             .last()
             .id
 
-        viewModel.onIntent(
-            ChatIntent.OnFollowUp(answering, "Tell me more")
-        )
+        viewModel.onIntent(ChatIntent.OnFollowUp(answering, "Tell me more"))
 
         val during = viewModel.state.value.entries.size
         advanceUntilIdle()
         send(viewModel, ChatIntent.OnFollowUp(answering, "Tell me more"))
 
-        assertEquals(
-            listOf(1, 2),
-            listOf(during, viewModel.state.value.entries.size)
-        )
+        assertEquals(listOf(1, 2), listOf(during, viewModel.state.value.entries.size))
     }
 
     // The code review of 2026-11-22: a clip of an older turn clicked while the newest answered ran beside it, and
@@ -206,10 +192,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
         runCurrent()
         send(viewModel, ChatIntent.OnStop)
 
-        assertEquals(
-            TurnOutcome.STOPPED,
-            last(viewModel).outcome
-        )
+        assertEquals(TurnOutcome.STOPPED, last(viewModel).outcome)
     }
 
     // The code review of 2026-12-01: a clip of an older turn was not among the work Stop ends.
@@ -225,10 +208,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
         val stopped = viewModel.state.value.entries
             .first { it.id == older }
 
-        assertEquals(
-            listOf<Any?>(emptyList<String>(), TurnOutcome.STOPPED),
-            listOf(sites.clipped, stopped.outcome)
-        )
+        assertEquals(listOf<Any?>(emptyList<String>(), TurnOutcome.STOPPED), listOf(sites.clipped, stopped.outcome))
     }
 
     // The code review of 2026-12-01: a new question took the place of a clip's work, which Clear then missed, and

@@ -41,10 +41,7 @@ class EditorOutlineTest : ViewModelTestBase() {
 
             assertEquals(
                 Triple(
-                    listOf(
-                        OutlineHeading(1, "Arepas", 0, 0),
-                        OutlineHeading(2, "Dough", 10, 1)
-                    ),
+                    listOf(OutlineHeading(1, "Arepas", 0, 0), OutlineHeading(2, "Dough", 10, 1)),
                     listOf("Arepas", "Dough", "Rest"),
                     emptyList()
                 ),
@@ -62,10 +59,7 @@ class EditorOutlineTest : ViewModelTestBase() {
             val plain = viewModel.state.value.isDeck
             type("#flashcards\n\nQ::A\n")
 
-            assertEquals(
-                Triple(true, false, true),
-                Triple(tagged, plain, viewModel.state.value.isDeck)
-            )
+            assertEquals(Triple(true, false, true), Triple(tagged, plain, viewModel.state.value.isDeck))
         }
 
     @Test
@@ -93,10 +87,7 @@ class EditorOutlineTest : ViewModelTestBase() {
 
         send(EditorIntent.OnHeadingClick(5))
 
-        assertEquals(
-            opened to emptyList<EditorEffect>(),
-            viewModel.buffer.selection to effects.toList()
-        )
+        assertEquals(opened to emptyList<EditorEffect>(), viewModel.buffer.selection to effects.toList())
     }
 
     @Test
@@ -104,23 +95,13 @@ class EditorOutlineTest : ViewModelTestBase() {
         runViewModelTest(::viewModel) {
             open(PLAIN)
 
-            send(
-                EditorIntent.OnRevealRequest(
-                    AREPAS,
-                    10..17
-                )
-            )
+            send(EditorIntent.OnRevealRequest(AREPAS, 10..17))
 
             val waiting = viewModel.buffer.selection
             open(AREPAS)
             val opened = viewModel.buffer.selection
 
-            send(
-                EditorIntent.OnRevealRequest(
-                    AREPAS,
-                    2..7
-                )
-            )
+            send(EditorIntent.OnRevealRequest(AREPAS, 2..7))
 
             assertEquals(
                 Triple(
@@ -148,12 +129,7 @@ class EditorOutlineTest : ViewModelTestBase() {
 
         val quiet = effects.toList()
 
-        send(
-            EditorIntent.OnRevealRequest(
-                AREPAS,
-                2..7
-            )
-        )
+        send(EditorIntent.OnRevealRequest(AREPAS, 2..7))
 
         assertEquals(
             listOf<Any?>(
@@ -179,10 +155,7 @@ class EditorOutlineTest : ViewModelTestBase() {
         val plain = viewModel.buffer.selection
         open(AREPAS)
 
-        assertEquals(
-            TextRange(index = 0) to TextRange(2, 8),
-            plain to viewModel.buffer.selection
-        )
+        assertEquals(TextRange(index = 0) to TextRange(2, 8), plain to viewModel.buffer.selection)
     }
 
     private fun TestScope.open(path: RelativePath) {

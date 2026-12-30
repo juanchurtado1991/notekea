@@ -105,9 +105,8 @@ class FlattenTreeUseCaseTest {
         }
 
         val withUndated = VaultTree.EMPTY
-            .withNote(
-                note = undated
-            ).withNote(entry("Zebra.md"))
+            .withNote(note = undated)
+            .withNote(entry("Zebra.md"))
 
         assertEquals(
             listOf("Zebra.md", "Undated.md"),
@@ -122,13 +121,10 @@ class FlattenTreeUseCaseTest {
     @Test
     fun `other files are listed with the notes by name or date, with their extension, and counted`() {
         val photos = VaultTree.EMPTY
-            .withNote(
-                note = entry("Recipes/Arepas.md", 10L)
-            ).withAttachment(
+            .withNote(note = entry("Recipes/Arepas.md", 10L))
+            .withAttachment(
                 file = NoteFixtures.file("Recipes/Zucchini.png", 30L)
-            ).withAttachment(
-                NoteFixtures.file("Recipes/Banana.pdf", 20L)
-            )
+            ).withAttachment(NoteFixtures.file("Recipes/Banana.pdf", 20L))
 
         val rows = { sort: TreeSort ->
             flattenTree(
@@ -200,10 +196,7 @@ class FlattenTreeUseCaseTest {
         isExpanded
     )
 
-    private fun note(
-        path: String,
-        depth: Int
-    ): TreeRow = TreeRow.Note(RelativePath(path), depth, null)
+    private fun note(path: String, depth: Int): TreeRow = TreeRow.Note(RelativePath(path), depth, null)
 
     private fun withoutDates(row: TreeRow): TreeRow = when (row) {
         is TreeRow.Note -> row.copy(modifiedAt = null)

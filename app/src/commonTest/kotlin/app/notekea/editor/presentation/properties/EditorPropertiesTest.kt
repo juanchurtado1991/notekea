@@ -39,22 +39,11 @@ class EditorPropertiesTest : ViewModelTestBase() {
             open()
             val opened = viewModel.state.value.properties
 
-            send(
-                PropertyIntent.OnValueChange(
-                    "status",
-                    PropertyValue.Text("Tested")
-                )
-            )
+            send(PropertyIntent.OnValueChange("status", PropertyValue.Text("Tested")))
 
-            send(
-                PropertyIntent.OnAddCustom(
-                    CustomProperty("property", PropertyType.NUMBER)
-                )
-            )
+            send(PropertyIntent.OnAddCustom(CustomProperty("property", PropertyType.NUMBER)))
 
-            send(
-                PropertyIntent.OnRename("property", "favorite")
-            )
+            send(PropertyIntent.OnRename("property", "favorite"))
 
             send(PropertyIntent.OnRemove("servings"))
 
@@ -83,22 +72,13 @@ class EditorPropertiesTest : ViewModelTestBase() {
         runViewModelTest(::viewModel) {
             open()
 
-            send(
-                PropertyIntent.OnRename("status", "tags")
-            )
+            send(PropertyIntent.OnRename("status", "tags"))
 
-            send(
-                PropertyIntent.OnRename("status", "bad: name")
-            )
+            send(PropertyIntent.OnRename("status", "bad: name"))
 
             val unchanged = fixture.store.texts[NOTE]
 
-            send(
-                PropertyIntent.OnSourceEdit(
-                    NOTE,
-                    "title: Arepas\nstatus: done"
-                )
-            )
+            send(PropertyIntent.OnSourceEdit(NOTE, "title: Arepas\nstatus: done"))
 
             assertEquals(
                 TEXT to "---\ntitle: Arepas\nstatus: done\n---\n# Arepas\n",
@@ -114,17 +94,13 @@ class EditorPropertiesTest : ViewModelTestBase() {
             open()
             val broken = viewModel.state.value.properties
 
-            viewModel.onIntent(
-                PropertyIntent.OnSourceEdit(NOTE, "title: Broken")
-            )
+            viewModel.onIntent(PropertyIntent.OnSourceEdit(NOTE, "title: Broken"))
 
             advanceTimeBy(TYPING_MILLIS)
             runCurrent()
             val whileTyping = fixture.store.texts[NOTE]
 
-            send(
-                PropertyIntent.OnSourceEdit(NOTE, FIXED)
-            )
+            send(PropertyIntent.OnSourceEdit(NOTE, FIXED))
 
             assertEquals(
                 listOf(FrontmatterContent.Invalid(2), BROKEN, listOf("title")),
@@ -139,15 +115,11 @@ class EditorPropertiesTest : ViewModelTestBase() {
             fixture.putOnDisk(OTHER, TEXT)
             open()
 
-            viewModel.onIntent(
-                PropertyIntent.OnSourceEdit(NOTE, FIXED)
-            )
+            viewModel.onIntent(PropertyIntent.OnSourceEdit(NOTE, FIXED))
 
             send(EditorIntent.OnOpen(OTHER))
 
-            send(
-                PropertyIntent.OnSourceEdit(NOTE, "status: lost")
-            )
+            send(PropertyIntent.OnSourceEdit(NOTE, "status: lost"))
 
             assertEquals(
                 "---\n$FIXED\n---\n# Broken\n" to TEXT,
@@ -163,16 +135,11 @@ class EditorPropertiesTest : ViewModelTestBase() {
         open()
         fixture.store.refused += NOTE
 
-        send(
-            PropertyIntent.OnSourceEdit(NOTE, FIXED)
-        )
+        send(PropertyIntent.OnSourceEdit(NOTE, FIXED))
 
         send(EditorIntent.OnOpen(OTHER))
 
-        assertEquals(
-            "---\n$FIXED\n---\n# Broken\n",
-            fixture.store.texts[COPY]
-        )
+        assertEquals("---\n$FIXED\n---\n# Broken\n", fixture.store.texts[COPY])
     }
 
     @Test
@@ -180,19 +147,14 @@ class EditorPropertiesTest : ViewModelTestBase() {
         runViewModelTest(::viewModel) {
             val mine = "---\n$FIXED\n---\n# Broken\n"
 
-            val answers = listOf(
-                EditorIntent.OnKeepMine to mine,
-                EditorIntent.OnLoadTheirs to OUTSIDE
-            )
+            val answers = listOf(EditorIntent.OnKeepMine to mine, EditorIntent.OnLoadTheirs to OUTSIDE)
 
             answers.forEach { (answer, expected) ->
                 fixture.store.texts[NOTE] = BROKEN
                 send(EditorIntent.OnOpen(null))
                 open()
 
-                viewModel.onIntent(
-                    PropertyIntent.OnSourceEdit(NOTE, FIXED)
-                )
+                viewModel.onIntent(PropertyIntent.OnSourceEdit(NOTE, FIXED))
 
                 fixture.store.texts[NOTE] = OUTSIDE
                 advanceTimeBy(SETTLE_MILLIS)
@@ -201,10 +163,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
                 send(answer)
                 send(EditorIntent.OnSaveShortcut)
 
-                assertEquals(
-                    expected,
-                    fixture.store.texts[NOTE]
-                )
+                assertEquals(expected, fixture.store.texts[NOTE])
             }
         }
 
@@ -220,10 +179,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
 
             send(EditorIntent.OnKeepMine)
 
-            assertEquals(
-                FIXED to "---\n$FIXED\n---\n# Arepas\n",
-                shown to fixture.store.texts[NOTE]
-            )
+            assertEquals(FIXED to "---\n$FIXED\n---\n# Arepas\n", shown to fixture.store.texts[NOTE])
         }
 
     // The form's edit was dropped, untold, while YAML typed in the source waited for the answer.
@@ -258,10 +214,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
         send(EditorIntent.OnLoadTheirs)
         send(EditorIntent.OnSaveShortcut)
 
-        assertEquals(
-            OUTSIDE to listOf("title"),
-            fixture.store.texts[NOTE] to properties().map { it.key }
-        )
+        assertEquals(OUTSIDE to listOf("title"), fixture.store.texts[NOTE] to properties().map { it.key })
     }
 
     @Test
@@ -280,10 +233,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
         viewModel.onIntent(EditorIntent.OnSaveShortcut)
         runCurrent()
 
-        assertEquals(
-            "---\ntitle: Two\n---\n# Arepas\n",
-            fixture.store.texts[NOTE]
-        )
+        assertEquals("---\ntitle: Two\n---\n# Arepas\n", fixture.store.texts[NOTE])
     }
 
     @Test
@@ -293,10 +243,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
 
         send(PropertyIntent.OnRemove("servings"))
 
-        assertEquals(
-            "---\ntitle: One\n---\n# Arepas\n",
-            fixture.store.texts[NOTE]
-        )
+        assertEquals("---\ntitle: One\n---\n# Arepas\n", fixture.store.texts[NOTE])
     }
 
     @Test

@@ -28,14 +28,7 @@ class NotesFromTextTurnTest {
     private val runTurn = loopTurn(
         engine,
         NoteTextCache(FakeNoteContentStore()),
-        Toolsets(
-            mapOf(
-                WorkKind.WRITE to listOf(
-                    ChangeTools.notesFromText,
-                    ProposeTool()
-                )
-            )
-        )
+        Toolsets(mapOf(WorkKind.WRITE to listOf(ChangeTools.notesFromText, ProposeTool())))
     )
 
     @Test

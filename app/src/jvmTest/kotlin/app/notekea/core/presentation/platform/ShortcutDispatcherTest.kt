@@ -19,10 +19,7 @@ import kotlin.time.TestTimeSource
  */
 @OptIn(InternalComposeUiApi::class)
 class ShortcutDispatcherTest {
-    private val openFolder = Shortcut(
-        ShortcutKey.O,
-        setOf(ShortcutModifier.CONTROL)
-    )
+    private val openFolder = Shortcut(ShortcutKey.O, setOf(ShortcutModifier.CONTROL))
     private val dispatcher = ShortcutDispatcher()
 
     @Test
@@ -34,21 +31,12 @@ class ShortcutDispatcherTest {
         }
 
         val handled = listOf(
-            dispatcher.dispatch(
-                keyEvent(KeyEventType.KeyDown, true)
-            ),
-            dispatcher.dispatch(
-                keyEvent(KeyEventType.KeyUp, true)
-            ),
-            dispatcher.dispatch(
-                keyEvent(KeyEventType.KeyDown, false)
-            )
+            dispatcher.dispatch(keyEvent(KeyEventType.KeyDown, true)),
+            dispatcher.dispatch(keyEvent(KeyEventType.KeyUp, true)),
+            dispatcher.dispatch(keyEvent(KeyEventType.KeyDown, false))
         )
 
-        assertEquals(
-            listOf(true, false, false),
-            handled
-        )
+        assertEquals(listOf(true, false, false), handled)
 
         assertEquals(1, triggered)
     }
@@ -59,20 +47,13 @@ class ShortcutDispatcherTest {
         dispatcher.register(openFolder) { calls += FIRST }
         val unregister = dispatcher.register(openFolder) { calls += SECOND }
 
-        dispatcher.dispatch(
-            keyEvent(KeyEventType.KeyDown, true)
-        )
+        dispatcher.dispatch(keyEvent(KeyEventType.KeyDown, true))
 
         unregister()
 
-        dispatcher.dispatch(
-            keyEvent(KeyEventType.KeyDown, true)
-        )
+        dispatcher.dispatch(keyEvent(KeyEventType.KeyDown, true))
 
-        assertEquals(
-            listOf(SECOND, FIRST),
-            calls
-        )
+        assertEquals(listOf(SECOND, FIRST), calls)
     }
 
     private fun keyEvent(
@@ -88,10 +69,7 @@ class ShortcutDispatcherTest {
         dispatcher.register(openFolder) { opened += 1 }
         val after = dispatcher.trigger(openFolder)
 
-        assertEquals(
-            listOf(false, true, 1),
-            listOf(before, after, opened)
-        )
+        assertEquals(listOf(false, true, 1), listOf(before, after, opened))
     }
 
     @Test
@@ -102,9 +80,7 @@ class ShortcutDispatcherTest {
 
         withClock.register(openFolder) { opened += 1 }
 
-        withClock.dispatch(
-            keyEvent(KeyEventType.KeyDown, true)
-        )
+        withClock.dispatch(keyEvent(KeyEventType.KeyDown, true))
 
         withClock.trigger(openFolder)
         clock += 1.seconds

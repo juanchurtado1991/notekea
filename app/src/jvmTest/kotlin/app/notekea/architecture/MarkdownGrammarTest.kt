@@ -55,10 +55,7 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 .any { kept.isOf(kept.file, it) }
         }
 
-        assertEquals(
-            emptyList(),
-            unused.map { it.toString() }
-        )
+        assertEquals(emptyList(), unused.map { it.toString() })
     }
 
     private fun copiesOf(code: String): List<GrammarCopy> = GrammarCopies(

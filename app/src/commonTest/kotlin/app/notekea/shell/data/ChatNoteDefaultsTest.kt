@@ -22,10 +22,7 @@ class ChatNoteDefaultsTest {
                 ActionKind.WRITE_FROM_NOTES,
                 content = listOf(
                     NoteDraft(FROGS, "# Frogs\n\nThey jump.\n"),
-                    NoteDraft(
-                        CLIPPED,
-                        "---\nsource: https://example.com\n---\n# Page\n"
-                    ),
+                    NoteDraft(CLIPPED, "---\nsource: https://example.com\n---\n# Page\n"),
                     NoteDraft(CHART, "{}")
                 )
             )

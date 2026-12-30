@@ -35,10 +35,7 @@ class ChatActionProblemTest {
     // The code review of 2026-12-02: it said there was no note called by the page's address.
     @Test
     fun `a page that was not read is said to be a page not read, not a note that is missing`() = runComposeUiTest {
-        val action = ChatAction(
-            ActionStatus.FAILED,
-            problem = ActionProblem.PageUnread(PAGE)
-        )
+        val action = ChatAction(ActionStatus.FAILED, problem = ActionProblem.PageUnread(PAGE))
 
         setContent {
             NotekeaTheme(false) {

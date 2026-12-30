@@ -76,18 +76,9 @@ class PageBodyTest {
         assertEquals(
             listOf(meta, equiv, "<p>café</p>", "<p>café</p>"),
             listOf(
-                read(
-                    meta.toByteArray(Charsets.ISO_8859_1),
-                    maxBytes = PAGE
-                ),
-                read(
-                    equiv.toByteArray(Charsets.ISO_8859_1),
-                    maxBytes = PAGE
-                ),
-                read(
-                    "<p>café</p>".toByteArray(Charsets.ISO_8859_1),
-                    Charsets.ISO_8859_1
-                ),
+                read(meta.toByteArray(Charsets.ISO_8859_1), maxBytes = PAGE),
+                read(equiv.toByteArray(Charsets.ISO_8859_1), maxBytes = PAGE),
+                read("<p>café</p>".toByteArray(Charsets.ISO_8859_1), Charsets.ISO_8859_1),
                 read("<p>café</p>".toByteArray(Charsets.UTF_8))
             )
         )

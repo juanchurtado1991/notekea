@@ -54,10 +54,7 @@ internal object ReadShapes {
 
                 tokens[at].literal != null || isPathStart
             }.mapNotNull { at ->
-                values.valueOf(
-                    at,
-                    pathEnd(tokens, at)
-                )
+                values.valueOf(at, pathEnd(tokens, at))
             }.flatMap { it.texts }
     }
 

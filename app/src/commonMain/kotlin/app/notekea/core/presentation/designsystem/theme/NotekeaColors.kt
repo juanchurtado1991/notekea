@@ -9,28 +9,16 @@ import app.notekea.core.presentation.designsystem.theme.palette.FixedPalette
 object NotekeaColors {
     /** The star of a bookmarked note or entry. */
     val bookmark: Color
-        @Composable get() = themed(
-            FixedPalette.BookmarkDark,
-            FixedPalette.BookmarkLight
-        )
+        @Composable get() = themed(FixedPalette.BookmarkDark, FixedPalette.BookmarkLight)
 
     val fileImage: Color
-        @Composable get() = themed(
-            FixedPalette.FileImageDark,
-            FixedPalette.FileImageLight
-        )
+        @Composable get() = themed(FixedPalette.FileImageDark, FixedPalette.FileImageLight)
 
     val fileMedia: Color
-        @Composable get() = themed(
-            FixedPalette.FileMediaDark,
-            FixedPalette.FileMediaLight
-        )
+        @Composable get() = themed(FixedPalette.FileMediaDark, FixedPalette.FileMediaLight)
 
     val filePdf: Color
-        @Composable get() = themed(
-            FixedPalette.FilePdfDark,
-            FixedPalette.FilePdfLight
-        )
+        @Composable get() = themed(FixedPalette.FilePdfDark, FixedPalette.FilePdfLight)
 
     /** Text and icons on a picture's dark shade: white whatever the theme. */
     val onImage: Color = FixedPalette.OnImage
@@ -40,17 +28,11 @@ object NotekeaColors {
 
     /** What went well and needs nothing done, such as a saved note. */
     val success: Color
-        @Composable get() = themed(
-            FixedPalette.SuccessDark,
-            FixedPalette.SuccessLight
-        )
+        @Composable get() = themed(FixedPalette.SuccessDark, FixedPalette.SuccessLight)
 
     /** A warning that is not an error, such as an embed that loops or nests too deep. */
     val warning: Color
-        @Composable get() = themed(
-            FixedPalette.WarningDark,
-            FixedPalette.WarningLight
-        )
+        @Composable get() = themed(FixedPalette.WarningDark, FixedPalette.WarningLight)
 
     /**
      * The color of the status at [index] among the user's statuses: grey, the accent, green, then the graph's colors;
@@ -66,10 +48,7 @@ object NotekeaColors {
     }
 
     @Composable
-    private fun themed(
-        dark: Color,
-        light: Color
-    ): Color = if (MaterialTheme.colorScheme.isDark) dark else light
+    private fun themed(dark: Color, light: Color): Color = if (MaterialTheme.colorScheme.isDark) dark else light
 
     private const val NOT_LISTED = -1
 }

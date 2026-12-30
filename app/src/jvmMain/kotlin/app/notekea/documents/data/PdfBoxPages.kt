@@ -36,10 +36,7 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
     // page. The one read longest ago is closed when another is asked for.
     private val open = LinkedHashMap<String, PDDocument>(MOST_OPEN, LOAD_FACTOR, true)
 
-    override suspend fun count(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<Int, DocumentError> = withDocument(
+    override suspend fun count(vaultPath: String, path: RelativePath): Outcome<Int, DocumentError> = withDocument(
         vaultPath,
         path
     ) { it.numberOfPages }
@@ -49,10 +46,7 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         path: RelativePath,
         page: Int,
         scale: Float
-    ): Outcome<ByteArray, DocumentError> = withDocument(
-        vaultPath,
-        path
-    ) { document ->
+    ): Outcome<ByteArray, DocumentError> = withDocument(vaultPath, path) { document ->
         PDFRenderer(document).renderImage(page, scale).pngBytes()
     }
 

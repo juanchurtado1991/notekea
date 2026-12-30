@@ -79,10 +79,7 @@ fun NotekeaPromptField(
 
     val spec = motionTween<Color>(NotekeaDimensions.MOTION_SHORT_MILLIS)
 
-    val border by animateColorAsState(
-        if (isFocused) colors.primary else colors.outlineVariant,
-        spec
-    )
+    val border by animateColorAsState(if (isFocused) colors.primary else colors.outlineVariant, spec)
 
     val frame = modifier
         .fillMaxWidth()
@@ -131,10 +128,7 @@ fun NotekeaPromptField(
         Column(frame) {
             text(Modifier.fillMaxWidth())
 
-            Row(
-                Modifier.fillMaxWidth().padding(top = NotekeaDimensions.SpacingS),
-                Arrangement.End
-            ) { button() }
+            Row(Modifier.fillMaxWidth().padding(top = NotekeaDimensions.SpacingS), Arrangement.End) { button() }
         }
     }
 }

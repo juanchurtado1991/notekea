@@ -55,10 +55,7 @@ public class CaseScope internal constructor(
         onStep(description)
     }
 
-    private val files = CaseFiles(
-        folders,
-        { holdsInTime(condition = it) }
-    )
+    private val files = CaseFiles(folders, { holdsInTime(condition = it) })
 
     /** Clicks the first element that shows [text] (or contains it, with [substring]), once it shows. */
     public fun click(text: String, substring: Boolean = false) {
@@ -66,9 +63,7 @@ public class CaseScope internal constructor(
 
         awaitText(text, substring)
 
-        firstShown(
-            matcher = hasText(text, substring)
-        ).apply {
+        firstShown(matcher = hasText(text, substring)).apply {
             runCatching { performScrollTo() }
             clickWhenStill()
         }
@@ -189,10 +184,7 @@ public class CaseScope internal constructor(
         step("Type “$text”")
         val field = isFocused() and hasSetTextAction()
 
-        expect(
-            field,
-            "nothing was ready to type \"$text\" in: click a text field first"
-        )
+        expect(field, "nothing was ready to type \"$text\" in: click a text field first")
 
         val inDialog = field and hasAnyAncestor(isDialog())
         val isInDialog = ui.onAllNodes(inDialog).fetchSemanticsNodes().isNotEmpty()
@@ -269,10 +261,7 @@ public class CaseScope internal constructor(
 
     /** Waits until [text] shows, without naming a step: what a verb does before acting on the text. */
     private fun awaitText(text: String, substring: Boolean) {
-        expect(
-            hasText(text, substring),
-            "expected to see \"$text\", it did not appear"
-        )
+        expect(hasText(text, substring), "expected to see \"$text\", it did not appear")
     }
 
     public fun expectNoText(text: String, substring: Boolean = false) {
@@ -403,10 +392,7 @@ public class CaseScope internal constructor(
     private fun firstShown(matcher: SemanticsMatcher): SemanticsNodeInteraction =
         ui.nodes(matcher).firstOrNull { it.isShown() } ?: ui.onAllNodes(matcher).onFirst()
 
-    private fun holdsInTime(
-        timeoutMillis: Long = waitMillis,
-        condition: () -> Boolean
-    ): Boolean = try {
+    private fun holdsInTime(timeoutMillis: Long = waitMillis, condition: () -> Boolean): Boolean = try {
         ui.waitUntil(timeoutMillis = timeoutMillis, condition = condition)
         true
     } catch (_: ComposeTimeoutException) {

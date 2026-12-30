@@ -89,9 +89,7 @@ class RunTurnUseCase(
 
     private val webQuery = WebQuery(llmEngine, modelJson)
 
-    private val rules = ChatRules.of(
-        ConditionMembers(llmEngine, modelJson, vaultGuide, oneOrMore)
-    )
+    private val rules = ChatRules.of(ConditionMembers(llmEngine, modelJson, vaultGuide, oneOrMore))
 
     private val router = TurnRouter(llmEngine, modelJson)
 
@@ -142,12 +140,7 @@ class RunTurnUseCase(
 
         if (route.kind.isReply) return@flow emit(AgentStep.Replied(route.kind, route.topics))
 
-        emit(
-            AgentStep.Routed(
-                route.kind,
-                route.skill?.tools.orEmpty()
-            )
-        )
+        emit(AgentStep.Routed(route.kind, route.skill?.tools.orEmpty()))
 
         // The frame: what the task is about. When its words fit several notes, the person chooses before any step,
         // once; a question that changes none reads them all, and work on the web that touches no note there is, is

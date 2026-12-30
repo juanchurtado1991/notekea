@@ -14,10 +14,7 @@ import app.notekea.tree.domain.Bookmarks
  * What the chat's steps change beyond the files: saved bookmarks follow an entry moved or trashed, as the tree's own
  * moves make them, and the window is told ([ChatVaultChanges]) so its tabs, editors and bookmarks follow too.
  */
-internal class ChatChangeReporter(
-    private val bookmarkStore: BookmarkStore,
-    private val changes: ChatVaultChanges
-) {
+internal class ChatChangeReporter(private val bookmarkStore: BookmarkStore, private val changes: ChatVaultChanges) {
     suspend fun moved(
         vaultPath: String,
         from: RelativePath,
@@ -73,10 +70,7 @@ internal class ChatChangeReporter(
     }
 
     // The saved bookmarks changed as [transform] says, and the window told when they did; returns them as they were.
-    private suspend fun bookmarks(
-        vaultPath: String,
-        transform: (Bookmarks) -> Bookmarks
-    ): Bookmarks {
+    private suspend fun bookmarks(vaultPath: String, transform: (Bookmarks) -> Bookmarks): Bookmarks {
         var before = Bookmarks()
 
         val after = bookmarkStore.update(vaultPath) { saved ->

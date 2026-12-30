@@ -34,9 +34,7 @@ class WindowCloseShortcutsTest {
                 scene.render()
                 dispatcher.dispatch(key(Key.Q))
 
-                dispatcher.dispatch(
-                    key(Key.W, true)
-                )
+                dispatcher.dispatch(key(Key.W, true))
 
                 dispatcher.dispatch(key(Key.W))
             }

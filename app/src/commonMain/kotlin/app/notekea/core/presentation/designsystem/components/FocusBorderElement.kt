@@ -67,10 +67,7 @@ internal data class FocusBorderElement(
             if (!isShown) return
             val stroke = width.toPx()
 
-            val inner = Size(
-                size.width - stroke,
-                size.height - stroke
-            )
+            val inner = Size(size.width - stroke, size.height - stroke)
 
             val outline = shape.createOutline(
                 inner,
@@ -78,10 +75,7 @@ internal data class FocusBorderElement(
                 this
             )
 
-            translate(
-                stroke / 2,
-                stroke / 2
-            ) { drawOutline(outline, color, style = Stroke(stroke)) }
+            translate(stroke / 2, stroke / 2) { drawOutline(outline, color, style = Stroke(stroke)) }
         }
     }
 

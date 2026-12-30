@@ -41,10 +41,7 @@ import kotlin.time.Instant
  * ViewModel tests. [attachmentStore] sees the files [operations] holds and
  * [scanner] those of both, as the disk would.
  */
-class EditorViewModels(
-    dispatcher: CoroutineDispatcher,
-    io: CoroutineDispatcher = dispatcher
-) {
+class EditorViewModels(dispatcher: CoroutineDispatcher, io: CoroutineDispatcher = dispatcher) {
     val store = FakeNoteContentStore()
     val propertyPreferences = FakePropertyPreferencesStore()
     val operations = FakeNoteFileOperations()
@@ -66,10 +63,7 @@ class EditorViewModels(
         operations,
         SaveNoteUseCase(store),
         ObserveNoteOnDiskUseCase(scanner),
-        RenameEntryUseCase(
-            operations,
-            ValidateFileNameUseCase()
-        ),
+        RenameEntryUseCase(operations, ValidateFileNameUseCase()),
         AttachmentTools(
             scanner,
             attachmentStore,
@@ -90,10 +84,7 @@ class EditorViewModels(
         ),
         fillTemplate(),
         propertyTools(),
-        keepUnsavedText = KeepUnsavedTextUseCase(
-            operations,
-            store
-        ),
+        keepUnsavedText = KeepUnsavedTextUseCase(operations, store),
         draftStore = drafts,
         noteInfoTools = noteInfoTools(),
         handCards = HandCards(CardFormat::handAdded)

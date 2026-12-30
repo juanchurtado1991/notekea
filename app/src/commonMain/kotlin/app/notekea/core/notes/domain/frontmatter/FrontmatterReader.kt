@@ -156,9 +156,7 @@ class FrontmatterReader {
             }
 
             inline in YamlValues.BLOCK_SCALARS -> {
-                PropertyValue.Other(
-                    block.lines.joinToString(NL)
-                )
+                PropertyValue.Other(block.lines.joinToString(NL))
             }
 
             isList -> {
@@ -195,9 +193,7 @@ class FrontmatterReader {
 
         return when {
             YamlValues.isQuoted(text) -> {
-                PropertyValue.Text(
-                    YamlValues.unquoted(text)
-                )
+                PropertyValue.Text(YamlValues.unquoted(text))
             }
 
             lowered == YamlValues.TRUE || lowered == YamlValues.FALSE -> {

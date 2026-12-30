@@ -21,10 +21,7 @@ import java.io.IOException
 /**
  * The list a search service answers with, asked for with Ktor. It is no page to read: those are the browser's alone.
  */
-internal class KtorResultsPage(
-    private val client: HttpClient,
-    private val dispatchers: AppDispatchers
-) {
+internal class KtorResultsPage(private val client: HttpClient, private val dispatchers: AppDispatchers) {
     private val logger = Logger.withTag(LOG_TAG)
 
     suspend fun at(url: String): Outcome<String, WebSearchProblem> = withContext(dispatchers.io) {

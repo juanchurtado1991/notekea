@@ -15,10 +15,7 @@ class SettingsPropertyPreferencesStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
 
-    private fun store() = SettingsPropertyPreferencesStore(
-        settings,
-        FakeAppDispatchers(testDispatcher)
-    )
+    private fun store() = SettingsPropertyPreferencesStore(settings, FakeAppDispatchers(testDispatcher))
 
     @Test
     fun `custom properties keep the value new notes start at for the next run`() = runTest(testDispatcher) {
@@ -30,10 +27,7 @@ class SettingsPropertyPreferencesStoreTest {
 
         store().update { it.copy(custom = custom) }
 
-        assertEquals(
-            custom,
-            store().observe().first().custom
-        )
+        assertEquals(custom, store().observe().first().custom)
     }
 
     @Test
@@ -46,10 +40,7 @@ class SettingsPropertyPreferencesStoreTest {
             store().update { it.copy(it.newNote - KnownProperty.TAGS) }
 
             assertEquals(
-                listOf(
-                    setOf(KnownProperty.CREATED, KnownProperty.TAGS),
-                    setOf(KnownProperty.CREATED)
-                ),
+                listOf(setOf(KnownProperty.CREATED, KnownProperty.TAGS), setOf(KnownProperty.CREATED)),
                 listOf(before, store().observe().first().newNote)
             )
         }

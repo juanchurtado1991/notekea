@@ -55,10 +55,7 @@ class OutlineScreenTest {
         NotekeaTheme(false) {
             Box(Modifier.size(WIDTH.dp, HEIGHT.dp)) {
                 EditorContent(
-                    EditorState(
-                        RelativePath(NOTE),
-                        outline = OutlineFinder().headings(body)
-                    ),
+                    EditorState(RelativePath(NOTE), outline = OutlineFinder().headings(body)),
                     TextFieldState(body),
                     PreviewPlatformConventions.linux,
                     { intents += it },
@@ -91,10 +88,7 @@ class OutlineScreenTest {
         // The card stays while the pointer is on it, as hovering shows it.
         onRoot().performMouseInput { moveTo(Offset(10f, 10f)) }
 
-        assertEquals(
-            listOf<EditorIntent>(EditorIntent.OnHeadingClick(3)),
-            headingIntents()
-        )
+        assertEquals(listOf<EditorIntent>(EditorIntent.OnHeadingClick(3)), headingIntents())
 
         assertNone(OUTLINE_LIST)
     }
@@ -127,10 +121,7 @@ class OutlineScreenTest {
         }
 
         assertEquals(
-            listOf<EditorIntent>(
-                EditorIntent.OnHeadingClick(2),
-                EditorIntent.OnFocusRequest()
-            ),
+            listOf<EditorIntent>(EditorIntent.OnHeadingClick(2), EditorIntent.OnFocusRequest()),
             headingIntents()
         )
     }
@@ -148,10 +139,7 @@ class OutlineScreenTest {
         onRoot().performMouseInput { moveTo(Offset(10f, 10f)) }
         val left = onAllNodesWithContentDescription(OUTLINE_LIST).fetchSemanticsNodes().size
 
-        assertEquals(
-            1 to 0,
-            shown to left
-        )
+        assertEquals(1 to 0, shown to left)
     }
 
     @Test

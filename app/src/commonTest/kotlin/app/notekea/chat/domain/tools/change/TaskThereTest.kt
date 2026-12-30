@@ -94,10 +94,7 @@ class TaskThereTest {
             added(dated, "Reservar o voo", "2027-02-04")
         )
 
-        assertEquals(
-            listOf(true, false, false),
-            told.map { "has this task still to do" in it }
-        )
+        assertEquals(listOf(true, false, false), told.map { "has this task still to do" in it })
     }
 
     @Test

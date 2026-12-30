@@ -15,14 +15,8 @@ import org.koin.dsl.module
 fun main(args: Array<String>) {
     QaLanguage.startInSpanishOnce(folder = QaAppData.current())
 
-    testBuddyMain(
-        args = args,
-        suite = NotekeaSuite.selected()
-    ) { manager ->
-        runNotekea(
-            modules = desktopModules + qaModule(),
-            extraWindows = manager
-        )
+    testBuddyMain(args = args, suite = NotekeaSuite.selected()) { manager ->
+        runNotekea(modules = desktopModules + qaModule(), extraWindows = manager)
     }
 }
 

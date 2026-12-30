@@ -83,10 +83,7 @@ class ChartMoveFollowedTest {
         runCurrent()
         all.tree.onIntent(VaultTreeIntent.OnChevronClick(FLOW.folder))
 
-        followChatVaultChange(
-            ChatVaultChange.Moved(vault.toString(), FLOW.folder, MOVED.folder, emptyList()),
-            all
-        )
+        followChatVaultChange(ChatVaultChange.Moved(vault.toString(), FLOW.folder, MOVED.folder, emptyList()), all)
 
         runCurrent()
         val moved = all.tree.state.value.preferences.expandedFolders
@@ -94,10 +91,7 @@ class ChartMoveFollowedTest {
         runCurrent()
         app.cancel()
 
-        assertEquals(
-            setOf(MOVED.folder) to emptySet(),
-            moved to all.tree.state.value.preferences.expandedFolders
-        )
+        assertEquals(setOf(MOVED.folder) to emptySet(), moved to all.tree.state.value.preferences.expandedFolders)
     }
 
     private companion object {

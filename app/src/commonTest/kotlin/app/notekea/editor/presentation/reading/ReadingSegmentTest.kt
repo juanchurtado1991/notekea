@@ -50,33 +50,20 @@ class ReadingSegmentTest {
                 ReadingSegment.Query("columns: [rating]\n", block),
                 ReadingSegment.Markdown("\nThe end\n", 38)
             ),
-            ReadingSegment.of(
-                "Books\n\n$block\n\nThe end\n",
-                emptyList()
-            )
+            ReadingSegment.of("Books\n\n$block\n\nThe end\n", emptyList())
         )
     }
 
     @Test
     fun `an empty query block and one ending the note are blocks too`() {
-        assertEquals(
-            listOf(
-                ReadingSegment.Query("", "```query\n```")
-            ),
-            ReadingSegment.of("```query\n```", emptyList())
-        )
+        assertEquals(listOf(ReadingSegment.Query("", "```query\n```")), ReadingSegment.of("```query\n```", emptyList()))
     }
 
     @Test
     fun `a query fence indented past what opens a block takes nothing with it`() {
         val text = "     ```query\nmiddle\n```kotlin\nval a = 1\n```\n"
 
-        assertEquals(
-            listOf(
-                ReadingSegment.Markdown(text, 0)
-            ),
-            ReadingSegment.of(text, emptyList())
-        )
+        assertEquals(listOf(ReadingSegment.Markdown(text, 0)), ReadingSegment.of(text, emptyList()))
     }
 
     @Test
@@ -87,9 +74,7 @@ class ReadingSegmentTest {
 
         assertEquals(
             listOf(quoted, open, other).map {
-                listOf(
-                    ReadingSegment.Markdown(it, 0)
-                )
+                listOf(ReadingSegment.Markdown(it, 0))
             },
             listOf(quoted, open, other).map {
                 ReadingSegment.of(it, emptyList())
@@ -118,10 +103,7 @@ class ReadingSegmentTest {
             }
         ).invoke(0, 1)
 
-        assertEquals(
-            listOf(BLOCK_START + text.lastIndexOf("[ ]") + 1),
-            toggles
-        )
+        assertEquals(listOf(BLOCK_START + text.lastIndexOf("[ ]") + 1), toggles)
     }
 
     private companion object {

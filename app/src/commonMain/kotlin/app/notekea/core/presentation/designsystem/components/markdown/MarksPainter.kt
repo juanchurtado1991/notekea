@@ -26,21 +26,12 @@ internal class MarksPainter(private val marks: TextMarks) : ExtendedSpanPainter(
         builder: AnnotatedString.Builder
     ): LinkAnnotation = linkAnnotation
 
-    override fun drawInstructionsFor(
-        layoutResult: TextLayoutResult,
-        color: Color?
-    ): SpanDrawInstructions {
+    override fun drawInstructionsFor(layoutResult: TextLayoutResult, color: Color?): SpanDrawInstructions {
         val text = layoutResult.layoutInput.text.text
 
         return SpanDrawInstructions {
             marks.rangesIn(text).forEach {
-                drawPath(
-                    layoutResult.getPathForRange(
-                        it.first,
-                        it.last + 1
-                    ),
-                    marks.color
-                )
+                drawPath(layoutResult.getPathForRange(it.first, it.last + 1), marks.color)
             }
         }
     }

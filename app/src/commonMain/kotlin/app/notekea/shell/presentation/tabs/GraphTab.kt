@@ -40,10 +40,7 @@ internal fun FollowGraph(
     ) { effect ->
         when (effect) {
             is GraphEffect.OpenNote -> {
-                viewModels.openNote(
-                    effect.path,
-                    EditorIntent.OnFocusRequest(effect.path)
-                )
+                viewModels.openNote(effect.path, EditorIntent.OnFocusRequest(effect.path))
             }
 
             is GraphEffect.NoteRewritten -> {

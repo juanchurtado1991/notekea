@@ -73,8 +73,5 @@ internal object PageBody {
     private const val BUFFER = 64 * 1024
     private const val SNIFF_BYTES = 1024
 
-    private val META_CHARSET = Regex(
-        "<meta[^>]*?charset\\s*=\\s*[\"']?([A-Za-z0-9_.:-]+)",
-        RegexOption.IGNORE_CASE
-    )
+    private val META_CHARSET = Regex("<meta[^>]*?charset\\s*=\\s*[\"']?([A-Za-z0-9_.:-]+)", RegexOption.IGNORE_CASE)
 }

@@ -30,13 +30,8 @@ internal fun ShortcutsSettings(
 ) {
     val operatingSystem = platformConventions.operatingSystem
 
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_shortcuts),
-        modifier
-    ) {
-        NotekeaSpotlight(
-            spotlight?.serialFor(SettingsPlace.SHORTCUTS_LIST)
-        ) {
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_shortcuts), modifier) {
+        NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.SHORTCUTS_LIST)) {
             val hint = stringResource(Res.string.settings_shortcuts_hint)
 
             Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
@@ -48,10 +43,7 @@ internal fun ShortcutsSettings(
                     NotekeaSettingsGroup(
                         group.shortcuts.map { shortcut ->
                             {
-                                ShortcutRow(
-                                    shortcut,
-                                    shortcut.shortcut.keys(operatingSystem)
-                                )
+                                ShortcutRow(shortcut, shortcut.shortcut.keys(operatingSystem))
                             }
                         },
                         header = stringResource(group.title),

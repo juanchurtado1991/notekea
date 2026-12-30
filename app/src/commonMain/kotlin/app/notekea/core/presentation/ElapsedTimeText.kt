@@ -47,7 +47,4 @@ fun elapsedTimeText(elapsed: ElapsedTime): String = when (elapsed) {
 }
 
 @Composable
-private fun countText(
-    resource: PluralStringResource,
-    count: Int
-): String = pluralStringResource(resource, count, count)
+private fun countText(resource: PluralStringResource, count: Int): String = pluralStringResource(resource, count, count)

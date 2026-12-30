@@ -67,10 +67,7 @@ import java.nio.file.Path
  * of its own ([home]), the system's dialogs and apps replaced ([fileOpener], [linkOpener], [clipboard]…) and the web by
  * a documentation site ([StandInDocsSite]). [closeGuard] runs before the window closes.
  */
-class CaseApp(
-    private val appData: Path,
-    val vaults: Path
-) : AutoCloseable {
+class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
     val home: Path = appData.resolveSibling(HOME)
     val linkOpener = RecordingLinkOpener()
     val clipboard = RecordingTextClipboard()
@@ -120,10 +117,7 @@ class CaseApp(
     fun useChatModel() {
         val size = requireNotNull(ChatModels.preferred()) { "No chat model is on this machine" }
 
-        ChatModels.install(
-            size = size,
-            folder = koin.get<DownloadFolder>().root
-        )
+        ChatModels.install(size = size, folder = koin.get<DownloadFolder>().root)
 
         runBlocking { koin.get<ActiveModelStore>().save(size = size) }
     }
@@ -160,9 +154,7 @@ class CaseApp(
             initialAppearance = Appearance(),
             initialPreferences = AppPreferences()
         ) {
-            CompositionLocalProvider(
-                LocalViewModelStoreOwner provides viewModels
-            ) {
+            CompositionLocalProvider(LocalViewModelStoreOwner provides viewModels) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -170,10 +162,7 @@ class CaseApp(
                         .holdingKeyboard()
                 ) {
                     // Closing the window quits, as in the app: the case's Notekea quits and starts again (1.1-07).
-                    NotekeaRoot(
-                        host = host,
-                        onClose = { CaseApps.quit(vaults = vaults, whileClosed = {}) }
-                    )
+                    NotekeaRoot(host = host, onClose = { CaseApps.quit(vaults = vaults, whileClosed = {}) })
                 }
             }
         }
@@ -240,9 +229,7 @@ class CaseApp(
     private fun hasBundledModel(): Boolean {
         val resources = System.getProperty(RESOURCES_PROPERTY) ?: return false
 
-        return Files.isRegularFile(
-            Path.of(resources, LlamaTextEmbedder.MODEL_FOLDER, LlamaTextEmbedder.MODEL_FILE)
-        )
+        return Files.isRegularFile(Path.of(resources, LlamaTextEmbedder.MODEL_FOLDER, LlamaTextEmbedder.MODEL_FILE))
     }
 
     private companion object {

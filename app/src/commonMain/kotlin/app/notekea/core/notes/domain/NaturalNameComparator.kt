@@ -70,16 +70,12 @@ class NaturalNameComparator : Comparator<String> {
         }
 
         val digitsA = a
-            .substring(
-                startIndex = startA,
-                endIndex = endA
-            ).trimStart(StringPatterns.ZERO_CHAR)
+            .substring(startIndex = startA, endIndex = endA)
+            .trimStart(StringPatterns.ZERO_CHAR)
 
         val digitsB = b
-            .substring(
-                startIndex = startB,
-                endIndex = endB
-            ).trimStart(StringPatterns.ZERO_CHAR)
+            .substring(startIndex = startB, endIndex = endB)
+            .trimStart(StringPatterns.ZERO_CHAR)
 
         // Comparing lengths first keeps numbers of any size exact, with no overflow.
         return compareValuesBy(digitsA, digitsB, { it.length }, { it })
@@ -104,9 +100,7 @@ class NaturalNameComparator : Comparator<String> {
         val length = minOf(endA - startA, endB - startB)
 
         for (offset in 0 until length) {
-            val result = a[startA + offset].lowercaseChar().compareTo(
-                b[startB + offset].lowercaseChar()
-            )
+            val result = a[startA + offset].lowercaseChar().compareTo(b[startB + offset].lowercaseChar())
 
             if (result != 0) return result
         }

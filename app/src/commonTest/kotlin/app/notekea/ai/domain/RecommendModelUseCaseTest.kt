@@ -11,10 +11,7 @@ class RecommendModelUseCaseTest {
     @Test
     fun `the memory alone picks the smallest on 8 GB, the next on 16 GB and the largest on 32 GB`() {
         val sizes = listOf(8, 16, 32, 64).map {
-            recommend(
-                ModelCatalogs.catalog,
-                Hardware(it, null)
-            ).size
+            recommend(ModelCatalogs.catalog, Hardware(it, null)).size
         }
 
         assertEquals(
@@ -38,18 +35,12 @@ class RecommendModelUseCaseTest {
             recommend(ModelCatalogs.catalog, it).size
         }
 
-        assertEquals(
-            listOf(ModelSize.LARGE, ModelSize.STANDARD),
-            sizes
-        )
+        assertEquals(listOf(ModelSize.LARGE, ModelSize.STANDARD), sizes)
     }
 
     @Test
     fun `a computer below every minimum still gets the smallest model`() {
-        val size = recommend(
-            ModelCatalogs.catalog,
-            Hardware(4, null)
-        ).size
+        val size = recommend(ModelCatalogs.catalog, Hardware(4, null)).size
 
         assertEquals(ModelSize.COMPACT, size)
     }
@@ -82,10 +73,7 @@ class RecommendModelUseCaseTest {
             ModelCatalogs.large.fits(it)
         }
 
-        assertEquals(
-            listOf(true, false, false, false),
-            fits
-        )
+        assertEquals(listOf(true, false, false, false), fits)
     }
 
     // The developer, 2026-12-10: the 26B and 31B are offered for powerful computers, not measured, never recommended.
@@ -94,10 +82,7 @@ class RecommendModelUseCaseTest {
         val untested = ModelCatalogs.large.copy(ModelSize.LARGEST, isTested = false)
         val catalog = ModelCatalogs.catalog.copy(ModelCatalogs.catalog.models + untested)
 
-        val size = recommend(
-            catalog,
-            Hardware(128, 80)
-        ).size
+        val size = recommend(catalog, Hardware(128, 80)).size
 
         assertEquals(ModelSize.LARGE, size)
     }

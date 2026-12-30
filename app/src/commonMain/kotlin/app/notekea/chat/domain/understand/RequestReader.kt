@@ -11,10 +11,7 @@ import app.notekea.core.llm.domain.ModelQuestion
  * Reads what a request asks for with the model rather than word lists; the code checks that the words it copies are the
  * person's.
  */
-internal class RequestReader(
-    private val llmEngine: LlmEngine,
-    private val modelJson: ModelJson
-) {
+internal class RequestReader(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     /**
      * What [task] asks for; null when the reply cannot be read. Messages a request continues are read apart, newest
      * first, and what the newest leaves unsaid comes from the one before.
@@ -52,27 +49,15 @@ internal class RequestReader(
         val changes = fields[RequestPrompt.CHANGES].orEmpty().lines()
 
         return Asked(
-            copiedOf(
-                words = fields[RequestPrompt.WEB],
-                said = said
-            ).orEmpty(),
+            copiedOf(words = fields[RequestPrompt.WEB], said = said).orEmpty(),
             AskedChange
                 .entries
                 .filter {
                     it.written in changes
                 }.toSet(),
-            copiedOf(
-                said,
-                fields[RequestPrompt.SHORT]
-            ).orEmpty(),
-            copiedOf(
-                said,
-                fields[RequestPrompt.WHEN]
-            ),
-            place = copiedOf(
-                said,
-                fields[RequestPrompt.PLACE]
-            ).orEmpty()
+            copiedOf(said, fields[RequestPrompt.SHORT]).orEmpty(),
+            copiedOf(said, fields[RequestPrompt.WHEN]),
+            place = copiedOf(said, fields[RequestPrompt.PLACE]).orEmpty()
         )
     }
 

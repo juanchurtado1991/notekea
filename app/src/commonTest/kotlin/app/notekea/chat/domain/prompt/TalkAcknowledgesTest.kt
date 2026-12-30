@@ -13,10 +13,7 @@ class TalkAcknowledgesTest {
             null
         )
 
-        assertEquals(
-            true,
-            "only a thanks, a no to what you offered, or a goodbye" in talk.first().text
-        )
+        assertEquals(true, "only a thanks, a no to what you offered, or a goodbye" in talk.first().text)
     }
 
     // Two cases of one test, a text made up and one taken from notes, were each told with what to offer after.

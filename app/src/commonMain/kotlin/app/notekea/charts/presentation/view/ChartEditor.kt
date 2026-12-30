@@ -167,10 +167,7 @@ private fun ChartBar(
 
 @Composable
 private fun ChartHint(modifier: Modifier = Modifier) {
-    NotekeaMutedText(
-        stringResource(Res.string.chart_hint),
-        modifier.padding(NotekeaDimensions.SpacingS)
-    )
+    NotekeaMutedText(stringResource(Res.string.chart_hint), modifier.padding(NotekeaDimensions.SpacingS))
 }
 
 // Duplicate's keys, as the chart's other keys take them: with Ctrl or with Cmd.

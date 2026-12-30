@@ -35,10 +35,7 @@ internal class GraphLinking(
             }
 
             host.change {
-                it.copy(
-                    linked = target.takeIf { isLinked },
-                    linkFailed = !isLinked
-                )
+                it.copy(linked = target.takeIf { isLinked }, linkFailed = !isLinked)
             }
         }
     }
@@ -49,10 +46,7 @@ internal class GraphLinking(
         if (linkJob?.isActive == true) return
 
         linkJob = host.launch {
-            val isUndone = applyLinkUpdates.ifUnchanged(
-                vaultPath = vaultPath,
-                rewrite = rewrite.reversed()
-            ) != null
+            val isUndone = applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite.reversed()) != null
 
             if (isUndone) {
                 host.graph = host.graph?.withoutLink(rewrite.path, target)
@@ -63,10 +57,7 @@ internal class GraphLinking(
             lastLink = null
 
             host.change {
-                it.copy(
-                    linked = null,
-                    linkFailed = !isUndone
-                )
+                it.copy(linked = null, linkFailed = !isUndone)
             }
         }
     }

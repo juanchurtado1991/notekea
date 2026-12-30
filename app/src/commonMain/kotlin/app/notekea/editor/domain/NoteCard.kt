@@ -61,10 +61,7 @@ data class NoteCard(
             embedOf(line = text.substring(start, end).trimEnd()) != null
 
         /** Whether [line] is a divider when it opens a block; under text, dashes make a heading of it. */
-        fun isDivider(line: String): Boolean = MarkdownBlocks.isRule(
-            line,
-            false
-        )
+        fun isDivider(line: String): Boolean = MarkdownBlocks.isRule(line, false)
 
         private fun embedOf(line: String): Embed? {
             val isCandidate = MarkdownBlocks.opensEmbed(line) && NEW_LINE_CHAR !in line

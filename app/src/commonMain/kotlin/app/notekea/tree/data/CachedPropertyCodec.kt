@@ -36,10 +36,7 @@ internal class CachedPropertyCodec {
         }
     }
 
-    fun decode(key: String, type: String, value: String): NoteProperty = NoteProperty(
-        key,
-        valueOf(type, value)
-    )
+    fun decode(key: String, type: String, value: String): NoteProperty = NoteProperty(key, valueOf(type, value))
 
     private fun valueOf(type: String, value: String): PropertyValue = when (type) {
         NUMBER -> {
@@ -72,9 +69,7 @@ internal class CachedPropertyCodec {
     private fun itemsOf(value: String): List<String> = if (value.isEmpty()) {
         emptyList()
     } else {
-        value.split(
-            ITEM_SEPARATOR
-        )
+        value.split(ITEM_SEPARATOR)
     }
 
     private companion object {

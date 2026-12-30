@@ -43,15 +43,9 @@ class IndexVaultUseCaseTest : IndexVaultTestBase() {
             progress.map { it.done } to progress.last()
         )
 
-        assertEquals(
-            setOf(AREPAS, DUNE),
-            index.notes.getValue(VAULT).keys
-        )
+        assertEquals(setOf(AREPAS, DUNE), index.notes.getValue(VAULT).keys)
 
-        assertEquals(
-            listOf("Dune › Dune\n# Dune\nDesert and water."),
-            embedder.embedded.take(1)
-        )
+        assertEquals(listOf("Dune › Dune\n# Dune\nDesert and water."), embedder.embedded.take(1))
     }
 
     @Test
@@ -69,28 +63,16 @@ class IndexVaultUseCaseTest : IndexVaultTestBase() {
 
         assertEquals(listOf(AREPAS), index.puts)
 
-        assertEquals(
-            IndexProgress(2, 2, 1, isFinished = true),
-            last
-        )
+        assertEquals(IndexProgress(2, 2, 1, isFinished = true), last)
     }
 
     @Test
     fun `a note gone from the vault leaves the index and its state`() = runTest {
-        indexVault(
-            VAULT,
-            write(AREPAS to "Corn.", DUNE to "Water.")
-        ).last()
+        indexVault(VAULT, write(AREPAS to "Corn.", DUNE to "Water.")).last()
 
-        indexVault(
-            VAULT,
-            write(DUNE to "Water.")
-        ).last()
+        indexVault(VAULT, write(DUNE to "Water.")).last()
 
-        assertEquals(
-            setOf(DUNE) to setOf(DUNE),
-            index.notes.getValue(VAULT).keys to states.states.getValue(VAULT).keys
-        )
+        assertEquals(setOf(DUNE) to setOf(DUNE), index.notes.getValue(VAULT).keys to states.states.getValue(VAULT).keys)
     }
 
     // A run stopped by closing Notekea goes on with the notes left, counted from those already indexed: from zero it
@@ -105,10 +87,7 @@ class IndexVaultUseCaseTest : IndexVaultTestBase() {
 
         val resumed = indexVault(VAULT, notes).toList()
 
-        assertEquals(
-            listOf(AREPAS, LISBON),
-            index.puts
-        )
+        assertEquals(listOf(AREPAS, LISBON), index.puts)
 
         assertEquals(
             (1 to 3) to IndexProgress(
@@ -171,10 +150,7 @@ class IndexVaultUseCaseTest : IndexVaultTestBase() {
 
         indexVault(VAULT, notes).last()
 
-        val last = indexVault(embedder = FakeTextEmbedder("another-model"))(
-            VAULT,
-            notes
-        ).last()
+        val last = indexVault(embedder = FakeTextEmbedder("another-model"))(VAULT, notes).last()
 
         assertEquals(2, last.indexed)
     }

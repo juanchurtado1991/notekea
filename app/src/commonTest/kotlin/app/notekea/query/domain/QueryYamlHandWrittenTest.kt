@@ -59,12 +59,7 @@ class QueryYamlHandWrittenTest {
 
         assertEquals(
             QueryParse.Valid(
-                VaultQuery(
-                    listOf(
-                        QueryFilter(QueryCondition.IS_EMPTY, "Due")
-                    ),
-                    QuerySort("Rating", true)
-                )
+                VaultQuery(listOf(QueryFilter(QueryCondition.IS_EMPTY, "Due")), QuerySort("Rating", true))
             ),
             yaml.read(text)
         )
@@ -72,14 +67,8 @@ class QueryYamlHandWrittenTest {
 
     @Test
     fun `a sort written on its key's line is by that property, ascending`() {
-        assertEquals(
-            QueryParse.Valid(VaultQuery(sort = QuerySort("rating"))),
-            yaml.read("sort: rating # lowest first")
-        )
+        assertEquals(QueryParse.Valid(VaultQuery(sort = QuerySort("rating"))), yaml.read("sort: rating # lowest first"))
 
-        assertEquals(
-            QueryParse.Invalid(2, QueryProblem.UNKNOWN_KEY),
-            yaml.read("sort: rating\n  order: descending")
-        )
+        assertEquals(QueryParse.Invalid(2, QueryProblem.UNKNOWN_KEY), yaml.read("sort: rating\n  order: descending"))
     }
 }

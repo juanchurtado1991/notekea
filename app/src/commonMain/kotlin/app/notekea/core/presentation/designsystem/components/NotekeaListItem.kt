@@ -35,10 +35,7 @@ fun NotekeaListItem(
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier.fillMaxWidth().focusBorder(
-            colors.primary,
-            MaterialTheme.shapes.small
-        ),
+        modifier.fillMaxWidth().focusBorder(colors.primary, MaterialTheme.shapes.small),
         MaterialTheme.shapes.small,
         colors.surface,
         colors.onSurface
@@ -50,10 +47,7 @@ fun NotekeaListItem(
                     onClickLabel = onClickLabel,
                     role = Role.Button,
                     onClick = onClick
-                ).padding(
-                    NotekeaDimensions.SpacingM,
-                    NotekeaDimensions.SpacingS
-                ),
+                ).padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ListItemTexts(

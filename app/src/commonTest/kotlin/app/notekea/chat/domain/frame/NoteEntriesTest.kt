@@ -39,10 +39,7 @@ class NoteEntriesTest {
     fun `the items of a list in the frontmatter are no entries`() {
         val text = "---\ntags:\n  - book\n  - meeting\n---\n# Dune\n\n- Read in October"
 
-        assertEquals(
-            listOf("- Read in October"),
-            NoteEntries.of(text = text).map { it.line }
-        )
+        assertEquals(listOf("- Read in October"), NoteEntries.of(text = text).map { it.line })
     }
 
     // The code review of 2026-11-30: a tag line and a comment in code were headings, a line of code an entry.
@@ -63,10 +60,7 @@ class NoteEntriesTest {
     fun `an empty table row is no rule and no entry, and the row above it is one`() {
         val text = "| Bill | Paid |\n|---|---|\n| Water | no |\n|  |  |\n| Rent | yes |"
 
-        assertEquals(
-            listOf("| Water | no |", "| Rent | yes |"),
-            NoteEntries.of(text = text).map { it.line }
-        )
+        assertEquals(listOf("| Water | no |", "| Rent | yes |"), NoteEntries.of(text = text).map { it.line })
     }
 
     // The code review of 2026-12-20 (X1): only ``` fences were read, so a list in a ~~~ block was the note's.
@@ -74,9 +68,6 @@ class NoteEntriesTest {
     fun `a list in a block of code fenced by tildes is no entry`() {
         val text = "# Setup\n~~~\n- not an entry\n~~~\n- Install the app"
 
-        assertEquals(
-            listOf("- Install the app"),
-            NoteEntries.of(text = text).map { it.line }
-        )
+        assertEquals(listOf("- Install the app"), NoteEntries.of(text = text).map { it.line })
     }
 }

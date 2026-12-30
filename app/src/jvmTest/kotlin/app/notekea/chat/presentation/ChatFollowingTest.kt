@@ -43,10 +43,7 @@ class ChatFollowingTest {
         setContent {
             NotekeaTheme(false) {
                 Box(Modifier.size(PANEL_DP.dp)) {
-                    ChatMessages(
-                        listOf(ChatPreviewData.answered, entry.copy(answer = answer)),
-                        {}
-                    )
+                    ChatMessages(listOf(ChatPreviewData.answered, entry.copy(answer = answer)), {})
                 }
             }
         }
@@ -81,10 +78,7 @@ class ChatFollowingTest {
                 FollowNewest(list, entries)
 
                 LazyColumn(state = list) {
-                    items(
-                        entries,
-                        { it.id }
-                    ) { shown ->
+                    items(entries, { it.id }) { shown ->
                         Column {
                             shown
                                 .answer

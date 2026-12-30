@@ -123,10 +123,7 @@ private fun StyledButton(
 
 @Composable
 private fun filledColors(style: NotekeaButtonStyle): ButtonColors = if (style == NotekeaButtonStyle.DESTRUCTIVE) {
-    ButtonDefaults.buttonColors(
-        MaterialTheme.colorScheme.error,
-        MaterialTheme.colorScheme.onError
-    )
+    ButtonDefaults.buttonColors(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError)
 } else {
     ButtonDefaults.buttonColors()
 }

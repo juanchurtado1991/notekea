@@ -36,12 +36,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
 
             rename(viewModel, PROJECTS, "Plans")
 
-            viewModel.onIntent(
-                VaultTreeIntent.OnEntryRenamed(
-                    path(WELCOME),
-                    path("Start here.md")
-                )
-            )
+            viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md")))
 
             val renamed = viewModel.state.value.bookmarks.paths
             viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path("Plans")))
@@ -173,10 +168,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
 
         advanceUntilIdle()
 
-        assertEquals(
-            NotesError.EntryMissing("Missing.md"),
-            viewModel.state.value.actionError
-        )
+        assertEquals(NotesError.EntryMissing("Missing.md"), viewModel.state.value.actionError)
     }
 
     @Test
@@ -221,9 +213,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
             val unclear = path("journal/27 X 2026.md")
             val days = (1..31).map { CalendarDate(2026, 10, it) }
 
-            vaultSettings.dailyNotes = DailyNoteSettings.DEFAULT.copy(
-                unclear = days.associateWith { listOf(unclear) }
-            )
+            vaultSettings.dailyNotes = DailyNoteSettings.DEFAULT.copy(unclear = days.associateWith { listOf(unclear) })
 
             val viewModel = startedViewModel()
 
@@ -292,9 +282,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
 
             val viewModel = startedViewModel()
 
-            viewModel.onIntent(
-                VaultTreeIntent.OnRowClick(path("journal/2026-10-22.md"))
-            )
+            viewModel.onIntent(VaultTreeIntent.OnRowClick(path("journal/2026-10-22.md")))
 
             val middle = viewModel.state.value.dayNeighbors
 
@@ -360,10 +348,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
 
             vaultSettings.templates = TemplateSettings.DEFAULT.copy("Work/Blueprints")
 
-            assertEquals(
-                "templates" to "Work/Blueprints",
-                byDefault to startedViewModel().state.value.templatesFolder
-            )
+            assertEquals("templates" to "Work/Blueprints", byDefault to startedViewModel().state.value.templatesFolder)
         }
 
     @Test
@@ -376,9 +361,6 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
         val failed = viewModel.state.value.actionError
         viewModel.onIntent(VaultTreeIntent.OnErrorDismiss)
 
-        assertEquals(
-            NotesError.RevealFailed(path = WELCOME) to null,
-            failed to viewModel.state.value.actionError
-        )
+        assertEquals(NotesError.RevealFailed(path = WELCOME) to null, failed to viewModel.state.value.actionError)
     }
 }

@@ -57,10 +57,7 @@ class AddedFiguresTest {
             heldIn(summed, "| Total | 7050 | 760 |")
         )
 
-        assertEquals(
-            listOf(true, true, false, false),
-            held.map { it != null }
-        )
+        assertEquals(listOf(true, true, false, false), held.map { it != null })
     }
 
     // The final review of 2026-12-28: "1.250" was only 1250, so the note's own 1.25 passed for made up.
@@ -118,10 +115,7 @@ class AddedFiguresTest {
                 listOf(0, 1),
                 texts.indices.filter {
                     // Held, its note is among what the turn found, as the loop adds it.
-                    val held = UnfilledText.heldOf(
-                        appended(texts[it]),
-                        state
-                    )
+                    val held = UnfilledText.heldOf(appended(texts[it]), state)
 
                     held?.also { said ->
                         state.found += foundOf(said, origin = FoundOrigin.HELD)
@@ -162,10 +156,7 @@ class AddedFiguresTest {
             AnswerFigures.workedFor(it, state)
         }
 
-        val answered = ToolCall(
-            AnswerTool.NAME,
-            mapOf(AnswerTool.TEXT to "Te quedan 3,000 en total.")
-        )
+        val answered = ToolCall(AnswerTool.NAME, mapOf(AnswerTool.TEXT to "Te quedan 3,000 en total."))
 
         val rules = RulesOfApp.rules
         val held = List(3) { rules.heldOf(answered, state, AnswerTool())?.told.orEmpty() }
@@ -178,10 +169,7 @@ class AddedFiguresTest {
         // A text added is held its own two times.
         val added = List(3) { AnswerFigures.heldOf(appended(MADE), state)?.told.orEmpty() }
 
-        assertEquals(
-            listOf(true, true, false),
-            added.map { "The tools gave: $sum;" in it }
-        )
+        assertEquals(listOf(true, true, false), added.map { "The tools gave: $sum;" in it })
     }
 
     // The measurement of 2026-12-27: with nothing worked out in the turn, "ponle un total" was answered with 360.
@@ -232,15 +220,9 @@ class AddedFiguresTest {
 
         val figures = listOf("85 Gäste", "1.275 Euro", "415 Euro")
 
-        assertEquals(
-            listOf(false, true, true),
-            figures.map { AnswerFigures.madeUpIn(it, state).isNotEmpty() }
-        )
+        assertEquals(listOf(false, true, true), figures.map { AnswerFigures.madeUpIn(it, state).isNotEmpty() })
 
-        assertEquals(
-            listOf(false, true),
-            figures.take(2).map { AnswerFigures.heldOf(appended(it), state) != null }
-        )
+        assertEquals(listOf(false, true), figures.take(2).map { AnswerFigures.heldOf(appended(it), state) != null })
     }
 
     // The review of 2026-12-16: a share said as a percentage, and a figure rounded, were taken as made up.
@@ -257,10 +239,7 @@ class AddedFiguresTest {
                 AnswerFigures.workedFor(conclusion = it, state = state) != null
             }
 
-        assertEquals(
-            listOf(false, false, false, true, true),
-            made
-        )
+        assertEquals(listOf(false, false, false, true, true), made)
     }
 
     // Held-out 2, batch 18z: held twice, the same wrong row was added the third time, tally never called.
@@ -285,10 +264,7 @@ class AddedFiguresTest {
     // Review of 7d2969811: another note's table gives no sums, and a total row already there is not summed again.
     @Test
     fun `the sums are of the note's own table, a total row already there left out`() {
-        val trip = foundRead(
-            "Trip",
-            "| Item | Cost | Paid |\n|---|---|---|\n| Flat | 900 | 300 |\n| Car | 100 | 0 |"
-        )
+        val trip = foundRead("Trip", "| Item | Cost | Paid |\n|---|---|---|\n| Flat | 900 | 300 |\n| Car | 100 | 0 |")
 
         val totalled = foundRead("Budget 2026", "$TABLE\n| Total | 7050 | 760 |")
 
@@ -296,10 +272,7 @@ class AddedFiguresTest {
             TableSums.of(MADE, "Projects/Budget 2026", found)
         }
 
-        assertEquals(
-            listOf(null, "sums of the columns of the table read: Planned 7050; Spent 760"),
-            sums
-        )
+        assertEquals(listOf(null, "sums of the columns of the table read: Planned 7050; Spent 760"), sums)
     }
 
     // The review of 2026-12-27: each of these took the place of a good answer.

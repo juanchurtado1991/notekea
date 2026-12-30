@@ -30,14 +30,8 @@ object RewritePrompt {
             }.orEmpty()
 
         return listOf(
-            ChatMessage(
-                ChatRole.SYSTEM,
-                SYSTEM + part
-            ),
-            ChatMessage(
-                ChatRole.USER,
-                "What to change: $what\n\nThe note:\n$text" + lostOf(lost)
-            )
+            ChatMessage(ChatRole.SYSTEM, SYSTEM + part),
+            ChatMessage(ChatRole.USER, "What to change: $what\n\nThe note:\n$text" + lostOf(lost))
         )
     }
 

@@ -31,9 +31,7 @@ class WebUnreachedTurnTest {
         val toolsets = Toolsets(mapOf(WorkKind.ASK to tools, WorkKind.WEB to tools))
         val runTurn = loopTurn(engine, NoteTextCache(FakeNoteContentStore()), toolsets)
 
-        val calls = ArrayDeque(
-            replies.indices.map { """{"tool":"web_search","query":"${QUERIES[it]}"}""" }
-        )
+        val calls = ArrayDeque(replies.indices.map { """{"tool":"web_search","query":"${QUERIES[it]}"}""" })
 
         engine.reply = { messages ->
             val asked = messages.first().text
@@ -70,10 +68,7 @@ class WebUnreachedTurnTest {
             endOf(offline, Outcome.Success(listOf(page)))
         )
 
-        assertEquals(
-            listOf(WebSearchProblem.OFFLINE, WebSearchProblem.BLOCKED, null),
-            ends.map { it.webProblem }
-        )
+        assertEquals(listOf(WebSearchProblem.OFFLINE, WebSearchProblem.BLOCKED, null), ends.map { it.webProblem })
 
         assertEquals(listOf(false, false), ends.take(2).map { it.isWebOffered })
     }

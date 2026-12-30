@@ -23,10 +23,7 @@ class EditorPasteTest : EditorViewModelTestBase() {
         viewModel.onIntent(EditorIntent.OnPaste)
         runCurrent()
 
-        assertEquals(
-            "| A |\n| --- |\n| xone two \\| three |\n",
-            viewModel.buffer.text.toString()
-        )
+        assertEquals("| A |\n| --- |\n| xone two \\| three |\n", viewModel.buffer.text.toString())
     }
 
     @Test
@@ -39,10 +36,7 @@ class EditorPasteTest : EditorViewModelTestBase() {
         viewModel.onIntent(EditorIntent.OnPaste)
         runCurrent()
 
-        assertEquals(
-            "# Welcome\none\ntwo | three",
-            viewModel.buffer.text.toString()
-        )
+        assertEquals("# Welcome\none\ntwo | three", viewModel.buffer.text.toString())
     }
 
     @Test

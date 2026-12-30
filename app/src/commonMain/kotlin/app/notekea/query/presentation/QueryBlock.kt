@@ -106,10 +106,7 @@ private fun ValidBlock(
 
     Column(
         Modifier.fillMaxWidth().border(
-            BorderStroke(
-                NotekeaDimensions.BorderWidth,
-                colors.outlineVariant
-            ),
+            BorderStroke(NotekeaDimensions.BorderWidth, colors.outlineVariant),
             MaterialTheme.shapes.medium
         )
     ) {

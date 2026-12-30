@@ -36,10 +36,7 @@ class HelpGuide(val topics: List<HelpTopic>) {
         }
 
         /** [text] with every `{name}` written as [shortcuts] has it; a name it lacks stays as it was. */
-        fun filled(
-            text: String,
-            shortcuts: Map<String, String>
-        ): String = SHORTCUT.replace(text) { match ->
+        fun filled(text: String, shortcuts: Map<String, String>): String = SHORTCUT.replace(text) { match ->
             shortcuts[match.groupValues[1]] ?: match.value
         }
 

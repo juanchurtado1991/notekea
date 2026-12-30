@@ -72,10 +72,7 @@ private fun SuiteBuilder.picturesComeBack() {
 }
 
 private fun SuiteBuilder.namesInOrder() {
-    automated(
-        "1.18-04",
-        "Names with numbers are listed in order, in the quick switcher and the tree"
-    ) {
+    automated("1.18-04", "Names with numbers are listed in order, in the quick switcher and the tree") {
         openPlaygroundNote(WELCOME, "This is a sample vault")
         openSwitcher()
         type("2026-10")

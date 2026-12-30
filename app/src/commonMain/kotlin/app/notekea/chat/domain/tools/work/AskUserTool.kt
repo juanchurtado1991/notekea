@@ -19,17 +19,11 @@ class AskUserTool : ChatTool {
             "person, in the language of their request, and two to four answers to choose from; answers that are " +
             "notes are written as the vault names them (Home/Budget 2026). Do not guess."
 
-    override val arguments = listOf(
-        ToolArgument(QUESTION),
-        ToolArgument(OPTIONS, isList = true)
-    )
+    override val arguments = listOf(ToolArgument(QUESTION), ToolArgument(OPTIONS, isList = true))
 
     override val effect = ToolEffect.ENDS
 
-    override suspend fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(QUESTION)
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = call.text(QUESTION)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val question = call.text(QUESTION)

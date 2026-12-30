@@ -27,10 +27,7 @@ internal class VaultAside(private val vault: File) {
     }
 
     private fun keep(path: String, folder: File) {
-        keepBeside(
-            File(vault, path),
-            File(folder, path)
-        )
+        keepBeside(File(vault, path), File(folder, path))
     }
 
     /** [file] copied to [wanted], or beside it when another is there; nothing when one of them holds the same. */

@@ -36,10 +36,7 @@ internal fun ChatAskedOptions(
     // Ticked only until an answer is chosen: a view's own state, never the chat's, kept while the list scrolls.
     var isRemembered by rememberSaveable(remembering) { mutableStateOf(false) }
 
-    Column(
-        modifier,
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)

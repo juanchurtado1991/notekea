@@ -15,15 +15,9 @@ class LineEditTest {
                 "## Friday"
             ),
             listOf(
-                LineEdit.written(
-                    "- 10:00 Interview with Ana",
-                    "16:00 Interview with Ana"
-                ),
+                LineEdit.written("- 10:00 Interview with Ana", "16:00 Interview with Ana"),
                 LineEdit.written("  - [ ] call mom", "- [x] call mom"),
-                LineEdit.written(
-                    "| 3 | Day trip to Sintra |",
-                    " | 3 | Day trip to Cascais | "
-                ),
+                LineEdit.written("| 3 | Day trip to Sintra |", " | 3 | Day trip to Cascais | "),
                 LineEdit.written("## Thursday", "Friday")
             )
         )
@@ -150,10 +144,7 @@ class LineEditTest {
     fun `only the very line the card showed is taken out, never one like it nor one of two`() {
         val texts = listOf("# A\n- Milk\n- Milk chocolate", "# A\n- Milk chocolate", "# A\n- Milk\n# B\n- Milk")
 
-        assertEquals(
-            listOf("# A\n- Milk chocolate", null, null),
-            texts.map { LineEdit.removed(it, "- Milk") }
-        )
+        assertEquals(listOf("# A\n- Milk chocolate", null, null), texts.map { LineEdit.removed(it, "- Milk") })
     }
 
     @Test
@@ -223,10 +214,7 @@ class LineEditTest {
     fun `a line written since with other marks is taken out, never one of two nor one ticked since`() {
         val texts = listOf("# A\n- Milk\n- Milk chocolate", "- Milk\n\n* Milk", "- [x] Milk")
 
-        assertEquals(
-            listOf("# A\n- Milk chocolate", null, null),
-            texts.map { LineEdit.removed(it, "Milk") }
-        )
+        assertEquals(listOf("# A\n- Milk chocolate", null, null), texts.map { LineEdit.removed(it, "Milk") })
     }
 
     // The code review of 2026-12-11: "[x] Restock gloves" for "- [ ] Restock gloves" was "- [ ] [x] Restock gloves".

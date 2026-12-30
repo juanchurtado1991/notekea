@@ -61,9 +61,6 @@ class ChosenTest {
         val elsewhere = listOf(same.copy(section = "November"), same.copy(notes = listOf(RelativePath("Vet/Log.md"))))
         val removed = ActionStep(ActionKind.REMOVE_LINE, listOf(log), line = "- [ ] 12/09 Samuel")
 
-        assertEquals(
-            listOf(visit, Chosen(log)),
-            listOf(visit.after(elsewhere), visit.after(listOf(removed)))
-        )
+        assertEquals(listOf(visit, Chosen(log)), listOf(visit.after(elsewhere), visit.after(listOf(removed))))
     }
 }

@@ -14,16 +14,10 @@ object MemoryNote {
     val PATH = RelativePath("notekea/Memory.md")
 
     /** Whether [path] is in Notekea's own folder, never a note of the person's to work on. */
-    fun isOwn(path: RelativePath): Boolean = path.value.startsWith(
-        "${FOLDER.value}/",
-        true
-    )
+    fun isOwn(path: RelativePath): Boolean = path.value.startsWith("${FOLDER.value}/", true)
 
     /** Whether [path] is the memory, in any case, so one in an older "Notekea" folder counts too. */
-    fun isMemory(path: RelativePath): Boolean = path.value.equals(
-        PATH.value,
-        true
-    )
+    fun isMemory(path: RelativePath): Boolean = path.value.equals(PATH.value, true)
 
     fun linesOf(text: String): List<MemoryLine> {
         val lines = text.lines().map { it.trim() }

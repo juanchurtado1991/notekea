@@ -33,9 +33,7 @@ class ChangeLineToolTest {
     private val store = FakeNoteContentStore()
     private val day = RelativePath("Journal/2026-11-20.md")
 
-    private val tool = ChangeLineTool(
-        NoteTextCache(store)
-    )
+    private val tool = ChangeLineTool(NoteTextCache(store))
 
     private fun contextOf(
         entry: String? = null,
@@ -110,13 +108,7 @@ class ChangeLineToolTest {
         ).map { written ->
             val context = contextOf()
 
-            tool.run(
-                ToolCall(
-                    tool.name,
-                    written + ("note" to "2026-11-20")
-                ),
-                context
-            )
+            tool.run(ToolCall(tool.name, written + ("note" to "2026-11-20")), context)
 
             context.work.changes.map {
                 it.kind to it[ActionField.LINE]
@@ -336,12 +328,7 @@ class ChangeLineToolTest {
                 entry(
                     book.value,
                     metadata = NoteMetadata.NONE.copy(
-                        properties = listOf(
-                            NoteProperty(
-                                "rating",
-                                PropertyValue.Number("4")
-                            )
-                        )
+                        properties = listOf(NoteProperty("rating", PropertyValue.Number("4")))
                     )
                 )
             ),
@@ -375,10 +362,7 @@ class ChangeLineToolTest {
         store.texts[day] = "# Friday\n- Tea\n- Art\n- Milk\n"
         val context = contextOf()
 
-        val saids = listOf(
-            said(context, "Coffee", "Green tea"),
-            said(context, "Party ideas", "Party ideas for May")
-        )
+        val saids = listOf(said(context, "Coffee", "Green tea"), said(context, "Party ideas", "Party ideas for May"))
 
         assertEquals(
             listOf(

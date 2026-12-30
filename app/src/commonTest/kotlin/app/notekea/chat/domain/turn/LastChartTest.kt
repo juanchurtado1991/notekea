@@ -24,9 +24,7 @@ class LastChartTest {
     private val runTurn = loopTurn(
         engine,
         NoteTextCache(FakeNoteContentStore()),
-        Toolsets(
-            mapOf(WorkKind.WRITE to listOf(ChangeTools.append, ProposeTool()))
-        )
+        Toolsets(mapOf(WorkKind.WRITE to listOf(ChangeTools.append, ProposeTool())))
     )
 
     @Test
@@ -47,10 +45,7 @@ class LastChartTest {
             TurnTask("agrégale al gráfico un paso para servirlas con queso"),
             VAULT,
             listOf(entry("Recipes/Arepas.md")),
-            ActionContext(
-                "2026-12-09",
-                lastNotes = listOf("Cómo preparar Arepas.canvas")
-            ),
+            ActionContext("2026-12-09", lastNotes = listOf("Cómo preparar Arepas.canvas")),
             null
         ).toList()
 
@@ -58,10 +53,7 @@ class LastChartTest {
             prompt.joinToString { it.text }
         }
 
-        assertEquals(
-            true,
-            "\"Cómo preparar Arepas\" is a chart, not a note" in told
-        )
+        assertEquals(true, "\"Cómo preparar Arepas\" is a chart, not a note" in told)
     }
 
     private companion object {

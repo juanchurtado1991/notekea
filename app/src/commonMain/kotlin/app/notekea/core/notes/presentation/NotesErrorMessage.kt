@@ -23,34 +23,22 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Entries are named by their vault path (`Recipes/Arepas.md`); the vault folder as users read paths (`~/Notes`). */
 @Composable
-internal fun notesErrorMessage(
-    error: NotesError,
-    platformConventions: PlatformConventions
-): String {
+internal fun notesErrorMessage(error: NotesError, platformConventions: PlatformConventions): String {
     val shownVault: (String) -> String = {
         displayPath(it, platformConventions)
     }
 
     return when (error) {
         is NotesError.ChangedOnDisk -> {
-            stringResource(
-                Res.string.error_notes_changed_on_disk,
-                error.path
-            )
+            stringResource(Res.string.error_notes_changed_on_disk, error.path)
         }
 
         is NotesError.DayUnclear -> {
-            stringResource(
-                Res.string.error_notes_day_unclear,
-                error.notes.joinToString(", ") { it.bare() }
-            )
+            stringResource(Res.string.error_notes_day_unclear, error.notes.joinToString(", ") { it.bare() })
         }
 
         is NotesError.EntryMissing -> {
-            stringResource(
-                Res.string.error_notes_entry_missing,
-                error.path
-            )
+            stringResource(Res.string.error_notes_entry_missing, error.path)
         }
 
         NotesError.HiddenName -> {
@@ -66,10 +54,7 @@ internal fun notesErrorMessage(
         }
 
         is NotesError.OperationFailed -> {
-            stringResource(
-                Res.string.error_notes_operation_failed,
-                error.path
-            )
+            stringResource(Res.string.error_notes_operation_failed, error.path)
         }
 
         is NotesError.Unreadable -> {
@@ -77,17 +62,11 @@ internal fun notesErrorMessage(
         }
 
         is NotesError.PermissionDenied -> {
-            stringResource(
-                Res.string.error_notes_permission_denied,
-                shownVault(error.path)
-            )
+            stringResource(Res.string.error_notes_permission_denied, shownVault(error.path))
         }
 
         is NotesError.RevealFailed -> {
-            stringResource(
-                Res.string.error_notes_reveal_failed,
-                error.path
-            )
+            stringResource(Res.string.error_notes_reveal_failed, error.path)
         }
 
         is NotesError.OpenFailed -> {
@@ -95,23 +74,15 @@ internal fun notesErrorMessage(
         }
 
         NotesError.ClipboardImageUnreadable -> {
-            stringResource(
-                Res.string.error_notes_clipboard_image_unreadable
-            )
+            stringResource(Res.string.error_notes_clipboard_image_unreadable)
         }
 
         is NotesError.ClipboardToolMissing -> {
-            stringResource(
-                Res.string.error_notes_clipboard_tool_missing,
-                error.tool
-            )
+            stringResource(Res.string.error_notes_clipboard_tool_missing, error.tool)
         }
 
         is NotesError.VaultMissing -> {
-            stringResource(
-                Res.string.error_notes_vault_missing,
-                shownVault(error.path)
-            )
+            stringResource(Res.string.error_notes_vault_missing, shownVault(error.path))
         }
     }
 }

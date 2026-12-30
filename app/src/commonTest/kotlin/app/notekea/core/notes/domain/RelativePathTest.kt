@@ -28,15 +28,9 @@ class RelativePathTest {
             RelativePath(it)
         }
 
-        assertEquals(
-            listOf(true, true, false, false),
-            paths.map { it.isMarkdown }
-        )
+        assertEquals(listOf(true, true, false, false), paths.map { it.isMarkdown })
 
-        assertEquals(
-            listOf("Welcome", "README", "shopping.txt", "md"),
-            paths.map { it.nameWithoutExtension }
-        )
+        assertEquals(listOf("Welcome", "README", "shopping.txt", "md"), paths.map { it.nameWithoutExtension })
 
         assertEquals(
             listOf("Work/Plan", "Work/Plan", "Work/plan.txt"),
@@ -76,10 +70,7 @@ class RelativePathTest {
         val paths =
             listOf("Books/Dune.md", "", "../secrets.md", "Books/../../x.md", "/etc/hosts", "C:/x.md", "a\\..\\b")
 
-        assertEquals(
-            listOf(true, true, false, false, false, false, false),
-            paths.map { RelativePath(it).isInside }
-        )
+        assertEquals(listOf(true, true, false, false, false, false, false), paths.map { RelativePath(it).isInside })
     }
 
     // The charts review: a chart Obsidian or a sync wrote as `.CANVAS` opened as a plain file.
@@ -87,35 +78,23 @@ class RelativePathTest {
     fun `a chart is told by its extension in any case`() {
         val paths = listOf("Flow.canvas", "Flows/Plan.CANVAS", "canvas.md", "Flow.canvas.md")
 
-        assertEquals(
-            listOf(true, true, false, false),
-            paths.map { RelativePath(it).isChart }
-        )
+        assertEquals(listOf(true, true, false, false), paths.map { RelativePath(it).isChart })
     }
 
     @Test
     fun `an entry's folder and top-level folder are the root at the top, and the root's are the root`() {
         val paths = listOf("Work/Projects/Plan.md", "Work/Plan.md", "Plan.md", "")
 
-        assertEquals(
-            listOf("Work/Projects", "Work", "", ""),
-            paths.map { RelativePath(it).folder.value }
-        )
+        assertEquals(listOf("Work/Projects", "Work", "", ""), paths.map { RelativePath(it).folder.value })
 
-        assertEquals(
-            listOf("Work", "Work", "", ""),
-            paths.map { RelativePath(it).topFolder.value }
-        )
+        assertEquals(listOf("Work", "Work", "", ""), paths.map { RelativePath(it).topFolder.value })
     }
 
     @Test
     fun `a path is hidden when any of its names starts with a dot`() {
         val paths = listOf(".obsidian", ".trash/Old.md", "Work/.git/HEAD", "Work/v1.2/Plan.md", "Plan.md", "")
 
-        assertEquals(
-            listOf(true, true, true, false, false, false),
-            paths.map { RelativePath(it).isHidden }
-        )
+        assertEquals(listOf(true, true, true, false, false, false), paths.map { RelativePath(it).isHidden })
     }
 
     // "Méxic" with its accent apart is a letter longer than the folder's name as it is typed.
@@ -130,10 +109,7 @@ class RelativePathTest {
             "Trips/a.md"
         )
 
-        assertEquals(
-            listOf("Oaxaca/Plan.md", "", null, null),
-            paths.map { RelativePath(it).insideNamed(folder) }
-        )
+        assertEquals(listOf("Oaxaca/Plan.md", "", null, null), paths.map { RelativePath(it).insideNamed(folder) })
 
         assertEquals(paths, paths.map { RelativePath(it).insideNamed(RelativePath.ROOT) })
     }

@@ -57,10 +57,7 @@ class ChatTurnFailureTest : ViewModelTestBase() {
 
             val state = asked("how do I open a store?").state.value
 
-            assertEquals(
-                TurnOutcome.NOT_FOUND to ModelReadiness.READY,
-                state.entries.single().outcome to state.model
-            )
+            assertEquals(TurnOutcome.NOT_FOUND to ModelReadiness.READY, state.entries.single().outcome to state.model)
         }
 
     // The review of 2026-12-19 (P6): the failure skipped the history's write, which held the turn as answering.
@@ -94,10 +91,7 @@ class ChatTurnFailureTest : ViewModelTestBase() {
 
             val state = asked("how do I open a store?").state.value
 
-            assertEquals(
-                TurnOutcome.FAILED to ModelReadiness.READY,
-                state.entries.single().outcome to state.model
-            )
+            assertEquals(TurnOutcome.FAILED to ModelReadiness.READY, state.entries.single().outcome to state.model)
         }
 
     private fun TestScope.asked(question: String): ChatViewModel {

@@ -21,10 +21,7 @@ class GgufLayersTest {
             writeText("not a model")
         }
 
-        assertEquals(
-            listOf<Int?>(48, null),
-            listOf(GgufLayers.of(gguf.path), GgufLayers.of(other.path))
-        )
+        assertEquals(listOf<Int?>(48, null), listOf(GgufLayers.of(gguf.path), GgufLayers.of(other.path)))
     }
 
     // A GGUF header with a name, an array of numbers, then the block count, as llama.cpp writes them.

@@ -29,23 +29,11 @@ internal fun streamedReply(
         ReplyText.piecesOf(llmEngine, messages, options).collect { piece ->
             written.append(piece)
 
-            emit(
-                AnswerStep.Writing(
-                    shown(),
-                    sources
-                )
-            )
+            emit(AnswerStep.Writing(shown(), sources))
         }
     } catch (exception: LlmException) {
         return@flow emit(AnswerStep.Failed(ChatError.Model(exception.error)))
     }
 
-    emit(
-        AnswerStep.Done(
-            Answer(
-                shown(),
-                sources
-            )
-        )
-    )
+    emit(AnswerStep.Done(Answer(shown(), sources)))
 }

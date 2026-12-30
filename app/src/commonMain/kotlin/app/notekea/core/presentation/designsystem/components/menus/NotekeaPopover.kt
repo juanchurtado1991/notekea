@@ -18,9 +18,6 @@ private const val WIDTH_DP = 340
 @Composable
 fun NotekeaPopover(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     NotekeaPopupCard(onDismiss, Modifier.width(WIDTH_DP.dp)) {
-        Column(
-            Modifier.padding(NotekeaDimensions.SpacingL),
-            content = content
-        )
+        Column(Modifier.padding(NotekeaDimensions.SpacingL), content = content)
     }
 }

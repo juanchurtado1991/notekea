@@ -18,9 +18,6 @@ object ClipPrompt {
 
     fun messages(article: Article): List<ChatMessage> = listOf(
         ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
-        ChatMessage(
-            ChatRole.USER,
-            "Title: ${article.title}\n\n${article.text.take(MAX_ARTICLE_CHARS)}"
-        )
+        ChatMessage(ChatRole.USER, "Title: ${article.title}\n\n${article.text.take(MAX_ARTICLE_CHARS)}")
     )
 }

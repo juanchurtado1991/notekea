@@ -54,15 +54,9 @@ class LlamaLlmEngineChatModelTest {
         val first = engine.generate(question(QUESTION)).toList()
         val second = engine.generate(question(QUESTION)).toList()
 
-        assertTrue(
-            first.size > 1,
-            "$first"
-        )
+        assertTrue(first.size > 1, "$first")
 
-        assertEquals(
-            first.joinToString(""),
-            second.joinToString("")
-        )
+        assertEquals(first.joinToString(""), second.joinToString(""))
 
         assertTrue("agua" in first.joinToString("").lowercase())
     }
@@ -70,10 +64,7 @@ class LlamaLlmEngineChatModelTest {
     @Test
     fun `the reranker scores in the order of the texts, the one that answers highest`() = runBlocking {
         val scores = (
-            engine().rerank(
-                query = QUESTION,
-                texts = listOf(UNRELATED, RECIPE, UNRELATED)
-            ) as Outcome.Success
+            engine().rerank(query = QUESTION, texts = listOf(UNRELATED, RECIPE, UNRELATED)) as Outcome.Success
         ).value
 
         assertEquals(3, scores.size)
@@ -91,29 +82,22 @@ class LlamaLlmEngineChatModelTest {
         val engine = engine()
 
         val few = engine
-            .generate(
-                messages = question("Write a long story about bread."),
-                options = GenerationOptions(400)
-            ).take(3)
+            .generate(messages = question("Write a long story about bread."), options = GenerationOptions(400))
+            .take(3)
             .toList()
 
         val together = withTimeout(WAIT_MILLIS) {
             List(4) {
                 async {
                     engine
-                        .generate(
-                            messages = question(QUESTION),
-                            options = GenerationOptions(seed = it)
-                        ).toList()
+                        .generate(messages = question(QUESTION), options = GenerationOptions(seed = it))
+                        .toList()
                         .joinToString("")
                 }
             }.awaitAll()
         }
 
-        assertEquals(
-            listOf(3, 4),
-            listOf(few.size, together.count { it.isNotBlank() })
-        )
+        assertEquals(listOf(3, 4), listOf(few.size, together.count { it.isNotBlank() }))
     }
 
     @Test
@@ -130,10 +114,7 @@ class LlamaLlmEngineChatModelTest {
             .joinToString("")
             .trim()
 
-        assertTrue(
-            reply.startsWith("{\"queries\"") && reply.endsWith("}"),
-            reply
-        )
+        assertTrue(reply.startsWith("{\"queries\"") && reply.endsWith("}"), reply)
     }
 
     @Test
@@ -154,10 +135,7 @@ class LlamaLlmEngineChatModelTest {
         assertEquals(LlmError.EngineFailed, error.error)
     }
 
-    private fun engine(
-        modelFile: String = SMALL_FILE,
-        idleMillis: Long = LlamaLlmEngine.IDLE_MILLIS
-    ): LlamaLlmEngine {
+    private fun engine(modelFile: String = SMALL_FILE, idleMillis: Long = LlamaLlmEngine.IDLE_MILLIS): LlamaLlmEngine {
         val model = folder.resolve(modelFile)
         val reranker = folder.resolve(EvalModels.RERANKER_FILE)
         assumeTrue(Files.isRegularFile(folder.resolve(SMALL_FILE)) && Files.isRegularFile(reranker))
@@ -182,9 +160,7 @@ class LlamaLlmEngineChatModelTest {
         }
     }
 
-    private fun question(text: String): List<ChatMessage> = listOf(
-        ChatMessage(ChatRole.USER, text)
-    )
+    private fun question(text: String): List<ChatMessage> = listOf(ChatMessage(ChatRole.USER, text))
 
     private companion object {
         const val MODELS_PROPERTY = "notekea.chat.models"

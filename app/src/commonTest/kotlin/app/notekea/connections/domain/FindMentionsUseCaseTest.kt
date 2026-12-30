@@ -11,10 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class FindMentionsUseCaseTest {
-    private val findMentions = FindMentionsUseCase(
-        JetBrainsMarkdownLinkFinder(),
-        JetBrainsMarkdownMentionFinder()
-    )
+    private val findMentions = FindMentionsUseCase(JetBrainsMarkdownLinkFinder(), JetBrainsMarkdownMentionFinder())
 
     @Test
     fun `wiki links, embeds and Markdown links to the note are linked mentions, by name, the link highlighted`() {
@@ -108,9 +105,7 @@ class FindMentionsUseCaseTest {
         val root = "Arepas.md"
         val source = RelativePath("Travel/Lisbon.md")
 
-        val texts = mapOf(
-            source to NoteText("Try [[Arepas]].", "try [[arepas]].")
-        )
+        val texts = mapOf(source to NoteText("Try [[Arepas]].", "try [[arepas]]."))
 
         val notes = texts.keys + RelativePath(root) + RelativePath(shared)
 
@@ -118,10 +113,7 @@ class FindMentionsUseCaseTest {
             findMentions(entry(path), notes, texts).linked.size
         }
 
-        assertEquals(
-            listOf(1, 0),
-            linked
-        )
+        assertEquals(listOf(1, 0), linked)
     }
 
     @Test
@@ -139,18 +131,10 @@ class FindMentionsUseCaseTest {
         val mentions = findMentions(
             entry(cafe.value),
             listOf(cafe, source),
-            mapOf(
-                source to NoteText(
-                    body,
-                    body.lowercase()
-                )
-            )
+            mapOf(source to NoteText(body, body.lowercase()))
         )
 
-        assertEquals(
-            listOf(source),
-            mentions.linked.map { it.source }
-        )
+        assertEquals(listOf(source), mentions.linked.map { it.source })
     }
 
     @Test
@@ -171,17 +155,11 @@ class FindMentionsUseCaseTest {
     private fun find(vararg notes: Pair<String, String>): NoteMentions {
         val texts = notes.associate { (path, body) ->
             RelativePath(value = path) to
-                NoteText(
-                    body,
-                    body.lowercase()
-                )
+                NoteText(body, body.lowercase())
         }
 
         return findMentions(
-            entry(
-                AREPAS,
-                metadata = NoteMetadata.NONE.copy(aliases = listOf("Corn cakes"))
-            ),
+            entry(AREPAS, metadata = NoteMetadata.NONE.copy(aliases = listOf("Corn cakes"))),
             texts.keys + RelativePath(AREPAS),
             texts
         )

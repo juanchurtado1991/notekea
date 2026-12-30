@@ -32,15 +32,9 @@ class SettingsSuggestionPreferencesStore(
         settings.putBoolean(SHOWS_TIPS_KEY, preferences.showsTips)
         settings.putLines(LEARNT_KEY, preferences.learnt.toList())
 
-        settings.putString(
-            TIP_KEY,
-            preferences.tip.orEmpty()
-        )
+        settings.putString(TIP_KEY, preferences.tip.orEmpty())
 
-        settings.putString(
-            TIP_SINCE_KEY,
-            preferences.tipSince?.iso.orEmpty()
-        )
+        settings.putString(TIP_SINCE_KEY, preferences.tipSince?.iso.orEmpty())
     }
 
     private fun read(): SuggestionPreferences {

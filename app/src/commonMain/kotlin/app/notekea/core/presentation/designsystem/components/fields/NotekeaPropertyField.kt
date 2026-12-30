@@ -79,10 +79,7 @@ fun NotekeaPropertyField(
             .fillMaxWidth()
             .onFocusChanged {
                 if (!it.isFocused) commit()
-            }.submitOrCancelOnKeys(
-                { focusManager.clearFocus() },
-                cancel
-            ),
+            }.submitOrCancelOnKeys({ focusManager.clearFocus() }, cancel),
         textStyle = MaterialTheme
             .typography
             .bodyMedium
@@ -93,10 +90,7 @@ fun NotekeaPropertyField(
         decorationBox = { field ->
             FieldFrame(isFocused, isError, interactions) {
                 if (text.isEmpty() && placeholder != null) {
-                    NotekeaMutedText(
-                        placeholder,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    NotekeaMutedText(placeholder, style = MaterialTheme.typography.bodyMedium)
                 }
 
                 field()
@@ -128,9 +122,6 @@ private fun FieldFrame(
                 width = NotekeaDimensions.BorderWidth,
                 color = border,
                 shape = MaterialTheme.shapes.extraSmall
-            ).padding(
-                NotekeaDimensions.SpacingXs,
-                FIELD_VERTICAL_PADDING_DP.dp
-            )
+            ).padding(NotekeaDimensions.SpacingXs, FIELD_VERTICAL_PADDING_DP.dp)
     ) { content() }
 }

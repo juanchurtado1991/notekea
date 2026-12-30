@@ -76,10 +76,7 @@ object OverviewPrompt {
         val instructions = kinds.joinToString("\n\n") { it.instructions }
 
         return listOf(
-            ChatMessage(
-                ChatRole.SYSTEM,
-                "$ASSISTANT $instructions $LANGUAGE\n\n$given"
-            ),
+            ChatMessage(ChatRole.SYSTEM, "$ASSISTANT $instructions $LANGUAGE\n\n$given"),
             ChatMessage(ChatRole.USER, question)
         )
     }
@@ -180,10 +177,7 @@ object OverviewPrompt {
         if (isNamed) return folder
 
         // Each note's words fewer as the notes are more, so the map fits a small model's window.
-        val length = (SAID_IN_ALL / texts.size).coerceIn(
-            SHORTEST_SAID,
-            SAID_LENGTH
-        )
+        val length = (SAID_IN_ALL / texts.size).coerceIn(SHORTEST_SAID, SAID_LENGTH)
 
         val said = notes
             .sortedBy { it.file.path.nameWithoutExtension }

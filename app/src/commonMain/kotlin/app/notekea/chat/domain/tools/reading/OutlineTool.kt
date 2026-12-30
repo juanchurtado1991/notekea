@@ -51,9 +51,7 @@ class OutlineTool(noteTextCache: NoteTextCache) : ChatTool {
             ?.let { ", with its attached ${it.joinToString { path -> path.name }}" }
             .orEmpty()
 
-        return ToolResult(
-            "outline \"${note.shown}\" (${TextOutline.wordsIn(text)} words$with):\n$lines"
-        )
+        return ToolResult("outline \"${note.shown}\" (${TextOutline.wordsIn(text)} words$with):\n$lines")
     }
 
     companion object {

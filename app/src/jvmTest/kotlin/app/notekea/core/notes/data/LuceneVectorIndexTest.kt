@@ -31,10 +31,7 @@ class LuceneVectorIndexTest {
     private val testDispatcher = StandardTestDispatcher()
     private val root = Files.createTempDirectory("notekea-index")
 
-    private fun index() = LuceneVectorIndex(
-        root.toString(),
-        FakeAppDispatchers(testDispatcher)
-    )
+    private fun index() = LuceneVectorIndex(root.toString(), FakeAppDispatchers(testDispatcher))
 
     @Test
     fun `a question finds the chunk closest in meaning, and by its words without accents or plurals`() = runTest(
@@ -45,18 +42,14 @@ class LuceneVectorIndexTest {
         index.put(
             VAULT,
             AREPAS,
-            listOf(
-                chunk(AREPAS, "Masa de maíz")
-            ),
+            listOf(chunk(AREPAS, "Masa de maíz")),
             listOf(EAST)
         )
 
         index.put(
             VAULT,
             SONG,
-            listOf(
-                chunk(SONG, "Una canción y sus recetas")
-            ),
+            listOf(chunk(SONG, "Una canción y sus recetas")),
             listOf(NORTH)
         )
 
@@ -64,10 +57,7 @@ class LuceneVectorIndexTest {
 
         val byWords = notesFound(index, "cancion receta", EAST)
 
-        assertEquals(
-            listOf(listOf(SONG, AREPAS), listOf(SONG, AREPAS)),
-            listOf(byMeaning, byWords)
-        )
+        assertEquals(listOf(listOf(SONG, AREPAS), listOf(SONG, AREPAS)), listOf(byMeaning, byWords))
     }
 
     // Every note was read as a Spanish one: "Haus" did not find "Häuser", nor "книга" "книги".
@@ -91,10 +81,7 @@ class LuceneVectorIndexTest {
             hits.filter { it.hasWords }.map { it.note }
         }
 
-        assertEquals(
-            listOf(listOf(house), listOf(books), listOf(SONG), listOf(AREPAS), emptyList()),
-            found
-        )
+        assertEquals(listOf(listOf(house), listOf(books), listOf(SONG), listOf(AREPAS), emptyList()), found)
     }
 
     // The review of the word lists: each language had a field, and so its own weight for a word. "arepas", in all three
@@ -209,9 +196,7 @@ class LuceneVectorIndexTest {
     }
 
     @Test
-    fun `the nearest chunks by meaning alone come closest first`() = runTest(
-        testDispatcher
-    ) {
+    fun `the nearest chunks by meaning alone come closest first`() = runTest(testDispatcher) {
         val index = index()
 
         index.put(
@@ -232,10 +217,7 @@ class LuceneVectorIndexTest {
             index.nearest(vaultPath = VAULT, vector = NORTH_EAST_ISH, limit = 2) as Outcome.Success
         ).value
 
-        assertEquals(
-            listOf(SONG, AREPAS),
-            hits.map { it.note }
-        )
+        assertEquals(listOf(SONG, AREPAS), hits.map { it.note })
     }
 
     @Test
@@ -246,18 +228,14 @@ class LuceneVectorIndexTest {
             index.put(
                 VAULT,
                 AREPAS,
-                listOf(
-                    chunk(AREPAS, "the corn flour")
-                ),
+                listOf(chunk(AREPAS, "the corn flour")),
                 listOf(EAST)
             )
 
             index.put(
                 VAULT,
                 SONG,
-                listOf(
-                    chunk(SONG, "the slow guitar")
-                ),
+                listOf(chunk(SONG, "the slow guitar")),
                 listOf(NORTH)
             )
 
@@ -279,9 +257,7 @@ class LuceneVectorIndexTest {
 
     // Audit: a question of over 1,024 different words threw out of the search instead of answering.
     @Test
-    fun `a very long question is answered from its first words`() = runTest(
-        testDispatcher
-    ) {
+    fun `a very long question is answered from its first words`() = runTest(testDispatcher) {
         val index = index()
 
         index.put(
@@ -301,17 +277,12 @@ class LuceneVectorIndexTest {
             null
         )
 
-        assertEquals(
-            listOf(SONG),
-            (found as Outcome.Success).value.map { it.note }
-        )
+        assertEquals(listOf(SONG), (found as Outcome.Success).value.map { it.note })
     }
 
     // Audit: opening the index was outside the guard, so a folder that could not be read threw out of the search.
     @Test
-    fun `an index folder that cannot be read is told, not thrown`() = runTest(
-        testDispatcher
-    ) {
+    fun `an index folder that cannot be read is told, not thrown`() = runTest(testDispatcher) {
         val index = index()
 
         index.put(
@@ -325,10 +296,7 @@ class LuceneVectorIndexTest {
         folder.toFile().deleteRecursively()
         Files.createFile(folder)
 
-        assertEquals(
-            Outcome.Failure(IndexError.Unavailable),
-            index.nearest(VAULT, NORTH, 1)
-        )
+        assertEquals(Outcome.Failure(IndexError.Unavailable), index.nearest(VAULT, NORTH, 1))
     }
 
     @Test
@@ -377,9 +345,7 @@ class LuceneVectorIndexTest {
     }
 
     @Test
-    fun `what is put stays on disk for the next run, one index per vault`() = runTest(
-        testDispatcher
-    ) {
+    fun `what is put stays on disk for the next run, one index per vault`() = runTest(testDispatcher) {
         index().put(
             VAULT,
             AREPAS,
@@ -396,10 +362,7 @@ class LuceneVectorIndexTest {
 
         assertEquals(
             listOf(listOf(AREPAS), listOf(SONG)),
-            listOf(
-                notesFound(index(), "", EAST, VAULT),
-                notesFound(index(), "", EAST, OTHER_VAULT)
-            )
+            listOf(notesFound(index(), "", EAST, VAULT), notesFound(index(), "", EAST, OTHER_VAULT))
         )
     }
 
@@ -426,10 +389,7 @@ class LuceneVectorIndexTest {
             }
         }
 
-        assertEquals(
-            emptyList<RelativePath>() to Outcome.Failure(IndexError.Busy),
-            empty to busy
-        )
+        assertEquals(emptyList<RelativePath>() to Outcome.Failure(IndexError.Busy), empty to busy)
     }
 
     @Test
@@ -476,10 +436,7 @@ class LuceneVectorIndexTest {
             IndexWriter(directory, IndexWriterConfig()).use { index.clear(VAULT) }
         }
 
-        assertEquals(
-            Outcome.Failure(IndexError.Busy) to listOf(AREPAS),
-            cleared to notesFound(index, "", EAST)
-        )
+        assertEquals(Outcome.Failure(IndexError.Busy) to listOf(AREPAS), cleared to notesFound(index, "", EAST))
     }
 
     private suspend fun notesFound(

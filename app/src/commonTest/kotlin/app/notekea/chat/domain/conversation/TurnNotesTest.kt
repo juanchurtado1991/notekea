@@ -72,10 +72,7 @@ class TurnNotesTest {
             ChatScope.VAULT,
             TurnOutcome.ACTED,
             listOf(
-                TurnItem.Text(
-                    "Done [1].",
-                    listOf(cited.copy(note = RelativePath("Books/Dune.md")))
-                ),
+                TurnItem.Text("Done [1].", listOf(cited.copy(note = RelativePath("Books/Dune.md")))),
                 TurnItem.Proposal(
                     listOf(
                         ProposedChange(
@@ -92,10 +89,7 @@ class TurnNotesTest {
             null
         )
 
-        assertEquals(
-            listOf("Summary of Dune"),
-            pathsOf(summary)
-        )
+        assertEquals(listOf("Summary of Dune"), pathsOf(summary))
     }
 
     // Review: a chart drawn from a recipe leaves the recipe meant, and a new note is named as its file is.
@@ -196,9 +190,6 @@ class TurnNotesTest {
             null
         )
 
-        assertEquals(
-            listOf("rating"),
-            TurnNotes.propertiesOf(rated)
-        )
+        assertEquals(listOf("rating"), TurnNotes.propertiesOf(rated))
     }
 }

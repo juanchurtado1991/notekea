@@ -57,10 +57,7 @@ class CrashBuddyTest {
         crashWindow(NOTICE_WINDOW)
         crashWindow(NOTICE_WINDOW)
 
-        assertEquals(
-            listOf(FALLBACK, CLOSE) to crashBuddy.crash.value,
-            events.toList() to fallbackShown.single()
-        )
+        assertEquals(listOf(FALLBACK, CLOSE) to crashBuddy.crash.value, events.toList() to fallbackShown.single())
     }
 
     @Test

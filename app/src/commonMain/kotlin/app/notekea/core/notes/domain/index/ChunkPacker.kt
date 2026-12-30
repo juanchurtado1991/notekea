@@ -27,10 +27,7 @@ object ChunkPacker {
      * [chunks] (consecutive ranges of one section), each after the first starting with the end of the one before, when
      * that is at most [ChunkSize.OVERLAP] and still fits [ChunkSize.MAX].
      */
-    fun overlapped(
-        body: String,
-        chunks: List<IntRange>
-    ): List<IntRange> = chunks.mapIndexed { index, chunk ->
+    fun overlapped(body: String, chunks: List<IntRange>): List<IntRange> = chunks.mapIndexed { index, chunk ->
         if (index == 0) return@mapIndexed chunk
         val previous = chunks[index - 1]
 

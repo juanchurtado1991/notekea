@@ -19,10 +19,7 @@ class ImageDecodingTest {
     fun `a picture wider than asked is kept at that width with its shape, a narrower one as it is`() = runBlocking {
         val sizes = listOf(WIDE to LIMIT, NARROW to LIMIT, WIDE to null).map { (width, most) ->
             val image = decodedImage(
-                png(
-                    width,
-                    width / 2
-                ),
+                png(width, width / 2),
                 Dispatchers.Default,
                 most
             )
@@ -30,10 +27,7 @@ class ImageDecodingTest {
             image?.width to image?.height
         }
 
-        assertEquals(
-            listOf(LIMIT to LIMIT / 2, NARROW to NARROW / 2, WIDE to WIDE / 2),
-            sizes
-        )
+        assertEquals(listOf(LIMIT to LIMIT / 2, NARROW to NARROW / 2, WIDE to WIDE / 2), sizes)
     }
 
     private companion object {

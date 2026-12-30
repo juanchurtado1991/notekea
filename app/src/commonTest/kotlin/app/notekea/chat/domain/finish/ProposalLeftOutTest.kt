@@ -32,9 +32,7 @@ import kotlin.test.assertEquals
 class ProposalLeftOutTest {
     private val clipper = object : WebPageClipper {
         override suspend fun clip(url: String): Outcome<NoteDraft, PageProblem> = if (url == DOCS) {
-            Outcome.Success(
-                NoteDraft(RelativePath("Docs.md"), "# Docs")
-            )
+            Outcome.Success(NoteDraft(RelativePath("Docs.md"), "# Docs"))
         } else {
             Outcome.Failure(PageProblem.NOT_ARTICLE)
         }
@@ -59,9 +57,7 @@ class ProposalLeftOutTest {
     }
 
     private val engine = FakeLlmEngine()
-    private val failed = ActionProblem.Failed(
-        ChatError.Model(LlmError.EngineFailed)
-    )
+    private val failed = ActionProblem.Failed(ChatError.Model(LlmError.EngineFailed))
     private val store = FakeNoteContentStore()
     private val ghost = RelativePath("Ghost.md")
 
@@ -76,17 +72,11 @@ class ProposalLeftOutTest {
         )
     )
 
-    private val notArticle = ActionProblem.PageFailed(
-        PageProblem.NOT_ARTICLE,
-        REPOSITORY
-    )
+    private val notArticle = ActionProblem.PageFailed(PageProblem.NOT_ARTICLE, REPOSITORY)
 
     private fun clipsOf(vararg urls: String) = AgentProposal(
         steps = urls.map {
-            PlannedStep(
-                ActionKind.CLIP_URL,
-                mapOf(ActionField.URL to it)
-            )
+            PlannedStep(ActionKind.CLIP_URL, mapOf(ActionField.URL to it))
         }
     )
 
@@ -109,10 +99,7 @@ class ProposalLeftOutTest {
         val proposed = endOf(REPOSITORY, DOCS) as AgentStep.Proposed
 
         assertEquals(
-            listOf<Any?>(
-                listOf(DOCS),
-                listOf(notArticle)
-            ),
+            listOf<Any?>(listOf(DOCS), listOf(notArticle)),
             listOf(proposed.steps.map { it.url }, proposed.leftOut)
         )
     }
@@ -120,10 +107,7 @@ class ProposalLeftOutTest {
     // The review of 2026-12-27: only the first was said.
     @Test
     fun `each change left out is said`() = runTest {
-        val link = PlannedStep(
-            ActionKind.LINK_NOTES,
-            mapOf(ActionField.NOTE to "Ghost", ActionField.TARGET to "Ghost")
-        )
+        val link = PlannedStep(ActionKind.LINK_NOTES, mapOf(ActionField.NOTE to "Ghost", ActionField.TARGET to "Ghost"))
 
         val proposed = endOf(AgentProposal(clipsOf(REPOSITORY, DOCS).steps + link)) as AgentStep.Proposed
 
@@ -143,10 +127,7 @@ class ProposalLeftOutTest {
 
     @Test
     fun `nothing that can be kept stops the turn with why`() = runTest {
-        assertEquals(
-            AgentStep.Stopped(notArticle),
-            endOf(REPOSITORY)
-        )
+        assertEquals(AgentStep.Stopped(notArticle), endOf(REPOSITORY))
     }
 
     // A rewrite is done first: a change of a line it no longer writes would fail the whole plan at Do it.
@@ -187,17 +168,11 @@ class ProposalLeftOutTest {
     fun `the model failing ends the turn`() = runTest {
         store.texts[ghost] = "# Ghost\n\nA serializer."
 
-        val cards = PlannedStep(
-            ActionKind.MAKE_CARDS,
-            mapOf(ActionField.NOTE to "Ghost")
-        )
+        val cards = PlannedStep(ActionKind.MAKE_CARDS, mapOf(ActionField.NOTE to "Ghost"))
 
         val ended = endOf(AgentProposal(steps = clipsOf(DOCS).steps + cards))
 
-        assertEquals(
-            AgentStep.Stopped(failed),
-            ended
-        )
+        assertEquals(AgentStep.Stopped(failed), ended)
     }
 
     private companion object {

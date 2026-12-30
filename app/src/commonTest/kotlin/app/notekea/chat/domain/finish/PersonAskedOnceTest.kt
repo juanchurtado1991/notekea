@@ -66,10 +66,7 @@ class PersonAskedOnceTest {
         )
     }
 
-    private suspend fun endOf(
-        aboutPerson: Boolean?,
-        isAboutPerson: suspend (String) -> Boolean
-    ): AgentStep {
+    private suspend fun endOf(aboutPerson: Boolean?, isAboutPerson: suspend (String) -> Boolean): AgentStep {
         val turnEnd = TurnEnd(
             AgentFinalAnswer(engine),
             ProposalCheck(
@@ -109,10 +106,7 @@ class PersonAskedOnceTest {
         state.turn.work.change(
             PlannedStep(
                 ActionKind.WRITE_FROM_NOTES,
-                mapOf(
-                    ActionField.TITLE to "Ranas",
-                    ActionField.TEXT to "lo que sé de las ranas"
-                ),
+                mapOf(ActionField.TITLE to "Ranas", ActionField.TEXT to "lo que sé de las ranas"),
                 listOf(arepas.value)
             )
         )

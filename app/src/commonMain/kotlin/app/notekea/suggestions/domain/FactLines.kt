@@ -27,9 +27,7 @@ class FactLines(private val linkFinder: LinkFinder) {
                     val line = written.trim()
                     val words = wordsOf(line)
 
-                    val hasNumber = DIGIT.containsMatchIn(
-                        line.replace(MarkdownPatterns.WIKI_LINK, "")
-                    )
+                    val hasNumber = DIGIT.containsMatchIn(line.replace(MarkdownPatterns.WIKI_LINK, ""))
 
                     if (!hasNumber) return@mapNotNull null
                     val excerpt = excerptOf(other, words)

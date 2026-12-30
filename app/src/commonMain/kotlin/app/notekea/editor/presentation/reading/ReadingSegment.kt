@@ -14,17 +14,11 @@ import app.notekea.editor.presentation.attachments.AttachmentView
  */
 sealed interface ReadingSegment {
     /** Markdown [text] that starts [start] characters into the text it was cut from. */
-    data class Markdown(
-        val text: String,
-        val start: Int
-    ) : ReadingSegment
+    data class Markdown(val text: String, val start: Int) : ReadingSegment
 
     data class Attachment(val view: AttachmentView) : ReadingSegment
 
-    data class Query(
-        val text: String,
-        val source: String
-    ) : ReadingSegment
+    data class Query(val text: String, val source: String) : ReadingSegment
 
     companion object {
         /**
@@ -144,10 +138,7 @@ sealed interface ReadingSegment {
         private fun queryCut(text: String, start: Int, lastLine: Int, end: Int): Cut {
             val firstLineEnd = text.indexOf(StringPatterns.NEW_LINE_CHAR, start)
 
-            val yaml = text.substring(
-                firstLineEnd + 1,
-                lastLine
-            )
+            val yaml = text.substring(firstLineEnd + 1, lastLine)
 
             val source = text.substring(start, end)
 

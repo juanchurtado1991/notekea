@@ -16,19 +16,15 @@ class JetBrainsMarkdownMentionFinderTest {
         assertEquals(
             listOf("Arepas", "Dune"),
             finder
-                .find(
-                    markdown = markdown,
-                    names = listOf("Arepas", "Dune")
-                ).map { markdown.substring(it) }
+                .find(markdown = markdown, names = listOf("Arepas", "Dune"))
+                .map { markdown.substring(it) }
         )
 
         assertEquals(
             listOf(markdown.indexOf("Arepas"), markdown.lastIndexOf("Dune")),
             finder
-                .find(
-                    markdown = markdown,
-                    names = listOf("Arepas", "Dune")
-                ).map { it.first }
+                .find(markdown = markdown, names = listOf("Arepas", "Dune"))
+                .map { it.first }
         )
     }
 

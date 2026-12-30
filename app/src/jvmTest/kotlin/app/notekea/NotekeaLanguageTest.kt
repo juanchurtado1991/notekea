@@ -50,10 +50,7 @@ class NotekeaLanguageTest {
             clock.settle(scene)
         }
 
-        assertEquals(
-            listOf("Language", "Idioma", "1"),
-            listOf(shown.first(), shown.last(), remembered.size.toString())
-        )
+        assertEquals(listOf("Language", "Idioma", "1"), listOf(shown.first(), shown.last(), remembered.size.toString()))
     }
 
     @Test
@@ -102,10 +99,7 @@ class NotekeaLanguageTest {
         systemMotion = object : SystemMotion {
             override suspend fun isReduced(): Boolean = false
         },
-        systemEnvironment = FakeSystemEnvironment(
-            "Linux",
-            "/home/ana"
-        ),
+        systemEnvironment = FakeSystemEnvironment("Linux", "/home/ana"),
         appearanceStore = FakeAppearanceStore(Appearance()),
         preferencesStore = store
     )

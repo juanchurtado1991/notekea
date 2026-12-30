@@ -24,19 +24,13 @@ sealed interface AgentStep {
     ) : AgentStep
 
     /** The work the turn was routed to ([kind]) and the tools its skill owns ([tools]): what it sets out to do. */
-    data class Routed(
-        val kind: WorkKind,
-        val tools: Set<String> = emptySet()
-    ) : AgentStep
+    data class Routed(val kind: WorkKind, val tools: Set<String> = emptySet()) : AgentStep
 
     /**
      * The notes of its changes being written before the card (a clip of many pages: how far it is, [progress]), or
      * its answer as it is written so far ([answer]).
      */
-    data class Writing(
-        val progress: PageProgress? = null,
-        val answer: String? = null
-    ) : AgentStep
+    data class Writing(val progress: PageProgress? = null, val answer: String? = null) : AgentStep
 
     /**
      * The changes it proposes, written out, waiting for the card's Do it, what it found ([summary]), and why what
@@ -97,10 +91,7 @@ sealed interface AgentStep {
      * A web search found sources the person has not trusted yet: the turn stops so they approve the ones to read,
      * trusted ones ticked already.
      */
-    data class SourcesFound(
-        val sources: List<FoundSource>,
-        val omitted: Int
-    ) : AgentStep
+    data class SourcesFound(val sources: List<FoundSource>, val omitted: Int) : AgentStep
 
     /** Steps the app shows now (a note opened, a panel, the theme): nothing in the notes changes. */
     data class Shown(val steps: List<ActionStep>) : AgentStep

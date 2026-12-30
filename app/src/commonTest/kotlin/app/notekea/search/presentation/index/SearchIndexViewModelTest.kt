@@ -48,9 +48,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         VAULT,
         IndexVaultUseCase(
             PlanIndexUseCase(),
-            ChunkNoteUseCase(
-                NoteSections(OutlineFinder())
-            ),
+            ChunkNoteUseCase(NoteSections(OutlineFinder())),
             contents,
             embedder,
             vectorIndex,
@@ -69,25 +67,18 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         val viewModel = viewModel()
         val notes = write(2)
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(notes, false)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(notes, false))
 
         advanceUntilIdle()
         val beforeLoaded = index.puts.size
 
         repeat(3) {
-            viewModel.onIntent(
-                SearchIndexIntent.OnNotesChange(notes, true)
-            )
+            viewModel.onIntent(SearchIndexIntent.OnNotesChange(notes, true))
         }
 
         advanceUntilIdle()
 
-        assertEquals(
-            0 to 2,
-            beforeLoaded to index.puts.size
-        )
+        assertEquals(0 to 2, beforeLoaded to index.puts.size)
 
         assertEquals(
             false to 2,
@@ -98,36 +89,25 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `an index another Notekea holds is tried again later`() = runTest(
-        testDispatcher
-    ) {
+    fun `an index another Notekea holds is tried again later`() = runTest(testDispatcher) {
         val viewModel = viewModel()
         index.isBusy = true
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(write(1), true)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(1), true))
 
         advanceTimeBy(1_000)
         val whileBusy = index.puts.size
         index.isBusy = false
         advanceUntilIdle()
 
-        assertEquals(
-            0 to 1,
-            whileBusy to index.puts.size
-        )
+        assertEquals(0 to 1, whileBusy to index.puts.size)
     }
 
     @Test
-    fun `Rebuild index forgets the index and reads every note again`() = runTest(
-        testDispatcher
-    ) {
+    fun `Rebuild index forgets the index and reads every note again`() = runTest(testDispatcher) {
         val viewModel = viewModel()
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(write(2), true)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(2), true))
 
         advanceUntilIdle()
         index.puts.clear()
@@ -146,50 +126,36 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
     ) {
         val slowToClear = object : VectorIndex by index {
             override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = index
-                .clear(
-                    vaultPath = vaultPath
-                ).also { delay(100) }
+                .clear(vaultPath = vaultPath)
+                .also { delay(100) }
         }
 
         val viewModel = viewModel(slowToClear)
         val notes = write(2)
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(notes, true)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(notes, true))
 
         advanceUntilIdle()
 
         viewModel.onIntent(SearchIndexIntent.OnRebuildClick)
         advanceTimeBy(50)
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(notes, true)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(notes, true))
 
         advanceUntilIdle()
 
-        assertEquals(
-            2,
-            index.notes.getValue(VAULT).size
-        )
+        assertEquals(2, index.notes.getValue(VAULT).size)
     }
 
     @Test
-    fun `a Rebuild that cannot empty the index stops there and says so`() = runTest(
-        testDispatcher
-    ) {
+    fun `a Rebuild that cannot empty the index stops there and says so`() = runTest(testDispatcher) {
         val busyToClear = object : VectorIndex by index {
-            override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = Outcome.Failure(
-                IndexError.Busy
-            )
+            override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = Outcome.Failure(IndexError.Busy)
         }
 
         val viewModel = viewModel(busyToClear)
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(write(2), true)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(2), true))
 
         advanceUntilIdle()
         index.puts.clear()
@@ -197,10 +163,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(SearchIndexIntent.OnRebuildClick)
         advanceUntilIdle()
 
-        assertEquals(
-            0 to IndexRunError.Index,
-            index.puts.size to viewModel.state.value.error
-        )
+        assertEquals(0 to IndexRunError.Index, index.puts.size to viewModel.state.value.error)
     }
 
     @Test
@@ -227,43 +190,30 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
 
         val viewModel = viewModel(slowToPut)
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(write(2), true)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(2), true))
 
         advanceUntilIdle()
         val notes = write(3)
         index.puts.clear()
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(notes, true)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(notes, true))
 
         advanceTimeBy(350)
         viewModel.onIntent(SearchIndexIntent.OnRebuildClick)
         advanceTimeBy(10)
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(notes, true)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(notes, true))
 
         advanceUntilIdle()
 
-        assertEquals(
-            notes.map { it.path }.toSet(),
-            index.puts.toSet()
-        )
+        assertEquals(notes.map { it.path }.toSet(), index.puts.toSet())
     }
 
     @Test
-    fun `a Rebuild whose state cannot be forgotten leaves the index as it was and says so`() = runTest(
-        testDispatcher
-    ) {
+    fun `a Rebuild whose state cannot be forgotten leaves the index as it was and says so`() = runTest(testDispatcher) {
         val viewModel = viewModel()
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(write(2), true)
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(2), true))
 
         advanceUntilIdle()
         states.isClearRefused = true
@@ -271,10 +221,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(SearchIndexIntent.OnRebuildClick)
         advanceUntilIdle()
 
-        assertEquals(
-            2 to IndexRunError.Index,
-            index.notes.getValue(VAULT).size to viewModel.state.value.error
-        )
+        assertEquals(2 to IndexRunError.Index, index.notes.getValue(VAULT).size to viewModel.state.value.error)
     }
 
     @Test
@@ -284,12 +231,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         val viewModel = viewModel()
         embedder.millisPerText = 10
 
-        viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(
-                write(120),
-                true
-            )
-        )
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(120), true))
 
         advanceTimeBy(400)
         val showsNotice = viewModel.state.value.showsNotice

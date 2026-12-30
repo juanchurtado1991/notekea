@@ -14,9 +14,7 @@ class MarkdownCodeRanges {
         CancellationToken.NonCancellable
     )
 
-    fun of(markdown: String): List<IntRange> = codeRanges(
-        parser.buildMarkdownTreeFromString(markdown as CharSequence)
-    )
+    fun of(markdown: String): List<IntRange> = codeRanges(parser.buildMarkdownTreeFromString(markdown as CharSequence))
 
     private fun codeRanges(node: ASTNode): List<IntRange> = if (node.type in CODE_TYPES) {
         listOf(node.startOffset until node.endOffset)

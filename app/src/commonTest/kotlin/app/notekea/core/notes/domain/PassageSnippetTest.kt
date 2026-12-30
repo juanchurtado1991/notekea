@@ -13,28 +13,16 @@ class PassageSnippetTest {
             setOf("tomatoes", "beds", "summer")
         )
 
-        assertEquals(
-            "Summer tomatoes from the beds make it sweeter.",
-            snippet.text.substring(snippet.highlight).trim()
-        )
+        assertEquals("Summer tomatoes from the beds make it sweeter.", snippet.text.substring(snippet.highlight).trim())
 
-        assertEquals(
-            false,
-            "## Soup" in snippet.text
-        )
+        assertEquals(false, "## Soup" in snippet.text)
     }
 
     @Test
     fun `with no word in common the first sentence is the highlight`() {
-        val snippet = PassageSnippet.of(
-            "Quartz counters. Six weeks.",
-            setOf("garden")
-        )
+        val snippet = PassageSnippet.of("Quartz counters. Six weeks.", setOf("garden"))
 
-        assertEquals(
-            "Quartz counters.",
-            snippet.text.substring(snippet.highlight).trim()
-        )
+        assertEquals("Quartz counters.", snippet.text.substring(snippet.highlight).trim())
     }
 
     // Design review: Related quoted the raw Markdown of a callout and of a task ("> [!summary]", "- [ ]", "[[").
@@ -59,10 +47,7 @@ class PassageSnippetTest {
             setOf("serializer", "writes", "bytes", "small", "pooled", "buffers", "fast")
         )
 
-        assertEquals(
-            "serializer",
-            snippet.text.substring(snippet.keywords.first()).lowercase()
-        )
+        assertEquals("serializer", snippet.text.substring(snippet.keywords.first()).lowercase())
 
         assertEquals(4, snippet.keywords.size)
     }
@@ -70,24 +55,15 @@ class PassageSnippetTest {
     // Bug hunt S3: a dot inside a number or a version ended the sentence, so a snippet started at "500 euros".
     @Test
     fun `a sentence ends at its mark before a space or the end, not at a dot inside a number`() {
-        val snippet = PassageSnippet.of(
-            "Intro here. It costs 3.500 euros for v2.1 now. Then more.",
-            setOf("euros")
-        )
+        val snippet = PassageSnippet.of("Intro here. It costs 3.500 euros for v2.1 now. Then more.", setOf("euros"))
 
-        assertEquals(
-            "It costs 3.500 euros for v2.1 now.",
-            snippet.text.substring(snippet.highlight).trim()
-        )
+        assertEquals("It costs 3.500 euros for v2.1 now.", snippet.text.substring(snippet.highlight).trim())
     }
 
     // Bug hunt S8: a comment line in a code block was left out as a heading.
     @Test
     fun `a hash line inside a code block is no heading and stays in the text`() {
-        val snippet = PassageSnippet.of(
-            "## Setup\n```bash\n# install first\n```\nThen run it.",
-            setOf("install")
-        )
+        val snippet = PassageSnippet.of("## Setup\n```bash\n# install first\n```\nThen run it.", setOf("install"))
 
         assertEquals("```bash # install first ``` Then run it.", snippet.text)
     }

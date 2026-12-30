@@ -35,10 +35,7 @@ class EditorTagClickTest {
                 NotekeaTheme(false) {
                     EditorContent(
                         EditorState(RelativePath(NOTE)),
-                        TextFieldState(
-                            BODY,
-                            TextRange(0)
-                        ),
+                        TextFieldState(BODY, TextRange(0)),
                         PreviewPlatformConventions.linux,
                         { intents += it }
                     )
@@ -51,19 +48,13 @@ class EditorTagClickTest {
 
                 scene.sendPointerEvent(PointerEventType.Press, TAG_POSITION)
 
-                scene.sendPointerEvent(
-                    PointerEventType.Release,
-                    TAG_POSITION
-                )
+                scene.sendPointerEvent(PointerEventType.Release, TAG_POSITION)
 
                 scene.render(PARSE_FRAMES * FRAME_NANOS)
             }
         }
 
-        assertEquals(
-            listOf<EditorIntent>(EditorIntent.OnTagClick("recipe")),
-            intents
-        )
+        assertEquals(listOf<EditorIntent>(EditorIntent.OnTagClick("recipe")), intents)
     }
 
     companion object {

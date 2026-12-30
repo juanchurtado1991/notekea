@@ -19,24 +19,14 @@ class QueryYamlTest {
             listOf("author", "first, last")
         )
 
-        assertEquals(
-            QueryParse.Valid(query),
-            yaml.read(yaml.write(query))
-        )
+        assertEquals(QueryParse.Valid(query), yaml.read(yaml.write(query)))
     }
 
     @Test
     fun `a property held, written as is with no value, reads back the same`() {
-        val query = VaultQuery(
-            listOf(
-                QueryFilter(QueryCondition.IS, "rating", "")
-            )
-        )
+        val query = VaultQuery(listOf(QueryFilter(QueryCondition.IS, "rating", "")))
 
-        assertEquals(
-            QueryParse.Valid(query),
-            yaml.read(yaml.write(query))
-        )
+        assertEquals(QueryParse.Valid(query), yaml.read(yaml.write(query)))
     }
 
     @Test
@@ -116,10 +106,7 @@ class QueryYamlTest {
 
     @Test
     fun `filters written on their key's line are no filters`() {
-        assertEquals(
-            QueryParse.Invalid(1, QueryProblem.MISSING_PART),
-            QueryYaml().read("filters: rating")
-        )
+        assertEquals(QueryParse.Invalid(1, QueryProblem.MISSING_PART), QueryYaml().read("filters: rating"))
     }
 
     @Test
@@ -136,18 +123,12 @@ class QueryYamlTest {
 
         val yaml = QueryYaml()
 
-        assertEquals(
-            QueryParse.Valid(query),
-            yaml.read(yaml.write(query))
-        )
+        assertEquals(QueryParse.Valid(query), yaml.read(yaml.write(query)))
     }
 
     @Test
     fun `an empty block is the query of every note`() {
-        assertEquals(
-            QueryParse.Valid(VaultQuery()),
-            yaml.read("")
-        )
+        assertEquals(QueryParse.Valid(VaultQuery()), yaml.read(""))
     }
 
     @Test
@@ -161,23 +142,11 @@ class QueryYamlTest {
                 QueryParse.Invalid(2, QueryProblem.MISSING_PART),
             "filters:\n  - condition: has tag\n    value: a\n  - condition: is\n    wrong: b" to
                 QueryParse.Invalid(5, QueryProblem.UNKNOWN_KEY),
-            "sort:\n  order: descending" to QueryParse.Invalid(
-                1,
-                QueryProblem.MISSING_PART
-            ),
-            "sort:\n  property: a\n  by: b" to QueryParse.Invalid(
-                3,
-                QueryProblem.UNKNOWN_KEY
-            ),
-            "columns: [a]\nnot a query" to QueryParse.Invalid(
-                2,
-                QueryProblem.UNKNOWN_KEY
-            )
+            "sort:\n  order: descending" to QueryParse.Invalid(1, QueryProblem.MISSING_PART),
+            "sort:\n  property: a\n  by: b" to QueryParse.Invalid(3, QueryProblem.UNKNOWN_KEY),
+            "columns: [a]\nnot a query" to QueryParse.Invalid(2, QueryProblem.UNKNOWN_KEY)
         )
 
-        assertEquals(
-            cases.values.toList(),
-            cases.keys.map { yaml.read(it) }
-        )
+        assertEquals(cases.values.toList(), cases.keys.map { yaml.read(it) })
     }
 }

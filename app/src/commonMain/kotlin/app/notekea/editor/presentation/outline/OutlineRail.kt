@@ -67,15 +67,9 @@ internal fun OutlineRail(
     val ownRequester = remember { FocusRequester() }
     val requester = focus?.requester ?: ownRequester
 
-    HoldOnRequest(
-        focus,
-        { isHeld = true }
-    )
+    HoldOnRequest(focus, { isHeld = true })
 
-    Box(
-        modifier.hoverable(hover),
-        Alignment.CenterEnd
-    ) {
+    Box(modifier.hoverable(hover), Alignment.CenterEnd) {
         if (isHovered || isHeld) {
             OutlineCard(
                 content,
@@ -84,10 +78,7 @@ internal fun OutlineRail(
                 { isHeld = false }
             )
         } else {
-            OutlineTicks(
-                content,
-                { isHeld = true }
-            )
+            OutlineTicks(content, { isHeld = true })
         }
     }
 }
@@ -190,10 +181,7 @@ private fun OutlineCard(
             },
         MaterialTheme.shapes.medium,
         MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            NotekeaDimensions.BorderWidth,
-            MaterialTheme.colorScheme.outlineVariant
-        ),
+        border = BorderStroke(NotekeaDimensions.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = NotekeaDimensions.SpacingS
     ) {
         OutlineList(

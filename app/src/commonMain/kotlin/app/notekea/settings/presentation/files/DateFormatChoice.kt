@@ -4,10 +4,7 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.twoDigits
 
 /** A daily note date format, shown by how today looks in it ([example], "13-11-2026") instead of "DD-MM-YYYY". */
-data class DateFormatChoice(
-    val format: String,
-    val example: String
-) {
+data class DateFormatChoice(val format: String, val example: String) {
     companion object {
         /** The formats offered, Obsidian's default first. */
         val FORMATS = listOf("YYYY-MM-DD", "DD-MM-YYYY", "MM-DD-YYYY", "YYYY.MM.DD", "DD.MM.YYYY", "YYYYMMDD")
@@ -16,10 +13,7 @@ data class DateFormatChoice(
         private const val FOUR = 4
 
         /** [FORMATS] as [today] is written in each, plus [current] when it is none of them. */
-        fun choicesOf(
-            today: CalendarDate,
-            current: String
-        ): List<DateFormatChoice> = (FORMATS + current)
+        fun choicesOf(today: CalendarDate, current: String): List<DateFormatChoice> = (FORMATS + current)
             .filter { it.isNotBlank() }
             .distinct()
             .map { format ->
@@ -38,15 +32,8 @@ data class DateFormatChoice(
             }
 
         private fun written(format: String, date: CalendarDate): String = format
-            .replace(
-                oldValue = "YYYY",
-                newValue = date.year.toString().padStart(FOUR, '0')
-            ).replace(
-                oldValue = "MM",
-                newValue = date.month.twoDigits()
-            ).replace(
-                "DD",
-                date.day.twoDigits()
-            )
+            .replace(oldValue = "YYYY", newValue = date.year.toString().padStart(FOUR, '0'))
+            .replace(oldValue = "MM", newValue = date.month.twoDigits())
+            .replace("DD", date.day.twoDigits())
     }
 }

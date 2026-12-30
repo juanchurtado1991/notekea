@@ -13,9 +13,6 @@ class ReadPageHostTest {
             "https://user@fao.org:443#top"
         ).map { ReadPage(it, "").host }
 
-        assertEquals(
-            List(3) { "fao.org" },
-            hosts
-        )
+        assertEquals(List(3) { "fao.org" }, hosts)
     }
 }

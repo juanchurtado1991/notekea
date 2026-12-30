@@ -25,15 +25,9 @@ class RenameAndUpdateLinksUseCaseTest {
     private val store = FakeNoteContentStore()
     private val renameAndUpdateLinks = RenameAndUpdateLinksUseCase(
         scanner,
-        RenameEntryUseCase(
-            operations,
-            ValidateFileNameUseCase()
-        ),
+        RenameEntryUseCase(operations, ValidateFileNameUseCase()),
         UpdateLinksAfterRenameUseCase(
-            PlanLinkUpdatesUseCase(
-                store,
-                JetBrainsMarkdownLinkFinder()
-            ),
+            PlanLinkUpdatesUseCase(store, JetBrainsMarkdownLinkFinder()),
             ApplyLinkUpdatesUseCase(store)
         )
     )
@@ -54,19 +48,13 @@ class RenameAndUpdateLinksUseCaseTest {
             Outcome.Success(
                 RenamedEntry(
                     RelativePath("Recipes/Arepas reina.md"),
-                    LinkUpdateResult(
-                        listOf(RelativePath(WELCOME)),
-                        emptyList()
-                    )
+                    LinkUpdateResult(listOf(RelativePath(WELCOME)), emptyList())
                 )
             ),
             outcome
         )
 
-        assertEquals(
-            "Cook [[Arepas reina]].",
-            store.texts.getValue(RelativePath(WELCOME))
-        )
+        assertEquals("Cook [[Arepas reina]].", store.texts.getValue(RelativePath(WELCOME)))
     }
 
     @Test
@@ -97,9 +85,7 @@ class RenameAndUpdateLinksUseCaseTest {
 
         assertEquals(
             listOf(
-                Outcome.Success(
-                    RenamedEntry(RelativePath(AREPAS), null)
-                ),
+                Outcome.Success(RenamedEntry(RelativePath(AREPAS), null)),
                 Outcome.Failure(NotesError.HiddenName),
                 Outcome.Failure(NotesError.VaultMissing(VAULT))
             ),

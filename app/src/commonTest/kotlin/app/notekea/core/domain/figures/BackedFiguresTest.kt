@@ -5,10 +5,7 @@ import kotlin.test.assertEquals
 
 /** The figures a written note may hold: those its sources write and those worked out from them. */
 class BackedFiguresTest {
-    private val sources = listOf(
-        "Rent: 1,250.00, due 12.03.2026",
-        "Lamp: 45.50\nDesk: 310\nChair: 120"
-    )
+    private val sources = listOf("Rent: 1,250.00, due 12.03.2026", "Lamp: 45.50\nDesk: 310\nChair: 120")
 
     @Test
     fun `what a table's column or a list adds up to is backed, and any other total is not`() {
@@ -64,22 +61,13 @@ class BackedFiguresTest {
     fun `a table's rows without their closing pipe keep their columns`() {
         val table = "| Item | Price | Spare\n| Lamp | 45.50 | 120\n| Desk |  | 310"
 
-        assertEquals(
-            emptyList(),
-            missingIn("$table\n\nSpare in all: 430")
-        )
+        assertEquals(emptyList(), missingIn("$table\n\nSpare in all: 430"))
     }
 
     @Test
     fun `a figure with three decimals backs itself written shorter`() {
-        assertEquals(
-            listOf("1,35"),
-            BackedFigures.missingIn("Farina: 1,25 kg o 1,35 kg", listOf("Farina: 1,250 kg"))
-        )
+        assertEquals(listOf("1,35"), BackedFigures.missingIn("Farina: 1,25 kg o 1,35 kg", listOf("Farina: 1,250 kg")))
     }
 
-    private fun missingIn(text: String): List<String> = BackedFigures.missingIn(
-        text,
-        sources
-    )
+    private fun missingIn(text: String): List<String> = BackedFigures.missingIn(text, sources)
 }

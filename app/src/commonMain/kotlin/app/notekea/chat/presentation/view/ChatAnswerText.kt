@@ -85,10 +85,7 @@ private fun caretContent(): InlineTextContent = InlineTextContent(
     val alpha by blink.animateFloat(
         1f,
         if (reduceMotion) 1f else 0f,
-        infiniteRepeatable(
-            tween(CARET_BLINK_MILLIS, easing = LinearEasing),
-            RepeatMode.Reverse
-        )
+        infiniteRepeatable(tween(CARET_BLINK_MILLIS, easing = LinearEasing), RepeatMode.Reverse)
     )
 
     Box(

@@ -50,10 +50,7 @@ internal fun FileDetails(
         Modifier
             .verticalScroll(state = rememberScrollState())
             .widthIn(max = CONTENT_MAX_WIDTH_DP.dp)
-            .padding(
-                NotekeaDimensions.SpacingXxl,
-                NotekeaDimensions.SpacingXxl + NotekeaDimensions.SpacingL
-            ),
+            .padding(NotekeaDimensions.SpacingXxl, NotekeaDimensions.SpacingXxl + NotekeaDimensions.SpacingL),
         Arrangement.spacedBy(NotekeaDimensions.SpacingM)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
@@ -72,16 +69,11 @@ internal fun FileDetails(
 
         Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             if (KnownFiles.holds(path)) {
-                NotekeaButton(
-                    stringResource(Res.string.file_panel_open),
-                    open
-                )
+                NotekeaButton(stringResource(Res.string.file_panel_open), open)
             }
 
             NotekeaButton(
-                stringResource(
-                    revealLabel(platformConventions.operatingSystem)
-                ),
+                stringResource(revealLabel(platformConventions.operatingSystem)),
                 { onIntent(VaultTreeIntent.OnRevealRequest(path)) },
                 style = NotekeaButtonStyle.SECONDARY
             )

@@ -50,10 +50,7 @@ sealed interface EditorIntent {
         FeedIntent
 
     /** A link to a note was clicked; with `Mod` held its tab opens [inBackground]. */
-    data class OnLinkClick(
-        val link: ReadLink.Note,
-        val inBackground: Boolean = false
-    ) : Navigation
+    data class OnLinkClick(val link: ReadLink.Note, val inBackground: Boolean = false) : Navigation
 
     /**
      * Asks for the keyboard in the text of [path] (the open note when null) as soon as it is open, so typing goes on in
@@ -116,10 +113,7 @@ sealed interface EditorIntent {
      * Notekea renamed or moved [from], a note or a folder, to [to]: the note open by then follows if it was there, and
      * nothing is saved to the old place.
      */
-    data class OnNoteMoved(
-        val from: RelativePath,
-        val to: RelativePath
-    ) : Note
+    data class OnNoteMoved(val from: RelativePath, val to: RelativePath) : Note
 
     /** Notekea rewrote the note at [path]: unsaved edits get the same change instead of undoing it on the next save. */
     data class OnNoteRewritten(val path: RelativePath) : Note
@@ -208,10 +202,7 @@ sealed interface EditorIntent {
      * The title was confirmed with [name]: rename the note; the tree updates the links to it. Ignored once [visit], the
      * one it was typed in, is over.
      */
-    data class OnTitleCommit(
-        val name: String,
-        val visit: Int
-    ) : Note
+    data class OnTitleCommit(val name: String, val visit: Int) : Note
 
     /** The title is being edited again after a refused name. */
     data object OnTitleErrorDismiss : Note
@@ -225,10 +216,7 @@ sealed interface EditorIntent {
     data class OnCardEdit(val range: IntRange) : Card
 
     /** The card written: added at the note's end, or in place of the one being edited. */
-    data class OnCardAdd(
-        val question: String,
-        val answer: String
-    ) : Card
+    data class OnCardAdd(val question: String, val answer: String) : Card
 
     /** The toolbar's Code block and Query: [content] is written in the dialog, then put where the cursor was. */
     data class OnPieceAdd(val content: PieceContent) : Piece
@@ -248,10 +236,7 @@ sealed interface EditorIntent {
     data object OnLinkRemove : Piece
 
     /** The embed at [range] asks for a [width] in dp, or for the image's own when null. */
-    data class OnEmbedResize(
-        val range: IntRange,
-        val width: Int?
-    ) : Piece
+    data class OnEmbedResize(val range: IntRange, val width: Int?) : Piece
 
     /** The card leaves the note with its line; its file stays in the vault. */
     data class OnCardRemove(val range: IntRange) : Piece

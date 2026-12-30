@@ -12,10 +12,7 @@ val connectionsModule = module {
     factoryOf(::FindMentionsUseCase)
 
     viewModel { parameters ->
-        RelatedNotesViewModel(
-            vaultPath = parameters.get(),
-            findRelatedNotes = get()
-        )
+        RelatedNotesViewModel(vaultPath = parameters.get(), findRelatedNotes = get())
     }
 
     viewModel { parameters ->

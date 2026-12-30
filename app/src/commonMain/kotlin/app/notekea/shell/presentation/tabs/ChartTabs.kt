@@ -131,15 +131,9 @@ private fun ChartPane(path: RelativePath, vaultPath: String) {
         return
     }
 
-    Box(
-        Modifier.fillMaxSize(),
-        Alignment.Center
-    ) {
+    Box(Modifier.fillMaxSize(), Alignment.Center) {
         if (isUnreadable) {
-            NotekeaMutedText(
-                stringResource(Res.string.charts_unreadable),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            NotekeaMutedText(stringResource(Res.string.charts_unreadable), style = MaterialTheme.typography.bodyMedium)
         } else {
             NotekeaProgressIndicator(stringResource(Res.string.charts_loading))
         }

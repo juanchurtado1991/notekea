@@ -8,10 +8,7 @@ class FrameWordsTest {
     @Test
     fun `a name is a word with a capital, and a number or a code is taken whole`() {
         assertEquals(
-            listOf(
-                setOf("ana", "11:00", "2026-038"),
-                setOf("11:00", "2026-038")
-            ),
+            listOf(setOf("ana", "11:00", "2026-038"), setOf("11:00", "2026-038")),
             listOf(
                 FrameWords.namesOf("call Ana at 11:00 about 2026-038"),
                 FrameWords.codesOf("call Ana at 11:00 about 2026-038")
@@ -62,9 +59,6 @@ class FrameWordsTest {
     // The code review of 2026-12-01: a second accent table, short of the notes' search's, left Zoë apart from Zoe.
     @Test
     fun `a word is folded as the notes' search folds it`() {
-        assertEquals(
-            setOf("zoe", "muller"),
-            FrameWords.of("Zoë Müller")
-        )
+        assertEquals(setOf("zoe", "muller"), FrameWords.of("Zoë Müller"))
     }
 }

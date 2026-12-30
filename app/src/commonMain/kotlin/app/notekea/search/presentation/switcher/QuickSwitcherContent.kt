@@ -124,10 +124,7 @@ private fun SwitcherBody(state: QuickSwitcherState, onIntent: (QuickSwitcherInte
 
 @Composable
 private fun ExactWordsNote() {
-    NotekeaMutedText(
-        stringResource(Res.string.switcher_exact_words),
-        Modifier.padding(NotekeaDimensions.SpacingS)
-    )
+    NotekeaMutedText(stringResource(Res.string.switcher_exact_words), Modifier.padding(NotekeaDimensions.SpacingS))
 }
 
 @Composable
@@ -205,9 +202,7 @@ private fun NoResults(state: QuickSwitcherState) {
 @Composable
 private fun QuickSwitcherPreviewFrame(state: QuickSwitcherState) {
     NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) { QuickSwitcherContent(state, {}) }
+        Box(Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)) { QuickSwitcherContent(state, {}) }
     }
 }
 
@@ -232,17 +227,13 @@ private fun QuickSwitcherSearchingPreview() {
 @Preview
 @Composable
 private fun QuickSwitcherNoMatchPreview() {
-    QuickSwitcherPreviewFrame(
-        QuickSwitcherState(true, query = "zzz")
-    )
+    QuickSwitcherPreviewFrame(QuickSwitcherState(true, query = "zzz"))
 }
 
 @Preview
 @Composable
 private fun QuickSwitcherContentHintPreview() {
-    QuickSwitcherPreviewFrame(
-        QuickSwitcherState(true, QuickSwitcherMode.CONTENT)
-    )
+    QuickSwitcherPreviewFrame(QuickSwitcherState(true, QuickSwitcherMode.CONTENT))
 }
 
 @Preview
@@ -254,7 +245,5 @@ private fun QuickSwitcherEmptyVaultPreview() {
 @Preview
 @Composable
 private fun QuickSwitcherErrorPreview() {
-    QuickSwitcherPreviewFrame(
-        QuickSwitcherState(true, query = "corn", hasUnexpectedError = true)
-    )
+    QuickSwitcherPreviewFrame(QuickSwitcherState(true, query = "corn", hasUnexpectedError = true))
 }

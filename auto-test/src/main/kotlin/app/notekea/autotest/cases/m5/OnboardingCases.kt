@@ -14,10 +14,7 @@ fun SuiteBuilder.onboardingCases() {
 }
 
 private fun SuiteBuilder.welcomeWithSample() {
-    automated(
-        "5.1-01",
-        "The first-run welcome opens the sample vault, then offers the AI, and is not shown again"
-    ) {
+    automated("5.1-01", "The first-run welcome opens the sample vault, then offers the AI, and is not shown again") {
         notekea().setWelcomeSeen(false)
         relaunch()
         expectText(WELCOME_TITLE)

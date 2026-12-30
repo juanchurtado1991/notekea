@@ -10,10 +10,7 @@ import kotlinx.coroutines.flow.flow
  * a network error, and a file in [held] waits after its first half, as a slow connection does, until it
  * is cancelled (paused). Every call is kept in [calls], with the byte it resumed from.
  */
-class FakeFileDownloader(
-    private val storage: FakeDownloadStorage,
-    private val chunks: Int = 2
-) : FileDownloader {
+class FakeFileDownloader(private val storage: FakeDownloadStorage, private val chunks: Int = 2) : FileDownloader {
     val calls = mutableListOf<Pair<String, Long>>()
     val failing = mutableSetOf<String>()
     val held = mutableSetOf<String>()
@@ -29,11 +26,7 @@ class FakeFileDownloader(
             emit(DownloadStep.Received(onDisk))
 
             if (index == 0 && file.fileName in failing) {
-                emit(
-                    DownloadStep.Finished(
-                        Outcome.Failure(DownloadError.Network)
-                    )
-                )
+                emit(DownloadStep.Finished(Outcome.Failure(DownloadError.Network)))
 
                 return@flow
             }

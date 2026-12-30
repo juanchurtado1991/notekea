@@ -106,12 +106,7 @@ class RowFocusAndRolesScreenTest {
                             EditorState(
                                 EditorPreviewData.path,
                                 properties = FrontmatterContent.Properties(
-                                    listOf(
-                                        NoteProperty(
-                                            COURSE,
-                                            PropertyValue.Text(LINKED)
-                                        )
-                                    )
+                                    listOf(NoteProperty(COURSE, PropertyValue.Text(LINKED)))
                                 )
                             ),
                             {}
@@ -152,10 +147,7 @@ class RowFocusAndRolesScreenTest {
             }
         }
 
-        assertEquals(
-            listOf<String?>("checked", "not checked"),
-            said
-        )
+        assertEquals(listOf<String?>("checked", "not checked"), said)
     }
 
     /**
@@ -193,9 +185,7 @@ class RowFocusAndRolesScreenTest {
                             ?.any { it.text == text } == true
                     }.boundsInRoot
 
-                isPrimary = scene.pixelAt(
-                    position = Offset(0f, row.center.y)
-                ) == primary.toArgb()
+                isPrimary = scene.pixelAt(position = Offset(0f, row.center.y)) == primary.toArgb()
             }
         }
 

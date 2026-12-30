@@ -38,10 +38,7 @@ class TwoWayCardsTest {
 
         val below = "#flashcards\nCapital of France:::Paris\n<!--SR:!2026-12-01,3,250!2026-12-02,4,270-->"
 
-        val written = listOf(
-            answered(inline, StudyCard.REVERSE),
-            answered(below, StudyCard.FORWARD)
-        )
+        val written = listOf(answered(inline, StudyCard.REVERSE), answered(below, StudyCard.FORWARD))
 
         assertEquals(
             listOf(
@@ -58,17 +55,11 @@ class TwoWayCardsTest {
         val text = "#flashcards\nCapital of France:::Paris"
         val new = CardFormat.cardsOf(note, text)
 
-        val once = CardFormat.scheduled(
-            text,
-            new.single().copy(due = first, interval = 3, ease = 250)
-        )
+        val once = CardFormat.scheduled(text, new.single().copy(due = first, interval = 3, ease = 250))
 
         val reverse = sideOf(once, StudyCard.REVERSE)
 
-        val twice = CardFormat.scheduled(
-            once,
-            reverse.copy(due = second, interval = 4, ease = 270)
-        )
+        val twice = CardFormat.scheduled(once, reverse.copy(due = second, interval = 4, ease = 270))
 
         assertEquals(
             listOf<Any?>(
@@ -87,10 +78,7 @@ class TwoWayCardsTest {
         val card = sideOf(text, StudyCard.REVERSE)
         val with = ProposedCard("France's capital?", "Paris", "")
 
-        assertEquals(
-            "#flashcards\n- France's capital?:::Paris <!--source: -->",
-            CardFormat.replaced(text, card, with)
-        )
+        assertEquals("#flashcards\n- France's capital?:::Paris <!--source: -->", CardFormat.replaced(text, card, with))
     }
 
     private fun sideOf(text: String, side: Int): StudyCard =

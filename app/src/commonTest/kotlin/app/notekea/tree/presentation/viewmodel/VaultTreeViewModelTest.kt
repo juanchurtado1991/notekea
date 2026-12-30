@@ -27,22 +27,13 @@ import kotlin.test.assertTrue
 class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     @Test
     fun `the vault opens with its folders as they were left`() = runTest(testDispatcher) {
-        preferences.stored = TreePreferences(
-            setOf(path(PROJECTS)),
-            TreeSort.MODIFIED
-        )
+        preferences.stored = TreePreferences(setOf(path(PROJECTS)), TreeSort.MODIFIED)
 
         val state = startedViewModel().state.value
 
-        assertEquals(
-            listOf(PROJECTS, ROADMAP, WELCOME),
-            state.rows.map { it.path.value }
-        )
+        assertEquals(listOf(PROJECTS, ROADMAP, WELCOME), state.rows.map { it.path.value })
 
-        assertEquals(
-            false to TreeSort.MODIFIED,
-            state.isLoading to state.preferences.sort
-        )
+        assertEquals(false to TreeSort.MODIFIED, state.isLoading to state.preferences.sort)
 
         assertEquals(emptyList(), preferences.saved)
     }
@@ -72,12 +63,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnRowClick(path(PROJECTS)))
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(
-                TreePreferences(setOf(path(PROJECTS)), TreeSort.NAME)
-            ),
-            preferences.saved
-        )
+        assertEquals(listOf(TreePreferences(setOf(path(PROJECTS)), TreeSort.NAME)), preferences.saved)
 
         assertTrue(
             viewModel.state.value.rows.any {
@@ -96,15 +82,9 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnRetryClick)
         advanceUntilIdle()
 
-        assertEquals(
-            NotesError.PermissionDenied(VAULT),
-            failed.loadError
-        )
+        assertEquals(NotesError.PermissionDenied(VAULT), failed.loadError)
 
-        assertEquals(
-            null to 2,
-            viewModel.state.value.loadError to viewModel.state.value.rows.size
-        )
+        assertEquals(null to 2, viewModel.state.value.loadError to viewModel.state.value.rows.size)
     }
 
     @Test
@@ -115,10 +95,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnNewNoteClick(UNTITLED))
         advanceUntilIdle()
 
-        assertEquals(
-            RenameDraft(path("$PROJECTS/Untitled.md"), UNTITLED),
-            viewModel.state.value.renaming
-        )
+        assertEquals(RenameDraft(path("$PROJECTS/Untitled.md"), UNTITLED), viewModel.state.value.renaming)
 
         assertTrue(path("$PROJECTS/Untitled.md") in operations.existing)
     }
@@ -131,9 +108,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
             viewModel.onIntent(BookmarkIntent.OnToggle(path(it)))
         }
 
-        viewModel.onIntent(
-            BookmarkIntent.OnMove(2, 0)
-        )
+        viewModel.onIntent(BookmarkIntent.OnMove(2, 0))
 
         advanceUntilIdle()
 
@@ -168,10 +143,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
 
         val modified = TreePreferences(emptySet(), TreeSort.MODIFIED)
 
-        assertEquals(
-            TreeSort.MODIFIED to listOf(modified),
-            viewModel.state.value.preferences.sort to preferences.saved
-        )
+        assertEquals(TreeSort.MODIFIED to listOf(modified), viewModel.state.value.preferences.sort to preferences.saved)
     }
 
     // The Auto-Test's 1.4-03, now and then: Notekea closed right after sorting came back sorted by name.
@@ -188,10 +160,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         preferences.gate.open()
         closed.await()
 
-        assertEquals(
-            false to TreeSort.MODIFIED,
-            whileSaving to preferences.stored.sort
-        )
+        assertEquals(false to TreeSort.MODIFIED, whileSaving to preferences.stored.sort)
     }
 
     @Test
@@ -238,10 +207,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         advanceUntilIdle()
 
         // The one being written, then only the last: the one between was already old.
-        assertEquals(
-            listOf(300, 320),
-            preferences.saved.map { it.sidebarWidthDp }
-        )
+        assertEquals(listOf(300, 320), preferences.saved.map { it.sidebarWidthDp })
     }
 
     @Test
@@ -260,10 +226,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
 
         val state = startedViewModel().state.value
 
-        assertEquals(
-            false to true,
-            state.isLoading to state.hasUnexpectedError
-        )
+        assertEquals(false to true, state.isLoading to state.hasUnexpectedError)
     }
 
     @Test
@@ -277,9 +240,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
             viewModel.onIntent(VaultTreeIntent.OnRowClick(path(PLATE)))
             viewModel.onIntent(VaultTreeIntent.OnRowClick(path("attachments")))
 
-            viewModel.onIntent(
-                VaultTreeIntent.OnRowClick(path(WELCOME), true)
-            )
+            viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME), true))
 
             viewModel.onIntent(VaultTreeIntent.OnSelectPrevious)
             viewModel.onIntent(VaultTreeIntent.OnOpenSelected)

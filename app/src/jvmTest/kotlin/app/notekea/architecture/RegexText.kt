@@ -23,10 +23,7 @@ internal object RegexText {
     private const val BACKSLASH = '\u0001'
 
     fun normalized(pattern: String): String {
-        var read = quotedOf(pattern = pattern).replace(
-            "\\\\",
-            BACKSLASH.toString()
-        )
+        var read = quotedOf(pattern = pattern).replace("\\\\", BACKSLASH.toString())
 
         read = CODE_ESCAPE.replace(read) {
             "\\" + codeOf(it)
@@ -39,10 +36,7 @@ internal object RegexText {
 
         read = DIGIT_PROPERTY.replace(read, "\\\\d")
 
-        read = PROPERTY.replace(
-            read,
-            OTHER.toString()
-        )
+        read = PROPERTY.replace(read, OTHER.toString())
 
         read = withoutNegativeLooks(read)
         read = GROUP_OPEN.replace(read, "(")
@@ -58,10 +52,7 @@ internal object RegexText {
             }
         }
 
-        read = MARKERS.replace(
-            read,
-            LIST_CLASS.toString()
-        )
+        read = MARKERS.replace(read, LIST_CLASS.toString())
 
         read = BOXES.replace(read, "x")
         read = CLASS.replace(read) { classOf(it.value) }
@@ -70,17 +61,11 @@ internal object RegexText {
             it.groupValues[1] + it.groupValues[2] + ORDERED_MARK
         }
 
-        read = read.replace(
-            "\\n",
-            LINE_START.toString()
-        )
+        read = read.replace("\\n", LINE_START.toString())
 
         read = read.replace('\n', LINE_START)
 
-        read = ANCHOR.replace(
-            read,
-            LINE_START.toString()
-        )
+        read = ANCHOR.replace(read, LINE_START.toString())
 
         read = END.replace(read, "")
         return withGroupsRead(withRepeatsWritten(read))
@@ -136,10 +121,7 @@ internal object RegexText {
     private fun withGroupsRead(pattern: String): String {
         var read = pattern
 
-        read = ALTERNATIVE.replace(
-            read,
-            OR.toString()
-        )
+        read = ALTERNATIVE.replace(read, OR.toString())
 
         read = GROUP.replace(read) {
             if (it.value == "(") "$GROUP_START" else "$GROUP_END"
@@ -148,15 +130,9 @@ internal object RegexText {
         read = BOUNDARY.replace(read, "")
         read = DIGIT.replace(read, "0")
 
-        read = CLASS_ESCAPE.replace(
-            read,
-            OTHER.toString()
-        )
+        read = CLASS_ESCAPE.replace(read, OTHER.toString())
 
-        read = ANY_CHAR.replace(
-            read,
-            OTHER.toString()
-        )
+        read = ANY_CHAR.replace(read, OTHER.toString())
 
         return ESCAPED.replace(read) {
             it.groupValues[1]
@@ -168,10 +144,7 @@ internal object RegexText {
      * `\x3d+` are `=+`), its quantifiers kept: what a run's spelling is read in.
      */
     fun decoded(pattern: String): String {
-        var read = quotedOf(pattern = pattern).replace(
-            "\\\\",
-            BACKSLASH.toString()
-        )
+        var read = quotedOf(pattern = pattern).replace("\\\\", BACKSLASH.toString())
 
         read = CODE_ESCAPE.replace(read) {
             "\\" + codeOf(it)
@@ -191,10 +164,7 @@ internal object RegexText {
 
     /** Whether [pattern] ends a line: a `$`, `\z` or `\Z` that is no character. */
     fun isLineEnding(pattern: String): Boolean = LINE_END.containsMatchIn(
-        quotedOf(pattern = pattern).replace(
-            "\\\\",
-            BACKSLASH.toString()
-        )
+        quotedOf(pattern = pattern).replace("\\\\", BACKSLASH.toString())
     )
 
     // `\1` and `\k<name>` as what their group holds: `^([-*_])(?:\s*\1){2,}` is a rule's three marks.
@@ -220,10 +190,7 @@ internal object RegexText {
 
                 ')' -> {
                     open.removeLastOrNull()?.let { (start, name) ->
-                        val inner = pattern.substring(
-                            start + 1,
-                            at
-                        )
+                        val inner = pattern.substring(start + 1, at)
 
                         if (name != null) groups += inner.removePrefix(name)
                         val isNamed = name != null && name.isNotEmpty()
@@ -249,10 +216,8 @@ internal object RegexText {
     // nothing.
     private fun captureOf(pattern: String, open: Int): String? {
         val name = NAMED_GROUP
-            .matchAt(
-                pattern,
-                open + 1
-            )?.value
+            .matchAt(pattern, open + 1)
+            ?.value
 
         return name ?: if (pattern.getOrNull(index = open + 1) == '?') null else ""
     }
@@ -385,10 +350,7 @@ internal object RegexText {
     private fun classOf(written: String): String {
         if (written.startsWith("[^")) return OTHER.toString()
 
-        val inside = written.substring(
-            1,
-            written.length - 1
-        )
+        val inside = written.substring(1, written.length - 1)
 
         val chars = charsOf(inside)
         val solid = chars.filterNot { it.isWhitespace() }
@@ -432,10 +394,7 @@ internal object RegexText {
             }
 
             marks.isNotEmpty() -> {
-                membersOf(
-                    marks,
-                    chars.size > marks.size
-                )
+                membersOf(marks, chars.size > marks.size)
             }
 
             else -> {

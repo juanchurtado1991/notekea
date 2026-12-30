@@ -17,10 +17,7 @@ class FindSettingUseCase(private val llmEngine: LlmEngine) {
 
         val picked = ModelQuestion.jsonOf(
             llmEngine,
-            listOf(
-                ChatMessage(ChatRole.SYSTEM, "$INSTRUCTIONS\n\n$listed"),
-                ChatMessage(ChatRole.USER, question)
-            ),
+            listOf(ChatMessage(ChatRole.SYSTEM, "$INSTRUCTIONS\n\n$listed"), ChatMessage(ChatRole.USER, question)),
             MAX_TOKENS,
             schema()
         ) ?: return null

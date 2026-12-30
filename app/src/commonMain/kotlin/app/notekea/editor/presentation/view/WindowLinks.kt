@@ -22,10 +22,7 @@ import app.notekea.editor.presentation.reading.ReadModeLinks
  * A click on a link of the text field opens it ([onLink]) without moving the cursor. Shift+click still selects, and in
  * Source a link is text.
  */
-internal fun Modifier.linkClicks(
-    page: EditorPageState,
-    onLink: (ReadLink) -> Unit
-): Modifier = pointerInput(page) {
+internal fun Modifier.linkClicks(page: EditorPageState, onLink: (ReadLink) -> Unit): Modifier = pointerInput(page) {
     // The gesture is not restarted for a new [onLink], which would lose a click between its press and its release.
     awaitEachGesture {
         val down = awaitFirstDown(pass = PointerEventPass.Initial)
@@ -44,10 +41,7 @@ internal fun Modifier.linkClicks(
 }
 
 /** Tells [onOverLink] whether the pointer is over a link the field draws, so the field can show a hand ([linkHand]). */
-internal fun Modifier.linkHovers(
-    page: EditorPageState,
-    onOverLink: (Boolean) -> Unit
-): Modifier = pointerInput(page) {
+internal fun Modifier.linkHovers(page: EditorPageState, onOverLink: (Boolean) -> Unit): Modifier = pointerInput(page) {
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -67,9 +61,7 @@ internal fun Modifier.linkHand(isOverLink: Boolean): Modifier = if (isOverLink) 
 }
 
 // Where the link under [position], in the field, leads.
-private fun EditorPageState.linkAt(
-    position: Offset
-): ReadLink? = elementAt(position)?.let {
+private fun EditorPageState.linkAt(position: Offset): ReadLink? = elementAt(position)?.let {
     ReadModeLinks().linkOf(shown.written(it))
 }
 

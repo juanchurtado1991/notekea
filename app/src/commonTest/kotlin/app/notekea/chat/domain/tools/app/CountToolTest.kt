@@ -30,23 +30,13 @@ class CountToolTest {
     )
 
     private fun priced(cost: String) = NoteMetadata.NONE.copy(
-        properties = listOf(
-            NoteProperty(
-                "cost",
-                PropertyValue.Text(cost)
-            )
-        )
+        properties = listOf(NoteProperty("cost", PropertyValue.Text(cost)))
     )
 
     private val context = ToolContext(
         VAULT,
         listOf(
-            entry(
-                "Home.md",
-                metadata = NoteMetadata.NONE.copy(
-                    tasks = listOf(task(true), task(false), task(false))
-                )
-            ),
+            entry("Home.md", metadata = NoteMetadata.NONE.copy(tasks = listOf(task(true), task(false), task(false)))),
             entry("Water.md", metadata = priced("10.1")),
             entry("Power.md", metadata = priced("20.2"))
         ),
@@ -146,10 +136,7 @@ class CountToolTest {
 
     @Test
     fun `a property's figures are summed as a person writes the sum`() = runTest {
-        assertEquals(
-            "count: cost sums 30.3 over 2 notes (Water 10.1, Power 20.2).",
-            figuresOf("cost")
-        )
+        assertEquals("count: cost sums 30.3 over 2 notes (Water 10.1, Power 20.2).", figuresOf("cost"))
     }
 
     // A price a note writes in words was left out of the sum with no word of it.
@@ -173,11 +160,7 @@ class CountToolTest {
     // "open hours" counted the open tasks, and "meeting notes" every note of the vault, each called what was asked.
     @Test
     fun `a property or a thing that holds a word count knows is not taken for it`() = runTest {
-        val opened = NoteMetadata.NONE.copy(
-            properties = listOf(
-                NoteProperty("open hours", PropertyValue.Text("40"))
-            )
-        )
+        val opened = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("open hours", PropertyValue.Text("40"))))
 
         val shops = ToolContext(
             VAULT,

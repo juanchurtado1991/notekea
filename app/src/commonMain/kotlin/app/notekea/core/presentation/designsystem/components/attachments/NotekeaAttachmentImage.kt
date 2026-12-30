@@ -35,10 +35,8 @@ fun NotekeaAttachmentImage(
             bitmap,
             contentDescription,
             Modifier
-                .size(
-                    width = size.width.dp,
-                    height = size.height.dp
-                ).clip(MaterialTheme.shapes.small),
+                .size(width = size.width.dp, height = size.height.dp)
+                .clip(MaterialTheme.shapes.small),
             contentScale = ContentScale.Fit
         )
     }

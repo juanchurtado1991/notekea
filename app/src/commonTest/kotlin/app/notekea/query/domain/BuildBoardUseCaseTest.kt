@@ -19,16 +19,10 @@ class BuildBoardUseCaseTest {
         tags: List<String> = emptyList()
     ) = NoteEntry(
         NoteFile(RelativePath("$name.md"), null, null),
-        NoteMetadata.NONE.copy(
-            tags,
-            properties = properties.toList()
-        )
+        NoteMetadata.NONE.copy(tags, properties = properties.toList())
     )
 
-    private fun text(key: String, value: String) = NoteProperty(
-        key,
-        PropertyValue.Text(value)
-    )
+    private fun text(key: String, value: String) = NoteProperty(key, PropertyValue.Text(value))
 
     private fun board(notes: List<NoteEntry>, groupBy: String = "status") = build(
         notes.map { QueryRow(it.file.path, emptyList()) },
@@ -75,10 +69,7 @@ class BuildBoardUseCaseTest {
     fun `grouped by another property, its values are the columns, and a card shows its other properties and tags`() {
         val date = CalendarDate(2026, 12, 20)
 
-        val due = NoteProperty(
-            "due",
-            PropertyValue.Date(date)
-        )
+        val due = NoteProperty("due", PropertyValue.Date(date))
 
         val notes = listOf(
             note(
@@ -91,10 +82,7 @@ class BuildBoardUseCaseTest {
 
         val board = board(notes, "area")
 
-        assertEquals(
-            listOf("home" to listOf("Trip.md")),
-            board.shown()
-        )
+        assertEquals(listOf("home" to listOf("Trip.md")), board.shown())
 
         assertEquals(
             listOf(due),

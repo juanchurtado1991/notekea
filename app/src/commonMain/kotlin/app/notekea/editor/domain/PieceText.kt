@@ -32,10 +32,7 @@ object PieceText {
             isEmbed &&
             markdown.groupValues[3].isNotEmpty()
         ) {
-            return PieceContent.Title(
-                markdown.groupValues[2],
-                markdown.groupValues[3]
-            )
+            return PieceContent.Title(markdown.groupValues[2], markdown.groupValues[3])
         }
 
         MarkdownPatterns.WIKI_LINK
@@ -64,10 +61,7 @@ object PieceText {
     /** [content] as a note writes it; [isInTable] escapes a link's `|` for a table row. */
     fun write(content: PieceContent, isInTable: Boolean = false): String = when (content) {
         is PieceContent.Code -> {
-            fenced(
-                content.language.trim(),
-                content.text
-            )
+            fenced(content.language.trim(), content.text)
         }
 
         is PieceContent.Query -> {
@@ -119,10 +113,8 @@ object PieceText {
         val language = lines.first().trimStart(MarkdownBlocks::isFenceChar).trim()
 
         val text = lines
-            .subList(
-                fromIndex = 1,
-                toIndex = maxOf(1, lines.size - 1)
-            ).joinToString(NEW_LINE)
+            .subList(fromIndex = 1, toIndex = maxOf(1, lines.size - 1))
+            .joinToString(NEW_LINE)
 
         return if (language == QUERY_LANGUAGE) {
             PieceContent.Query(text)
@@ -159,10 +151,7 @@ object PieceText {
         val isAlone = !isOwnText && WebAddress.BARE.matches(trimmed)
         if (isAlone) return "<$trimmed>"
 
-        return labelled(
-            text.ifBlank { address },
-            address
-        )
+        return labelled(text.ifBlank { address }, address)
     }
 
     private fun labelled(text: String, address: String): String {

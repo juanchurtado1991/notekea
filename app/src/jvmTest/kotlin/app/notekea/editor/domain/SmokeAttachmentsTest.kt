@@ -23,9 +23,8 @@ class SmokeAttachmentsTest {
         .filter {
             it.isFile &&
                 it
-                    .relativeTo(
-                        base = File(PERSONAL_NOTES)
-                    ).invariantSeparatorsPath
+                    .relativeTo(base = File(PERSONAL_NOTES))
+                    .invariantSeparatorsPath
                     .split("/")
                     .none { part ->
                         part.startsWith(".")
@@ -69,26 +68,15 @@ class SmokeAttachmentsTest {
 
         val notes = embeds - fileEmbeds.toSet()
 
-        assertEquals(
-            listOf("Shopping basics", "Shopping basics#Dairy"),
-            notes.map { it.target }
-        )
+        assertEquals(listOf("Shopping basics", "Shopping basics#Dairy"), notes.map { it.target })
 
-        assertEquals(
-            "## Dairy\n\n- Fresh cheese\n- Butter",
-            EmbeddedNoteText().of(
-                shopping,
-                notes.last().target
-            )
-        )
+        assertEquals("## Dairy\n\n- Fresh cheese\n- Butter", EmbeddedNoteText().of(shopping, notes.last().target))
 
         assertEquals(
             false,
             EmbeddedNoteText()
-                .of(
-                    text = shopping,
-                    target = notes.first().target
-                ).orEmpty()
+                .of(text = shopping, target = notes.first().target)
+                .orEmpty()
                 .contains("tags:")
         )
     }
@@ -101,10 +89,7 @@ class SmokeAttachmentsTest {
             File(SMOKE_ATTACHMENTS, "broken.png").readBytes().decodeToImageBitmap()
         }.getOrNull()
 
-        assertEquals(
-            listOf(480, 240, null),
-            listOf(plate.width, plate.height, broken)
-        )
+        assertEquals(listOf(480, 240, null), listOf(plate.width, plate.height, broken))
 
         assertEquals(
             listOf(AttachmentKind.IMAGE, AttachmentKind.OTHER),

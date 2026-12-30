@@ -40,10 +40,7 @@ abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
     }
 
     /** Returns the job, so a caller can skip a second submit while the first runs. */
-    protected fun launchGuarded(
-        onError: (Throwable) -> Unit,
-        block: suspend () -> Unit
-    ): Job = viewModelScope.launch {
+    protected fun launchGuarded(onError: (Throwable) -> Unit, block: suspend () -> Unit): Job = viewModelScope.launch {
         try {
             block()
         } catch (cancellation: CancellationException) {

@@ -26,10 +26,7 @@ class NamedInTalkTest {
             "ya terminé the pragmatic programmer" to true
         ).map { (task, isTold) -> NamedInTalk.isIn(task, notes, isTold) }
 
-        assertEquals(
-            listOf(true, true, false, false, false, true),
-            told
-        )
+        assertEquals(listOf(true, true, false, false, false, true), told)
     }
 
     @Test
@@ -51,9 +48,6 @@ class NamedInTalkTest {
                 ).kind
         }
 
-        assertEquals(
-            listOf(WorkKind.ORGANIZE, WorkKind.TALK),
-            kinds
-        )
+        assertEquals(listOf(WorkKind.ORGANIZE, WorkKind.TALK), kinds)
     }
 }

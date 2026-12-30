@@ -48,10 +48,7 @@ class TurnRouterTest {
             router.route(it, emptyList()).kind
         }
 
-        assertEquals(
-            listOf(WorkKind.ASK, WorkKind.ORGANIZE),
-            kinds
-        )
+        assertEquals(listOf(WorkKind.ASK, WorkKind.ORGANIZE), kinds)
     }
 
     // The suite of 2026-12-27: "en español" after a long answer worked the whole question again, for over six minutes.
@@ -88,10 +85,7 @@ class TurnRouterTest {
     // searched it unasked. The words that ask must be the request's own; none, or words it does not write, is no.
     @Test
     fun `a yes without the request's own words asking for the web leaves it to the notes`() = runTest {
-        val replies = listOf(
-            ReadingReply.of(),
-            ReadingReply.of(web = "search the web")
-        )
+        val replies = listOf(ReadingReply.of(), ReadingReply.of(web = "search the web"))
 
         val routed = replies.map { web ->
             engine.reply = { messages ->
@@ -157,10 +151,7 @@ class TurnRouterTest {
             route.kind to route.isWeb
         }
 
-        assertEquals(
-            listOf(WorkKind.WEB to true, WorkKind.ASK to false),
-            routed
-        )
+        assertEquals(listOf(WorkKind.WEB to true, WorkKind.ASK to false), routed)
     }
 
     // The code review of 2026-12-03: the person's question was asked only after the web's yes, and the web's work
@@ -182,10 +173,7 @@ class TurnRouterTest {
             emptyList()
         )
 
-        assertEquals(
-            WorkKind.ASK to false,
-            route.kind to route.isWeb
-        )
+        assertEquals(WorkKind.ASK to false, route.kind to route.isWeb)
     }
 
     // The developer, 2026-12-07: "que es ghost serializer" searched the web though a note answers it. A request that
@@ -201,10 +189,7 @@ class TurnRouterTest {
             emptyList()
         )
 
-        assertEquals(
-            WorkKind.ASK to false,
-            route.kind to route.isWeb
-        )
+        assertEquals(WorkKind.ASK to false, route.kind to route.isWeb)
     }
 
     // The Mac's probe of PR B: "haz tarjetas de estudio de la carpeta Biologia" went to organize, which has no
@@ -239,10 +224,7 @@ class TurnRouterTest {
             it in route.withheld
         }
 
-        assertEquals(
-            listOf("append", "make_chart"),
-            given
-        )
+        assertEquals(listOf("append", "make_chart"), given)
     }
 
     // Held-out 12, the 12B at 4 bits (18q): "ok save that" with the whole overview under it was routed to ask.
@@ -302,10 +284,7 @@ class TurnRouterTest {
             "guárdalo\n\nLas reuniones: el kickoff fija el lanzamiento."
         ).map { router.route(TurnTask(it), BuiltInSkills.all).kind }
 
-        assertEquals(
-            listOf(WorkKind.ASK) + List(4) { WorkKind.WRITE },
-            kinds
-        )
+        assertEquals(listOf(WorkKind.ASK) + List(4) { WorkKind.WRITE }, kinds)
     }
 
     // Practice web of 2026-12-17: "busca en internet…y agrégalo a la nota" routed to organize never reached the web.
@@ -344,10 +323,7 @@ class TurnRouterTest {
             }
         }
 
-        assertEquals(
-            listOf(WorkKind.ORGANIZE to true, WorkKind.ORGANIZE to false),
-            routed
-        )
+        assertEquals(listOf(WorkKind.ORGANIZE to true, WorkKind.ORGANIZE to false), routed)
     }
 
     // "garden plan in one line pls" (practice, 2026-12-18) wrote the note again as one line.
@@ -372,10 +348,7 @@ class TurnRouterTest {
             "incluye un resumen en dos frases al inicio del plan del jardín"
         ).map { router.route(TurnTask(it), emptyList()).kind }
 
-        assertEquals(
-            listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WRITE, WorkKind.WRITE),
-            kinds
-        )
+        assertEquals(listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WRITE, WorkKind.WRITE), kinds)
     }
 
     private companion object {

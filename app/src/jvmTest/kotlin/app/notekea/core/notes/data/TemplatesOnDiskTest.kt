@@ -24,10 +24,7 @@ import kotlin.time.Instant
  */
 class TemplatesOnDiskTest : VaultOnDiskTestBase() {
     private val locks = NoteLocks()
-    private val settings = ObsidianVaultSettingsReader(
-        FileSystem.SYSTEM,
-        dispatchers
-    )
+    private val settings = ObsidianVaultSettingsReader(FileSystem.SYSTEM, dispatchers)
     private val operations = OkioNoteFileOperations(
         FileSystem.SYSTEM,
         dispatchers,
@@ -79,10 +76,7 @@ class TemplatesOnDiskTest : VaultOnDiskTestBase() {
 
             vault.resolve("Kickoff.md").writeText("")
 
-            val applied = ApplyTemplateUseCase(
-                fillTemplate = fillTemplate(),
-                noteContentStore = store
-            )(
+            val applied = ApplyTemplateUseCase(fillTemplate = fillTemplate(), noteContentStore = store)(
                 vaultPath,
                 RelativePath("Kickoff.md"),
                 RelativePath("templates/Meeting notes.md")

@@ -73,10 +73,7 @@ internal fun ChatMemoryStep(text: String, onForget: () -> Unit, modifier: Modifi
         Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         Alignment.CenterVertically
     ) {
-        Box(
-            Modifier.size(MARK_DP.dp),
-            Alignment.Center
-        ) {
+        Box(Modifier.size(MARK_DP.dp), Alignment.Center) {
             Icon(
                 NotekeaIcons.Bookmark,
                 null,
@@ -84,10 +81,7 @@ internal fun ChatMemoryStep(text: String, onForget: () -> Unit, modifier: Modifi
             )
         }
 
-        NotekeaMutedText(
-            text,
-            Modifier.weight(1f)
-        )
+        NotekeaMutedText(text, Modifier.weight(1f))
 
         if (showsForget) {
             NotekeaButton(forget, onForget, style = NotekeaButtonStyle.TEXT)
@@ -96,10 +90,7 @@ internal fun ChatMemoryStep(text: String, onForget: () -> Unit, modifier: Modifi
 }
 
 /** Forget as a screen reader offers it, named [label]. */
-private fun forgetAction(
-    label: String,
-    onForget: () -> Unit
-) = CustomAccessibilityAction(label) {
+private fun forgetAction(label: String, onForget: () -> Unit) = CustomAccessibilityAction(label) {
     onForget()
     true
 }

@@ -85,9 +85,7 @@ class BookmarksScreenTest {
                     scene.sendPointerEvent(
                         type,
                         IDEAS_ROW,
-                        buttons = PointerButtons(
-                            isSecondaryPressed = type == PointerEventType.Press
-                        ),
+                        buttons = PointerButtons(isSecondaryPressed = type == PointerEventType.Press),
                         button = PointerButton.Secondary
                     )
 
@@ -110,11 +108,7 @@ class BookmarksScreenTest {
     ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
         NotekeaTheme(false) {
             VaultTreeContent(
-                base.copy(
-                    bookmarks = Bookmarks(
-                        listOf(base.rows[2].path, base.rows[0].path, missing)
-                    )
-                ),
+                base.copy(bookmarks = Bookmarks(listOf(base.rows[2].path, base.rows[0].path, missing))),
                 TreePreviewData.VAULT_NAME,
                 { treeIntents += it },
                 SidebarRailActions()

@@ -82,18 +82,12 @@ internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifie
             // The file's way down, from the middle to just above the question field, where the card shows.
             val down = (maxHeight / 2 - FIELD_ROOM).coerceAtLeast(0.dp)
 
-            val flight by transition.animateDp(
-                { tween(LAND_MS, easing = FastOutSlowInEasing) },
-                "flight"
-            ) {
+            val flight by transition.animateDp({ tween(LAND_MS, easing = FastOutSlowInEasing) }, "flight") {
                 val isFlying = it == EnterExitState.PostExit && landed
                 if (isFlying) down else 0.dp
             }
 
-            val size by transition.animateFloat(
-                { spring(0.6f) },
-                "size"
-            ) {
+            val size by transition.animateFloat({ spring(0.6f) }, "size") {
                 when (it) {
                     EnterExitState.Visible -> 1f
                     EnterExitState.PreEnter -> ARRIVED_SCALE
@@ -114,9 +108,7 @@ internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifie
 private fun DropOverlay(flight: Dp, size: Float, words: Float) {
     val colors = MaterialTheme.colorScheme
 
-    val glow = Brush.radialGradient(
-        listOf(colors.primary.copy(GLOW_ALPHA), colors.surface.copy(0f))
-    )
+    val glow = Brush.radialGradient(listOf(colors.primary.copy(GLOW_ALPHA), colors.surface.copy(0f)))
 
     Box(
         Modifier
@@ -128,10 +120,7 @@ private fun DropOverlay(flight: Dp, size: Float, words: Float) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             PulsingFile(Modifier.offset(y = flight).scale(size))
 
-            Column(
-                Modifier.alpha(words),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
+            Column(Modifier.alpha(words), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     stringResource(Res.string.chat_drop_title),
                     Modifier.padding(top = NotekeaDimensions.SpacingM),
@@ -153,10 +142,7 @@ private fun PulsingFile(modifier: Modifier) {
     val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
         0f,
         1f,
-        infiniteRepeatable(
-            tween(PULSE_MS, easing = LinearEasing),
-            RepeatMode.Restart
-        ),
+        infiniteRepeatable(tween(PULSE_MS, easing = LinearEasing), RepeatMode.Restart),
         "rings"
     )
 
@@ -199,10 +185,7 @@ private fun PulsingFile(modifier: Modifier) {
 private fun Kinds() {
     val colors = MaterialTheme.colorScheme
 
-    Row(
-        Modifier.padding(top = NotekeaDimensions.SpacingS),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
+    Row(Modifier.padding(top = NotekeaDimensions.SpacingS), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         KINDS.forEach { kind ->
             Text(
                 kind,

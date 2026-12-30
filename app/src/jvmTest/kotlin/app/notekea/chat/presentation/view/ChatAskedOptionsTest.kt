@@ -48,10 +48,7 @@ class ChatAskedOptionsTest {
         onNodeWithText(CASTRO).performClick()
         onNodeWithText(CASTRO).performClick()
 
-        assertEquals(
-            listOf(remembering.lineFor(castro)),
-            remembered.toList()
-        )
+        assertEquals(listOf(remembering.lineFor(castro)), remembered.toList())
     }
 
     @Test
@@ -75,10 +72,7 @@ class ChatAskedOptionsTest {
                             )
                         }
 
-                        items(
-                            FILLERS,
-                            { it }
-                        ) { Box(Modifier.height(PANEL_DP.dp)) }
+                        items(FILLERS, { it }) { Box(Modifier.height(PANEL_DP.dp)) }
                     }
                 }
             }
@@ -92,10 +86,7 @@ class ChatAskedOptionsTest {
         onNode(matcher = hasScrollToIndexAction()).performScrollToIndex(0)
         onNodeWithText(CASTRO).performClick()
 
-        assertEquals(
-            listOf(remembering.lineFor(castro)),
-            remembered.toList()
-        )
+        assertEquals(listOf(remembering.lineFor(castro)), remembered.toList())
     }
 
     private companion object {

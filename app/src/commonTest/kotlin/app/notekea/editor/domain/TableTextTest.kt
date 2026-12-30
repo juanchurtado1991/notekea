@@ -11,31 +11,20 @@ class TableTextTest {
     fun `a table's cells are its texts without the spaces around them, the header first`() {
         val text = "| Name | Qty |\n| :-- | --: |\n| Corn flour |2|\n|  | \\| |\n"
 
-        val table = assertNotNull(
-            TableText.of(text, OFFSET)
-        )
+        val table = assertNotNull(TableText.of(text, OFFSET))
 
         assertEquals(
             listOf(listOf("Name", "Qty"), listOf("Corn flour", "2"), listOf("", "\\|")),
             table.rows.map { row ->
                 row.map {
-                    text.substring(
-                        it.start - OFFSET,
-                        it.end - OFFSET
-                    )
+                    text.substring(it.start - OFFSET, it.end - OFFSET)
                 }
             }
         )
 
-        assertEquals(
-            listOf(TableAlignment.LEFT, TableAlignment.RIGHT),
-            table.alignments
-        )
+        assertEquals(listOf(TableAlignment.LEFT, TableAlignment.RIGHT), table.alignments)
 
-        assertEquals(
-            OFFSET to OFFSET + text.length - 1,
-            table.start to table.end
-        )
+        assertEquals(OFFSET to OFFSET + text.length - 1, table.start to table.end)
     }
 
     // The code review of 2026-11-22: a row after a Windows line break had its cells one character early.
@@ -43,18 +32,13 @@ class TableTextTest {
     fun `the cells of a table with Windows line breaks are where its texts are`() {
         val text = "| Name | Qty |\r\n| :-- | --: |\r\n| Corn flour | 2 |\r\n| Salt | 1 |\r\n"
 
-        val table = assertNotNull(
-            TableText.of(text, OFFSET)
-        )
+        val table = assertNotNull(TableText.of(text, OFFSET))
 
         assertEquals(
             listOf(listOf("Name", "Qty"), listOf("Corn flour", "2"), listOf("Salt", "1")),
             table.rows.map { row ->
                 row.map {
-                    text.substring(
-                        it.start - OFFSET,
-                        it.end - OFFSET
-                    )
+                    text.substring(it.start - OFFSET, it.end - OFFSET)
                 }
             }
         )
@@ -74,10 +58,7 @@ class TableTextTest {
 
     @Test
     fun `text that is not just a table of whole rows is not edited by cells`() {
-        assertEquals(
-            List(NOT_TABLES.size) { null },
-            NOT_TABLES.map { TableText.of(it) }
-        )
+        assertEquals(List(NOT_TABLES.size) { null }, NOT_TABLES.map { TableText.of(it) })
     }
 
     @Test
@@ -99,10 +80,7 @@ class TableTextTest {
         assertNull(TableText.of("| a |\n| --- |\n")?.afterStart)
         assertNull(TableText.of("| a |\n| --- |")?.afterStart)
 
-        assertEquals(
-            OFFSET + 15,
-            TableText.of("| a |\n| --- |\n\n", OFFSET)?.afterStart
-        )
+        assertEquals(OFFSET + 15, TableText.of("| a |\n| --- |\n\n", OFFSET)?.afterStart)
     }
 
     companion object {

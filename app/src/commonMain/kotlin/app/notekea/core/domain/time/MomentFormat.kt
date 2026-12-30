@@ -406,18 +406,10 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
             while (index < pattern.length) {
                 if (pattern[index] == ESCAPE_OPEN) {
                     val end = pattern
-                        .indexOf(
-                            char = ESCAPE_CLOSE,
-                            startIndex = index
-                        ).takeIf { it > 0 } ?: pattern.length
+                        .indexOf(char = ESCAPE_CLOSE, startIndex = index)
+                        .takeIf { it > 0 } ?: pattern.length
 
-                    tokens += Token(
-                        pattern.substring(
-                            index + 1,
-                            end
-                        ),
-                        true
-                    )
+                    tokens += Token(pattern.substring(index + 1, end), true)
 
                     index = end + 1
                     continue

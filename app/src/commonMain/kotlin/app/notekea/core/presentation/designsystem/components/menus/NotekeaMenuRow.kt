@@ -119,9 +119,7 @@ internal val NotekeaMenuItem.opensSubmenu: Boolean
 private val KeyEvent.entersSubmenu: Boolean
     get() = type == KeyEventType.KeyDown && (key == Key.DirectionRight || key == Key.Enter)
 
-private fun submenuOf(
-    sections: List<List<NotekeaMenuItem>>
-): @Composable (onChosen: () -> Unit) -> Unit = { onChosen ->
+private fun submenuOf(sections: List<List<NotekeaMenuItem>>): @Composable (onChosen: () -> Unit) -> Unit = { onChosen ->
     Column(Modifier.width(IntrinsicSize.Max)) {
         sections.forEachIndexed { index, items ->
             if (index > 0) NotekeaMenuDivider()
@@ -174,9 +172,8 @@ private fun menuRowHeight(item: NotekeaMenuItem): Modifier = if (item.supporting
     Modifier.height(NotekeaDimensions.MenuItemHeight)
 } else {
     Modifier
-        .heightIn(
-            min = NotekeaDimensions.MenuItemHeight
-        ).padding(vertical = NotekeaDimensions.SpacingXs)
+        .heightIn(min = NotekeaDimensions.MenuItemHeight)
+        .padding(vertical = NotekeaDimensions.SpacingXs)
 }
 
 private fun trailingOf(item: NotekeaMenuItem): (@Composable () -> Unit)? = when {
@@ -240,10 +237,7 @@ private fun Submenu(
             },
             MaterialTheme.shapes.small,
             MaterialTheme.colorScheme.surface,
-            border = BorderStroke(
-                NotekeaDimensions.BorderWidth,
-                MaterialTheme.colorScheme.outline
-            ),
+            border = BorderStroke(NotekeaDimensions.BorderWidth, MaterialTheme.colorScheme.outline),
             shadowElevation = NotekeaDimensions.SpacingXs
         ) {
             Box(Modifier.padding(NotekeaDimensions.SpacingS)) { content(onChosen) }

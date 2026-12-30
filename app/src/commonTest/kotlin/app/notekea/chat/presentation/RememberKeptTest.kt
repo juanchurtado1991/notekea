@@ -63,10 +63,7 @@ class RememberKeptTest : ViewModelTestBase() {
         val store = FakeNoteContentStore()
         store.texts[MemoryNote.PATH] = memory
 
-        val viewModel = ready(
-            chatViewModel(engine, store, runner = runner),
-            listOf(entry(MemoryNote.PATH.value))
-        )
+        val viewModel = ready(chatViewModel(engine, store, runner = runner), listOf(entry(MemoryNote.PATH.value)))
 
         ask(viewModel, request)
 

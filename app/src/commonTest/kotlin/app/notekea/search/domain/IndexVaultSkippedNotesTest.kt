@@ -26,10 +26,7 @@ import kotlin.time.Instant
 class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
     @Test
     fun `a note too large, unreadable or too long is skipped and named, the others indexed`() = runTest {
-        val notes = write(
-            AREPAS to "Corn.",
-            LONG to List(size = 50) { "word" }.joinToString(" ")
-        ) +
+        val notes = write(AREPAS to "Corn.", LONG to List(size = 50) { "word" }.joinToString(" ")) +
             NoteFile(
                 HUGE,
                 IndexVaultUseCase.MAX_NOTE_BYTES + 1,
@@ -50,10 +47,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
             last.skipped
         )
 
-        assertEquals(
-            setOf(AREPAS),
-            index.notes.getValue(VAULT).keys
-        )
+        assertEquals(setOf(AREPAS), index.notes.getValue(VAULT).keys)
     }
 
     // Audit: one note that broke the chunker ended every run, so no note after it was ever indexed.
@@ -79,10 +73,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
 
         val notes = write(AREPAS to "Corn.", DUNE to "Water.", LISBON to "River.")
 
-        val last = indexVault(embedder = embedder, vectorIndex = broken)(
-            VAULT,
-            notes
-        ).last()
+        val last = indexVault(embedder = embedder, vectorIndex = broken)(VAULT, notes).last()
 
         assertEquals(
             listOf(DUNE to SkipReason.FAILED),
@@ -91,10 +82,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
             }
         )
 
-        assertEquals(
-            true to setOf(AREPAS, LISBON),
-            last.isFinished to index.notes.getValue(VAULT).keys
-        )
+        assertEquals(true to setOf(AREPAS, LISBON), last.isFinished to index.notes.getValue(VAULT).keys)
     }
 
     // Audit: both kept the vectors of their old text, in search results, and were read and embedded again every run.
@@ -114,10 +102,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
 
         val next = shortModel(VAULT, grown).last()
 
-        assertEquals(
-            emptySet<RelativePath>(),
-            index.notes.getValue(VAULT).keys
-        )
+        assertEquals(emptySet<RelativePath>(), index.notes.getValue(VAULT).keys)
 
         assertEquals(first.skipped, next.skipped)
 
@@ -138,20 +123,11 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
 
         indexVault(VAULT, notes).last()
 
-        val last = indexVault(
-            VAULT,
-            write(AREPAS to "Corn.")
-        ).last()
+        val last = indexVault(VAULT, write(AREPAS to "Corn.")).last()
 
-        assertEquals(
-            1 to emptyList<SkippedNote>(),
-            last.indexed to last.skipped
-        )
+        assertEquals(1 to emptyList<SkippedNote>(), last.indexed to last.skipped)
 
-        assertEquals(
-            setOf(AREPAS),
-            index.notes.getValue(VAULT).keys
-        )
+        assertEquals(setOf(AREPAS), index.notes.getValue(VAULT).keys)
     }
 
     // Audit: one chunk the model refused left its whole note out of the index.
@@ -160,10 +136,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
         val longSection = List(size = 150) { "word" }.joinToString(" ")
         val notes = write(LONG to "# One\n$longSection\n\n# Two\nShort section.")
 
-        val last = indexVault(embedder = FakeTextEmbedder(maxTokens = 100))(
-            VAULT,
-            notes
-        ).last()
+        val last = indexVault(embedder = FakeTextEmbedder(maxTokens = 100))(VAULT, notes).last()
 
         val held = index
             .notes
@@ -171,10 +144,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
             .getValue(LONG)
             .map { (chunk, _) -> chunk.headingPath }
 
-        assertEquals(
-            1 to emptyList<SkippedNote>(),
-            last.indexed to last.skipped
-        )
+        assertEquals(1 to emptyList<SkippedNote>(), last.indexed to last.skipped)
 
         assertEquals(listOf(listOf("Two")), held)
     }
@@ -182,20 +152,12 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
     // Audit: the title and headings in front of a chunk that just fits pushed it past the model's limit.
     @Test
     fun `a long title is cut to what the chunk leaves, so the note is still indexed`() = runTest {
-        val title = RelativePath(
-            List(size = 50) { "title" }.joinToString(separator = " ") + ".md"
-        )
+        val title = RelativePath(List(size = 50) { "title" }.joinToString(separator = " ") + ".md")
 
         val notes = write(title to "Six short words in this note.")
 
-        val last = indexVault(embedder = FakeTextEmbedder(maxTokens = 20))(
-            VAULT,
-            notes
-        ).last()
+        val last = indexVault(embedder = FakeTextEmbedder(maxTokens = 20))(VAULT, notes).last()
 
-        assertEquals(
-            1 to emptyList<SkippedNote>(),
-            last.indexed to last.skipped
-        )
+        assertEquals(1 to emptyList<SkippedNote>(), last.indexed to last.skipped)
     }
 }

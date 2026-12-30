@@ -32,9 +32,7 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
             }
 
             is Outcome.Failure -> {
-                Outcome.Failure(
-                    problemOf(connected.error, vaultPath)
-                )
+                Outcome.Failure(problemOf(connected.error, vaultPath))
             }
         }
     }

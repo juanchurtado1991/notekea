@@ -184,10 +184,7 @@ class HtmlMarkdownTest {
             "Bees dance<sup>[12]</sup> and sleep<sup><a href='#note-3'>3</a></sup>."
         ).map { HtmlInline.of(Jsoup.parseBodyFragment(it).body()) }
 
-        assertEquals(
-            listOf("10⁶ m², 10⁻³, the 4th", "Bees dance and sleep."),
-            texts
-        )
+        assertEquals(listOf("10⁶ m², 10⁻³, the 4th", "Bees dance and sleep."), texts)
     }
 
     // Each run of text lost the spaces at its ends, so an item's words were glued and its bold never closed.

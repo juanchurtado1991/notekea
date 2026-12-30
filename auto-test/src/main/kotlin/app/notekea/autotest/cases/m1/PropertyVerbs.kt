@@ -69,10 +69,7 @@ internal fun CaseScope.onRowOf(
     matcher: SemanticsMatcher,
     anchor: SemanticsMatcher = hasText(rowText)
 ): SemanticsNodeInteraction {
-    val row = firstShownOf(
-        anchor,
-        "\"$rowText\""
-    ).fetchSemanticsNode().boundsInRoot
+    val row = firstShownOf(anchor, "\"$rowText\"").fetchSemanticsNode().boundsInRoot
 
     return ui
         .shownNodes(matcher)
@@ -81,9 +78,7 @@ internal fun CaseScope.onRowOf(
             val rowDistance = abs(bounds.center.y - row.center.y) * ROW_WEIGHT
             rowDistance + if (bounds.left >= row.left) bounds.left - row.right else LEFT_PENALTY
         }
-        ?: throw CaseFailure(
-            "expected something next to \"$rowText\", there is nothing"
-        )
+        ?: throw CaseFailure("expected something next to \"$rowText\", there is nothing")
 }
 
 /** Clicks the button labeled [label] on the row of [rowText]. */
@@ -91,10 +86,7 @@ internal fun CaseScope.clickOnRowOf(rowText: String, label: String) {
     onRowOf(rowText, hasContentDescription(label)).clickWhenStill()
 }
 
-private fun CaseScope.firstShownOf(
-    matcher: SemanticsMatcher,
-    what: String
-): SemanticsNodeInteraction {
+private fun CaseScope.firstShownOf(matcher: SemanticsMatcher, what: String): SemanticsNodeInteraction {
     var found: SemanticsNodeInteraction? = null
 
     runCatching {

@@ -49,10 +49,7 @@ class WriteNoteSourcesTest {
 
         assertEquals(
             listOf(true, 1),
-            listOf(
-                result.forModel.startsWith("write_note: added"),
-                context.work.changes.size
-            )
+            listOf(result.forModel.startsWith("write_note: added"), context.work.changes.size)
         )
     }
 
@@ -84,13 +81,7 @@ class WriteNoteSourcesTest {
     fun `new notes of one title in two folders are two notes`() = runTest {
         listOf("Projects", "Archive").forEach { folder ->
             ChangeTools.createNote.run(
-                ToolCall(
-                    ChangeTools.createNote.name,
-                    mapOf(
-                        "title" to "Index",
-                        "folder" to folder
-                    )
-                ),
+                ToolCall(ChangeTools.createNote.name, mapOf("title" to "Index", "folder" to folder)),
                 folders
             )
         }
@@ -99,36 +90,20 @@ class WriteNoteSourcesTest {
             step[ActionField.FOLDER]
         }
 
-        assertEquals(
-            listOf("Projects", "Archive"),
-            places
-        )
+        assertEquals(listOf("Projects", "Archive"), places)
     }
 
     @Test
     fun `dropping notes keeps a new note's sources, and still drops the notes a change acts on`() {
         val work = context.work
 
-        work.change(
-            PlannedStep(
-                ActionKind.WRITE_FROM_NOTES,
-                notes = listOf("Garden plan", "Budget 2026")
-            )
-        )
+        work.change(PlannedStep(ActionKind.WRITE_FROM_NOTES, notes = listOf("Garden plan", "Budget 2026")))
 
-        work.change(
-            PlannedStep(
-                ActionKind.ADD_TAG,
-                notes = listOf("Garden plan", "Budget 2026")
-            )
-        )
+        work.change(PlannedStep(ActionKind.ADD_TAG, notes = listOf("Garden plan", "Budget 2026")))
 
         work.drop { it == "Budget 2026" }
 
-        assertEquals(
-            listOf(listOf("Garden plan", "Budget 2026"), listOf("Garden plan")),
-            work.changes.map { it.notes }
-        )
+        assertEquals(listOf(listOf("Garden plan", "Budget 2026"), listOf("Garden plan")), work.changes.map { it.notes })
     }
 
     // The dictated diary note (dev exam Familia): the E2B names the note it creates as its source, and was told again
@@ -160,10 +135,7 @@ class WriteNoteSourcesTest {
 
         assertEquals(
             listOf(true, emptyList<RelativePath>()),
-            listOf(
-                result.forModel.startsWith("write_note: added"),
-                (targets as Outcome.Success).value.notes
-            )
+            listOf(result.forModel.startsWith("write_note: added"), (targets as Outcome.Success).value.notes)
         )
     }
 
@@ -212,26 +184,14 @@ class WriteNoteSourcesTest {
             null
         )
 
-        ChangeTools.createNote.run(
-            ToolCall(
-                ChangeTools.createNote.name,
-                mapOf("title" to "Martell")
-            ),
-            context
-        )
+        ChangeTools.createNote.run(ToolCall(ChangeTools.createNote.name, mapOf("title" to "Martell")), context)
 
         ChangeTools.writeNote.run(
-            ToolCall(
-                ChangeTools.writeNote.name,
-                mapOf("title" to "Martell", "text" to "The list: Triptico.")
-            ),
+            ToolCall(ChangeTools.writeNote.name, mapOf("title" to "Martell", "text" to "The list: Triptico.")),
             context
         )
 
-        assertEquals(
-            listOf(ActionKind.WRITE_FROM_NOTES),
-            context.work.changes.map { it.kind }
-        )
+        assertEquals(listOf(ActionKind.WRITE_FROM_NOTES), context.work.changes.map { it.kind })
     }
 
     // The same report: the E4B made a note of each line of the text given, each holding all of it.
@@ -246,20 +206,14 @@ class WriteNoteSourcesTest {
 
         val results = listOf("Martell", "Triptico").map { title ->
             val result = ChangeTools.createNote.run(
-                ToolCall(
-                    ChangeTools.createNote.name,
-                    mapOf("title" to title)
-                ),
+                ToolCall(ChangeTools.createNote.name, mapOf("title" to title)),
                 context
             )
 
             result.forModel.substringBefore(".")
         }
 
-        assertEquals(
-            listOf("create_note: added", "create_note: not added"),
-            results
-        )
+        assertEquals(listOf("create_note: added", "create_note: not added"), results)
     }
 
     // The code review of the fix: the other way round, an empty note took the written one's place.
@@ -273,25 +227,13 @@ class WriteNoteSourcesTest {
         )
 
         ChangeTools.writeNote.run(
-            ToolCall(
-                ChangeTools.writeNote.name,
-                mapOf("title" to "Martell", "text" to "The brand.")
-            ),
+            ToolCall(ChangeTools.writeNote.name, mapOf("title" to "Martell", "text" to "The brand.")),
             context
         )
 
-        ChangeTools.createNote.run(
-            ToolCall(
-                ChangeTools.createNote.name,
-                mapOf("title" to "Martell")
-            ),
-            context
-        )
+        ChangeTools.createNote.run(ToolCall(ChangeTools.createNote.name, mapOf("title" to "Martell")), context)
 
-        assertEquals(
-            listOf(ActionKind.WRITE_FROM_NOTES),
-            context.work.changes.map { it.kind }
-        )
+        assertEquals(listOf(ActionKind.WRITE_FROM_NOTES), context.work.changes.map { it.kind })
     }
 
     // The code review of the fix: a task's due date, "mañana" written as a date, was left out as a made-up place.
@@ -305,10 +247,7 @@ class WriteNoteSourcesTest {
         )
 
         ChangeTools.addTask.run(
-            ToolCall(
-                ChangeTools.addTask.name,
-                mapOf("note" to "Home", "text" to "pagar luz", "due" to "2026-12-06")
-            ),
+            ToolCall(ChangeTools.addTask.name, mapOf("note" to "Home", "text" to "pagar luz", "due" to "2026-12-06")),
             context
         )
 

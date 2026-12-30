@@ -28,9 +28,7 @@ class ProcessFileOpener(
         val file = Path(vaultPath, path.value)
 
         if (!file.exists()) {
-            return@withContext Outcome.Failure(
-                NotesError.EntryMissing(path.value)
-            )
+            return@withContext Outcome.Failure(NotesError.EntryMissing(path.value))
         }
 
         val command = when (operatingSystem) {

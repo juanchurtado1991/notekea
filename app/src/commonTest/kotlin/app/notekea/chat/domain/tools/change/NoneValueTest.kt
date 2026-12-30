@@ -65,10 +65,7 @@ class NoneValueTest {
                 ).map { it.startsWith("set_property: added") }
             )
 
-            assertEquals(
-                true,
-                "ask the person for it with ask_user" in said("n/a", unsaid)
-            )
+            assertEquals(true, "ask the person for it with ask_user" in said("n/a", unsaid))
         }
 
     @Test

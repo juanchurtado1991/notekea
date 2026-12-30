@@ -19,45 +19,34 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class NotesRunTest {
     @Test
-    fun `a search inside the notes finds the ones that mention a word`() = smokeRun(
-        "search"
-    ) { app ->
+    fun `a search inside the notes finds the ones that mention a word`() = smokeRun("search") { app ->
         openVault(app, SAMPLE_VAULT, HOME)
 
         pressShortcut(Key.F, true)
 
         waitForText(SEARCH_PLACEHOLDER)
 
-        onNode(
-            matcher = hasSetTextAction() and hasText(SEARCH_PLACEHOLDER)
-        ).performTextInput(TOMATOES)
+        onNode(matcher = hasSetTextAction() and hasText(SEARCH_PLACEHOLDER)).performTextInput(TOMATOES)
 
         waitForText(GARDEN_PLAN)
         waitForText(TOMATO_SOUP)
     }
 
     @Test
-    fun `pictures, files and a missing file show in the note`() = smokeRun(
-        "attachments"
-    ) { app ->
+    fun `pictures, files and a missing file show in the note`() = smokeRun("attachments") { app ->
         openVault(app, SAMPLE_VAULT, HOME)
         openNote(IMAGES_AND_FILES, MENU_PDF)
         scrollToText(MISSING_FILE)
     }
 
     @Test
-    fun `today makes today's daily note in the vault's daily notes folder`() = smokeRun(
-        "daily-notes"
-    ) { app ->
+    fun `today makes today's daily note in the vault's daily notes folder`() = smokeRun("daily-notes") { app ->
         openVault(app, SAMPLE_VAULT, HOME)
 
         onNode(hasContentDescription(TODAY)).performClick()
 
         waitUntil(timeoutMillis = WAIT_MILLIS) {
-            File(
-                app.vaultPath(SAMPLE_VAULT),
-                DAILY_FOLDER + LocalDate.now() + MARKDOWN
-            ).exists()
+            File(app.vaultPath(SAMPLE_VAULT), DAILY_FOLDER + LocalDate.now() + MARKDOWN).exists()
         }
     }
 

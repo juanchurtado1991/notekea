@@ -43,9 +43,7 @@ class ChatLoopTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        engine.readiness = Outcome.Success(
-            LlmModelInfo()
-        )
+        engine.readiness = Outcome.Success(LlmModelInfo())
 
         engine.reply = { messages ->
             val asked = messages.first().text
@@ -77,12 +75,7 @@ class ChatLoopTest : ViewModelTestBase() {
             val asked = viewModel.state.value.entries
                 .last()
 
-            viewModel.onIntent(
-                ChatIntent.OnFollowUp(
-                    asked.id,
-                    asked.options.first()
-                )
-            )
+            viewModel.onIntent(ChatIntent.OnFollowUp(asked.id, asked.options.first()))
 
             advanceUntilIdle()
 
@@ -150,9 +143,7 @@ class ChatLoopTest : ViewModelTestBase() {
             val typed = viewModel.state.value.entries
                 .last()
 
-            viewModel.onIntent(
-                ChatIntent.OnFollowUp(typed.id, "Work/Budget 2026")
-            )
+            viewModel.onIntent(ChatIntent.OnFollowUp(typed.id, "Work/Budget 2026"))
 
             advanceUntilIdle()
 
@@ -197,9 +188,7 @@ class ChatLoopTest : ViewModelTestBase() {
 
         route = ROUTE
 
-        viewModel.onIntent(
-            ChatIntent.OnFollowUp(older.id, "Work/Budget 2026")
-        )
+        viewModel.onIntent(ChatIntent.OnFollowUp(older.id, "Work/Budget 2026"))
 
         advanceUntilIdle()
 

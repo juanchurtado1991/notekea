@@ -40,9 +40,7 @@ class NoBrowserTest {
                     {
                         wasKept = wasKept && browser.isOpen
                         if (isMissing) {
-                            Outcome.Failure(
-                                PageProblem.NO_BROWSER
-                            )
+                            Outcome.Failure(PageProblem.NO_BROWSER)
                         } else {
                             Outcome.Success("Ein Fuder wiegt viel.")
                         }
@@ -95,10 +93,7 @@ class NoBrowserTest {
 
     @Test
     fun `a turn that needs a page and has no browser stops there and says so`() = runTest {
-        assertEquals(
-            AgentStep.Stopped(ActionProblem.PageFailed(PageProblem.NO_BROWSER)),
-            lastStep()
-        )
+        assertEquals(AgentStep.Stopped(ActionProblem.PageFailed(PageProblem.NO_BROWSER)), lastStep())
 
         assertEquals(0, loopCalls)
     }

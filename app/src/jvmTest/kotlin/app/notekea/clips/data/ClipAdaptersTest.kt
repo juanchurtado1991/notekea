@@ -26,14 +26,10 @@ class ClipAdaptersTest {
             "<footer>© Example</footer></body></html>"
 
         val article = (
-            extractor.extract(
-                page = FetchedPage(URL, page)
-            ) as Outcome.Success
+            extractor.extract(page = FetchedPage(URL, page)) as Outcome.Success
         ).value
 
-        val home = extractor.extract(
-            FetchedPage(URL, "<html><body><a href='/'>Home</a></body></html>")
-        )
+        val home = extractor.extract(FetchedPage(URL, "<html><body><a href='/'>Home</a></body></html>"))
 
         assertEquals(
             listOf<Any?>(
@@ -118,10 +114,7 @@ class ClipAdaptersTest {
         val article = (read as Outcome.Success).value
 
         assertEquals(
-            listOf(
-                "Interactive Ghost Serializer playground for Kotlin.",
-                "A live speed test in the browser."
-            ),
+            listOf("Interactive Ghost Serializer playground for Kotlin.", "A live speed test in the browser."),
             article.paragraphs
         )
     }
@@ -143,10 +136,7 @@ class ClipAdaptersTest {
         val page = "<html><head><meta name='description' content='Where developers build software.'/></head>" +
             "<body><form><input name='login'/><button>Sign in</button></form></body></html>"
 
-        assertEquals(
-            Outcome.Failure(PageProblem.NOT_ARTICLE),
-            extractor.extract(FetchedPage(URL, page))
-        )
+        assertEquals(Outcome.Failure(PageProblem.NOT_ARTICLE), extractor.extract(FetchedPage(URL, page)))
     }
 
     // The review of 2026-12-28: ASP.NET's WebForms and older SharePoint put a whole page in one form.
@@ -245,10 +235,7 @@ class ClipAdaptersTest {
         val first = rebinding.lookup(hostname = "example.com").map { it.hostAddress }
         val second = runCatching { rebinding.lookup("example.com") }.exceptionOrNull()
 
-        assertEquals(
-            listOf<Any?>(listOf("93.184.216.34"), true),
-            listOf(first, second is LocalRefusingDns.Refused)
-        )
+        assertEquals(listOf<Any?>(listOf("93.184.216.34"), true), listOf(first, second is LocalRefusingDns.Refused))
     }
 
     // A browser moves the page's head into its body when a stray tag comes before it: the title was lost and said as

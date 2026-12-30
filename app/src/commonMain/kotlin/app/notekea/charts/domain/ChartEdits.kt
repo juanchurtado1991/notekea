@@ -145,10 +145,7 @@ object ChartEdits {
             )
         }
 
-        return chart.copy(
-            nodes = chart.nodes + nodes,
-            edges = chart.edges + edges
-        )
+        return chart.copy(nodes = chart.nodes + nodes, edges = chart.edges + edges)
     }
 
     // A box's arrows go with it.

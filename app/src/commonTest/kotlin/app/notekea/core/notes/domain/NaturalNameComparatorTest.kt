@@ -83,10 +83,7 @@ class NaturalNameComparatorTest {
             val isChain = comparator.compare(a, b) < 0 && comparator.compare(b, c) < 0
 
             if (isChain) {
-                assertTrue(
-                    comparator.compare(a, c) < 0,
-                    "\"$a\" < \"$b\" < \"$c\", but \"$a\" is not before \"$c\""
-                )
+                assertTrue(comparator.compare(a, c) < 0, "\"$a\" < \"$b\" < \"$c\", but \"$a\" is not before \"$c\"")
             }
         }
     }

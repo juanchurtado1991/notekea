@@ -32,10 +32,7 @@ private const val BANNER_MAX_WIDTH_DP = 640
  * one for an app Notekea does not know is asked about first.
  */
 @Composable
-fun LinkOpening(
-    viewModel: LinkOpeningViewModel = koinViewModel(),
-    content: @Composable () -> Unit
-) {
+fun LinkOpening(viewModel: LinkOpeningViewModel = koinViewModel(), content: @Composable () -> Unit) {
     val state by viewModel.state.collectAsState()
 
     val open = remember(viewModel) {

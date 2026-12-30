@@ -57,10 +57,7 @@ class SearchEveryNoteTest {
             SearchTool.QUERY to "garden"
         )
 
-        assertTrue(
-            "Every note that writes \"garden\" (2): Journal/2026-10-20, Journal/2026-10-22" in said,
-            said
-        )
+        assertTrue("Every note that writes \"garden\" (2): Journal/2026-10-20, Journal/2026-10-22" in said, said)
     }
 
     @Test
@@ -95,10 +92,7 @@ class SearchEveryNoteTest {
             SearchTool.QUERY to "study cards"
         )
 
-        assertEquals(
-            "search \"study cards\":\nNamed so: Ecosistema Qwen y Study Cards (a chart)",
-            said
-        )
+        assertEquals("search \"study cards\":\nNamed so: Ecosistema Qwen y Study Cards (a chart)", said)
     }
 
     // "Books by Herbert", the author only in the frontmatter: under the gate, the passages give none of them.
@@ -145,10 +139,7 @@ class SearchEveryNoteTest {
             SearchTool.QUERY to "¿\"garden\" (work)?"
         )
 
-        assertTrue(
-            "Every note that writes \"garden work\" (1): Journal/2026-10-20" in said,
-            said
-        )
+        assertTrue("Every note that writes \"garden work\" (1): Journal/2026-10-20" in said, said)
     }
 
     // The code review of 2026-12-01: "cat" matched "category", and "cafe" missed "Café".
@@ -168,10 +159,7 @@ class SearchEveryNoteTest {
             SearchTool.QUERY to "cat cafe"
         )
 
-        assertTrue(
-            "Every note that writes \"cat cafe\" (1): Journal/2026-10-20\n" in "$said\n",
-            said
-        )
+        assertTrue("Every note that writes \"cat cafe\" (1): Journal/2026-10-20\n" in "$said\n", said)
     }
 
     // The code review of 2026-12-02: matched as a whole word only, "invoice" no longer found "invoices".
@@ -227,10 +215,7 @@ class SearchEveryNoteTest {
 
         assertEquals(
             listOf(true, true),
-            listOf(
-                "(2): Journal/2026-10-20, Journal/2026-10-21" in said[0],
-                "(1): Journal/2026-10-23" in said[1]
-            )
+            listOf("(2): Journal/2026-10-20, Journal/2026-10-21" in said[0], "(1): Journal/2026-10-23" in said[1])
         )
     }
 

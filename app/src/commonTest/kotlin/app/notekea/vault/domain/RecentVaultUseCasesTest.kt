@@ -16,10 +16,7 @@ class RecentVaultUseCasesTest {
         fixture.addFolder(VaultFixture.NOTES)
 
         fixture.store.recentVaults = listOf(
-            RecentVault(
-                VaultFixture.NOTES,
-                fixture.clock.currentTime - 2.days
-            ),
+            RecentVault(VaultFixture.NOTES, fixture.clock.currentTime - 2.days),
             fixture.recent(VaultFixture.ARCHIVE)
         )
 
@@ -49,10 +46,7 @@ class RecentVaultUseCasesTest {
 
         fixture.removeRecentVault(VaultFixture.ARCHIVE)
 
-        assertEquals(
-            listOf(VaultFixture.NOTES, VaultFixture.WORK),
-            fixture.store.recentVaults.map { it.path }
-        )
+        assertEquals(listOf(VaultFixture.NOTES, VaultFixture.WORK), fixture.store.recentVaults.map { it.path })
     }
 
     @Test
@@ -60,20 +54,11 @@ class RecentVaultUseCasesTest {
         fixture.addFolder(VaultFixture.WORK)
         fixture.store.recentVaults = listOf(fixture.recent(VaultFixture.ARCHIVE))
 
-        val outcome = fixture.locateVault(
-            VaultFixture.ARCHIVE,
-            VaultFixture.WORK
-        )
+        val outcome = fixture.locateVault(VaultFixture.ARCHIVE, VaultFixture.WORK)
 
-        assertEquals(
-            true,
-            outcome is Outcome.Success
-        )
+        assertEquals(true, outcome is Outcome.Success)
 
-        assertEquals(
-            listOf(VaultFixture.WORK),
-            fixture.store.recentVaults.map { it.path }
-        )
+        assertEquals(listOf(VaultFixture.WORK), fixture.store.recentVaults.map { it.path })
     }
 
     @Test
@@ -82,10 +67,7 @@ class RecentVaultUseCasesTest {
 
         fixture.locateVault(VaultFixture.ARCHIVE, VaultFixture.WORK)
 
-        assertEquals(
-            listOf(VaultFixture.ARCHIVE),
-            fixture.store.recentVaults.map { it.path }
-        )
+        assertEquals(listOf(VaultFixture.ARCHIVE), fixture.store.recentVaults.map { it.path })
     }
 
     @Test
@@ -95,10 +77,7 @@ class RecentVaultUseCasesTest {
 
         fixture.locateVault(VaultFixture.NOTES, VaultFixture.NOTES)
 
-        assertEquals(
-            listOf(VaultFixture.NOTES),
-            fixture.store.recentVaults.map { it.path }
-        )
+        assertEquals(listOf(VaultFixture.NOTES), fixture.store.recentVaults.map { it.path })
     }
 
     @Test
@@ -106,10 +85,7 @@ class RecentVaultUseCasesTest {
         fixture.addFolder(VaultFixture.NOTES)
         fixture.store.recentVaults = listOf(fixture.recent(VaultFixture.NOTES))
 
-        assertEquals(
-            Vault.fromPath(VaultFixture.NOTES),
-            fixture.restoreLastVault()
-        )
+        assertEquals(Vault.fromPath(VaultFixture.NOTES), fixture.restoreLastVault())
     }
 
     @Test

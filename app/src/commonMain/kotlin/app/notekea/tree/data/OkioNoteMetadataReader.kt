@@ -33,10 +33,7 @@ class OkioNoteMetadataReader(
     private val frontmatterReader = FrontmatterReader()
     private val textTagFinder = TextTagFinder()
 
-    override suspend fun read(
-        vaultPath: String,
-        path: RelativePath
-    ): NoteMetadata? = withContext(dispatchers.io) {
+    override suspend fun read(vaultPath: String, path: RelativePath): NoteMetadata? = withContext(dispatchers.io) {
         try {
             fileSystem
                 .source(file = vaultPath.toPath() / path.value)
@@ -80,9 +77,7 @@ class OkioNoteMetadataReader(
     /** The typed properties of [header], or none when it cannot be read as properties. */
     private fun propertiesOf(header: String): List<NoteProperty> {
         return (
-            frontmatterReader.read(
-                header = header
-            ) as? FrontmatterContent.Properties
+            frontmatterReader.read(header = header) as? FrontmatterContent.Properties
         )?.properties.orEmpty()
     }
 

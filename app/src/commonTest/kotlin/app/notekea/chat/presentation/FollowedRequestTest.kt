@@ -119,10 +119,7 @@ class FollowedRequestTest : ViewModelTestBase() {
             ask(viewModel, "conecta las notas relacionadas")
 
             assertEquals(
-                listOf(
-                    listOf("Request: abre la nota de Deep Work", "Request: conecta las notas relacionadas"),
-                    0
-                ),
+                listOf(listOf("Request: abre la nota de Deep Work", "Request: conecta las notas relacionadas"), 0),
                 listOf(routed(), followsAsked())
             )
         }
@@ -142,10 +139,7 @@ class FollowedRequestTest : ViewModelTestBase() {
             .first()
             .text
 
-        assertEquals(
-            true,
-            "asks a question of its own in full" in told
-        )
+        assertEquals(true, "asks a question of its own in full" in told)
     }
 
     // Practice web 3, 4 and 12 (2026-12-15): "dale" to the web offered searched the notes again and offered it again.
@@ -159,13 +153,7 @@ class FollowedRequestTest : ViewModelTestBase() {
                 routed().last()
             }
 
-            assertEquals(
-                listOf(
-                    "Request: Search the web: cual es la capital de australia",
-                    "Request: dale"
-                ),
-                requests
-            )
+            assertEquals(listOf("Request: Search the web: cual es la capital de australia", "Request: dale"), requests)
         }
 
     // The button's request was known by its English or Spanish label, and its question asked again of the model.

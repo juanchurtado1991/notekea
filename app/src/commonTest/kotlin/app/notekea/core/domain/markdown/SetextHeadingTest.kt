@@ -9,10 +9,7 @@ class SetextHeadingTest {
     fun `an underline is one run of = or -, up to three spaces before it and blanks after`() {
         val lines = listOf("===", "---", "   -", "=  \t", "    ---", "- - -", "-=-", "***", "== =", "")
 
-        assertEquals(
-            listOf(1, 2, 2, 1, 0, 0, 0, 0, 0, 0),
-            lines.map { MarkdownBlocks.setextLevelOf(it) }
-        )
+        assertEquals(listOf(1, 2, 2, 1, 0, 0, 0, 0, 0, 0), lines.map { MarkdownBlocks.setextLevelOf(it) })
     }
 
     @Test

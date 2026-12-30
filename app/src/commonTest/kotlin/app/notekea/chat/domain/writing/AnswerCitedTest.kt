@@ -67,10 +67,7 @@ class AnswerCitedTest {
             "Cooking time: 20-25 minutes if soaked, or 30-35 minutes if not.",
             "Cooking time: 40-45 minutes."
         ).map { text ->
-            val step = PlannedStep(
-                ActionKind.APPEND_TEXT,
-                mapOf(ActionField.TEXT to text)
-            )
+            val step = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to text))
 
             AnswerCited
                 .of(steps = listOf(step), answer = null, read = listOf(page))
@@ -93,13 +90,7 @@ class AnswerCitedTest {
             mapOf(ActionField.TEXT to "- Remove blossoms as soon as they are spotted.")
         )
 
-        assertEquals(
-            listOf(step),
-            AnswerCited.of(
-                listOf(step),
-                "Remove blossoms as soon as they are spotted."
-            )
-        )
+        assertEquals(listOf(step), AnswerCited.of(listOf(step), "Remove blossoms as soon as they are spotted."))
     }
 
     // The review of 2026-12-13: a task's date and a block id end their line; a link after them cuts them off. The page
@@ -109,10 +100,7 @@ class AnswerCitedTest {
         val text = "- [ ] Remove blossoms as soon as they are spotted, before the leaves turn bitter\n" +
             "Remove blossoms as soon as they are spotted, before the leaves turn bitter ^tip"
 
-        val step = PlannedStep(
-            ActionKind.APPEND_TEXT,
-            mapOf(ActionField.TEXT to text)
-        )
+        val step = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to text))
 
         assertEquals(
             "$text\n\n[basil.org](https://basil.org/blooms)",
@@ -137,10 +125,7 @@ class AnswerCitedTest {
         )
 
         val cited = texts.map { text ->
-            val step = PlannedStep(
-                ActionKind.APPEND_TEXT,
-                mapOf(ActionField.TEXT to text)
-            )
+            val step = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to text))
 
             AnswerCited
                 .of(steps = listOf(step), answer = null, read = listOf(page))
@@ -149,23 +134,14 @@ class AnswerCitedTest {
 
         val source = "[monastery.pt](https://monastery.pt/hours)"
 
-        assertEquals(
-            listOf("${texts.first()}\n\n$source", texts.last()),
-            cited
-        )
+        assertEquals(listOf("${texts.first()}\n\n$source", texts.last()), cited)
     }
 
     @Test
     fun `a title found on the one page read is linked to it, one the person writes is not`() {
-        val page = ReadPage(
-            "https://libros.es/dune",
-            "1. La quinta estación, de N. K. Jemisin."
-        )
+        val page = ReadPage("https://libros.es/dune", "1. La quinta estación, de N. K. Jemisin.")
 
-        val step = PlannedStep(
-            ActionKind.APPEND_TEXT,
-            mapOf(ActionField.TEXT to "- [ ] [[La quinta estación]]")
-        )
+        val step = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to "- [ ] [[La quinta estación]]"))
 
         val linked = listOf("agrega un libro como Dune", "agrega La quinta estacion").map { task ->
             "libros.es" in AnswerCited
@@ -174,27 +150,18 @@ class AnswerCitedTest {
                 .orEmpty()
         }
 
-        assertEquals(
-            listOf(true, false),
-            linked
-        )
+        assertEquals(listOf(true, false), linked)
     }
 
     // The review of 2026-12-17: a dinner "20:30" was linked to a recipe's "20-30 min" of the answer before.
     @Test
     fun `a text in another language is cited by its figures from the one page read now, never the person's own`() {
-        val page = ReadPage(
-            "https://frijol.es/olla",
-            "Olla: 20 a 25 minutos en remojo."
-        )
+        val page = ReadPage("https://frijol.es/olla", "Olla: 20 a 25 minutos en remojo.")
 
         val twin = page.copy("https://otro.es/olla")
         val text = "Pressure cooker: 20-25 minutes."
 
-        val step = PlannedStep(
-            ActionKind.APPEND_TEXT,
-            mapOf(ActionField.TEXT to text)
-        )
+        val step = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to text))
 
         fun linked(
             read: List<ReadPage>,
@@ -223,14 +190,8 @@ class AnswerCitedTest {
             "Tomato, San Marzano. Germination takes 6-14 days at an optimal temperature of 80°F."
         )
 
-        val cited = listOf(
-            "Germination: 6-14 days (at 80°F).",
-            "Germination: 3-21 days (at 65°F)."
-        ).map { text ->
-            val step = PlannedStep(
-                ActionKind.APPEND_TEXT,
-                mapOf(ActionField.TEXT to text)
-            )
+        val cited = listOf("Germination: 6-14 days (at 80°F).", "Germination: 3-21 days (at 65°F).").map { text ->
+            val step = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to text))
 
             "plant.net/san-marzano" in AnswerCited
                 .of(steps = listOf(step), answer = null, read = listOf(page))
@@ -238,10 +199,7 @@ class AnswerCitedTest {
                 .orEmpty()
         }
 
-        assertEquals(
-            listOf(true, false),
-            cited
-        )
+        assertEquals(listOf(true, false), cited)
     }
 
     // Practice web 6 (2026-12-15): "…/melting-point_of_gold" led nowhere.
@@ -258,10 +216,7 @@ class AnswerCitedTest {
         assertEquals(
             listOf("$linked.", true, "Dune is by Frank Herbert."),
             listOf(
-                AnswerCited.inAnswer(
-                    "$line [metals.org](https://metals.org/melting-point_of_gold).",
-                    listOf(page)
-                ),
+                AnswerCited.inAnswer("$line [metals.org](https://metals.org/melting-point_of_gold).", listOf(page)),
                 page.address in AnswerCited.inAnswer("$line.", listOf(page)),
                 AnswerCited.inAnswer("Dune is by Frank Herbert.", emptyList())
             )

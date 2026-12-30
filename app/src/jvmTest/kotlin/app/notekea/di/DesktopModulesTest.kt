@@ -101,10 +101,7 @@ class DesktopModulesTest {
 
         assertNotNull(actual = koin.get<EditorViewModel> { parametersOf(VAULT_PATH) })
 
-        assertSame(
-            expected = koin.get<Trash>(),
-            actual = koin.get<Trash>()
-        )
+        assertSame(expected = koin.get<Trash>(), actual = koin.get<Trash>())
     }
 
     @Test
@@ -128,10 +125,7 @@ class DesktopModulesTest {
 
         assertNotNull(actual = koin.get<WelcomeViewModel>())
 
-        assertSame(
-            expected = koin.get<RecentVaultsStore>(),
-            actual = koin.get<RecentVaultsStore>()
-        )
+        assertSame(expected = koin.get<RecentVaultsStore>(), actual = koin.get<RecentVaultsStore>())
     }
 
     // Audit: nothing ended the embedder's timer or freed its model when Koin stopped, as it does after every Auto-Test
@@ -143,10 +137,7 @@ class DesktopModulesTest {
 
         koinApplication.close()
 
-        assertEquals(
-            expected = false to true,
-            actual = closedWhileOpen to embedder.isClosed
-        )
+        assertEquals(expected = false to true, actual = closedWhileOpen to embedder.isClosed)
     }
 
     // Every search, graph and panel kept a copy of its own of the whole vault.

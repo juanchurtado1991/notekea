@@ -37,9 +37,6 @@ class WrittenBesideTest {
             context
         )
 
-        assertEquals(
-            "write_note: not added",
-            said.forModel.substringBefore(".")
-        )
+        assertEquals("write_note: not added", said.forModel.substringBefore("."))
     }
 }

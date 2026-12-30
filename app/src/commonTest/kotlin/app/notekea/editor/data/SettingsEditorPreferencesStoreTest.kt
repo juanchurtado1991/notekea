@@ -11,10 +11,7 @@ import kotlin.test.assertEquals
 class SettingsEditorPreferencesStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
-    private val store = SettingsEditorPreferencesStore(
-        settings,
-        FakeAppDispatchers(testDispatcher)
-    )
+    private val store = SettingsEditorPreferencesStore(settings, FakeAppDispatchers(testDispatcher))
 
     @Test
     fun `the side panel is shown at its default width, open, until it is changed, which is remembered`() =
@@ -23,10 +20,7 @@ class SettingsEditorPreferencesStoreTest {
 
             store.setSidePanel(CHANGED)
 
-            val nextStore = SettingsEditorPreferencesStore(
-                settings,
-                FakeAppDispatchers(testDispatcher)
-            )
+            val nextStore = SettingsEditorPreferencesStore(settings, FakeAppDispatchers(testDispatcher))
 
             assertEquals(
                 SidePanelPreferences(widthDp = 340, isVisible = true) to CHANGED,
@@ -42,10 +36,7 @@ class SettingsEditorPreferencesStoreTest {
         settings.putString("editor.side_panel_mode", "INSPECTOR")
         settings.putString("editor.side_panel_connections", "LINKED")
 
-        assertEquals(
-            SidePanelPreferences(),
-            store.sidePanel()
-        )
+        assertEquals(SidePanelPreferences(), store.sidePanel())
     }
 
     private companion object {

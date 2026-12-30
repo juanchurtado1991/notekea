@@ -227,10 +227,7 @@ object MarkdownPatterns {
     }
 
     /** After the first `#`: `Steps`, `^dough`, `A#B`; or empty. */
-    fun anchorOfTarget(target: String): String = target.substringAfter(
-        MarkdownSyntax.HEADING_ANCHOR_CHAR,
-        ""
-    )
+    fun anchorOfTarget(target: String): String = target.substringAfter(MarkdownSyntax.HEADING_ANCHOR_CHAR, "")
 
     /** Outermost first: `Plan#Steps` is `Plan`, then `Steps`. */
     fun headingsOfAnchor(anchor: String): List<String> = anchor.split(MarkdownSyntax.HEADING_ANCHOR_CHAR)

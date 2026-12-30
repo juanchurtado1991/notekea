@@ -22,10 +22,7 @@ public fun testBuddyMain(
     runApp: (manager: @Composable ApplicationScope.() -> Unit) -> Unit
 ) {
     if (AppProcess.RUNNER_FLAG in args) {
-        runAutomatedCases(
-            suite,
-            folders.work.resolve(RUNS)
-        )
+        runAutomatedCases(suite, folders.work.resolve(RUNS))
 
         exitProcess(0)
     }

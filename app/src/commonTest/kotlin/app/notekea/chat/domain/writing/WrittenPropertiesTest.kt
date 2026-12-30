@@ -37,12 +37,7 @@ class WrittenPropertiesTest {
         val book = entry(
             dune.value,
             metadata = NoteMetadata.NONE.copy(
-                properties = listOf(
-                    NoteProperty(
-                        "author",
-                        PropertyValue.Text("Frank Herbert")
-                    )
-                )
+                properties = listOf(NoteProperty("author", PropertyValue.Text("Frank Herbert")))
             )
         )
 

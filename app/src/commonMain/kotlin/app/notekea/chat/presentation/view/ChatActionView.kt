@@ -93,10 +93,7 @@ private const val CELL_SEPARATOR = " · "
 internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         action.found.forEach { found ->
-            FoundTable(
-                found,
-                { onIntent(ChatIntent.OnFoundClick(it)) }
-            )
+            FoundTable(found, { onIntent(ChatIntent.OnFoundClick(it)) })
         }
 
         action.shown.forEach { ShownLine(it) }
@@ -131,10 +128,7 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
         }
 
         if (unclearDay != null) {
-            ChatDayChoice(
-                unclearDay.notes,
-                { onIntent(ChatIntent.OnActionDayChoose(entryId, it)) }
-            )
+            ChatDayChoice(unclearDay.notes, { onIntent(ChatIntent.OnActionDayChoose(entryId, it)) })
         }
     }
 }

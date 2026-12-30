@@ -62,10 +62,7 @@ class AppendedAgainTest {
 
         assertEquals(
             listOf(List(2) { "append: added" }, listOf(tip, shorter)),
-            listOf(
-                listOf(tip, shorter).map { appended(MARTA, it) },
-                context.work.changes.map { it[ActionField.TEXT] }
-            )
+            listOf(listOf(tip, shorter).map { appended(MARTA, it) }, context.work.changes.map { it[ActionField.TEXT] })
         )
     }
 

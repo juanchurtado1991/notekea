@@ -104,10 +104,7 @@ internal fun LinkEditArea(
                     )
 
                     place?.topLeft?.let {
-                        IntOffset(
-                            it.x.roundToInt(),
-                            it.y.roundToInt()
-                        )
+                        IntOffset(it.x.roundToInt(), it.y.roundToInt())
                     } ?: IntOffset.Zero
                 }
             )
@@ -133,31 +130,19 @@ private fun buttonPlace(
 
     val place = when {
         isBeside -> {
-            Offset(
-                end.right + gap,
-                end.center.y - size / 2
-            )
+            Offset(end.right + gap, end.center.y - size / 2)
         }
 
         isOver -> {
-            Offset(
-                end.right - size,
-                end.top - size
-            )
+            Offset(end.right - size, end.top - size)
         }
 
         else -> {
-            Offset(
-                end.right - size,
-                end.bottom
-            )
+            Offset(end.right - size, end.bottom)
         }
     }
 
-    return Rect(
-        place,
-        Size(size, size)
-    )
+    return Rect(place, Size(size, size))
 }
 
 @Composable

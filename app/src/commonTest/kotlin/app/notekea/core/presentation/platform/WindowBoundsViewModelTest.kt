@@ -15,25 +15,17 @@ import kotlin.test.assertEquals
 /** Where the window is left is kept for the next run, and maximizing never loses its own size. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WindowBoundsViewModelTest : ViewModelTestBase() {
-    private val store = SettingsWindowBoundsStore(
-        MapSettings(),
-        FakeAppDispatchers(testDispatcher)
-    )
+    private val store = SettingsWindowBoundsStore(MapSettings(), FakeAppDispatchers(testDispatcher))
 
     @Test
-    fun `a window never kept has no bounds, and one moved is kept for the next run`() = runTest(
-        testDispatcher
-    ) {
+    fun `a window never kept has no bounds, and one moved is kept for the next run`() = runTest(testDispatcher) {
         val firstRun = store.bounds()
         val viewModel = WindowBoundsViewModel(store)
 
         viewModel.onIntent(WindowBoundsIntent.OnFloating(BOUNDS))
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(null, BOUNDS),
-            listOf(firstRun, store.bounds())
-        )
+        assertEquals(listOf(null, BOUNDS), listOf(firstRun, store.bounds()))
     }
 
     @Test
@@ -45,16 +37,11 @@ class WindowBoundsViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(WindowBoundsIntent.OnMaximized)
         advanceUntilIdle()
 
-        assertEquals(
-            BOUNDS.copy(isMaximized = true),
-            store.bounds()
-        )
+        assertEquals(BOUNDS.copy(isMaximized = true), store.bounds())
     }
 
     @Test
-    fun `a window that cannot be kept stays as it is, without an error`() = runTest(
-        testDispatcher
-    ) {
+    fun `a window that cannot be kept stays as it is, without an error`() = runTest(testDispatcher) {
         val viewModel = WindowBoundsViewModel(FailingStore())
         advanceUntilIdle()
         viewModel.onIntent(WindowBoundsIntent.OnFloating(BOUNDS))

@@ -10,10 +10,7 @@ import app.notekea.shell.presentation.tabs.TabKind
  * One editor per pane of the [workspace], read from its current tabs, so a request sent right after opening a note
  * reaches the pane that shows it.
  */
-internal class PaneEditors(
-    val workspace: WorkspaceViewModel,
-    val all: List<EditorViewModel>
-) {
+internal class PaneEditors(val workspace: WorkspaceViewModel, val all: List<EditorViewModel>) {
     /** Each pane's outline, scroll and foot, which its editor draws with. */
     val tools: List<EditorPaneTools> = all.map { EditorPaneTools() }
 

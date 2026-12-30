@@ -30,12 +30,7 @@ class ProposalReviewTest {
         val state = stateOf("create Trip ideas and Packing list, and tag them lisbon")
 
         listOf("Trip ideas", "Packing list").forEach {
-            state.turn.work.change(
-                PlannedStep(
-                    ActionKind.CREATE_NOTE,
-                    mapOf(ActionField.TITLE to it)
-                )
-            )
+            state.turn.work.change(PlannedStep(ActionKind.CREATE_NOTE, mapOf(ActionField.TITLE to it)))
         }
 
         state.turn.work.change(

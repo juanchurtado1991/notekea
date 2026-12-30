@@ -33,10 +33,7 @@ class TicksApartTest {
         "Books/$name.md",
         metadata = NoteMetadata.NONE.copy(
             properties = checked.map { (key, isChecked) ->
-                NoteProperty(
-                    key,
-                    PropertyValue.Checkbox(isChecked)
-                )
+                NoteProperty(key, PropertyValue.Checkbox(isChecked))
             }
         )
     )
@@ -67,10 +64,7 @@ class TicksApartTest {
             }
         )
 
-        assertEquals(
-            false,
-            "Sapiens" in saidOf(list)
-        )
+        assertEquals(false, "Sapiens" in saidOf(list))
     }
 
     @Test
@@ -82,14 +76,8 @@ class TicksApartTest {
             listOf("", "", ""),
             listOf(
                 saidOf(list, routed = WorkKind.ORGANIZE),
-                saidOf(
-                    list,
-                    listOf(list, twice)
-                ),
-                saidOf(
-                    list,
-                    listOf(list, dune, other)
-                )
+                saidOf(list, listOf(list, twice)),
+                saidOf(list, listOf(list, dune, other))
             )
         )
     }

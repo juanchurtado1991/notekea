@@ -12,19 +12,13 @@ class PictureScalingTest {
 
         val cover = photo.scaledToCover(400, 200)
 
-        assertEquals(
-            400 to 300,
-            cover.width to cover.height
-        )
+        assertEquals(400 to 300, cover.width to cover.height)
     }
 
     @Test
     fun `a picture already small enough is kept as it is, never enlarged`() {
         val icon = ImageBitmap(120, 90)
 
-        assertSame(
-            icon,
-            icon.scaledToCover(400, 300)
-        )
+        assertSame(icon, icon.scaledToCover(400, 300))
     }
 }

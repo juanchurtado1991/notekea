@@ -24,10 +24,7 @@ class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
     ): NoteRewrite? = writeIfUnchanged(vaultPath, rewrite).valueOrNull()
 
     /** As [ifUnchanged], telling why nothing was written. */
-    suspend fun writeIfUnchanged(
-        vaultPath: String,
-        rewrite: NoteRewrite
-    ): Outcome<NoteRewrite, RewriteProblem> {
+    suspend fun writeIfUnchanged(vaultPath: String, rewrite: NoteRewrite): Outcome<NoteRewrite, RewriteProblem> {
         val written = noteContentStore.replace(
             vaultPath,
             rewrite.path,

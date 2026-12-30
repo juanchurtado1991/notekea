@@ -28,10 +28,7 @@ class ShowTool(
     private val checkPlan: CheckPlanUseCase = CheckPlanUseCase()
 ) : ChatTool {
     override val arguments = fields.map {
-        ToolArgument(
-            it.written,
-            it !in optional
-        )
+        ToolArgument(it.written, it !in optional)
     }
 
     override val effect = ToolEffect.ENDS
@@ -41,10 +38,7 @@ class ShowTool(
         .filter { it.isNotEmpty() }
         .joinToString()
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult = ToolResult("$name: shown.")
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = ToolResult("$name: shown.")
 
     /**
      * The step [call] shows, checked against the vault, or what is wrong with it, bracketed as the loop's own line
@@ -74,9 +68,7 @@ class ShowTool(
         val isUnknownTheme = theme != null && setTheme?.invoke(theme) == false
 
         return if (isUnknownTheme) {
-            Outcome.Failure(
-                ToolResult("($name: no theme \"$theme\". Use one of the app's themes, or ask_user.)")
-            )
+            Outcome.Failure(ToolResult("($name: no theme \"$theme\". Use one of the app's themes, or ask_user.)"))
         } else {
             Outcome.Success(steps)
         }

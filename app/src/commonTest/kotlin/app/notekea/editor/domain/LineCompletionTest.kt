@@ -31,10 +31,7 @@ class LineCompletionTest {
             "| a | b |\n| --- | --- |\n| c | d |"
         )
 
-        assertEquals(
-            texts.map { null },
-            texts.map { atEnd(it) }
-        )
+        assertEquals(texts.map { null }, texts.map { atEnd(it) })
     }
 
     @Test
@@ -44,16 +41,10 @@ class LineCompletionTest {
 
     @Test
     fun `a header gets its divider and an empty row, an escaped pipe in its cell`() {
-        assertEquals(
-            "| a\\|b | c |\n| --- | --- |\n|  |  |",
-            LineCompletion.tableOf("| a\\|b | c |")
-        )
+        assertEquals("| a\\|b | c |\n| --- | --- |\n|  |  |", LineCompletion.tableOf("| a\\|b | c |"))
     }
 
-    private fun atEnd(text: String): LineCompletion? = LineCompletion.of(
-        text,
-        text.length
-    )
+    private fun atEnd(text: String): LineCompletion? = LineCompletion.of(text, text.length)
 
     private companion object {
         const val VIDEO = "https://youtu.be/abcdefghijk"

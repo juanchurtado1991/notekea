@@ -117,10 +117,7 @@ class KeptChangesTest {
             listOf(three, two, two, three, PROPOSE)
         )
 
-        assertEquals(
-            listOf<String?>("- [ ] Digital Minimalism\n- [ ] Slow Productivity"),
-            steps.map { it.text }
-        )
+        assertEquals(listOf<String?>("- [ ] Digital Minimalism\n- [ ] Slow Productivity"), steps.map { it.text })
     }
 
     // The review of 2026-12-15: one change alone, and two of one kind on one note; one worded otherwise is put right.
@@ -148,14 +145,8 @@ class KeptChangesTest {
         assertEquals(
             listOf(true, true, false),
             listOf(
-                isTold(
-                    tasks("milk"),
-                    set(RATING, "4")
-                ),
-                isTold(
-                    tasks("milk", "bread"),
-                    append("milk")
-                ),
+                isTold(tasks("milk"), set(RATING, "4")),
+                isTold(tasks("milk", "bread"), append("milk")),
                 isTold(tasks("milk"), append("whole milk"))
             )
         )
@@ -204,10 +195,7 @@ class KeptChangesTest {
     fun `a turn that ends on a note shown or on the guide ends on the card of its changes`() = runTest {
         val rated = set(RATING, "4")
 
-        val ends = listOf(
-            """{"tool":"open_note","note":"Books/Sapiens"}""",
-            """{"tool":"help"}"""
-        )
+        val ends = listOf("""{"tool":"open_note","note":"Books/Sapiens"}""", """{"tool":"help"}""")
 
         assertEquals(
             listOf(listOf<String?>("4"), listOf("4")),

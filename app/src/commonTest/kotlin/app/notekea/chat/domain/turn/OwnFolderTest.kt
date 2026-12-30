@@ -25,9 +25,7 @@ class OwnFolderTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(store)
 
-    private val toolsets = Toolsets(
-        mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()))
-    )
+    private val toolsets = Toolsets(mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool())))
 
     @Test
     fun `a turn reads the person's notes, never Notekea's own folder`() = runTest {
@@ -63,9 +61,6 @@ class OwnFolderTest {
             .last()
             .text
 
-        assertEquals(
-            false,
-            "ghost.dev" in read
-        )
+        assertEquals(false, "ghost.dev" in read)
     }
 }

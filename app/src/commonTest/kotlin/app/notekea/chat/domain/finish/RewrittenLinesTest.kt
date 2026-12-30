@@ -61,10 +61,7 @@ class RewrittenLinesTest {
 
         val rewritten = rewrite("# Lunedì\n- [ ] Acqua\n# Venerdì\nNiente").copy(line = week)
 
-        assertEquals(
-            List(3) { ActionProblem.NotKept },
-            friday.map { RewrittenLines.problemOf(rewritten, listOf(it)) }
-        )
+        assertEquals(List(3) { ActionProblem.NotKept }, friday.map { RewrittenLines.problemOf(rewritten, listOf(it)) })
     }
 
     @Test

@@ -135,9 +135,6 @@ fun downloadErrorMessage(error: DownloadError): String = when (error) {
     }
 
     is DownloadError.NotEnoughDisk -> {
-        textString(
-            resource = Res.string.download_error_disk,
-            formatBytes(error.neededBytes)
-        )
+        textString(resource = Res.string.download_error_disk, formatBytes(error.neededBytes))
     }
 }

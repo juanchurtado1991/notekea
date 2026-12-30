@@ -33,10 +33,7 @@ class CardSectionsTest {
         store.texts[note] =
             "## Ingredients\n\n- 2½ cups of warm water\n\n## Steps\n\nCook them five minutes a side."
 
-        script(
-            "How much warm water is needed for Arepas?",
-            "Arepas Ingredients"
-        )
+        script("How much warm water is needed for Arepas?", "Arepas Ingredients")
 
         assertEquals(listOf(CardVerdict.KEPT), verdictsOf(note))
     }

@@ -28,10 +28,7 @@ object QueryRuleDrafts {
     }
 
     /** A rule on the property [key], with the first test its kind allows. */
-    fun ruleOn(key: QueryKey): QueryFilter = QueryFilter(
-        key.kind.conditions.first(),
-        key.name
-    )
+    fun ruleOn(key: QueryKey): QueryFilter = QueryFilter(key.kind.conditions.first(), key.name)
 
     /** What [filter]'s property holds across the vault; text when unknown. */
     fun kindOf(filter: QueryFilter, catalog: QueryCatalog): QueryValueKind = catalog

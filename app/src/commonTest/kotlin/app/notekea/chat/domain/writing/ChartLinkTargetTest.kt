@@ -52,10 +52,7 @@ class ChartLinkTargetTest {
 
         val step = (checked as? Outcome.Success)?.value?.single()
 
-        assertEquals(
-            listOf(RelativePath("Qwen 4.md")) to chart,
-            step?.notes to step?.target
-        )
+        assertEquals(listOf(RelativePath("Qwen 4.md")) to chart, step?.notes to step?.target)
     }
 
     // The feedback suite, 12B at 3 bits: "Ecosistema Qwen y Study Cards" was split at its "y" into two links, and the
@@ -80,10 +77,7 @@ class ChartLinkTargetTest {
             (checked as? Outcome.Success)?.value?.single()?.target
         }
 
-        assertEquals(
-            listOf(chart, RelativePath("Qwen.md")),
-            targets
-        )
+        assertEquals(listOf(chart, RelativePath("Qwen.md")), targets)
     }
 
     // The first of two charts was linked, whichever the person meant.
@@ -106,14 +100,8 @@ class ChartLinkTargetTest {
         }
 
         assertEquals(
-            listOf(
-                ActionProblem.SharedName("Plan", charts.map { it.value }),
-                charts.last()
-            ),
-            listOf(
-                (shared as? Outcome.Failure)?.error,
-                (whole as? Outcome.Success)?.value?.single()?.target
-            )
+            listOf(ActionProblem.SharedName("Plan", charts.map { it.value }), charts.last()),
+            listOf((shared as? Outcome.Failure)?.error, (whole as? Outcome.Success)?.value?.single()?.target)
         )
     }
 }

@@ -27,10 +27,7 @@ class CommandSystemAccentTest {
             ).read()
         }
 
-        assertEquals(
-            listOf(0xFFF7821BL, 0xFF007AFFL, 0xFF0078D7L, null, null),
-            read
-        )
+        assertEquals(listOf(0xFFF7821BL, 0xFF007AFFL, 0xFF0078D7L, null, null), read)
     }
 
     private companion object {

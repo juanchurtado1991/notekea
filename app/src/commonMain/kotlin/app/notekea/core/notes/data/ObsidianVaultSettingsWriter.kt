@@ -18,10 +18,7 @@ class ObsidianVaultSettingsWriter(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers
 ) : VaultSettingsWriter {
-    override suspend fun setAttachmentFolder(
-        vaultPath: String,
-        folder: String
-    ): Outcome<Unit, NotesError> = write(
+    override suspend fun setAttachmentFolder(vaultPath: String, folder: String): Outcome<Unit, NotesError> = write(
         vaultPath,
         ObsidianSettingsFiles.APP,
         mapOf(ATTACHMENTS to folder)
@@ -37,10 +34,7 @@ class ObsidianVaultSettingsWriter(
         mapOf(FOLDER to folder, FORMAT to format)
     )
 
-    override suspend fun setTemplatesFolder(
-        vaultPath: String,
-        folder: String
-    ): Outcome<Unit, NotesError> = write(
+    override suspend fun setTemplatesFolder(vaultPath: String, folder: String): Outcome<Unit, NotesError> = write(
         vaultPath,
         ObsidianSettingsFiles.TEMPLATES,
         mapOf(FOLDER to folder)

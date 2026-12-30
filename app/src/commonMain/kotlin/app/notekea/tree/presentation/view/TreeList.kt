@@ -114,10 +114,7 @@ internal fun TreeList(
         modifier,
         onOpenByPointer = { onIntent(VaultTreeIntent.OnSelectionClear) }
     ) {
-        NotekeaLazyScrollArea(
-            listState,
-            Modifier.fillMaxSize().testTag(TestTags.TREE)
-        ) {
+        NotekeaLazyScrollArea(listState, Modifier.fillMaxSize().testTag(TestTags.TREE)) {
             LazyColumn(input, listState, TREE_PADDING) {
                 items(
                     state.rows,
@@ -162,18 +159,13 @@ private fun Modifier.dragged(
     list: LazyListState,
     stateNow: () -> VaultTreeState,
     onIntent: (VaultTreeIntent) -> Unit
-): Modifier = dropLook(
-    isTarget = drag.target == row.path,
-    isDragged = drag.dragged == row.path
-).treeDrag(
+): Modifier = dropLook(isTarget = drag.target == row.path, isDragged = drag.dragged == row.path).treeDrag(
     row,
     { stateNow().rows },
     list,
     drag,
     { path, folder ->
-        onIntent(
-            VaultTreeIntent.OnMoveInto(path, folder)
-        )
+        onIntent(VaultTreeIntent.OnMoveInto(path, folder))
     }
 )
 
@@ -253,10 +245,7 @@ private fun Modifier.treeInput(
 private fun contentTypeOf(row: TreeRow): String = if (row is TreeRow.Folder) FOLDER_ROW else NOTE_ROW
 
 @Composable
-private fun createMenuItems(
-    state: VaultTreeState,
-    onIntent: (VaultTreeIntent) -> Unit
-): List<NotekeaMenuItem> {
+private fun createMenuItems(state: VaultTreeState, onIntent: (VaultTreeIntent) -> Unit): List<NotekeaMenuItem> {
     val untitledNote = stringResource(Res.string.tree_untitled_note)
     val untitledFolder = stringResource(Res.string.tree_untitled_folder)
 
@@ -337,9 +326,7 @@ private fun treeIntentFor(event: KeyEvent, state: VaultTreeState): VaultTreeInte
         }
 
         conventions.deleteShortcut.matches(event) ||
-            conventions.alternateDeleteShortcut?.matches(
-                event = event
-            ) == true -> {
+            conventions.alternateDeleteShortcut?.matches(event = event) == true -> {
             VaultTreeIntent.OnDeleteRequest()
         }
 

@@ -37,22 +37,14 @@ class ProcessFileRevealerTest {
     fun `an entry that is gone is reported without opening anything, and so is a vault that moved`() = runBlocking {
         val linux = revealer(OperatingSystem.LINUX, emptyList())
 
-        val missingNote = linux.reveal(
-            vault.toString(),
-            RelativePath("Gone.md")
-        )
+        val missingNote = linux.reveal(vault.toString(), RelativePath("Gone.md"))
 
-        val movedVault = linux.reveal(
-            vault.resolve("Moved").toString(),
-            NOTE
-        )
+        val movedVault = linux.reveal(vault.resolve("Moved").toString(), NOTE)
 
         assertEquals(
             listOf(
                 Outcome.Failure(NotesError.EntryMissing("Gone.md")),
-                Outcome.Failure(
-                    NotesError.VaultMissing(vault.resolve("Moved").toString())
-                )
+                Outcome.Failure(NotesError.VaultMissing(vault.resolve("Moved").toString()))
             ),
             listOf(missingNote, movedVault)
         )
@@ -62,59 +54,35 @@ class ProcessFileRevealerTest {
 
     @Test
     fun `macOS selects the entry in Finder`() = runBlocking {
-        val outcome = revealer(
-            operatingSystem = OperatingSystem.MACOS,
-            exitCodes = listOf(0)
-        ).reveal(
+        val outcome = revealer(operatingSystem = OperatingSystem.MACOS, exitCodes = listOf(0)).reveal(
             vault.toString(),
             NOTE
         )
 
-        assertEquals(
-            Outcome.Success(Unit),
-            outcome
-        )
+        assertEquals(Outcome.Success(Unit), outcome)
 
-        assertEquals(
-            listOf(listOf("open", "-R", entry())),
-            commands
-        )
+        assertEquals(listOf(listOf("open", "-R", entry())), commands)
     }
 
     @Test
     fun `windows counts a started File Explorer as success whatever its exit code`() = runBlocking {
         val outcomes = listOf(1, null).map { exitCode ->
-            revealer(
-                operatingSystem = OperatingSystem.WINDOWS,
-                exitCodes = listOf(exitCode)
-            ).reveal(
+            revealer(operatingSystem = OperatingSystem.WINDOWS, exitCodes = listOf(exitCode)).reveal(
                 vault.toString(),
                 NOTE
             )
         }
 
-        assertEquals(
-            listOf(
-                Outcome.Success(Unit),
-                Outcome.Failure(NotesError.RevealFailed(NOTE.value))
-            ),
-            outcomes
-        )
+        assertEquals(listOf(Outcome.Success(Unit), Outcome.Failure(NotesError.RevealFailed(NOTE.value))), outcomes)
 
-        assertEquals(
-            listOf("explorer.exe", "/select,${entry()}"),
-            commands.first()
-        )
+        assertEquals(listOf("explorer.exe", "/select,${entry()}"), commands.first())
     }
 
     @Test
     fun `linux asks the file manager over D-Bus with an escaped uri`() = runBlocking {
         val note = RelativePath(LOOSE_NOTE)
 
-        revealer(operatingSystem = OperatingSystem.LINUX, exitCodes = listOf(0)).reveal(
-            vault.toString(),
-            note
-        )
+        revealer(operatingSystem = OperatingSystem.LINUX, exitCodes = listOf(0)).reveal(vault.toString(), note)
 
         assertEquals(
             "array:string:" + vault
@@ -125,42 +93,27 @@ class ProcessFileRevealerTest {
             commands.single()[6]
         )
 
-        assertEquals(
-            listOf("dbus-send", "--session", "--dest=org.freedesktop.FileManager1"),
-            commands.single().take(3)
-        )
+        assertEquals(listOf("dbus-send", "--session", "--dest=org.freedesktop.FileManager1"), commands.single().take(3))
     }
 
     @Test
     fun `linux opens the folder when the file manager cannot select, and fails when nothing works`() = runBlocking {
-        val opened = revealer(
-            operatingSystem = OperatingSystem.LINUX,
-            exitCodes = listOf(1, 0)
-        ).reveal(
+        val opened = revealer(operatingSystem = OperatingSystem.LINUX, exitCodes = listOf(1, 0)).reveal(
             vault.toString(),
             NOTE
         )
 
-        val failed = revealer(
-            operatingSystem = OperatingSystem.LINUX,
-            exitCodes = listOf(null, 4)
-        ).reveal(
+        val failed = revealer(operatingSystem = OperatingSystem.LINUX, exitCodes = listOf(null, 4)).reveal(
             vault.toString(),
             NOTE
         )
 
         assertEquals(
-            listOf(
-                Outcome.Success(Unit),
-                Outcome.Failure(NotesError.RevealFailed(NOTE.value))
-            ),
+            listOf(Outcome.Success(Unit), Outcome.Failure(NotesError.RevealFailed(NOTE.value))),
             listOf(opened, failed)
         )
 
-        assertEquals(
-            listOf("xdg-open", vault.resolve("Recipes").toString()),
-            commands[1]
-        )
+        assertEquals(listOf("xdg-open", vault.resolve("Recipes").toString()), commands[1])
     }
 
     @Test
@@ -178,10 +131,7 @@ class ProcessFileRevealerTest {
 
     private fun entry(): String = vault.resolve(NOTE.value).toString()
 
-    private fun revealer(
-        operatingSystem: OperatingSystem,
-        exitCodes: List<Int?>
-    ): ProcessFileRevealer {
+    private fun revealer(operatingSystem: OperatingSystem, exitCodes: List<Int?>): ProcessFileRevealer {
         val remaining = exitCodes.toMutableList()
 
         return ProcessFileRevealer(

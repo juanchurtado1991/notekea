@@ -14,10 +14,7 @@ import kotlin.time.Duration.Companion.seconds
  * a quit shortcut, the system's quit ([SystemQuit]) or the process being told to stop. The first request starts the
  * guard and the others wait for the same run, so the note being typed is saved once, whichever came first.
  */
-class WindowQuit(
-    private val closeGuard: WindowCloseGuard,
-    private val scope: CoroutineScope
-) {
+class WindowQuit(private val closeGuard: WindowCloseGuard, private val scope: CoroutineScope) {
     @Volatile
     private var guardRun = newRun()
 

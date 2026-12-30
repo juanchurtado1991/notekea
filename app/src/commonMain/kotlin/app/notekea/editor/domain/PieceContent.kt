@@ -5,10 +5,7 @@ import app.notekea.core.domain.markdown.WebAddress
 
 /** What the user edits of a piece of a note apart from the text, without its Markdown marks ([PieceText]). */
 sealed interface PieceContent {
-    data class Code(
-        val language: String,
-        val text: String
-    ) : PieceContent
+    data class Code(val language: String, val text: String) : PieceContent
 
     data class Query(val text: String) : PieceContent
 
@@ -29,8 +26,5 @@ sealed interface PieceContent {
     }
 
     /** The title of a video embedded by its [address]. */
-    data class Title(
-        val title: String,
-        val address: String
-    ) : PieceContent
+    data class Title(val title: String, val address: String) : PieceContent
 }

@@ -32,9 +32,6 @@ class VaultTreeStateTest {
             rows.filter { state.holdsSelection(it) }.map { it.path.value }
         }
 
-        assertEquals(
-            listOf(listOf("Recipes", "Recipes/Breakfast"), emptyList(), emptyList()),
-            holding
-        )
+        assertEquals(listOf(listOf("Recipes", "Recipes/Breakfast"), emptyList(), emptyList()), holding)
     }
 }

@@ -42,9 +42,7 @@ fun CaseScope.expectInOutline(heading: String) {
     showOutline()
     step("Expect “$heading” in the outline")
 
-    waitFor(
-        "expected \"$heading\" in the outline, it did not appear"
-    ) { shown(heading) }
+    waitFor("expected \"$heading\" in the outline, it did not appear") { shown(heading) }
 }
 
 /** Shows the outline, then clicks [heading] in it. */

@@ -31,9 +31,7 @@ class WaylandClipboardReader(
         val isMissing = image is Outcome.Failure && readCommand(VERSION) == null
 
         return if (isMissing) {
-            Outcome.Failure(
-                NotesError.ClipboardToolMissing(TOOL)
-            )
+            Outcome.Failure(NotesError.ClipboardToolMissing(TOOL))
         } else {
             image
         }

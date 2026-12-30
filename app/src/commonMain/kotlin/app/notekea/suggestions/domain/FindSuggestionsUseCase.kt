@@ -8,10 +8,7 @@ import app.notekea.core.suggestions.domain.SuggestionKind
  * Suggestions the code alone finds, of the [kinds] turned on, in order: tasks left last week, dates coming, links to
  * missing notes, near duplicates, unlinked names and notes with no cards.
  */
-class FindSuggestionsUseCase(
-    linkFinder: LinkFinder,
-    mentionFinder: MentionFinder
-) {
+class FindSuggestionsUseCase(linkFinder: LinkFinder, mentionFinder: MentionFinder) {
     private val tasksLeft = TasksLeftFinder()
     private val datesComing = DatesComingFinder()
     private val brokenLinks = BrokenLinksFinder(linkFinder)

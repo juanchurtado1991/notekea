@@ -35,10 +35,7 @@ class ChartEditingTest {
     // The charts review: a file's box was written in, and its words turned it into the path's text.
     @Test
     fun `a second click writes in a text box, not in a file's`() {
-        assertEquals(
-            listOf("t", null),
-            listOf(secondClickOn("t"), secondClickOn("f"))
-        )
+        assertEquals(listOf("t", null), listOf(secondClickOn("t"), secondClickOn("f")))
     }
 
     // The charts review: a wide chart fitted below the least zoom, which the wheel could not get back to.
@@ -47,10 +44,7 @@ class ChartEditingTest {
         val wide = chart.copy(chart.nodes + chart.nodes.first().copy("w", x = 20_000))
         val editing = ChartEditing({ wide })
 
-        editing.fit(
-            Size(800f, 600f),
-            1f
-        )
+        editing.fit(Size(800f, 600f), 1f)
 
         assertEquals(0.25f, editing.view?.scale)
     }
@@ -60,10 +54,7 @@ class ChartEditingTest {
     fun `a chart that fits is shown at its own size in dp, whatever the screen's density`() {
         val editing = ChartEditing({ chart })
 
-        editing.fit(
-            Size(3000f, 2000f),
-            2f
-        )
+        editing.fit(Size(3000f, 2000f), 2f)
 
         assertEquals(2f, editing.view?.scale)
     }

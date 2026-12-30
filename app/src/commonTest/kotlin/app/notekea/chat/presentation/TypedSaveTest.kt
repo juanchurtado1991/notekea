@@ -37,10 +37,7 @@ class TypedSaveTest : ViewModelTestBase() {
 
         val kept = TurnTask("ok save that", kept = ANSWER).text
 
-        assertEquals(
-            listOf(true, false),
-            tasks.map { it.startsWith(kept) }
-        )
+        assertEquals(listOf(true, false), tasks.map { it.startsWith(kept) })
     }
 
     private fun TestScope.secondTaskOf(message: String, save: String): String {
@@ -81,14 +78,7 @@ class TypedSaveTest : ViewModelTestBase() {
             engine,
             store,
             runner = runner,
-            toolsets = Toolsets(
-                mapOf(
-                    WorkKind.ASK to listOf(
-                        ReadTool(NoteTextCache(store)),
-                        AnswerTool()
-                    )
-                )
-            )
+            toolsets = Toolsets(mapOf(WorkKind.ASK to listOf(ReadTool(NoteTextCache(store)), AnswerTool())))
         )
 
         val notes = listOf(entry(arepas.value))

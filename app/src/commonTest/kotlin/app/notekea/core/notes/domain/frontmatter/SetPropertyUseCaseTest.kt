@@ -11,10 +11,7 @@ import kotlin.test.assertNull
 /** A property written to a note: changed in place, or added, the rest of the note kept. */
 class SetPropertyUseCaseTest {
     private val store = FakeNoteContentStore()
-    private val setProperty = SetPropertyUseCase(
-        store,
-        ApplyLinkUpdatesUseCase(store)
-    )
+    private val setProperty = SetPropertyUseCase(store, ApplyLinkUpdatesUseCase(store))
 
     @Test
     fun `a property changes in place and the rest of the note stays`() = runTest {
@@ -23,16 +20,10 @@ class SetPropertyUseCaseTest {
         setProperty(
             VAULT,
             NOTE,
-            NoteProperty(
-                "rating",
-                PropertyValue.Number("5")
-            )
+            NoteProperty("rating", PropertyValue.Number("5"))
         )
 
-        assertEquals(
-            "---\n# mine\nrating: 5\nauthor: 'Ana'\n---\nDune\n",
-            store.texts[NOTE]
-        )
+        assertEquals("---\n# mine\nrating: 5\nauthor: 'Ana'\n---\nDune\n", store.texts[NOTE])
     }
 
     // Code review of 2026-12-14: a card moved on the board wrote `status` beside an Obsidian note's `Status`.
@@ -43,16 +34,10 @@ class SetPropertyUseCaseTest {
         setProperty(
             VAULT,
             NOTE,
-            NoteProperty(
-                "status",
-                PropertyValue.Text("DONE")
-            )
+            NoteProperty("status", PropertyValue.Text("DONE"))
         )
 
-        assertEquals(
-            "---\nStatus: DONE\n---\nDune\n",
-            store.texts[NOTE]
-        )
+        assertEquals("---\nStatus: DONE\n---\nDune\n", store.texts[NOTE])
     }
 
     @Test
@@ -62,16 +47,10 @@ class SetPropertyUseCaseTest {
         setProperty(
             VAULT,
             NOTE,
-            NoteProperty(
-                "rating",
-                PropertyValue.Number("5")
-            )
+            NoteProperty("rating", PropertyValue.Number("5"))
         )
 
-        assertEquals(
-            "---\nrating: 5\n---\nDune\n",
-            store.texts[NOTE]
-        )
+        assertEquals("---\nrating: 5\n---\nDune\n", store.texts[NOTE])
     }
 
     @Test
@@ -81,16 +60,10 @@ class SetPropertyUseCaseTest {
         setProperty(
             VAULT,
             NOTE,
-            NoteProperty(
-                "finished",
-                PropertyValue.Checkbox(true)
-            )
+            NoteProperty("finished", PropertyValue.Checkbox(true))
         )
 
-        assertEquals(
-            "---\nfinished: true\n---\nDune\n",
-            store.texts[NOTE]
-        )
+        assertEquals("---\nfinished: true\n---\nDune\n", store.texts[NOTE])
     }
 
     @Test
@@ -100,16 +73,10 @@ class SetPropertyUseCaseTest {
         setProperty(
             VAULT,
             NOTE,
-            NoteProperty(
-                "rating",
-                PropertyValue.Number("5")
-            )
+            NoteProperty("rating", PropertyValue.Number("5"))
         )
 
-        assertEquals(
-            "---\r\nrating: 5\r\n---\r\nDune\r\nHerbert\r\n",
-            store.texts[NOTE]
-        )
+        assertEquals("---\r\nrating: 5\r\n---\r\nDune\r\nHerbert\r\n", store.texts[NOTE])
     }
 
     // A line that is no YAML was taken for part of the property above, and went with its old value.
@@ -138,10 +105,7 @@ class SetPropertyUseCaseTest {
         val rewrite = setProperty(
             VAULT,
             NOTE,
-            NoteProperty(
-                "rating",
-                PropertyValue.Number("5")
-            )
+            NoteProperty("rating", PropertyValue.Number("5"))
         )
 
         assertNull(rewrite)

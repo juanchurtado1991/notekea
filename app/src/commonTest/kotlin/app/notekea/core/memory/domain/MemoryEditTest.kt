@@ -58,10 +58,7 @@ class MemoryEditTest {
         val fao = remembered("Not trusted: fao.org", MemorySection.SOURCES)
 
         assertEquals(
-            listOf(
-                listOf(true, false),
-                listOf(true, false)
-            ),
+            listOf(listOf(true, false), listOf(true, false)),
             listOf(
                 listOf("[[Laura Méndez]]" in laura, "[[Laura Castro]]" in laura),
                 listOf("Not trusted: fao.org" in fao, "- Trusted: fao.org" in fao)
@@ -139,10 +136,7 @@ class MemoryEditTest {
         assertEquals(
             listOf(false, note),
             listOf(
-                "Laura" in MemoryEdit.forgotten(
-                    note,
-                    "\"Laura\" is [[Laura Castro]]"
-                ),
+                "Laura" in MemoryEdit.forgotten(note, "\"Laura\" is [[Laura Castro]]"),
                 MemoryEdit.forgotten(note, "Recipes go in `Cocina/`")
             )
         )

@@ -27,10 +27,7 @@ internal fun StudySection() {
 
     var chosen by remember { mutableStateOf<Int?>(null) }
 
-    Column(
-        Modifier.width(STUDY_WIDTH_DP.dp),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Column(Modifier.width(STUDY_WIDTH_DP.dp), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         STUDY_OPTIONS.forEachIndexed { index, option ->
             NotekeaChoiceRow(
                 "${'A' + index}",

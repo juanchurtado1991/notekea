@@ -40,12 +40,7 @@ class StudyContentTest {
                         "Tagus"
                     )
                 ),
-                ShownCard(
-                    choices = CardChoices(
-                        listOf("Douro", "Tagus", "Minho", "Sado"),
-                        1
-                    )
-                )
+                ShownCard(choices = CardChoices(listOf("Douro", "Tagus", "Minho", "Sado"), 1))
             )
         )
 
@@ -59,10 +54,7 @@ class StudyContentTest {
 
         setContent {
             NotekeaTheme(false) {
-                StudyContent(
-                    state,
-                    { handle(it) }
-                )
+                StudyContent(state, { handle(it) })
             }
         }
 
@@ -71,10 +63,7 @@ class StudyContentTest {
         onRoot().performKeyInput { pressKey(Key.Enter) }
         waitForIdle()
 
-        assertEquals(
-            listOf(StudyIntent.OnChoose(1), StudyIntent.OnNext),
-            intents
-        )
+        assertEquals(listOf(StudyIntent.OnChoose(1), StudyIntent.OnNext), intents)
     }
 
     // The code review of 2026-12-14: a deck chip clicked took the focus, and Space pressed the chip again.
@@ -92,19 +81,13 @@ class StudyContentTest {
                     "Tagus"
                 )
             ),
-            decks = listOf(
-                FolderDeck(RelativePath("kmp"), 1),
-                FolderDeck(RelativePath("contracts"), 0)
-            ),
+            decks = listOf(FolderDeck(RelativePath("kmp"), 1), FolderDeck(RelativePath("contracts"), 0)),
             allDue = 1
         )
 
         setContent {
             NotekeaTheme(false) {
-                StudyContent(
-                    state,
-                    { intents += it }
-                )
+                StudyContent(state, { intents += it })
             }
         }
 
@@ -113,13 +96,7 @@ class StudyContentTest {
         onRoot().performKeyInput { pressKey(Key.Spacebar) }
         waitForIdle()
 
-        assertEquals(
-            listOf(
-                StudyIntent.OnDeckChoose(RelativePath("kmp")),
-                StudyIntent.OnReveal
-            ),
-            intents
-        )
+        assertEquals(listOf(StudyIntent.OnDeckChoose(RelativePath("kmp")), StudyIntent.OnReveal), intents)
     }
 
     // Design A of 2026-11-26: the sentence a card comes from under its answer, and a chip when the note dropped it.
@@ -135,9 +112,7 @@ class StudyContentTest {
                 isOutdated = true
             )
 
-            var state by mutableStateOf(
-                StudyState(false, listOf(card))
-            )
+            var state by mutableStateOf(StudyState(false, listOf(card)))
 
             setContent {
                 NotekeaTheme(false) { StudyContent(state, {}) }
@@ -174,16 +149,11 @@ class StudyContentTest {
 
         val intents = mutableListOf<StudyIntent>()
 
-        var state by mutableStateOf(
-            StudyState(false, listOf(card), ShownCard(true))
-        )
+        var state by mutableStateOf(StudyState(false, listOf(card), ShownCard(true)))
 
         setContent {
             NotekeaTheme(false) {
-                StudyContent(
-                    state,
-                    { intents += it }
-                )
+                StudyContent(state, { intents += it })
             }
         }
 

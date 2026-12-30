@@ -17,10 +17,7 @@ internal class MarkEditing(private val shown: ShownText) {
 
         if (isOnePlace) return TextRange(cursorAt(selection.min))
 
-        return TextRange(
-            afterLineMark(selection.start),
-            afterLineMark(selection.end)
-        )
+        return TextRange(afterLineMark(selection.start), afterLineMark(selection.end))
     }
 
     /** The edit for [text] typed at [offset]; null when it goes where it was typed. */

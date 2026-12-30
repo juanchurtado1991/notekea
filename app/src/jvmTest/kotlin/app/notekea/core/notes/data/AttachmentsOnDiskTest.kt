@@ -13,14 +13,8 @@ import kotlin.test.assertEquals
 
 /** Attachments on real files: a temporary vault with Obsidian's settings folder, written and read by the adapters. */
 class AttachmentsOnDiskTest : VaultOnDiskTestBase() {
-    private val store = OkioAttachmentStore(
-        FileSystem.SYSTEM,
-        dispatchers
-    )
-    private val settings = ObsidianVaultSettingsReader(
-        FileSystem.SYSTEM,
-        dispatchers
-    )
+    private val store = OkioAttachmentStore(FileSystem.SYSTEM, dispatchers)
+    private val settings = ObsidianVaultSettingsReader(FileSystem.SYSTEM, dispatchers)
 
     @Test
     fun `a file without read permission is unreadable, and a missing file says so`() = runTest(testDispatcher) {
@@ -33,10 +27,7 @@ class AttachmentsOnDiskTest : VaultOnDiskTestBase() {
         Files.setPosixFilePermissions(file, emptySet())
 
         assertEquals(
-            listOf<Any>(
-                NotesError.Unreadable(private.value),
-                NotesError.EntryMissing(IMAGE.value)
-            ),
+            listOf<Any>(NotesError.Unreadable(private.value), NotesError.EntryMissing(IMAGE.value)),
             listOf(
                 (
                     store.read(vaultPath = vaultPath, path = private) as Outcome.Failure
@@ -105,10 +96,7 @@ class AttachmentsOnDiskTest : VaultOnDiskTestBase() {
             Files.createDirectories(vault.resolve(".obsidian"))
             Files.writeString(vault.resolve(".obsidian/app.json"), APP_JSON)
 
-            assertEquals(
-                null to "Assets/img",
-                before to settings.attachmentFolderPath(vaultPath)
-            )
+            assertEquals(null to "Assets/img", before to settings.attachmentFolderPath(vaultPath))
         }
 
     companion object {

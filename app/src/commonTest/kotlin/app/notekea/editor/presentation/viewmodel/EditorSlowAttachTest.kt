@@ -41,10 +41,7 @@ class EditorSlowAttachTest : EditorViewModelTestBase() {
             end()
             viewModel.buffer.edit { replace(selection.min, selection.max, "ke this") }
 
-            assertEquals(
-                "Hello world, like this\n\n![[recipe.pdf]]\n\nEnd\n",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("Hello world, like this\n\n![[recipe.pdf]]\n\nEnd\n", viewModel.buffer.text.toString())
         }
 
     @Test
@@ -57,10 +54,7 @@ class EditorSlowAttachTest : EditorViewModelTestBase() {
         viewModel.buffer.edit { replace(selection.min, selection.max, "dish") }
         end()
 
-        assertEquals(
-            "Before the dish after\n\n![[recipe.pdf]]\n\n",
-            viewModel.buffer.text.toString()
-        )
+        assertEquals("Before the dish after\n\n![[recipe.pdf]]\n\n", viewModel.buffer.text.toString())
     }
 
     @Test
@@ -72,10 +66,7 @@ class EditorSlowAttachTest : EditorViewModelTestBase() {
         writeAt("One", " more")
         end()
 
-        assertEquals(
-            "One more\n\n![[recipe.pdf]]\n\nThree\n",
-            viewModel.buffer.text.toString()
-        )
+        assertEquals("One more\n\n![[recipe.pdf]]\n\nThree\n", viewModel.buffer.text.toString())
     }
 
     @Test

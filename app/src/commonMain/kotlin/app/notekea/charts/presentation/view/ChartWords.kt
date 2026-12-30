@@ -77,10 +77,7 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
     // A box keeps showing behind its words; an arrow's label covers the line, as it does drawn.
     val behind = if (target.isBox) Color.Transparent else MaterialTheme.colorScheme.surface
 
-    val corner = IntOffset(
-        target.frame.left.roundToInt(),
-        target.frame.top.roundToInt()
-    )
+    val corner = IntOffset(target.frame.left.roundToInt(), target.frame.top.roundToInt())
 
     BasicTextField(
         text,
@@ -124,10 +121,7 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
         ),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorationBox = { field ->
-            Box(
-                Modifier.fillMaxSize().padding(horizontal = padding),
-                Alignment.Center
-            ) { field() }
+            Box(Modifier.fillMaxSize().padding(horizontal = padding), Alignment.Center) { field() }
         }
     )
 

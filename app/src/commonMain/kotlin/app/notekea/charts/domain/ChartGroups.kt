@@ -75,8 +75,5 @@ internal object ChartGroups {
     private fun heightOf(items: Int): Int = HEADER + items * (ITEM_HEIGHT + ITEM_GAP) + PADDING
 
     /** A heading of the chart's text and the ideas written under it. */
-    data class Group(
-        val name: String,
-        val items: List<String>
-    )
+    data class Group(val name: String, val items: List<String>)
 }

@@ -22,10 +22,7 @@ internal object WebChecks {
     suspend fun detailsSearched(call: ToolCall, state: TurnState): String? {
         val query = call.text(WebSearchTool.QUERY)
 
-        val named = noteNamedIn(
-            folded(query),
-            state.turn.notes.map { it.file.path }
-        ) ?: return null
+        val named = noteNamedIn(folded(query), state.turn.notes.map { it.file.path }) ?: return null
 
         // With no reading of what it looks for, it is not sent.
         val contact = state.turn.wordsFor(WordsQuestions.CONTACT, query)

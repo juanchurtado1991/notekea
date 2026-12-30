@@ -24,10 +24,7 @@ class VideoPosterTest {
             }
         ).pick()
 
-        assertEquals(
-            listOf<Any?>(true, listOf(0, 1, 3)),
-            listOf(poster.contentEquals(street), read)
-        )
+        assertEquals(listOf<Any?>(true, listOf(0, 1, 3)), listOf(poster.contentEquals(street), read))
     }
 
     @Test

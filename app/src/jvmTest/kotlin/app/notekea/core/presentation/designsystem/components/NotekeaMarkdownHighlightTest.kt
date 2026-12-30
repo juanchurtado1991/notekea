@@ -32,9 +32,6 @@ class NotekeaMarkdownHighlightTest {
 
         val marked = shown.spanStyles.filter { it.item.background == background }
 
-        assertEquals(
-            listOf("fresh corn"),
-            marked.map { shown.text.substring(it.start, it.end) }
-        )
+        assertEquals(listOf("fresh corn"), marked.map { shown.text.substring(it.start, it.end) })
     }
 }

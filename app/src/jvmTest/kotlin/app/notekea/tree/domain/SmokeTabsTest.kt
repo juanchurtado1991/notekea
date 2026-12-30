@@ -44,9 +44,7 @@ class SmokeTabsTest {
         val tree = vaultFiles
             .filterNot { it.isMarkdown }
             .fold(VaultTree.EMPTY) { tree, path ->
-                tree.withAttachment(
-                    NoteFile(path, null, null)
-                )
+                tree.withAttachment(NoteFile(path, null, null))
             }
 
         assertEquals(

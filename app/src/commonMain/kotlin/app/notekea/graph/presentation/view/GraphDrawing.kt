@@ -35,16 +35,12 @@ internal fun DrawScope.drawLines(lines: List<GraphEdge>, paint: GraphPaint) {
             val isDimmed = paint.isDimmed(line.first) || paint.isDimmed(line.second)
 
             val dash = if (line.isRelated) {
-                PathEffect.dashPathEffect(
-                    RELATED_DASH
-                )
+                PathEffect.dashPathEffect(RELATED_DASH)
             } else {
                 null
             }
 
-            val color = (if (line.isRelated) paint.accent else paint.lineColor).copy(
-                if (isDimmed) DIMMED else 1f
-            )
+            val color = (if (line.isRelated) paint.accent else paint.lineColor).copy(if (isDimmed) DIMMED else 1f)
 
             drawLine(
                 color,
@@ -110,21 +106,12 @@ private fun DrawScope.drawName(
         constraints = Constraints(maxWidth = LABEL_WIDTH)
     )
 
-    val topLeft = Offset(
-        center.x - text.size.width / 2f,
-        center.y + radius + LABEL_GAP
-    )
+    val topLeft = Offset(center.x - text.size.width / 2f, center.y + radius + LABEL_GAP)
 
     drawRoundRect(
         paint.labelBackground.copy(paint.labelBackground.alpha * alpha),
-        topLeft - Offset(
-            LABEL_PADDING,
-            LABEL_PADDING / 2
-        ),
-        Size(
-            text.size.width + LABEL_PADDING * 2,
-            text.size.height + LABEL_PADDING
-        ),
+        topLeft - Offset(LABEL_PADDING, LABEL_PADDING / 2),
+        Size(text.size.width + LABEL_PADDING * 2, text.size.height + LABEL_PADDING),
         CornerRadius(LABEL_PADDING, LABEL_PADDING)
     )
 

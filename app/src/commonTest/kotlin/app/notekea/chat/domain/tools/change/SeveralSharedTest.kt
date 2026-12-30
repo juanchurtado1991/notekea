@@ -28,10 +28,7 @@ class SeveralSharedTest {
 
     private suspend fun said(task: String, count: FrameCount): String = ChangeTools.addTag
         .run(
-            ToolCall(
-                ChangeTools.addTag.name,
-                mapOf("notes" to "Personal/Goals 2027", "tag" to "2027")
-            ),
+            ToolCall(ChangeTools.addTag.name, mapOf("notes" to "Personal/Goals 2027", "tag" to "2027")),
             ToolContext(
                 VAULT,
                 listOf("Personal/Goals 2027.md", "Work/Goals 2027.md").map {
@@ -49,10 +46,7 @@ class SeveralSharedTest {
         assertEquals(
             listOf("add_tag: added", "add_tag: not added yet"),
             listOf(
-                said(
-                    "tag both of my Goals 2027 notes with 2027",
-                    FrameCount.SEVERAL
-                ),
+                said("tag both of my Goals 2027 notes with 2027", FrameCount.SEVERAL),
                 said("tag my Goals 2027 with 2027", FrameCount.ONE)
             )
         )

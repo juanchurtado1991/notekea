@@ -15,10 +15,8 @@ sealed interface GraphIntent {
         FeedIntent
 
     /** The note or folder at [from] moved to [to]: the graph follows it. */
-    data class OnRenamed(
-        val from: RelativePath,
-        val to: RelativePath
-    ) : GraphIntent,
+    data class OnRenamed(val from: RelativePath, val to: RelativePath) :
+        GraphIntent,
         FeedIntent
 
     /** The graph's tab became, or stopped being, the one a pane shows: it works only then. */

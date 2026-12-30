@@ -18,16 +18,12 @@ class ChunkTokensRealModelTest {
     @Test
     fun `every smoke-data chunk fits the model, never more tokens than estimated`() {
         val parameters = ModelParameters()
-            .setModel(
-                System.getProperty(MODEL_PROPERTY)
-            ).enableEmbedding()
+            .setModel(System.getProperty(MODEL_PROPERTY))
+            .enableEmbedding()
 
         val overs = LlamaModel(parameters.setCtxSize(CONTEXT_TOKENS)).use { model ->
             smokeNotes().flatMap { file ->
-                chunkNote(
-                    note = NOTE,
-                    text = file.readText()
-                ).mapNotNull { chunk ->
+                chunkNote(note = NOTE, text = file.readText()).mapNotNull { chunk ->
                     val tokens = model.encode(chunk.text).size
 
                     "${file.path} ${chunk.index}: $tokens, estimated ${chunk.tokens}".takeIf {
@@ -44,9 +40,8 @@ class ChunkTokensRealModelTest {
     @Test
     fun `texts in scripts without spaces are never counted under what the model reads`() {
         val parameters = ModelParameters()
-            .setModel(
-                System.getProperty(MODEL_PROPERTY)
-            ).enableEmbedding()
+            .setModel(System.getProperty(MODEL_PROPERTY))
+            .enableEmbedding()
 
         val overs = LlamaModel(parameters.setCtxSize(CONTEXT_TOKENS)).use { model ->
             UNSPACED_TEXTS.mapNotNull { text ->

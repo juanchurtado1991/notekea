@@ -58,10 +58,7 @@ internal class EditorTemplates(
         val header = properties.headerWithPending(document)
 
         val result = templateInsertion.insert(
-            document.copy(
-                header,
-                host.buffer.text.toString()
-            ),
+            document.copy(header, host.buffer.text.toString()),
             selection.start,
             selection.end,
             filled

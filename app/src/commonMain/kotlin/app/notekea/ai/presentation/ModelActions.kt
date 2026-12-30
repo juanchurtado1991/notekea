@@ -149,10 +149,7 @@ private fun ActionButtons(
 }
 
 @Composable
-private fun downloadText(
-    downloadBytes: Long,
-    searchBytes: Long?
-): String = if (searchBytes == null) {
+private fun downloadText(downloadBytes: Long, searchBytes: Long?): String = if (searchBytes == null) {
     stringResource(resource = Res.string.models_download_size, formatBytes(downloadBytes))
 } else {
     stringResource(

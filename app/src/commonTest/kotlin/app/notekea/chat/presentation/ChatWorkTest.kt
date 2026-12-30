@@ -93,10 +93,7 @@ class ChatWorkTest : ViewModelTestBase() {
         viewModel.onIntent(ChatIntent.OnWorkChange(graph))
         advanceUntilIdle()
 
-        assertEquals(
-            listOf<Any?>(null, place, null),
-            listOf(untold, added, viewModel.state.value.shared)
-        )
+        assertEquals(listOf<Any?>(null, place, null), listOf(untold, added, viewModel.state.value.shared))
     }
 
     @Test
@@ -106,10 +103,7 @@ class ChatWorkTest : ViewModelTestBase() {
                 LINE + " They selected this text: \"2 1/2 cups warm water\".",
                 "What \"here\" or \"this\" means, if the task says so (never what the task is about): the graph view."
             ),
-            listOf(
-                arepas.described(),
-                WorkContext(WorkPlace.GRAPH).described()
-            )
+            listOf(arepas.described(), WorkContext(WorkPlace.GRAPH).described())
         )
     }
 

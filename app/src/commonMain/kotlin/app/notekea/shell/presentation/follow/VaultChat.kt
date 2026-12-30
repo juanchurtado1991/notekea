@@ -40,10 +40,7 @@ internal fun VaultChatPanel(chat: ChatViewModel, inputFocus: FocusRequester) {
  * Asks the [chat] a request as a new task and shows the chat; one it cannot ask now (no model, an answer under way) is
  * not asked, and the chat shows why.
  */
-internal fun chatAsker(
-    chat: ChatViewModel,
-    workspace: WorkspaceViewModel
-): (String) -> Unit = { request ->
+internal fun chatAsker(chat: ChatViewModel, workspace: WorkspaceViewModel): (String) -> Unit = { request ->
     workspace.onIntent(WorkspaceIntent.OnChatFocusRequest)
     chat.onIntent(ChatIntent.OnRequest(request))
 }

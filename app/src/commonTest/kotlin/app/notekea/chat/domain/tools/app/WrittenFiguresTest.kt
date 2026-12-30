@@ -63,13 +63,7 @@ class WrittenFiguresTest {
             listOf("Statistics" to notes)
         )
 
-        assertEquals(
-            listOf(true, null),
-            listOf(
-                points?.endsWith("These 2 figures add up to 25."),
-                rainfall
-            )
-        )
+        assertEquals(listOf(true, null), listOf(points?.endsWith("These 2 figures add up to 25."), rainfall))
     }
 
     // T6: "Homework 1 (10 points), 27 August" read 27, the number after the word.
@@ -164,10 +158,7 @@ class WrittenFiguresTest {
             listOf("Bills" to notes.lines().joinToString("\n") { "$it paid" })
         )
 
-        assertEquals(
-            "These 3 figures add up to 1264.86.",
-            counted?.substringAfterLast("\n")
-        )
+        assertEquals("These 3 figures add up to 1264.86.", counted?.substringAfterLast("\n"))
     }
 
     // The code review of 2026-11-22: "0.125" was read as 125, three digits after one mark taken for thousands.
@@ -193,10 +184,7 @@ class WrittenFiguresTest {
             "propinas del avion"
         )
 
-        assertEquals(
-            true,
-            counted?.contains("Of them, the 2 that write \"avion\" add up to 50, and the other 1 to 10")
-        )
+        assertEquals(true, counted?.contains("Of them, the 2 that write \"avion\" add up to 50, and the other 1 to 10"))
     }
 
     // No list of words says which are common: the vault does, in its own language.
@@ -213,9 +201,6 @@ class WrittenFiguresTest {
             vault
         )
 
-        assertEquals(
-            true,
-            counted?.contains("Of them, the 2 that write \"kyoto\" add up to 30, and the other 1 to 5")
-        )
+        assertEquals(true, counted?.contains("Of them, the 2 that write \"kyoto\" add up to 30, and the other 1 to 5"))
     }
 }

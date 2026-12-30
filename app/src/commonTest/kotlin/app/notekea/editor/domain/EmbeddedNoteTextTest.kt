@@ -91,10 +91,7 @@ class EmbeddedNoteTextTest {
     fun `a line of a code block is not a heading, neither where the section starts nor where it ends`() {
         val text = "```\n# Setup\n```\n\n# Setup\n\n```bash\n# comment\nrun\n```\n\nAfter.\n\n# Next\n"
 
-        assertEquals(
-            "# Setup\n\n```bash\n# comment\nrun\n```\n\nAfter.",
-            embeddedNoteText.of(text, "Note#Setup")
-        )
+        assertEquals("# Setup\n\n```bash\n# comment\nrun\n```\n\nAfter.", embeddedNoteText.of(text, "Note#Setup"))
     }
 
     @Test
@@ -112,13 +109,7 @@ class EmbeddedNoteTextTest {
 
     @Test
     fun `a section of a note with Windows line breaks reads as any other`() {
-        assertEquals(
-            "# One\n\nText.",
-            embeddedNoteText.of(
-                "---\r\na: b\r\n---\r\n# One\r\n\r\nText.\r\n",
-                "Note#One"
-            )
-        )
+        assertEquals("# One\n\nText.", embeddedNoteText.of("---\r\na: b\r\n---\r\n# One\r\n\r\nText.\r\n", "Note#One"))
     }
 
     @Test
@@ -153,12 +144,6 @@ class EmbeddedNoteTextTest {
 
     @Test
     fun `a block id on a list item inside a quote names that item alone`() {
-        assertEquals(
-            "> - second",
-            embeddedNoteText.of(
-                "> - first\n> - second ^two\n",
-                "Note#^two"
-            )
-        )
+        assertEquals("> - second", embeddedNoteText.of("> - first\n> - second ^two\n", "Note#^two"))
     }
 }

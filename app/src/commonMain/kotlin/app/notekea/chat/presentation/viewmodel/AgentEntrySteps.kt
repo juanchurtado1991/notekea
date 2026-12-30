@@ -67,9 +67,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
     }
 
     is AgentStep.Shown -> {
-        ended(outcome = TurnOutcome.ACTED).copy(
-            action = ChatAction(ActionStatus.FINISHED, shown = step.steps)
-        )
+        ended(outcome = TurnOutcome.ACTED).copy(action = ChatAction(ActionStatus.FINISHED, shown = step.steps))
     }
 
     is AgentStep.SourcesFound -> {
@@ -144,9 +142,6 @@ private fun ChatEntry.stopped(step: AgentStep.Stopped): ChatEntry {
 
     return told.ended(outcome = TurnOutcome.ACTED).copy(
         foundSources = if (isOfPages) untickedSources else emptyList(),
-        action = ChatAction(
-            ActionStatus.FAILED,
-            problem = step.problem ?: ActionProblem.AgentStopped
-        )
+        action = ChatAction(ActionStatus.FAILED, problem = step.problem ?: ActionProblem.AgentStopped)
     )
 }

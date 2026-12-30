@@ -142,9 +142,7 @@ internal object DocumentFixtures {
         .ZipOutputStream(file.outputStream())
         .use { zip ->
             entries.forEach { (name, text) ->
-                zip.putNextEntry(
-                    java.util.zip.ZipEntry(name)
-                )
+                zip.putNextEntry(java.util.zip.ZipEntry(name))
 
                 zip.write(text.toByteArray())
                 zip.closeEntry()

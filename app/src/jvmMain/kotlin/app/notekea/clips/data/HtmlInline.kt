@@ -56,10 +56,7 @@ internal object HtmlInline {
             }
 
             tag == "a" -> {
-                spaced(
-                    inner,
-                    linkOf(element, text)
-                )
+                spaced(inner, linkOf(element, text))
             }
 
             else -> {

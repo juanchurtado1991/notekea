@@ -180,10 +180,7 @@ private fun completed(content: PieceContent, opened: PieceContent): PieceContent
 private fun withAddress(link: PieceContent.Link, address: String): PieceContent.Link {
     val isAlone = link.text.isNotBlank() && link.text == link.address
 
-    return link.copy(
-        if (isAlone) address else link.text,
-        address
-    )
+    return link.copy(if (isAlone) address else link.text, address)
 }
 
 @Composable
@@ -339,10 +336,7 @@ private fun PieceButtons(
     onClose: () -> Unit,
     onRemoveLink: (() -> Unit)?
 ) {
-    Row(
-        Modifier.fillMaxWidth(),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         onRemoveLink?.let {
             NotekeaButton(
                 stringResource(Res.string.piece_remove_link),

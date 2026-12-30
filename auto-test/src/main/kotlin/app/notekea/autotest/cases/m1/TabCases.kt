@@ -33,10 +33,7 @@ fun SuiteBuilder.tabCases() {
 }
 
 private fun SuiteBuilder.toolRail() {
-    automated(
-        "1.11-01",
-        "The tool rail stays, and every icon works with the sidebar hidden"
-    ) {
+    automated("1.11-01", "The tool rail stays, and every icon works with the sidebar hidden") {
         openPlayground()
 
         listOf(
@@ -59,10 +56,7 @@ private fun SuiteBuilder.toolRail() {
 }
 
 private fun SuiteBuilder.sidebarHeader() {
-    automated(
-        "1.11-02",
-        "Expand all and Collapse all, and the open folders after a relaunch"
-    ) {
+    automated("1.11-02", "Expand all and Collapse all, and the open folders after a relaunch") {
         openPlayground()
         clickIcon("Expand all folders")
         expectText(NESTED_NOTE)
@@ -76,10 +70,7 @@ private fun SuiteBuilder.sidebarHeader() {
 }
 
 private fun SuiteBuilder.clicksOpenTabs() {
-    automated(
-        "1.11-03",
-        "Each click in the tree opens a tab, or goes to the open one"
-    ) {
+    automated("1.11-03", "Each click in the tree opens a tab, or goes to the open one") {
         openPlayground()
 
         clickInTree(WELCOME)
@@ -99,10 +90,7 @@ private fun SuiteBuilder.clicksOpenTabs() {
 }
 
 private fun SuiteBuilder.tabsBehind() {
-    automated(
-        "1.11-04",
-        "The middle button opens a tab behind the shown one; Mod+click only chooses the note"
-    ) {
+    automated("1.11-04", "The middle button opens a tab behind the shown one; Mod+click only chooses the note") {
         openPlayground()
         clickInTree(WELCOME)
         expandInTree("Recipes")
@@ -119,10 +107,7 @@ private fun SuiteBuilder.tabsBehind() {
 }
 
 private fun SuiteBuilder.closingTabs() {
-    automated(
-        "1.11-05",
-        "Closing tabs with ✕, the middle button, Mod+W and Close other tabs"
-    ) {
+    automated("1.11-05", "Closing tabs with ✕, the middle button, Mod+W and Close other tabs") {
         openPlayground()
 
         clickInTree("Recipes")

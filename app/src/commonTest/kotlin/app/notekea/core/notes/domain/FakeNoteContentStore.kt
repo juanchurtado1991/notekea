@@ -19,10 +19,7 @@ class FakeNoteContentStore : NoteContentStore {
     val staleReads = ArrayDeque<String>()
     var readGate: CompletableDeferred<Unit>? = null
 
-    override suspend fun readText(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<String, NotesError> {
+    override suspend fun readText(vaultPath: String, path: RelativePath): Outcome<String, NotesError> {
         if (suspendsLikeDisk) yield()
         readGate?.await()
         reads += path
@@ -38,10 +35,7 @@ class FakeNoteContentStore : NoteContentStore {
             ?: Outcome.Failure(NotesError.EntryMissing(path.value))
     }
 
-    override suspend fun read(
-        vaultPath: String,
-        path: RelativePath
-    ): String? = readText(vaultPath, path).valueOrNull()
+    override suspend fun read(vaultPath: String, path: RelativePath): String? = readText(vaultPath, path).valueOrNull()
 
     override suspend fun replace(
         vaultPath: String,

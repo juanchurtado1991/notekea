@@ -31,10 +31,7 @@ internal fun ModelLookRow(look: ModelLook, onLook: () -> Unit, modifier: Modifie
         NotekeaMutedText(stringResource(Res.string.suggestions_model_about))
 
         if (look == ModelLook.LOOKING) {
-            Text(
-                stringResource(Res.string.suggestions_model_looking),
-                style = MaterialTheme.typography.bodySmall
-            )
+            Text(stringResource(Res.string.suggestions_model_looking), style = MaterialTheme.typography.bodySmall)
 
             return@Column
         }

@@ -20,10 +20,7 @@ class CreateVaultUseCase(
         }
 
         return when (
-            val created = vaultFileSystem.createFolder(
-                parentPath,
-                folderName
-            )
+            val created = vaultFileSystem.createFolder(parentPath, folderName)
         ) {
             is Outcome.Failure -> created
             is Outcome.Success -> openVault(created.value)

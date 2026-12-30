@@ -20,16 +20,10 @@ class CalculateTool : ChatTool {
             "of 240; you get " +
             "what it comes to. Never do sums yourself."
 
-    override val arguments = listOf(
-        ToolArgument(FigureReason.WHY, isReason = true),
-        ToolArgument(EXPRESSION)
-    )
+    override val arguments = listOf(ToolArgument(FigureReason.WHY, isReason = true), ToolArgument(EXPRESSION))
     override val effect = ToolEffect.READS
 
-    override suspend fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(EXPRESSION)
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = call.text(EXPRESSION)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val expression = call.text(EXPRESSION)

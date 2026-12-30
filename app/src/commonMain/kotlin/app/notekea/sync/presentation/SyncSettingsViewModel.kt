@@ -22,9 +22,7 @@ class SyncSettingsViewModel(
     private val tokens: TokenStore,
     private val sizes: VaultSizes,
     vaultPath: String?
-) : BaseViewModel<SyncSettingsState, SyncSettingsIntent, Nothing>(
-        SyncSettingsState(vaultPath != null)
-    ) {
+) : BaseViewModel<SyncSettingsState, SyncSettingsIntent, Nothing>(SyncSettingsState(vaultPath != null)) {
     private val vault = vaultPath
     private val engine: VaultSync? = vaultPath?.let { engines.of(it) }
 
@@ -32,10 +30,7 @@ class SyncSettingsViewModel(
         val engine = engine
 
         if (vault != null && engine != null) {
-            launchLogged(
-                FAILED_MESSAGE,
-                Severity.Warn
-            ) { load(vault) }
+            launchLogged(FAILED_MESSAGE, Severity.Warn) { load(vault) }
 
             launchLogged(FAILED_MESSAGE, Severity.Warn) {
                 val bytes = sizes.bytesOf(vault)
@@ -133,12 +128,7 @@ class SyncSettingsViewModel(
             // The address it is connected to: one typed in the field counts only once Connect is clicked.
             val saved = vault?.let { settingsStore.read(it) } ?: return@launchLogged
 
-            engine.change(
-                saved.copy(
-                    isAuto = current.isAuto,
-                    intervalMinutes = current.intervalMinutes
-                )
-            )
+            engine.change(saved.copy(isAuto = current.isAuto, intervalMinutes = current.intervalMinutes))
         }
     }
 

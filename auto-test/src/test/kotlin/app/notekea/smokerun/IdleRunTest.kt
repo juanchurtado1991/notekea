@@ -12,9 +12,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class IdleRunTest {
     @Test
-    fun `memory comes back after notes close and stays put while the app is idle`() = smokeRun(
-        RUN
-    ) { app ->
+    fun `memory comes back after notes close and stays put while the app is idle`() = smokeRun(RUN) { app ->
         openVault(app, SAMPLE_VAULT, HOME)
 
         NOTES.forEach { (name, text) -> openNote(name, text) }

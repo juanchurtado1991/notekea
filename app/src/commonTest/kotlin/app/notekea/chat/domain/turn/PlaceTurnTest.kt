@@ -85,10 +85,7 @@ class PlaceTurnTest {
         val settings = FakeVaultSettingsReader(dailyNotes = DailyNoteSettings("Deník", "DD.MM.YYYY", null))
         val task = TurnTask("zapiš do 17.11.2026 limonádu")
 
-        assertEquals(
-            listOf(true, false),
-            listOf(settings, null).map { endOf(task, today, it) is AgentStep.Proposed }
-        )
+        assertEquals(listOf(true, false), listOf(settings, null).map { endOf(task, today, it) is AgentStep.Proposed })
     }
 
     private companion object {

@@ -19,10 +19,7 @@ class GetDiagnosticsUseCaseTest {
     fun `the diagnostics hold the versions and the last lines of the log`() = runTest {
         val log = (1..150).map { "line $it" }
 
-        val text = GetDiagnosticsUseCase(
-            environment,
-            FakeLogStore(log)
-        )()
+        val text = GetDiagnosticsUseCase(environment, FakeLogStore(log))()
 
         val lines = text.lines()
 
@@ -38,27 +35,15 @@ class GetDiagnosticsUseCaseTest {
             lines.take(6)
         )
 
-        assertEquals(
-            "line 150",
-            lines.dropLast(1).last()
-        )
+        assertEquals("line 150", lines.dropLast(1).last())
 
-        assertEquals(
-            GetDiagnosticsUseCase.LOG_LINES + 5,
-            lines.size - 1
-        )
+        assertEquals(GetDiagnosticsUseCase.LOG_LINES + 5, lines.size - 1)
     }
 
     @Test
     fun `an empty log says so`() = runTest {
-        val text = GetDiagnosticsUseCase(
-            environment,
-            FakeLogStore()
-        )()
+        val text = GetDiagnosticsUseCase(environment, FakeLogStore())()
 
-        assertEquals(
-            "(nothing logged yet)",
-            text.trimEnd().lines().last()
-        )
+        assertEquals("(nothing logged yet)", text.trimEnd().lines().last())
     }
 }

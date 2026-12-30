@@ -37,14 +37,8 @@ class FollowUpsTest {
         )
 
         assertEquals(
-            listOf(
-                listOf("Block themes", "Classic themes", "Child themes"),
-                emptyList()
-            ),
-            listOf(
-                FollowUps.of(answered),
-                FollowUps.of(answered.copy(outcome = TurnOutcome.NOT_FOUND))
-            )
+            listOf(listOf("Block themes", "Classic themes", "Child themes"), emptyList()),
+            listOf(FollowUps.of(answered), FollowUps.of(answered.copy(outcome = TurnOutcome.NOT_FOUND)))
         )
     }
 

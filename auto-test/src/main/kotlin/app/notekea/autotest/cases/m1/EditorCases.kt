@@ -82,9 +82,7 @@ private fun SuiteBuilder.windowsLineEndings() {
         val isChanged = lines.any { !it.endsWith("\r") } || !text.startsWith(header)
 
         if (isChanged) {
-            throw CaseFailure(
-                "expected every line to end with CR LF and the frontmatter unchanged"
-            )
+            throw CaseFailure("expected every line to end with CR LF and the frontmatter unchanged")
         }
     }
 }
@@ -100,9 +98,7 @@ private fun SuiteBuilder.renameFromTitle() {
 
         renameFromTitle("Arepas reina", "a/b")
 
-        expectText(
-            "Enter a name that is not too long and has no characters like / : * ? or quotes."
-        )
+        expectText("Enter a name that is not too long and has no characters like / : * ? or quotes.")
 
         press(Key.Escape)
         expectText("Arepas reina")

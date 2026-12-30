@@ -41,10 +41,7 @@ class AutomaticWebUpdateTest {
         val today = automatic.daysSinceLast("/vault")
         clock.currentTime = Instant.parse("2026-11-16T09:00:00Z")
 
-        assertEquals(
-            listOf(null, 0, 3),
-            listOf(never, today, automatic.daysSinceLast("/vault"))
-        )
+        assertEquals(listOf(null, 0, 3), listOf(never, today, automatic.daysSinceLast("/vault")))
     }
 
     @Test
@@ -90,10 +87,7 @@ class AutomaticWebUpdateTest {
         runCurrent()
         job.cancel()
 
-        assertEquals(
-            listOf(0, 1, 2, 2, 3),
-            listOf(never, first, retried, beforeAWeek, turns)
-        )
+        assertEquals(listOf(0, 1, 2, 2, 3), listOf(never, first, retried, beforeAWeek, turns))
     }
 
     // The code review of 2026-12-20: the days were counted in UTC, so an update at 22:00 in Bogotá was tomorrow's.
@@ -112,10 +106,7 @@ class AutomaticWebUpdateTest {
         automatic.done("/vault")
         clock.currentTime = Instant.parse("2026-11-13T06:00:00Z")
 
-        assertEquals(
-            1,
-            automatic.daysSinceLast("/vault")
-        )
+        assertEquals(1, automatic.daysSinceLast("/vault"))
     }
 
     @Test

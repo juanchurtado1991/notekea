@@ -18,12 +18,6 @@ class ChoiceShapeTest {
 
         val alike = options.take(n = 3).map { ChoiceShape.isAlike(it, right) }
 
-        assertEquals(
-            listOf(true, false, false, true),
-            alike + ChoiceShape.isAlike(
-                options.last(),
-                "Lima"
-            )
-        )
+        assertEquals(listOf(true, false, false, true), alike + ChoiceShape.isAlike(options.last(), "Lima"))
     }
 }

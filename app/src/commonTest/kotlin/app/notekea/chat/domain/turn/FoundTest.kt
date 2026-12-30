@@ -42,10 +42,7 @@ class FoundTest {
             typed.map { it.origin }
         )
 
-        assertEquals(
-            listOf(fitted.entries, listOf("C")),
-            listOf(Found.textsOf(typed), typed.last().result.notes)
-        )
+        assertEquals(listOf(fitted.entries, listOf("C")), listOf(Found.textsOf(typed), typed.last().result.notes))
     }
 
     @Test

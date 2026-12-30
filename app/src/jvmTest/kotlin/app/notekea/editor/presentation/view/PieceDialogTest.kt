@@ -39,12 +39,7 @@ class PieceDialogTest {
         onNodeWithTag(testTag = TestTags.PIECE_TEXT).performTextReplacement("a = 1\nb = 2")
         onNodeWithText(SAVE).performClick()
 
-        assertEquals(
-            listOf<PieceContent>(
-                PieceContent.Code("python", "a = 1\nb = 2")
-            ),
-            saved
-        )
+        assertEquals(listOf<PieceContent>(PieceContent.Code("python", "a = 1\nb = 2")), saved)
     }
 
     @Test
@@ -53,32 +48,21 @@ class PieceDialogTest {
         onNodeWithText("mermaid").assertExists()
         onNodeWithText(SAVE).performClick()
 
-        assertEquals(
-            listOf<PieceContent>(
-                PieceContent.Code("mermaid", "graph TD")
-            ),
-            saved
-        )
+        assertEquals(listOf<PieceContent>(PieceContent.Code("mermaid", "graph TD")), saved)
     }
 
     @Test
     fun `a link with no address is not saved and says why, and it can be removed`() = runComposeUiTest {
         val site = "https://example.com"
 
-        show(
-            PieceContent.Link("a", site, false),
-            0..1
-        )
+        show(PieceContent.Link("a", site, false), 0..1)
 
         onNodeWithTag(TestTags.PIECE_DETAIL).performTextClearance()
         onNodeWithText(SAVE).performClick()
         onNodeWithText(MISSING).assertExists()
         onNodeWithText(REMOVE).performClick()
 
-        assertEquals(
-            emptyList<PieceContent>() to 1,
-            saved.toList() to removed
-        )
+        assertEquals(emptyList<PieceContent>() to 1, saved.toList() to removed)
     }
 
     @Test
@@ -90,20 +74,14 @@ class PieceDialogTest {
             .assert(hasSetTextAction().not())
             .performClick()
 
-        assertEquals(
-            listOf(PieceContent.Link("the dish", "Arepas", true)),
-            picked
-        )
+        assertEquals(listOf(PieceContent.Link("the dish", "Arepas", true)), picked)
     }
 
     @Test
     fun `a video's address is edited with its title, and is one of YouTube's`() = runComposeUiTest {
         val video = PieceContent.Title("A video", "https://youtu.be/abcdefghijk")
 
-        show(
-            video,
-            0..1
-        )
+        show(video, 0..1)
 
         val address = onNodeWithTag(TestTags.PIECE_DETAIL)
         address.performTextReplacement("https://example.com")
@@ -112,10 +90,7 @@ class PieceDialogTest {
         address.performTextReplacement("youtu.be/lmnopqrstuv")
         onNodeWithText(SAVE).performClick()
 
-        assertEquals(
-            listOf<PieceContent>(video.copy(address = "https://youtu.be/lmnopqrstuv")),
-            saved
-        )
+        assertEquals(listOf<PieceContent>(video.copy(address = "https://youtu.be/lmnopqrstuv")), saved)
     }
 
     @Test
@@ -130,12 +105,7 @@ class PieceDialogTest {
         address.performTextReplacement("example.com")
         onNodeWithText(SAVE).performClick()
 
-        assertEquals(
-            listOf<PieceContent>(
-                PieceContent.Link("a site", "https://example.com", false)
-            ),
-            saved
-        )
+        assertEquals(listOf<PieceContent>(PieceContent.Link("a site", "https://example.com", false)), saved)
     }
 
     // The redundancy review of 2026-12-21: the buttons were laid out by hand, Cancel first on Windows too.

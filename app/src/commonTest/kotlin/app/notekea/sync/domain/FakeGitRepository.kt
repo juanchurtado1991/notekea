@@ -49,10 +49,7 @@ class FakeGitRepository : GitRepository {
         this.tried = null
     }
 
-    override suspend fun commitAll(
-        vaultPath: String,
-        message: String
-    ): Outcome<Unit, SyncError> {
+    override suspend fun commitAll(vaultPath: String, message: String): Outcome<Unit, SyncError> {
         delay(1)
         calls += "commit"
         return Outcome.Success(Unit)

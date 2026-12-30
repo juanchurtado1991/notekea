@@ -13,9 +13,7 @@ import java.util.Locale
  * it Java knows English alone. Each language twice where it names a month otherwise beside a day ("23 декабря",
  * "декабрь 2026"). A country's own names are only known for the computer's.
  */
-class JvmCalendarLanguages(
-    private val computerLocale: Locale = ComputerLocale.value
-) : CalendarLanguages {
+class JvmCalendarLanguages(private val computerLocale: Locale = ComputerLocale.value) : CalendarLanguages {
     private val languages by lazy {
         (listOf(computerLocale) + languagesAlone()).map { waysOf(it) }.distinct()
     }

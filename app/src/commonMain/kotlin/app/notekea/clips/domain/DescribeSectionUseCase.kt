@@ -17,10 +17,7 @@ class DescribeSectionUseCase(private val llmEngine: LlmEngine) {
         val written = ModelQuestion.replyOf(
             llmEngine,
             listOf(
-                ChatMessage(
-                    ChatRole.SYSTEM,
-                    INSTRUCTIONS + (language?.let { " Write it in $it." } ?: "")
-                ),
+                ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS + (language?.let { " Write it in $it." } ?: "")),
                 ChatMessage(ChatRole.USER, "Pages under ${links.prefix}:\n$listed")
             ),
             GenerationOptions(MAX_TOKENS, 0f)

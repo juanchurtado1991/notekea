@@ -94,10 +94,7 @@ class ChangeArgumentsTest {
 
         val unknown = said(
             contextOf("tag Tacos as home"),
-            mapOf(
-                "notes" to "Tacos",
-                "tag" to "home"
-            ),
+            mapOf("notes" to "Tacos", "tag" to "home"),
             ChangeTools.addTag
         )
 
@@ -134,40 +131,25 @@ class ChangeArgumentsTest {
 
         val said = said(
             context,
-            mapOf(
-                "title" to "Dentist",
-                "template" to words
-            ),
+            mapOf("title" to "Dentist", "template" to words),
             ChangeTools.createNote
         )
 
         val step = context.work.changes.single()
 
-        assertEquals(
-            listOf("create_note: added", null),
-            listOf(said.substringBefore("."), step[ActionField.TEMPLATE])
-        )
+        assertEquals(listOf("create_note: added", null), listOf(said.substringBefore("."), step[ActionField.TEMPLATE]))
     }
 
     // Review of 693c52c83: a template the task asks for under a name no note has is refused, never dropped.
     @Test
     fun `a template the task asks for that names no note is refused`() = runTest {
         val said = said(
-            contextOf(
-                "crea una nota con la plantilla Reunion semanal",
-                "la plantilla Reunion semanal"
-            ),
-            mapOf(
-                "title" to "Lunes",
-                "template" to "Reunion semanal"
-            ),
+            contextOf("crea una nota con la plantilla Reunion semanal", "la plantilla Reunion semanal"),
+            mapOf("title" to "Lunes", "template" to "Reunion semanal"),
             ChangeTools.createNote
         )
 
-        assertEquals(
-            "create_note: not added",
-            said.substringBefore(",")
-        )
+        assertEquals("create_note: not added", said.substringBefore(","))
     }
 
     // L11, E9: two texts alike in their first 60 characters were one call, and a correction was added beside.
@@ -178,16 +160,7 @@ class ChangeArgumentsTest {
         val start = "a".repeat(70)
 
         val keys = listOf("$start one", "$start two").map {
-            registry.keyOf(
-                ToolCall(
-                    "append",
-                    mapOf(
-                        "note" to "Home",
-                        "text" to it
-                    )
-                ),
-                context
-            )
+            registry.keyOf(ToolCall("append", mapOf("note" to "Home", "text" to it)), context)
         }
 
         listOf("Home", "Home\nProjects/Trip to Lisbon").forEach {
@@ -203,10 +176,7 @@ class ChangeArgumentsTest {
 
         assertEquals(
             listOf<Any>(2, listOf(listOf("Home", "Projects/Trip to Lisbon"))),
-            listOf(
-                keys.distinct().size,
-                context.work.changes.map { it.notes }
-            )
+            listOf(keys.distinct().size, context.work.changes.map { it.notes })
         )
     }
 

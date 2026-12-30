@@ -49,10 +49,7 @@ internal fun EditorBanners(
     onIntent: (EditorIntent) -> Unit
 ) {
     Column(
-        Modifier.padding(
-            NotekeaDimensions.SpacingM,
-            NotekeaDimensions.SpacingXs
-        ),
+        Modifier.padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         if (state.loadError != null) {
@@ -67,19 +64,11 @@ internal fun EditorBanners(
         if (state.isDeleted) DeletedBanner(onIntent)
 
         state.saveError?.let { error ->
-            ErrorBanner(
-                stringResource(
-                    Res.string.editor_save_failed,
-                    notesErrorMessage(error, platformConventions)
-                )
-            )
+            ErrorBanner(stringResource(Res.string.editor_save_failed, notesErrorMessage(error, platformConventions)))
         }
 
         state.videoCompression?.let { compression ->
-            CompressionBanner(
-                compression,
-                { onIntent(EditorIntent.OnVideoCompressionCancel) }
-            )
+            CompressionBanner(compression, { onIntent(EditorIntent.OnVideoCompressionCancel) })
         }
 
         state.compressError?.let { error ->
@@ -91,12 +80,7 @@ internal fun EditorBanners(
         }
 
         state.actionError?.let { error ->
-            ErrorBanner(
-                notesErrorMessage(
-                    error,
-                    platformConventions
-                )
-            ) {
+            ErrorBanner(notesErrorMessage(error, platformConventions)) {
                 BannerAction(stringResource(Res.string.editor_close)) {
                     onIntent(EditorIntent.OnActionErrorDismiss)
                 }
@@ -132,10 +116,7 @@ private fun CompressionBanner(compression: VideoCompression, onCancel: () -> Uni
         horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(
-            Modifier.weight(1f),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-        ) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
             NotekeaMutedText(label)
 
             NotekeaProgressBar(
@@ -145,10 +126,7 @@ private fun CompressionBanner(compression: VideoCompression, onCancel: () -> Uni
             )
         }
 
-        BannerAction(
-            stringResource(Res.string.video_compress_cancel),
-            onCancel
-        )
+        BannerAction(stringResource(Res.string.video_compress_cancel), onCancel)
     }
 }
 

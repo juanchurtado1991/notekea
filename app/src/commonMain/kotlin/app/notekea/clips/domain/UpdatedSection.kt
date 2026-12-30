@@ -22,10 +22,7 @@ internal class UpdatedSection(
             wholeOf(note.source)
         }
 
-        val fresh = newPages(
-            clips.values.filterNotNull(),
-            onPage
-        )
+        val fresh = newPages(clips.values.filterNotNull(), onPage)
 
         val titled = WebClipSection.withoutSiteName(clips.values.filterNotNull() + fresh).takeLast(fresh.size)
         var result = UpdateStep.Done()
@@ -94,10 +91,7 @@ internal class UpdatedSection(
 
     // The pages the index links now that no note of the section came from. A link that only redirects to a page a
     // note has (/docs/latest/x to /docs/v3/x) is not new: its address is known once it is read.
-    private suspend fun newPages(
-        read: List<WebClip>,
-        onPage: suspend (String) -> Unit
-    ): List<WebClip> {
+    private suspend fun newPages(read: List<WebClip>, onPage: suspend (String) -> Unit): List<WebClip> {
         val index = section.index ?: return emptyList()
 
         // A page clipped alone stays alone: only a section, clipped with its pages, gets the new ones.
@@ -109,10 +103,8 @@ internal class UpdatedSection(
             .toMutableSet()
 
         val linked = notes
-            .pagesOf(
-                url = index.source,
-                levels = WebSourceNote.levelsOf(index.text)
-            ).filter {
+            .pagesOf(url = index.source, levels = WebSourceNote.levelsOf(index.text))
+            .filter {
                 PageAddress.keyOf(address = it) !in known
             }.distinctBy { PageAddress.keyOf(it) }
 

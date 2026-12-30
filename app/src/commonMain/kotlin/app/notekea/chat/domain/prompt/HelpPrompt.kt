@@ -30,9 +30,7 @@ object HelpPrompt {
 
         val earlier = history.flatMap { it.messages() }
 
-        return listOf(
-            ChatMessage(ChatRole.SYSTEM, "$INSTRUCTIONS\n\nGuide:\n$guide")
-        ) +
+        return listOf(ChatMessage(ChatRole.SYSTEM, "$INSTRUCTIONS\n\nGuide:\n$guide")) +
             earlier +
             ChatMessage(ChatRole.USER, question)
     }

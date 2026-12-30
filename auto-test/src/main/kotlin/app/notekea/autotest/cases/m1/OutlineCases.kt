@@ -215,9 +215,8 @@ private fun CaseScope.expectSelected(heading: String) {
 
     ui.waitUntil(timeoutMillis = waitMillis) {
         ui
-            .onAllNodes(
-                isSelected() and hasAnyDescendant(hasText(heading))
-            ).fetchSemanticsNodes()
+            .onAllNodes(isSelected() and hasAnyDescendant(hasText(heading)))
+            .fetchSemanticsNodes()
             .isNotEmpty()
     }
 }

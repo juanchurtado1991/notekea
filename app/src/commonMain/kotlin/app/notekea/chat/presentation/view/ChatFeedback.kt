@@ -72,10 +72,7 @@ internal fun ChatFeedback(
 @Composable
 private fun Expected(onExpected: (FeedbackExpected) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-        NotekeaMutedText(
-            replyString(Res.string.chat_feedback_expected),
-            style = MaterialTheme.typography.bodyMedium
-        )
+        NotekeaMutedText(replyString(Res.string.chat_feedback_expected), style = MaterialTheme.typography.bodyMedium)
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
             FeedbackExpected.entries.forEach { expected ->

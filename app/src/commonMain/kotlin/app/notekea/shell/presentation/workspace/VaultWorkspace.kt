@@ -185,18 +185,13 @@ private fun unsavedPathsOf(editors: List<EditorViewModel>): Set<RelativePath> {
 
 /** What an editor without tabs offers: find a note, a new note, today's note and a search in the notes. */
 @Composable
-private fun startActionsOf(
-    viewModels: WorkspaceViewModels,
-    onFindNote: () -> Unit
-): WorkspaceStartActions {
+private fun startActionsOf(viewModels: WorkspaceViewModels, onFindNote: () -> Unit): WorkspaceStartActions {
     val untitledNote = stringResource(Res.string.tree_untitled_note)
 
     return WorkspaceStartActions(
         onFindNote,
         {
-            viewModels.tree.onIntent(
-                VaultTreeIntent.OnNewNoteClick(untitledNote)
-            )
+            viewModels.tree.onIntent(VaultTreeIntent.OnNewNoteClick(untitledNote))
         },
         { viewModels.tree.onIntent(VaultTreeIntent.OnTodayClick) },
         {
@@ -298,14 +293,8 @@ private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: P
 
 @Composable
 private fun MissingTab() {
-    Box(
-        Modifier.fillMaxSize(),
-        Alignment.Center
-    ) {
-        EmptyState(
-            stringResource(Res.string.tab_missing_title),
-            stringResource(Res.string.tab_missing_message)
-        )
+    Box(Modifier.fillMaxSize(), Alignment.Center) {
+        EmptyState(stringResource(Res.string.tab_missing_title), stringResource(Res.string.tab_missing_message))
     }
 }
 

@@ -51,10 +51,7 @@ class FocusVisibilityScreenTest {
             }
         }
 
-        assertEquals(
-            listOf(true, false, true),
-            seen
-        )
+        assertEquals(listOf(true, false, true), seen)
     }
 
     // CI of #265: a menu clicked in one test hid the focus rings of every scene after it, all sharing one default.
@@ -70,10 +67,7 @@ class FocusVisibilityScreenTest {
             }
         }
 
-        assertEquals(
-            listOf<FocusVisibility?>(null, null),
-            given
-        )
+        assertEquals(listOf<FocusVisibility?>(null, null), given)
     }
 
     private companion object {

@@ -37,17 +37,12 @@ class NoteTaskCollectorTest {
             tasks
         )
 
-        assertEquals(
-            'x',
-            text[tasks.last().stateIndex]
-        )
+        assertEquals('x', text[tasks.last().stateIndex])
     }
 
     @Test
     fun `the Tasks plugin's date wins over a date in the text, and leaves the text`() {
-        val tasks = tasksOf(
-            "- [ ] Call 2026-01-01 📅 2026-11-02\n- [ ] Pay 2026-12-24\n- [ ] Nothing\n"
-        )
+        val tasks = tasksOf("- [ ] Call 2026-01-01 📅 2026-11-02\n- [ ] Pay 2026-12-24\n- [ ] Nothing\n")
 
         assertEquals(
             listOf(
@@ -58,10 +53,7 @@ class NoteTaskCollectorTest {
             tasks.map { it.date }
         )
 
-        assertEquals(
-            "Call 2026-01-01",
-            tasks.first().text
-        )
+        assertEquals("Call 2026-01-01", tasks.first().text)
     }
 
     // Bug hunt K6: the Tasks plugin's other dates were read as due dates through the plain date.
@@ -84,19 +76,11 @@ class NoteTaskCollectorTest {
 
     @Test
     fun `a date that is no date is none, and a task reads as text`() {
-        val tasks = tasksOf(
-            "- [ ] Read [[Dune|the book]] **now** ^shopping\n- [ ] Later 2026-13-45\n"
-        )
+        val tasks = tasksOf("- [ ] Read [[Dune|the book]] **now** ^shopping\n- [ ] Later 2026-13-45\n")
 
-        assertEquals(
-            listOf("Read the book now", "Later 2026-13-45"),
-            tasks.map { it.text }
-        )
+        assertEquals(listOf("Read the book now", "Later 2026-13-45"), tasks.map { it.text })
 
-        assertEquals(
-            listOf(null, null),
-            tasks.map { it.date }
-        )
+        assertEquals(listOf(null, null), tasks.map { it.date })
     }
 
     @Test
@@ -106,34 +90,22 @@ class NoteTaskCollectorTest {
                 "- [ ] Run `2026-10-24`\n- [ ] Visit https://a.b/2026-10-24\n"
         )
 
-        assertEquals(
-            listOf(null, null, null, null),
-            tasks.map { it.date }
-        )
+        assertEquals(listOf(null, null, null, null), tasks.map { it.date })
     }
 
     @Test
     fun `a task in a quote or a numbered list reads as its text`() {
         val tasks = tasksOf("> - [ ] Quoted\n1. [ ] Numbered\n")
 
-        assertEquals(
-            listOf("Quoted", "Numbered"),
-            tasks.map { it.text }
-        )
+        assertEquals(listOf("Quoted", "Numbered"), tasks.map { it.text })
     }
 
     @Test
     fun `code is not a task, nor a heading`() {
         val tasks = tasksOf("# Real\n```\n# Fake\n- [ ] Code\n```\n- [ ] Text\n")
 
-        assertEquals(
-            listOf("Text"),
-            tasks.map { it.text }
-        )
+        assertEquals(listOf("Text"), tasks.map { it.text })
 
-        assertEquals(
-            "Real",
-            tasks.single().heading
-        )
+        assertEquals("Real", tasks.single().heading)
     }
 }

@@ -36,10 +36,7 @@ class StatusBarActionsScreenTest {
                 }
             )
 
-            scene(
-                zoom = zoom,
-                onReveal = { revealed += it }
-            ).use { scene ->
+            scene(zoom = zoom, onReveal = { revealed += it }).use { scene ->
                 scene.render(0L)
                 zoomedTexts = scene.texts()
 

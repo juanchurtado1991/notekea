@@ -28,9 +28,7 @@ class WorkspaceOnDiskTest {
     }
 
     @Test
-    fun `the tabs and the split of one run are back in the next`() = runTest(
-        testDispatcher
-    ) {
+    fun `the tabs and the split of one run are back in the next`() = runTest(testDispatcher) {
         val workspace = listOf(
             "Recipes/Café con leche.md",
             "Journal/2026-10-21.md",
@@ -42,10 +40,7 @@ class WorkspaceOnDiskTest {
 
         store().write(VAULT, workspace)
 
-        assertEquals(
-            workspace,
-            store().read(VAULT)
-        )
+        assertEquals(workspace, store().read(VAULT))
     }
 
     /** A store over the settings file as a new run of the app opens it. */

@@ -34,10 +34,7 @@ class NearNotesTest {
             lastNotes = listOf("Recipes/Arepas de queso", "Work/Plan", "Home/Budget", "Plan", "Gone")
         )
 
-        assertEquals(
-            listOf(open, written, cited),
-            TurnSetup.nearOf(openNote = open, context = context, notes = notes)
-        )
+        assertEquals(listOf(open, written, cited), TurnSetup.nearOf(openNote = open, context = context, notes = notes))
     }
 
     @Test

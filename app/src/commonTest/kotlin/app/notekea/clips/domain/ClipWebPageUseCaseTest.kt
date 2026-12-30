@@ -12,9 +12,7 @@ import kotlin.test.assertEquals
 /** A web page clipped: notes kept only where the article backs them, the article alone without a model. */
 class ClipWebPageUseCaseTest {
     private val engine = FakeLlmEngine()
-    private var fetched: Outcome<FetchedPage, PageProblem> = Outcome.Success(
-        FetchedPage(URL, "<p/>")
-    )
+    private var fetched: Outcome<FetchedPage, PageProblem> = Outcome.Success(FetchedPage(URL, "<p/>"))
 
     private val clip = ClipWebPageUseCase(
         { fetched },
@@ -106,18 +104,12 @@ class ClipWebPageUseCaseTest {
                 "---\nsource: \"$URL\"\narticle-hash: \"4-53bf54291ac7eae6\"\nclipped: 2026-11-11\n---\n\n" +
                 "# Sleep: why? / A guide\n\n- Point.\n\n" +
                 "## Original text\n\nSleep sorts what was learned.\n\nIt moves memories to the cortex.\n",
-            WebClipNote.pathOf(title = clip.title).value to WebClipNote.textOf(
-                clip,
-                "2026-11-11"
-            )
+            WebClipNote.pathOf(title = clip.title).value to WebClipNote.textOf(clip, "2026-11-11")
         )
     }
 
     private companion object {
         const val URL = "https://example.com/sleep"
-        val ARTICLE = Article(
-            "Sleep",
-            listOf("Sleep sorts what was learned.", "It moves memories to the cortex.")
-        )
+        val ARTICLE = Article("Sleep", listOf("Sleep sorts what was learned.", "It moves memories to the cortex."))
     }
 }

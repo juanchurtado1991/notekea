@@ -56,17 +56,11 @@ class AllTabsMenuScreenTest {
                 scene.clickDescription(ALL_TABS) { clock.settle(scene) }
                 selected = selectedTexts(scene)
 
-                scene.clickText(
-                    NAMES[PICKED],
-                    1
-                ) { clock.settle(scene) }
+                scene.clickText(NAMES[PICKED], 1) { clock.settle(scene) }
             }
         }
 
-        assertEquals(
-            listOf(NAMES[OPEN], NAMES[OPEN]) to listOf(PICKED),
-            selected to picked
-        )
+        assertEquals(listOf(NAMES[OPEN], NAMES[OPEN]) to listOf(PICKED), selected to picked)
     }
 
     // The names under each node a screen reader is told is selected: the strip's open tab, then the menu's row.

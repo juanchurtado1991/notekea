@@ -10,10 +10,7 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
  * block over [ChunkSize.MAX] is split into pieces of at most [ChunkSize.TARGET].
  */
 object ChunkBlocks {
-    fun of(
-        body: String,
-        range: IntRange
-    ): List<IntRange> = blocks(body = body, range = range).flatMap {
+    fun of(body: String, range: IntRange): List<IntRange> = blocks(body = body, range = range).flatMap {
         pieces(body, it)
     }
 
@@ -29,10 +26,7 @@ object ChunkBlocks {
 
             if (text.isBlank() && !fences.isOpen) {
                 if (blockStart >= 0) {
-                    blocks += trimmed(
-                        body,
-                        blockStart until line.first
-                    )
+                    blocks += trimmed(body, blockStart until line.first)
                 }
 
                 blockStart = -1
@@ -42,10 +36,7 @@ object ChunkBlocks {
         }
 
         if (blockStart >= 0) {
-            blocks += trimmed(
-                body,
-                blockStart..range.last
-            )
+            blocks += trimmed(body, blockStart..range.last)
         }
 
         return blocks.filterNot { it.isEmpty() }
@@ -63,10 +54,8 @@ object ChunkBlocks {
         }
 
         return ChunkPacker
-            .pack(
-                body = body,
-                ranges = units.flatMap { hardSplit(body, it) }
-            ).map { trimmed(body, it) }
+            .pack(body = body, ranges = units.flatMap { hardSplit(body, it) })
+            .map { trimmed(body, it) }
     }
 
     /** Code, tables and lists are split between lines; prose between sentences. */
@@ -112,13 +101,7 @@ object ChunkBlocks {
 
         val cut = hardCut(body, range)
 
-        return hardSplit(
-            body = body,
-            range = range.first..cut
-        ) + hardSplit(
-            body,
-            cut + 1..range.last
-        )
+        return hardSplit(body = body, range = range.first..cut) + hardSplit(body, cut + 1..range.last)
     }
 
     /**

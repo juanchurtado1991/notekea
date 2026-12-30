@@ -96,10 +96,7 @@ fun SettingsDialog(
         HELP_WIDTH_DP.dp
     ) {
         Row {
-            SettingsSidebar(
-                section,
-                { section = it }
-            )
+            SettingsSidebar(section, { section = it })
 
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 SectionContent(
@@ -116,10 +113,7 @@ fun SettingsDialog(
                     .padding(NotekeaSettingsPageCorner)
 
                 Box(corner) {
-                    NotekeaCloseButton(
-                        stringResource(Res.string.settings_close),
-                        onDismiss
-                    )
+                    NotekeaCloseButton(stringResource(Res.string.settings_close), onDismiss)
                 }
             }
         }

@@ -90,10 +90,7 @@ class EditorDeckCardsTest {
         waitForIdle()
         field.performKeyInput { pressKey(Key.Backspace) }
 
-        assertEquals(
-            BODY,
-            buffer.text.toString()
-        )
+        assertEquals(BODY, buffer.text.toString())
     }
 
     private fun lineOf(question: String): IntRange {

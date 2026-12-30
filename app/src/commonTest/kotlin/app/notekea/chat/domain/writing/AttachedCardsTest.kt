@@ -50,13 +50,7 @@ class AttachedCardsTest {
             )
         }
 
-        assertEquals(
-            listOf(
-                "## Attached document: AeroClean.pdf\n\nLimpieza de fachadas con drones.",
-                null
-            ),
-            studied
-        )
+        assertEquals(listOf("## Attached document: AeroClean.pdf\n\nLimpieza de fachadas con drones.", null), studied)
     }
 
     // The drop's probe of 2026-12-05: "a note of the attached file, with its study cards" failed, the note not written
@@ -68,10 +62,7 @@ class AttachedCardsTest {
 
         val drafted = ActionStep(
             ActionKind.NOTES_FROM_TEXT,
-            content = listOf(
-                NoteDraft(index, "# Huerta"),
-                NoteDraft(topic, "Riega temprano.")
-            )
+            content = listOf(NoteDraft(index, "# Huerta"), NoteDraft(topic, "Riega temprano."))
         )
 
         composer(
@@ -89,10 +80,7 @@ class AttachedCardsTest {
     fun `cards of a note the vault has come from the note, not from a draft of the turn at its path`() = runTest {
         store.texts[note] = "La renta es de 650 USD."
 
-        val drafted = ActionStep(
-            ActionKind.WRITE_FROM_NOTES,
-            content = listOf(NoteDraft(note, "Otro"))
-        )
+        val drafted = ActionStep(ActionKind.WRITE_FROM_NOTES, content = listOf(NoteDraft(note, "Otro")))
 
         composer(
             ActionStep(ActionKind.MAKE_CARDS, listOf(note)),

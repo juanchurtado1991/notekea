@@ -61,10 +61,7 @@ fun AppearanceSettings(
     modifier: Modifier = Modifier,
     spotlight: SettingsSpotlight? = null
 ) {
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_appearance),
-        modifier
-    ) {
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_appearance), modifier) {
         if (state.hasSaveFailed) {
             Text(
                 stringResource(Res.string.appearance_save_failed),
@@ -85,19 +82,14 @@ fun AppearanceSettings(
                     val shown = spotlight?.serialFor(SettingsPlace.APPEARANCE_REDUCE_MOTION)
 
                     NotekeaSpotlight(shown) {
-                        ReduceMotionChoice(
-                            state.appearance.reduceMotion,
-                            onIntent
-                        )
+                        ReduceMotionChoice(state.appearance.reduceMotion, onIntent)
                     }
                 }
             ),
             footnote = stringResource(Res.string.appearance_mode_hint)
         )
 
-        NotekeaSpotlight(
-            spotlight?.serialFor(SettingsPlace.APPEARANCE_THEME)
-        ) {
+        NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.APPEARANCE_THEME)) {
             NotekeaSettingsGroup(
                 listOf(
                     { ThemeChoice(state.appearance.theme, onIntent) },
@@ -105,10 +97,7 @@ fun AppearanceSettings(
                         val shown = spotlight?.serialFor(SettingsPlace.APPEARANCE_SYSTEM_ACCENT)
 
                         NotekeaSpotlight(shown) {
-                            SystemAccentChoice(
-                                state.appearance.usesSystemAccent,
-                                onIntent
-                            )
+                            SystemAccentChoice(state.appearance.usesSystemAccent, onIntent)
                         }
                     }
                 ),
@@ -128,14 +117,8 @@ private fun ModeChoice(mode: ThemeMode, onIntent: (AppearanceIntent) -> Unit) {
                     icon = NotekeaIcons.ModeSystem,
                     label = stringResource(Res.string.appearance_mode_system)
                 ),
-                NotekeaSegment(
-                    icon = NotekeaIcons.ModeLight,
-                    label = stringResource(Res.string.appearance_mode_light)
-                ),
-                NotekeaSegment(
-                    icon = NotekeaIcons.ModeDark,
-                    label = stringResource(Res.string.appearance_mode_dark)
-                )
+                NotekeaSegment(icon = NotekeaIcons.ModeLight, label = stringResource(Res.string.appearance_mode_light)),
+                NotekeaSegment(icon = NotekeaIcons.ModeDark, label = stringResource(Res.string.appearance_mode_dark))
             ),
             MODES.indexOf(mode),
             { onIntent(AppearanceIntent.OnModeChoose(MODES[it])) }
@@ -168,17 +151,12 @@ private fun SystemAccentChoice(isOn: Boolean, onIntent: (AppearanceIntent) -> Un
 
 @Composable
 private fun ThemeChoice(theme: ColorTheme, onIntent: (AppearanceIntent) -> Unit) {
-    Column(
-        Modifier.padding(NotekeaDimensions.SpacingM),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Column(Modifier.padding(NotekeaDimensions.SpacingM), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         ColorTheme
             .entries
             .chunked(size = THEMES_PER_ROW)
             .forEach { row ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-                ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
                     row.forEach { each ->
                         NotekeaThemeCard(
                             stringResource(nameOf(each)),

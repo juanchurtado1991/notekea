@@ -52,21 +52,13 @@ internal object PageCited {
                 if (!isLast) return@flatMapIndexed listOf(line)
 
                 val from = isRow
-                    .subList(
-                        fromIndex = 0,
-                        toIndex = index
-                    ).lastIndexOf(element = false) + 1
+                    .subList(fromIndex = 0, toIndex = index)
+                    .lastIndexOf(element = false) + 1
 
                 val after = lines.drop(index + 1)
                 val isLinked = "http" in after.firstOrNull { it.isNotBlank() }.orEmpty()
 
-                val links = linksOf(
-                    lines.subList(
-                        from,
-                        index + 1
-                    ),
-                    read
-                )
+                val links = linksOf(lines.subList(from, index + 1), read)
 
                 if (isLinked || links.isEmpty()) return@flatMapIndexed listOf(line)
 
@@ -81,10 +73,7 @@ internal object PageCited {
 
     // The links of the pages that back the rows of [table], the one that backs most first; none when they back half
     // of them or fewer.
-    private fun linksOf(
-        table: List<String>,
-        read: List<Pair<ReadPage, List<Set<String>>>>
-    ): List<String> {
+    private fun linksOf(table: List<String>, read: List<Pair<ReadPage, List<Set<String>>>>): List<String> {
         val rows = table.drop(HEADER_ROWS)
         if (table.any { "http" in it }) return emptyList()
 
@@ -147,10 +136,8 @@ internal object PageCited {
     // run of whole words; none when the person's [task] writes them.
     private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
         val line = STRIPPER
-            .strip(
-                text.trim(),
-                emptyList()
-            ).text
+            .strip(text.trim(), emptyList())
+            .text
 
         val title = runOf(line)
         val isName = '\n' !in line && line.split(' ').count { runOf(it).isNotBlank() } >= NAME_WORDS
@@ -238,10 +225,8 @@ internal object PageCited {
 
         return (0..words.size - WINDOW step WINDOW / 2).map { start ->
             words
-                .subList(
-                    start,
-                    start + WINDOW
-                ).toSet()
+                .subList(start, start + WINDOW)
+                .toSet()
         } + listOf(words.takeLast(WINDOW).toSet())
     }
 
@@ -272,9 +257,7 @@ internal object PageCited {
 
     // A word with its combining marks (Devanagari's vowel signs) and the signs a name ends with (`C#`, `C++`, `100%`);
     // a letter of no script (`ℹ`) is a symbol.
-    private val RUN_WORD = Regex(
-        "[$UNSPACED]\\p{M}*|[\\p{Nd}\\p{M}[\\p{L}&&[^\\p{IsCommon}$UNSPACED]]]+[#+%]*"
-    )
+    private val RUN_WORD = Regex("[$UNSPACED]\\p{M}*|[\\p{Nd}\\p{M}[\\p{L}&&[^\\p{IsCommon}$UNSPACED]]]+[#+%]*")
 
     private val BLOCK_ID = Regex("\\s\\^[\\w-]+$")
 

@@ -34,10 +34,7 @@ class ArchiveInstaller(
     private val folder = DownloadFolder(root)
     private val isSwept = AtomicBoolean()
     private val storage = NioDownloadStorage(folder, dispatchers)
-    private val downloadFiles = DownloadFilesUseCase(
-        storage,
-        KtorFileDownloader(client, folder, dispatchers)
-    )
+    private val downloadFiles = DownloadFilesUseCase(storage, KtorFileDownloader(client, folder, dispatchers))
 
     /** Where [program] is installed, or null when it is not. */
     fun installed(program: ArchivedProgram): Path? {

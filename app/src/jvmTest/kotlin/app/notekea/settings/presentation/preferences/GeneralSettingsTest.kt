@@ -105,10 +105,7 @@ class GeneralSettingsTest {
         assertEquals(
             listOf(1, 0),
             listOf(
-                onAllNodesWithText(
-                    "Could not read the pages",
-                    true
-                ).fetchSemanticsNodes().size,
+                onAllNodesWithText("Could not read the pages", true).fetchSemanticsNodes().size,
                 onAllNodesWithText("3 days ago").fetchSemanticsNodes().size
             )
         )

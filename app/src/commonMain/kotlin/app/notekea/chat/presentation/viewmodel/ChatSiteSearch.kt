@@ -73,10 +73,7 @@ internal class ChatSiteSearch(
         }
 
         host.update(id) { shown ->
-            shown.copy(
-                sitePages = pages,
-                pickedPages = pages.map { it.url }.toSet()
-            )
+            shown.copy(sitePages = pages, pickedPages = pages.map { it.url }.toSet())
         }
     }
 

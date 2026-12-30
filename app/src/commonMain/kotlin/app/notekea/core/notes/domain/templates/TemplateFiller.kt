@@ -56,9 +56,6 @@ class TemplateFiller {
         private const val NAME_GROUP = 1
         private const val TIME = "time"
         private const val TITLE = "title"
-        private val VARIABLE = Regex(
-            "\\{\\{\\s*(date|time|title)\\s*(?::([^}]*?))?\\s*}}",
-            RegexOption.IGNORE_CASE
-        )
+        private val VARIABLE = Regex("\\{\\{\\s*(date|time|title)\\s*(?::([^}]*?))?\\s*}}", RegexOption.IGNORE_CASE)
     }
 }

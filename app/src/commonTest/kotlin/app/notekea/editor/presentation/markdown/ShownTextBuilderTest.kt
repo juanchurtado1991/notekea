@@ -15,10 +15,7 @@ class ShownTextBuilderTest {
     fun `no line shows its marks, a list keeps a dot or its number`() {
         val shown = shown(NOTE)
 
-        assertEquals(
-            "Title\nSome bold and soft text, code, Arepas and a site.\n• one\n1. two\nsaid",
-            shown.text
-        )
+        assertEquals("Title\nSome bold and soft text, code, Arepas and a site.\n• one\n1. two\nsaid", shown.text)
 
         assertEquals(
             listOf(
@@ -47,30 +44,21 @@ class ShownTextBuilderTest {
     fun `an embedded file among text reads as its caption, or its name when it only asks for a width`() {
         val note = "See [[Arepas|the recipe]]\n![[plate.png|400]]\n![a plate](plate.png)\n![|80](b.png)"
 
-        assertEquals(
-            "See the recipe\nplate.png\na plate\nb.png",
-            shown(note).text
-        )
+        assertEquals("See the recipe\nplate.png\na plate\nb.png", shown(note).text)
     }
 
     @Test
     fun `bold italic text, formats one in another and a bold link lose all their marks`() {
         val note = "***both*** **bold _soft_** ==lit== ~~old~~ **[[Recipes/Arepas|Arepas]]**"
 
-        assertEquals(
-            "both bold soft lit old Arepas",
-            shown(note).text
-        )
+        assertEquals("both bold soft lit old Arepas", shown(note).text)
     }
 
     @Test
     fun `an escaped mark is text, and stays`() {
         val note = "\\*not italic\\* \\**nor bold\\** and *so \\* is*"
 
-        assertEquals(
-            "\\*not italic\\* \\**nor bold\\** and so \\* is",
-            shown(note).text
-        )
+        assertEquals("\\*not italic\\* \\**nor bold\\** and so \\* is", shown(note).text)
     }
 
     @Test
@@ -89,10 +77,7 @@ class ShownTextBuilderTest {
     fun `a callout's line leaves room for its icon in place of its type, and keeps its title`() {
         val shown = shown("> [!tip]- Soak **them**\n> overnight\n>\n> - twice")
 
-        assertEquals(
-            "${ListGlyphs.ICON_ROOM}Soak them\novernight\n\n• twice",
-            shown.text
-        )
+        assertEquals("${ListGlyphs.ICON_ROOM}Soak them\novernight\n\n• twice", shown.text)
 
         assertEquals(
             listOf(CalloutKind.TIP to true),
@@ -101,38 +86,26 @@ class ShownTextBuilderTest {
             }
         )
 
-        assertEquals(
-            shown.quotes.single(),
-            shown.wholeQuote
-        )
+        assertEquals(shown.quotes.single(), shown.wholeQuote)
     }
 
     @Test
     fun `the tag that makes a note a deck is not shown, the other tags are`() {
-        assertEquals(
-            "\n\nabout #food and ",
-            shown("#flashcards\n\nabout #food and #Flashcards").text
-        )
+        assertEquals("\n\nabout #food and ", shown("#flashcards\n\nabout #food and #Flashcards").text)
     }
 
     @Test
     fun `a task keeps its brackets, for the box drawn over them, without its mark, in from its list`() {
         val note = "- [ ] buy\n  - [x] done\n* plain"
 
-        assertEquals(
-            "[ ] buy\n\u2002\u2002[x] done\n• plain",
-            shown(note).text
-        )
+        assertEquals("[ ] buy\n\u2002\u2002[x] done\n• plain", shown(note).text)
     }
 
     @Test
     fun `a code block loses its fences and keeps its text, and what is not a mark stays as written`() {
         val note = "```kotlin\nval a = **b**\n```\n---\n| a | b |"
 
-        assertEquals(
-            "val a = **b**\n---\n| a | b |",
-            shown(note).text
-        )
+        assertEquals("val a = **b**\n---\n| a | b |", shown(note).text)
     }
 
     @Test
@@ -160,10 +133,7 @@ class ShownTextBuilderTest {
             "A hidden mark's end"
         )
 
-        assertEquals(
-            "Title\nbold".length,
-            shown.toShown(note.indexOf(" end"))
-        )
+        assertEquals("Title\nbold".length, shown.toShown(note.indexOf(" end")))
 
         assertEquals(
             0,
@@ -177,10 +147,7 @@ class ShownTextBuilderTest {
             "A line's start is after its hidden mark"
         )
 
-        assertEquals(
-            note.indexOf("old"),
-            shown.toNote("Title\nb".length)
-        )
+        assertEquals(note.indexOf("old"), shown.toNote("Title\nb".length))
 
         assertEquals(
             note.indexOf(" end"),
@@ -188,10 +155,7 @@ class ShownTextBuilderTest {
             "After the closing mark"
         )
 
-        assertEquals(
-            note.length,
-            shown.toNote(shown.text.length)
-        )
+        assertEquals(note.length, shown.toNote(shown.text.length))
     }
 
     @Test

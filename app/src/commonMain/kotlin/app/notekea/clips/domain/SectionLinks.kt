@@ -80,10 +80,7 @@ data class SectionLinks(
             RegexOption.IGNORE_CASE
         )
 
-        private val ORIGIN = Regex(
-            "^(https?://[^/?#]+)(/[^?#]*)?",
-            RegexOption.IGNORE_CASE
-        )
+        private val ORIGIN = Regex("^(https?://[^/?#]+)(/[^?#]*)?", RegexOption.IGNORE_CASE)
 
         private val FILES = Regex(
             "\\.(png|jpe?g|gif|svg|webp|ico|css|js|json|xml|pdf|zip|gz|mp4|mp3|woff2?|ttf)$",
@@ -274,16 +271,10 @@ data class SectionLinks(
                 it.groupValues[1] to it.groupValues[2].ifEmpty { "/" }
             }
 
-        private fun keyOf(
-            url: String,
-            origin: String
-        ): String = normalized(url.removePrefix(origin))
+        private fun keyOf(url: String, origin: String): String = normalized(url.removePrefix(origin))
 
         // Compared with the folder as the site writes it, so in its case.
-        private fun normalized(path: String): String = PageAddress.keyOf(
-            path,
-            true
-        )
+        private fun normalized(path: String): String = PageAddress.keyOf(path, true)
 
         private fun none(prefix: String) = SectionLinks(
             prefix,

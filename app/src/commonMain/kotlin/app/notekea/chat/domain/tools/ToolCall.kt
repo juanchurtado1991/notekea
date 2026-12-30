@@ -1,9 +1,6 @@
 package app.notekea.chat.domain.tools
 
-data class ToolCall(
-    val name: String,
-    val arguments: Map<String, String> = emptyMap()
-) {
+data class ToolCall(val name: String, val arguments: Map<String, String> = emptyMap()) {
     /** The argument [name], trimmed; empty when the model left it out. */
     fun text(name: String): String = arguments[name]?.trim().orEmpty()
 
@@ -19,10 +16,7 @@ data class ToolCall(
         fun of(fields: Map<String, String>): ToolCall? {
             val name = fields[ToolRegistry.NAMED]?.takeIf { it.isNotBlank() } ?: return null
 
-            return ToolCall(
-                name.trim(),
-                fields - ToolRegistry.NAMED
-            )
+            return ToolCall(name.trim(), fields - ToolRegistry.NAMED)
         }
     }
 }

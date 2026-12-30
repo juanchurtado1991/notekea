@@ -37,10 +37,7 @@ class FfmpegVideoCompressor internal constructor(
     // Emptied once, of the copies an earlier run left when it was ended.
     private val emptiedFolder by lazy { workFolder.also { it.toFile().deleteRecursively() } }
 
-    override suspend fun isOverLimit(
-        source: String,
-        maxBytes: Long
-    ): Boolean = withContext(dispatchers.io) {
+    override suspend fun isOverLimit(source: String, maxBytes: Long): Boolean = withContext(dispatchers.io) {
         try {
             Files.size(Path.of(source)) > maxBytes
         } catch (_: IOException) {

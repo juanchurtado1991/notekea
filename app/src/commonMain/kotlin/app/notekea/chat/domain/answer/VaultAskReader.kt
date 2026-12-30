@@ -13,10 +13,7 @@ import app.notekea.core.notes.domain.TextFolder
  */
 internal class VaultAskReader(private val llmEngine: LlmEngine) {
     suspend fun askOf(question: String, notes: Collection<NoteEntry>): VaultAsk {
-        val reply = replyOf(
-            OverviewKind.messagesOf(question),
-            OverviewKind.SCHEMA
-        )
+        val reply = replyOf(OverviewKind.messagesOf(question), OverviewKind.SCHEMA)
 
         val kinds = OverviewKind.of(reply)
         if (kinds != listOf(OverviewKind.FOLDERS)) return VaultAsk(kinds)
@@ -41,10 +38,7 @@ internal class VaultAskReader(private val llmEngine: LlmEngine) {
 
         if (named.isEmpty()) return null
 
-        val reply = replyOf(
-            OverviewKind.folderMessagesOf(question, named),
-            OverviewKind.folderSchemaOf(named)
-        )
+        val reply = replyOf(OverviewKind.folderMessagesOf(question, named), OverviewKind.folderSchemaOf(named))
 
         return OverviewKind.folderOf(reply, named)
     }

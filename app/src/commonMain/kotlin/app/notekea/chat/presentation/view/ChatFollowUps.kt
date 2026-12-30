@@ -48,10 +48,7 @@ internal fun ChatFollowUps(
 
     if (topics.isEmpty()) return
 
-    Column(
-        modifier.fillMaxWidth(),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
+    Column(modifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Text(
             replyString(Res.string.chat_follow_up_title),
             style = MaterialTheme.typography.labelSmall,
@@ -63,10 +60,7 @@ internal fun ChatFollowUps(
             val about = replyString(Res.string.chat_follow_up_about, topic)
             val question = if (isQuestion) topic else about
 
-            FollowUpLine(
-                question,
-                { onAsk(question) }
-            )
+            FollowUpLine(question, { onAsk(question) })
         }
     }
 }
@@ -91,10 +85,7 @@ private fun FollowUpLine(text: String, onClick: () -> Unit) {
                 role = Role.Button,
                 onClick = onClick
             ).pointerHoverIcon(icon = PointerIcon.Hand)
-            .padding(
-                NotekeaDimensions.SpacingXs,
-                NotekeaDimensions.SpacingXs
-            ),
+            .padding(NotekeaDimensions.SpacingXs, NotekeaDimensions.SpacingXs),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         Text(ARROW, style = MaterialTheme.typography.bodySmall, color = colors.primary)

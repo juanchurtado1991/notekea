@@ -41,10 +41,7 @@ fun NotekeaSwitch(
     val colors = MaterialTheme.colorScheme
     val travel = (TRACK_WIDTH_DP - THUMB_DP - THUMB_INSET_DP * 2).dp
 
-    val thumbOffset by animateDpAsState(
-        if (isOn) travel else 0.dp,
-        motionTween(NotekeaDimensions.MOTION_SHORT_MILLIS)
-    )
+    val thumbOffset by animateDpAsState(if (isOn) travel else 0.dp, motionTween(NotekeaDimensions.MOTION_SHORT_MILLIS))
 
     val track by animateColorAsState(
         if (isOn) colors.primary else colors.outline,

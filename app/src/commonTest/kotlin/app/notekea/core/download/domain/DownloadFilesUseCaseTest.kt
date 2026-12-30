@@ -20,24 +20,13 @@ class DownloadFilesUseCaseTest {
             it.doneBytes to it.totalBytes
         }
 
-        assertEquals(
-            listOf(0L, 20L, 40L, 40L, 140L, 240L),
-            done.map { it.first }
-        )
+        assertEquals(listOf(0L, 20L, 40L, 40L, 140L, 240L), done.map { it.first })
 
-        assertTrue(
-            done.all { it.second == 240L }
-        )
+        assertTrue(done.all { it.second == 240L })
 
-        assertEquals(
-            InstallProgress.Installed,
-            progress.last()
-        )
+        assertEquals(InstallProgress.Installed, progress.last())
 
-        assertEquals(
-            setOf("reranker.gguf", "standard.gguf"),
-            storage.installed
-        )
+        assertEquals(setOf("reranker.gguf", "standard.gguf"), storage.installed)
     }
 
     @Test
@@ -46,10 +35,7 @@ class DownloadFilesUseCaseTest {
 
         downloadFiles(listOf(RERANKER, SMALL), missingOf(SMALL)).toList()
 
-        assertEquals(
-            listOf("compact.gguf" to 0L),
-            downloader.calls
-        )
+        assertEquals(listOf("compact.gguf" to 0L), downloader.calls)
     }
 
     @Test
@@ -59,15 +45,9 @@ class DownloadFilesUseCaseTest {
 
         val progress = downloadFiles(listOf(RERANKER, SMALL), missingOf(SMALL)).toList()
 
-        assertEquals(
-            listOf("compact.gguf" to 60L),
-            downloader.calls
-        )
+        assertEquals(listOf("compact.gguf" to 60L), downloader.calls)
 
-        assertEquals(
-            InstallProgress.Downloading(60, 100),
-            progress.first()
-        )
+        assertEquals(InstallProgress.Downloading(60, 100), progress.first())
     }
 
     @Test
@@ -79,10 +59,7 @@ class DownloadFilesUseCaseTest {
 
         assertEquals(emptyList(), downloader.calls)
 
-        assertEquals(
-            InstallProgress.Installed,
-            progress.last()
-        )
+        assertEquals(InstallProgress.Installed, progress.last())
     }
 
     @Test
@@ -93,12 +70,7 @@ class DownloadFilesUseCaseTest {
 
         val needed = 240L + 500_000_000L - 1_000L
 
-        assertEquals(
-            listOf(
-                InstallProgress.Failed(DownloadError.NotEnoughDisk(needed))
-            ),
-            progress
-        )
+        assertEquals(listOf(InstallProgress.Failed(DownloadError.NotEnoughDisk(needed))), progress)
 
         assertEquals(emptyList(), downloader.calls)
     }
@@ -109,20 +81,11 @@ class DownloadFilesUseCaseTest {
 
         val progress = downloadFiles(listOf(RERANKER, MEDIUM), missingOf(MEDIUM)).toList()
 
-        assertEquals(
-            InstallProgress.Failed(DownloadError.Network),
-            progress.last()
-        )
+        assertEquals(InstallProgress.Failed(DownloadError.Network), progress.last())
 
-        assertEquals(
-            20L,
-            storage.partial[RERANKER.fileName]
-        )
+        assertEquals(20L, storage.partial[RERANKER.fileName])
 
-        assertEquals(
-            listOf("reranker.gguf" to 0L),
-            downloader.calls
-        )
+        assertEquals(listOf("reranker.gguf" to 0L), downloader.calls)
     }
 
     @Test
@@ -133,10 +96,7 @@ class DownloadFilesUseCaseTest {
         val progress = downloadFiles(listOf(RERANKER, SMALL), missingOf(SMALL)).toList()
 
         assertEquals(
-            listOf(
-                InstallProgress.Verifying,
-                InstallProgress.Failed(DownloadError.ChecksumMismatch)
-            ),
+            listOf(InstallProgress.Verifying, InstallProgress.Failed(DownloadError.ChecksumMismatch)),
             progress.takeLast(2)
         )
 
@@ -150,15 +110,9 @@ class DownloadFilesUseCaseTest {
 
         val progress = downloadFiles(listOf(RERANKER, SMALL), listOf(RERANKER, SMALL)).toList()
 
-        assertEquals(
-            InstallProgress.Downloading(100, 140),
-            progress.first()
-        )
+        assertEquals(InstallProgress.Downloading(100, 140), progress.first())
 
-        assertEquals(
-            listOf("compact.gguf" to 60L),
-            downloader.calls
-        )
+        assertEquals(listOf("compact.gguf" to 60L), downloader.calls)
     }
 
     // What a first start counts: the files not installed yet.

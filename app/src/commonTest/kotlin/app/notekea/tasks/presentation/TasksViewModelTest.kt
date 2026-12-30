@@ -43,10 +43,7 @@ class TasksViewModelTest : ViewModelTestBase() {
         TasksViewModel(
             VAULT,
             ListTasksUseCase(),
-            SetTaskDoneUseCase(
-                store,
-                ApplyLinkUpdatesUseCase(store)
-            ),
+            SetTaskDoneUseCase(store, ApplyLinkUpdatesUseCase(store)),
             flowOf(TODAY),
             FakeAppDispatchers(testDispatcher)
         )
@@ -76,10 +73,7 @@ class TasksViewModelTest : ViewModelTestBase() {
 
         assertTrue(before)
 
-        assertEquals(
-            listOf("Write", "Ship"),
-            rows().map { it.task.text }
-        )
+        assertEquals(listOf("Write", "Ship"), rows().map { it.task.text })
     }
 
     @Test
@@ -91,10 +85,7 @@ class TasksViewModelTest : ViewModelTestBase() {
         val first = viewModel.state.value.list.groups
             .first()
 
-        assertEquals(
-            TaskWhen.OVERDUE,
-            (first as TaskGroup.OfDate).date
-        )
+        assertEquals(TaskWhen.OVERDUE, (first as TaskGroup.OfDate).date)
     }
 
     // Bug hunt K7: "today" was only worked out on a change, so it went stale while the tab stayed open overnight.
@@ -103,18 +94,13 @@ class TasksViewModelTest : ViewModelTestBase() {
         val start = TODAY.plusDays(-1).epochDay * SECONDS_IN_DAY + LATE_EVENING
 
         val tickingClock = object : Clock {
-            override fun now(): Instant = Instant.fromEpochSeconds(
-                start + testDispatcher.scheduler.currentTime / 1_000
-            )
+            override fun now(): Instant = Instant.fromEpochSeconds(start + testDispatcher.scheduler.currentTime / 1_000)
         }
 
         val overnight = TasksViewModel(
             VAULT,
             ListTasksUseCase(),
-            SetTaskDoneUseCase(
-                store,
-                ApplyLinkUpdatesUseCase(store)
-            ),
+            SetTaskDoneUseCase(store, ApplyLinkUpdatesUseCase(store)),
             days(tickingClock, FakeLocalCalendar()),
             FakeAppDispatchers(testDispatcher)
         )
@@ -127,10 +113,7 @@ class TasksViewModelTest : ViewModelTestBase() {
         advanceTimeBy(2 * 60 * 60 * 1_000L)
         runCurrent()
 
-        assertEquals(
-            TaskWhen.TODAY to TaskWhen.OVERDUE,
-            evening to firstGroupOf(overnight)
-        )
+        assertEquals(TaskWhen.TODAY to TaskWhen.OVERDUE, evening to firstGroupOf(overnight))
 
         overnight.viewModelScope.cancel()
     }
@@ -144,20 +127,11 @@ class TasksViewModelTest : ViewModelTestBase() {
             val effect = viewModel.effects.first()
             advanceUntilIdle()
 
-            assertEquals(
-                "- [x] Write\n- [ ] Ship\n",
-                store.texts[PATH]
-            )
+            assertEquals("- [x] Write\n- [ ] Ship\n", store.texts[PATH])
 
-            assertEquals(
-                TasksEffect.NoteRewritten(PATH),
-                effect
-            )
+            assertEquals(TasksEffect.NoteRewritten(PATH), effect)
 
-            assertEquals(
-                listOf("Ship"),
-                rows().map { it.task.text }
-            )
+            assertEquals(listOf("Ship"), rows().map { it.task.text })
         }
 
     @Test
@@ -170,10 +144,7 @@ class TasksViewModelTest : ViewModelTestBase() {
 
         advanceUntilIdle()
 
-        assertEquals(
-            "- [x] Write\n- [ ] Ship\n",
-            store.texts[PATH]
-        )
+        assertEquals("- [x] Write\n- [ ] Ship\n", store.texts[PATH])
 
         assertEquals(false, viewModel.state.value.isWriteFailed)
     }
@@ -185,10 +156,7 @@ class TasksViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(TasksIntent.OnTaskToggle(rows().first()))
         advanceUntilIdle()
 
-        assertEquals(
-            "- [ ] Something much longer\n- [ ] Ship\n",
-            store.texts[PATH]
-        )
+        assertEquals("- [ ] Something much longer\n- [ ] Ship\n", store.texts[PATH])
 
         assertTrue(viewModel.state.value.isWriteFailed)
     }
@@ -200,10 +168,7 @@ class TasksViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(TasksIntent.OnTaskToggle(rows().first()))
         advanceUntilIdle()
 
-        assertEquals(
-            "New first line\n$TEXT",
-            store.texts[PATH]
-        )
+        assertEquals("New first line\n$TEXT", store.texts[PATH])
 
         assertTrue(viewModel.state.value.isWriteFailed)
     }
@@ -215,10 +180,7 @@ class TasksViewModelTest : ViewModelTestBase() {
 
         val effect = assertIs<TasksEffect.OpenNote>(viewModel.effects.first())
 
-        assertEquals(
-            6 until 11,
-            effect.range
-        )
+        assertEquals(6 until 11, effect.range)
     }
 
     private fun firstGroupOf(model: TasksViewModel): TaskWhen {

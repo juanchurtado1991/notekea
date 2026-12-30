@@ -26,9 +26,7 @@ internal object TasksPreviewData {
 
     val state = TasksState(
         list = TaskList(
-            listOf(
-                TaskGroup.OfNote(LAUNCH, listOf(row), 1, 2)
-            ),
+            listOf(TaskGroup.OfNote(LAUNCH, listOf(row), 1, 2)),
             1,
             2,
             listOf("Projects"),

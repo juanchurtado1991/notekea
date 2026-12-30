@@ -13,10 +13,7 @@ import app.notekea.core.domain.markdown.MarkdownCode
 // digits and capitals in names too.
 object CitationMarks {
     /** A citation of excerpt [number] at [range] of the text. */
-    data class Mark(
-        val number: Int,
-        val range: IntRange
-    )
+    data class Mark(val number: Int, val range: IntRange)
 
     private val MARK = Regex("""\[([1-9]\d{0,2})](?!\()""")
 
@@ -36,10 +33,7 @@ object CitationMarks {
             .filterNot { match -> isQuoted(code, match) }
             .filterNot { match -> isIndex(text, match.range.first) }
             .map {
-                Mark(
-                    it.groupValues[1].toInt(),
-                    it.range
-                )
+                Mark(it.groupValues[1].toInt(), it.range)
             }.toList()
     }
 
@@ -48,10 +42,7 @@ object CitationMarks {
     }
 
     private fun isIndex(text: String, start: Int): Boolean {
-        val before = text.substring(
-            maxOf(0, start - NAME_REACH),
-            start
-        )
+        val before = text.substring(maxOf(0, start - NAME_REACH), start)
 
         val name = NAME_BEFORE
             .find(before)

@@ -53,10 +53,7 @@ class FileChatHistoryStore(
         return Conversation()
     }
 
-    override suspend fun save(
-        vaultPath: String,
-        conversation: Conversation
-    ) = withContext(dispatchers.io) {
+    override suspend fun save(vaultPath: String, conversation: Conversation) = withContext(dispatchers.io) {
         writing.withLock { write(vaultPath, conversation) }
     }
 

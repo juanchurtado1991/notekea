@@ -44,15 +44,9 @@ class VaultFilesTest : VaultOnDiskTestBase() {
         write("Journal/2026-12-13.md", "# Sat\n")
         write("Notekea/Memory.md", "## About me\n")
 
-        val memory = store.read(
-            vaultPath,
-            operations.placeOf(vaultPath, RelativePath("notekea/Memory.md"))
-        )
+        val memory = store.read(vaultPath, operations.placeOf(vaultPath, RelativePath("notekea/Memory.md")))
 
-        operations.createFile(
-            vaultPath,
-            RelativePath("journal/2026-12-14.md")
-        )
+        operations.createFile(vaultPath, RelativePath("journal/2026-12-14.md"))
 
         assertEquals(
             listOf<Any?>(

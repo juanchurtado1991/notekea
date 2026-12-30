@@ -21,10 +21,7 @@ class TurnItemMappersTest {
             listOf(ReadPage("https://ghost.dev", "Ghost"))
         )
 
-        assertEquals(
-            said,
-            TurnItemMappers.toDomain(TurnItemMappers.toStored(said))
-        )
+        assertEquals(said, TurnItemMappers.toDomain(TurnItemMappers.toStored(said)))
     }
 
     // The review of 2026-12-28: a figure marked as backed by nothing stood as a fact once the app was opened again.
@@ -56,9 +53,6 @@ class TurnItemMappersTest {
 
         val proposed = TurnItem.Proposal(listOf(change), ProposalOutcome.DONE, null)
 
-        assertEquals(
-            proposed,
-            TurnItemMappers.toDomain(TurnItemMappers.toStored(proposed))
-        )
+        assertEquals(proposed, TurnItemMappers.toDomain(TurnItemMappers.toStored(proposed)))
     }
 }

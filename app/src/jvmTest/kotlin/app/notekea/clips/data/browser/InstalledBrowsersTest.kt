@@ -32,10 +32,7 @@ class InstalledBrowsersTest {
             ),
             listOf(
                 first(OperatingSystem.LINUX, "/opt/google/chrome/chrome"),
-                first(
-                    OperatingSystem.MACOS,
-                    "/Users/zoë/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-                ),
+                first(OperatingSystem.MACOS, "/Users/zoë/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
                 first(OperatingSystem.WINDOWS, "C:/Users/zoë/AppData/Google/Chrome/Application/chrome.exe")
             )
         )

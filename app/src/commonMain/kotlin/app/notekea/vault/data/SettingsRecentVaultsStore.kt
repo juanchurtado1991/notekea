@@ -21,9 +21,7 @@ class SettingsRecentVaultsStore(
         ).mapNotNull { readEntry(it) }
     }
 
-    override suspend fun write(recentVaults: List<RecentVault>) = withContext(
-        dispatchers.io
-    ) {
+    override suspend fun write(recentVaults: List<RecentVault>) = withContext(dispatchers.io) {
         val previousCount = settings.getInt(COUNT_KEY, 0)
 
         (recentVaults.size until previousCount).forEach { removeEntry(it) }
@@ -43,10 +41,7 @@ class SettingsRecentVaultsStore(
         val path = settings.getStringOrNull(pathKey(index)) ?: return null
         val openedAtMillis = settings.getLongOrNull(openedAtKey(index)) ?: 0L
 
-        return RecentVault(
-            path,
-            Instant.fromEpochMilliseconds(openedAtMillis)
-        )
+        return RecentVault(path, Instant.fromEpochMilliseconds(openedAtMillis))
     }
 
     private fun removeEntry(index: Int) {
@@ -57,10 +52,7 @@ class SettingsRecentVaultsStore(
     private fun writeEntry(index: Int, recentVault: RecentVault) {
         settings.putString(pathKey(index), recentVault.path)
 
-        settings.putLong(
-            openedAtKey(index),
-            recentVault.lastOpenedAt.toEpochMilliseconds()
-        )
+        settings.putLong(openedAtKey(index), recentVault.lastOpenedAt.toEpochMilliseconds())
     }
 
     companion object {

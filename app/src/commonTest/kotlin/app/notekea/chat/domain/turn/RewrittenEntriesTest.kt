@@ -85,10 +85,7 @@ class RewrittenEntriesTest {
 
         assertEquals(
             listOf(listOf(ActionKind.REWRITE_NOTE), TASKS),
-            listOf(
-                (renamed as? AgentStep.Proposed)?.steps?.map { it.kind },
-                (reworded as? AgentStep.Asked)?.options
-            )
+            listOf((renamed as? AgentStep.Proposed)?.steps?.map { it.kind }, (reworded as? AgentStep.Asked)?.options)
         )
     }
 
@@ -107,10 +104,7 @@ class RewrittenEntriesTest {
 
         assertEquals(
             listOf(TASKS, listOf(ActionKind.REWRITE_NOTE)),
-            listOf(
-                (ends[0] as? AgentStep.Asked)?.options,
-                (ends[1] as? AgentStep.Proposed)?.steps?.map { it.kind }
-            )
+            listOf((ends[0] as? AgentStep.Asked)?.options, (ends[1] as? AgentStep.Proposed)?.steps?.map { it.kind })
         )
     }
 

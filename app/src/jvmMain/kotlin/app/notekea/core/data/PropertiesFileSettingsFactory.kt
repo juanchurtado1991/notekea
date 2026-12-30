@@ -27,10 +27,7 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         val loaded = load(file)
         written.putAll(loaded)
 
-        return PropertiesSettings(
-            loaded,
-            { save(it, file) }
-        )
+        return PropertiesSettings(loaded, { save(it, file) })
     }
 
     private fun load(file: Path): Properties = read(file) ?: Properties()

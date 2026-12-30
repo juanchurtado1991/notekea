@@ -8,10 +8,7 @@ import app.notekea.core.notes.domain.links.LinkKind
  */
 sealed interface ReadLink {
     /** [target] is the link's target only (no alias or heading); [kind] says how to resolve it. */
-    data class Note(
-        val target: String,
-        val kind: LinkKind
-    ) : ReadLink
+    data class Note(val target: String, val kind: LinkKind) : ReadLink
 
     data class External(val uri: String) : ReadLink
 

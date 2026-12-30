@@ -14,10 +14,7 @@ import kotlin.test.Test
 /** The toolbar marks the buttons of the formats the cursor is in, while the text has the keyboard. */
 @OptIn(ExperimentalTestApi::class)
 class EditorToolbarMarksTest {
-    private val buffer = TextFieldState(
-        BODY,
-        TextRange(BODY.indexOf("corn"))
-    )
+    private val buffer = TextFieldState(BODY, TextRange(BODY.indexOf("corn")))
 
     @Test
     fun `no button is marked while the text has no keyboard`() = runComposeUiTest {

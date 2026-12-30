@@ -47,9 +47,6 @@ class CardScheduleTest {
     fun `the ease never falls under 130 and the interval never under a day`() {
         val hard = seen.copy(interval = 1, ease = 140)
 
-        assertEquals(
-            Triple(today.plusDays(1), 1, 130),
-            after(hard, CardAnswer.HARD)
-        )
+        assertEquals(Triple(today.plusDays(1), 1, 130), after(hard, CardAnswer.HARD))
     }
 }

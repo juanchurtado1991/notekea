@@ -34,9 +34,7 @@ class VaultActionRunnerTest {
         val done = run(
             ActionStep(
                 ActionKind.WRITE_FROM_NOTES,
-                content = listOf(
-                    NoteDraft(SUMMARY, "# Summary\n\n- Desert [[Dune]]\n")
-                )
+                content = listOf(NoteDraft(SUMMARY, "# Summary\n\n- Desert [[Dune]]\n"))
             ),
             ActionStep(
                 ActionKind.APPEND_TEXT,
@@ -89,34 +87,22 @@ class VaultActionRunnerTest {
             )
         }
 
-        val oldest = runner.undo(
-            VAULT,
-            plans.first()
-        )
+        val oldest = runner.undo(VAULT, plans.first())
 
         val afterOldest = store.texts[HOME]
 
-        val newest = runner.undo(
-            VAULT,
-            plans.last()
-        )
+        val newest = runner.undo(VAULT, plans.last())
 
         // The oldest journal was let go (memory leak hunt): undoing it does nothing, and says it cannot (the
         // code review of 2026-11-13: it said "undone"); the newest still undoes.
         assertEquals(
-            listOf<Any>(
-                Outcome.Failure(ActionProblem.CannotUndo),
-                Outcome.Success(Unit)
-            ),
+            listOf<Any>(Outcome.Failure(ActionProblem.CannotUndo), Outcome.Success(Unit)),
             listOf<Any>(oldest, newest)
         )
 
         assertEquals(
             listOf(true, false),
-            listOf(
-                afterOldest.orEmpty().contains("Line 1\n"),
-                store.texts[HOME].orEmpty().contains("Line 21")
-            )
+            listOf(afterOldest.orEmpty().contains("Line 1\n"), store.texts[HOME].orEmpty().contains("Line 21"))
         )
     }
 
@@ -131,9 +117,7 @@ class VaultActionRunnerTest {
                 ActionStep(
                     ActionKind.CREATE_NOTE,
                     title = "Summary",
-                    content = listOf(
-                        NoteDraft(SUMMARY, "Theirs")
-                    )
+                    content = listOf(NoteDraft(SUMMARY, "Theirs"))
                 )
             ),
             notes
@@ -162,9 +146,7 @@ class VaultActionRunnerTest {
                     ActionStep(
                         ActionKind.CREATE_NOTE,
                         title = "Summary",
-                        content = listOf(
-                            NoteDraft(SUMMARY, "Theirs")
-                        )
+                        content = listOf(NoteDraft(SUMMARY, "Theirs"))
                     )
                 ),
                 notes = notes
@@ -205,9 +187,7 @@ class VaultActionRunnerTest {
                 ActionStep(
                     ActionKind.CREATE_NOTE,
                     title = "Summary",
-                    content = listOf(
-                        NoteDraft(SUMMARY, "Theirs")
-                    )
+                    content = listOf(NoteDraft(SUMMARY, "Theirs"))
                 )
             ),
             notes

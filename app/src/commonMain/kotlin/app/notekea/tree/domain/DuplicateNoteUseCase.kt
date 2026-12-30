@@ -21,10 +21,7 @@ class DuplicateNoteUseCase(
         note: RelativePath,
         suffix: String
     ): Outcome<RelativePath, NotesError> {
-        val text = noteContentStore.read(
-            vaultPath,
-            note
-        ) ?: return Outcome.Failure(NotesError.EntryMissing(note.value))
+        val text = noteContentStore.read(vaultPath, note) ?: return Outcome.Failure(NotesError.EntryMissing(note.value))
 
         return createUnderFreeName(
             noteFileOperations,

@@ -29,10 +29,7 @@ class MarkdownPatternsTest {
     fun `a markdown link's target may hold one level of parentheses`() {
         val match = MarkdownPatterns.MARKDOWN_LINK.find("See [Dune](wiki/Dune_(novel)) now")
 
-        assertEquals(
-            listOf("", "Dune", "wiki/Dune_(novel)"),
-            match?.groupValues?.drop(1)
-        )
+        assertEquals(listOf("", "Dune", "wiki/Dune_(novel)"), match?.groupValues?.drop(1))
     }
 
     @Test
@@ -114,10 +111,7 @@ class MarkdownPatternsTest {
     fun `a link's target splits into its note and the place in it`() {
         val targets = listOf("Arepas#Steps#Dough", "#Steps", "Arepas^dough", "Arepas")
 
-        assertEquals(
-            listOf("Arepas", "", "Arepas^dough", "Arepas"),
-            targets.map { MarkdownPatterns.noteOfTarget(it) }
-        )
+        assertEquals(listOf("Arepas", "", "Arepas^dough", "Arepas"), targets.map { MarkdownPatterns.noteOfTarget(it) })
 
         assertEquals(
             listOf("Arepas", "", "Arepas", "Arepas"),
@@ -134,15 +128,9 @@ class MarkdownPatternsTest {
             }
         )
 
-        assertEquals(
-            listOf(false, true, false, false),
-            targets.map { MarkdownPatterns.isOwnNoteTarget(it) }
-        )
+        assertEquals(listOf(false, true, false, false), targets.map { MarkdownPatterns.isOwnNoteTarget(it) })
 
-        assertEquals(
-            "dough",
-            MarkdownPatterns.blockOfAnchor("^dough")
-        )
+        assertEquals("dough", MarkdownPatterns.blockOfAnchor("^dough"))
     }
 
     @Test
@@ -154,10 +142,7 @@ class MarkdownPatternsTest {
             }
         )
 
-        assertEquals(
-            listOf("a b.pdf", "a.pdf"),
-            listOf("<a b.pdf>", "a.pdf").map { MarkdownPatterns.unbracketed(it) }
-        )
+        assertEquals(listOf("a b.pdf", "a.pdf"), listOf("<a b.pdf>", "a.pdf").map { MarkdownPatterns.unbracketed(it) })
     }
 
     // The fourth review of 2026-12-20: the balanced text took `[Dune]`, so `[[Dune]](1965)` linked to `1965`.
@@ -174,10 +159,7 @@ class MarkdownPatternsTest {
                 }.toList()
         )
 
-        assertEquals(
-            null,
-            MarkdownPatterns.WEB_LINK.find(text)
-        )
+        assertEquals(null, MarkdownPatterns.WEB_LINK.find(text))
 
         assertEquals(
             listOf("Dune", "Dune"),
@@ -219,10 +201,7 @@ class MarkdownPatternsTest {
     fun `a code span's text crosses one line break, never a blank line, and takes a run of backticks`() {
         val spans = listOf("`git\nstatus`", "`a\n\nb`", "``a``", "`a`")
 
-        assertEquals(
-            listOf("git\nstatus", "`a\n\nb`", "a", "a"),
-            spans.map { MarkdownPatterns.codeOf(it) }
-        )
+        assertEquals(listOf("git\nstatus", "`a\n\nb`", "a", "a"), spans.map { MarkdownPatterns.codeOf(it) })
     }
 
     @Test
@@ -249,9 +228,8 @@ class MarkdownPatternsTest {
             listOf<Any?>("data:image/png;base64,$long", long, "https://x.com/$long", "https://x.com/$long"),
             listOf(
                 MarkdownPatterns.MARKDOWN_EMBED
-                    .find(
-                        "![Map](data:image/png;base64,$long)"
-                    )?.groupValues
+                    .find("![Map](data:image/png;base64,$long)")
+                    ?.groupValues
                     ?.get(index = 3),
                 MarkdownPatterns.MARKDOWN_LINK
                     .find("[$long](b)")

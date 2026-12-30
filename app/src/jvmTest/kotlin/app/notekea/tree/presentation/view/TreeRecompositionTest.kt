@@ -36,9 +36,7 @@ class TreeRecompositionTest {
     fun `moving the selection recomposes only the two rows it leaves and reaches`() {
         val rows = TreePreviewData.state().rows
 
-        var state by mutableStateOf(
-            TreePreviewData.state().copy(selectedPath = rows.first().path)
-        )
+        var state by mutableStateOf(TreePreviewData.state().copy(selectedPath = rows.first().path))
 
         val traced = mutableListOf<String>()
 
@@ -55,15 +53,9 @@ class TreeRecompositionTest {
             }
         }
 
-        assertTrue(
-            rows.size > 2,
-            "the preview tree has ${rows.size} rows"
-        )
+        assertTrue(rows.size > 2, "the preview tree has ${rows.size} rows")
 
-        assertEquals(
-            2,
-            traced.count { it.contains(".TreeEntryRow (") }
-        )
+        assertEquals(2, traced.count { it.contains(".TreeEntryRow (") })
     }
 
     @Test

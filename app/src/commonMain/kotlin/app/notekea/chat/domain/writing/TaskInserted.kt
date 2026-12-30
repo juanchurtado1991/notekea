@@ -55,10 +55,8 @@ internal object TaskInserted {
             val next = text.lineEndAt(end + 1)
 
             val line = text
-                .substring(
-                    startIndex = end + 1,
-                    endIndex = next
-                ).removeSuffix("\r")
+                .substring(startIndex = end + 1, endIndex = next)
+                .removeSuffix("\r")
 
             val own = LEAD.find(line)?.value.orEmpty()
             val rest = line.substring(own.length)

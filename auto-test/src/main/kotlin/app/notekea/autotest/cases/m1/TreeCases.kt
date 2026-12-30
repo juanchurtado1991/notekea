@@ -118,20 +118,11 @@ private fun SuiteBuilder.renameInTheTree() {
         expectFile("$PLAYGROUND/Good morning.md")
         expectNoFile("$PLAYGROUND/Welcome.md")
 
-        refusedName(
-            "a/b",
-            "Enter a name that is not too long and has no characters like / : * ? or quotes."
-        )
+        refusedName("a/b", "Enter a name that is not too long and has no characters like / : * ? or quotes.")
 
-        refusedName(
-            ".hidden",
-            "Names can’t start with a dot, or the note would be hidden."
-        )
+        refusedName(".hidden", "Names can’t start with a dot, or the note would be hidden.")
 
-        refusedName(
-            "Packing checklist",
-            "There’s already something named Packing checklist"
-        )
+        refusedName("Packing checklist", "There’s already something named Packing checklist")
 
         press(Key.Escape)
         expectFile("$PLAYGROUND/Travel/Lisbon trip.md")

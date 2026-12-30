@@ -39,10 +39,7 @@ class WrittenOverItselfTest {
             "rewrite_note" in reply.forModel
         }
 
-        assertEquals(
-            listOf(true, false, false),
-            said
-        )
+        assertEquals(listOf(true, false, false), said)
     }
 
     @Test
@@ -79,10 +76,7 @@ class WrittenOverItselfTest {
             "a name of its own" in reply && "append" !in reply
         }
 
-        assertEquals(
-            listOf(true, false, true, false),
-            said
-        )
+        assertEquals(listOf(true, false, true, false), said)
     }
 
     @Test
@@ -106,10 +100,7 @@ class WrittenOverItselfTest {
 
         val reply = ChangeTools.writeNote.run(call, context)
 
-        assertEquals(
-            true,
-            "call append with it and the words as they will read there" in reply.forModel
-        )
+        assertEquals(true, "call append with it and the words as they will read there" in reply.forModel)
     }
 
     // Told how to write in the other note, the model added the new note's headings to it, which nobody asked.

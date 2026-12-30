@@ -157,17 +157,13 @@ internal class EndCard(
             text.replace(name, " ")
         }
 
-        val said = SpokenLanguage.of(
-            QUOTED.replace(words, " ")
-        ) ?: return false
+        val said = SpokenLanguage.of(QUOTED.replace(words, " ")) ?: return false
 
         return said != language
     }
 
     private companion object {
         // 'Mix the flour…', a line of an English note told of in Spanish; an apostrophe opens no quote.
-        val QUOTED = Regex(
-            "(?<!\\w)'[^\\n]+?'(?!\\w)|\"[^\"\\n]+\"|“[^”\\n]+”|«[^»\\n]+»"
-        )
+        val QUOTED = Regex("(?<!\\w)'[^\\n]+?'(?!\\w)|\"[^\"\\n]+\"|“[^”\\n]+”|«[^»\\n]+»")
     }
 }

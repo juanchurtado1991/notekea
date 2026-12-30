@@ -29,10 +29,7 @@ class CheckPlanUseCaseTest {
     @Test
     fun `notes are found by their names, a folder or a tag stands for its notes, this note is the open one`() {
         val result = checked(
-            PlannedStep(
-                ActionKind.ADD_TAG,
-                mapOf(ActionField.FOLDER to "recipes", ActionField.TAG to "#food")
-            ),
+            PlannedStep(ActionKind.ADD_TAG, mapOf(ActionField.FOLDER to "recipes", ActionField.TAG to "#food")),
             PlannedStep(
                 ActionKind.SET_PROPERTY,
                 mapOf(
@@ -41,10 +38,7 @@ class CheckPlanUseCaseTest {
                     ActionField.VALUE to "5"
                 )
             ),
-            PlannedStep(
-                ActionKind.BOOKMARK,
-                mapOf(ActionField.NOTE to "this note")
-            ),
+            PlannedStep(ActionKind.BOOKMARK, mapOf(ActionField.NOTE to "this note")),
             open = "Home.md"
         ) as Outcome.Success
 
@@ -116,12 +110,7 @@ class CheckPlanUseCaseTest {
         ).map { entry(it) }
 
         fun checkedOf(kind: ActionKind, vararg fields: Pair<ActionField, String>) = check(
-            listOf(
-                PlannedStep(
-                    kind,
-                    fields.toMap()
-                )
-            ),
+            listOf(PlannedStep(kind, fields.toMap())),
             shared,
             null
         )
@@ -129,17 +118,9 @@ class CheckPlanUseCaseTest {
         assertEquals(
             listOf(
                 Outcome.Failure(
-                    ActionProblem.SharedName(
-                        "Budget 2026",
-                        listOf("Home/Budget 2026", "Work/Budget 2026")
-                    )
+                    ActionProblem.SharedName("Budget 2026", listOf("Home/Budget 2026", "Work/Budget 2026"))
                 ),
-                Outcome.Failure(
-                    ActionProblem.SharedName(
-                        "Archive",
-                        listOf("2025/Archive", "2026/Archive")
-                    )
-                ),
+                Outcome.Failure(ActionProblem.SharedName("Archive", listOf("2025/Archive", "2026/Archive"))),
                 true
             ),
             listOf(
@@ -165,10 +146,7 @@ class CheckPlanUseCaseTest {
     @Test
     fun `a note made by an earlier step can be named by a later one`() {
         val result = checked(
-            PlannedStep(
-                ActionKind.CREATE_NOTE,
-                mapOf(ActionField.TITLE to "Budget", ActionField.FOLDER to "Recipes")
-            ),
+            PlannedStep(ActionKind.CREATE_NOTE, mapOf(ActionField.TITLE to "Budget", ActionField.FOLDER to "Recipes")),
             PlannedStep(
                 ActionKind.SET_PROPERTY,
                 mapOf(
@@ -179,10 +157,7 @@ class CheckPlanUseCaseTest {
             )
         ) as Outcome.Success
 
-        assertEquals(
-            listOf("Recipes/Budget.md"),
-            result.value[1].notes.map { it.value }
-        )
+        assertEquals(listOf("Recipes/Budget.md"), result.value[1].notes.map { it.value })
     }
 
     // The developer's smoke of 2026-12-14: every folder Notekea makes is named in lowercase; the vault's keep theirs.
@@ -195,50 +170,26 @@ class CheckPlanUseCaseTest {
             )
         ) as Outcome.Success
 
-        assertEquals(
-            RelativePath("Recipes/sweet things"),
-            made.value.single().folder
-        )
+        assertEquals(RelativePath("Recipes/sweet things"), made.value.single().folder)
     }
 
     @Test
     fun `a folder made by an earlier step can be moved into, and an unknown note stops the plan`() {
         val moved = checked(
-            PlannedStep(
-                ActionKind.CREATE_FOLDER,
-                mapOf(ActionField.FOLDER to "Archive")
-            ),
-            PlannedStep(
-                ActionKind.MOVE,
-                mapOf(ActionField.NOTE to "Pancakes", ActionField.TARGET to "archive")
-            )
+            PlannedStep(ActionKind.CREATE_FOLDER, mapOf(ActionField.FOLDER to "Archive")),
+            PlannedStep(ActionKind.MOVE, mapOf(ActionField.NOTE to "Pancakes", ActionField.TARGET to "archive"))
         ) as Outcome.Success
 
         assertEquals(
             listOf<Any?>(
                 RelativePath("archive"),
                 Outcome.Failure(ActionProblem.UnknownNote("Lasagna")),
-                Outcome.Failure(
-                    ActionProblem.Missing(
-                        ActionKind.ADD_TAG,
-                        ActionField.TAG
-                    )
-                )
+                Outcome.Failure(ActionProblem.Missing(ActionKind.ADD_TAG, ActionField.TAG))
             ),
             listOf(
                 moved.value[1].target,
-                checked(
-                    PlannedStep(
-                        ActionKind.OPEN_NOTE,
-                        mapOf(ActionField.NOTE to "Lasagna")
-                    )
-                ),
-                checked(
-                    PlannedStep(
-                        ActionKind.ADD_TAG,
-                        mapOf(ActionField.NOTE to "Dune")
-                    )
-                )
+                checked(PlannedStep(ActionKind.OPEN_NOTE, mapOf(ActionField.NOTE to "Lasagna"))),
+                checked(PlannedStep(ActionKind.ADD_TAG, mapOf(ActionField.NOTE to "Dune")))
             )
         )
     }
@@ -286,10 +237,7 @@ class CheckPlanUseCaseTest {
             steps = listOf(
                 PlannedStep(
                     ActionKind.COMPLETE_TASK,
-                    mapOf(
-                        ActionField.NOTE to "Home",
-                        ActionField.TEXT to "rent and utilities"
-                    )
+                    mapOf(ActionField.NOTE to "Home", ActionField.TEXT to "rent and utilities")
                 ),
                 PlannedStep(
                     ActionKind.ADD_TASK,
@@ -314,10 +262,7 @@ class CheckPlanUseCaseTest {
     // The review of 2026-12-28: "mueve la nota a Proyectos" made a second folder beside Projects, and no one was told.
     @Test
     fun `a move goes to a folder the vault has or the plan makes, never to one no one asked to make`() {
-        val move = PlannedStep(
-            ActionKind.MOVE,
-            mapOf(ActionField.NOTE to "Retro", ActionField.TARGET to "Proyectos")
-        )
+        val move = PlannedStep(ActionKind.MOVE, mapOf(ActionField.NOTE to "Retro", ActionField.TARGET to "Proyectos"))
 
         val folder = PlannedStep(ActionKind.CREATE_FOLDER, mapOf(ActionField.FOLDER to "Proyectos"))
         val notes = listOf("Projects/Site.md", "Retro.md").map { entry(it) }
@@ -340,10 +285,7 @@ class CheckPlanUseCaseTest {
         val made = check(steps, notes, null).valueOrNull().orEmpty()
         val alone = check(steps.drop(1), notes, null).valueOrNull().orEmpty()
 
-        assertEquals(
-            listOf("papa", "papa", "Pap\u00E1").map { RelativePath(it) },
-            (made + alone).map { it.folder }
-        )
+        assertEquals(listOf("papa", "papa", "Pap\u00E1").map { RelativePath(it) }, (made + alone).map { it.folder })
     }
 
     // Counting took "Projects/Web" for Work/Projects/Web, while a move made a second Projects/Web (2026-12-21).
@@ -353,9 +295,7 @@ class CheckPlanUseCaseTest {
 
         fun placeOf(kind: ActionKind, vararg fields: Pair<ActionField, String>): RelativePath? {
             val step = check(
-                listOf(
-                    PlannedStep(kind, fields.toMap())
-                ),
+                listOf(PlannedStep(kind, fields.toMap())),
                 vault,
                 null
             ).valueOrNull()?.single()
@@ -380,10 +320,7 @@ class CheckPlanUseCaseTest {
 
         val web = RelativePath("Work/Projects/Web")
 
-        assertEquals(
-            listOf(web, null, web, web),
-            listOf(moved, part, made, shown)
-        )
+        assertEquals(listOf(web, null, web, web), listOf(moved, part, made, shown))
     }
 
     @Test
@@ -403,9 +340,6 @@ class CheckPlanUseCaseTest {
             (checked as Outcome.Success).value.single().title
         }
 
-        assertEquals(
-            listOf("Contract.pdf", "Contract.pdf", "v2.0 Contract.pdf"),
-            titles
-        )
+        assertEquals(listOf("Contract.pdf", "Contract.pdf", "v2.0 Contract.pdf"), titles)
     }
 }

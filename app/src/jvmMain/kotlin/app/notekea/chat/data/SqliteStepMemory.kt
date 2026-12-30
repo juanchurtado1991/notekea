@@ -45,10 +45,7 @@ class SqliteStepMemory : StepMemory {
                     val rows = mutableListOf<StepChunk>()
 
                     while (cursor.next().value) {
-                        rows += StepChunk(
-                            cursor.getLong(0)?.toInt() ?: 0,
-                            cursor.getLong(1)?.toInt() ?: 0
-                        )
+                        rows += StepChunk(cursor.getLong(0)?.toInt() ?: 0, cursor.getLong(1)?.toInt() ?: 0)
                     }
 
                     QueryResult.Value(rows)

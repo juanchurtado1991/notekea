@@ -78,10 +78,7 @@ fun NotekeaCitationChip(
                 number.toString(),
                 style = MaterialTheme.typography.labelSmall.copy(
                     lineHeight = MaterialTheme.typography.labelSmall.fontSize,
-                    lineHeightStyle = LineHeightStyle(
-                        LineHeightStyle.Alignment.Center,
-                        LineHeightStyle.Trim.Both
-                    )
+                    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
                 ),
                 fontWeight = FontWeight.SemiBold,
                 color = colors.primary,

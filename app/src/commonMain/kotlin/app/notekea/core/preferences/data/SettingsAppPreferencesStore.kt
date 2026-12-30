@@ -34,10 +34,7 @@ class SettingsAppPreferencesStore(
     private fun read(): AppPreferences = AppPreferences(
         AppLanguage.fromId(settings.getStringOrNull(LANGUAGE_KEY)),
         settings.getBoolean(OPENS_LAST_VAULT_KEY, true),
-        settings.getInt(
-            TEXT_SIZE_KEY,
-            AppPreferences.DEFAULT_TEXT_SIZE
-        ),
+        settings.getInt(TEXT_SIZE_KEY, AppPreferences.DEFAULT_TEXT_SIZE),
         LineWidth.fromId(settings.getStringOrNull(LINE_WIDTH_KEY)),
         settings.getBoolean(SEEN_WELCOME_KEY, false),
         WebUpdateEvery.fromId(settings.getStringOrNull(WEB_UPDATE_KEY)),

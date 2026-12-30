@@ -20,10 +20,7 @@ class SaveQueryUseCaseTest {
 
         saveQuery(VAULT, NOTE, query)
 
-        assertEquals(
-            "---\ntags: [a]\n---\nDune\n\n```query\ncolumns: [rating]\n```\n",
-            store.texts[NOTE]
-        )
+        assertEquals("---\ntags: [a]\n---\nDune\n\n```query\ncolumns: [rating]\n```\n", store.texts[NOTE])
     }
 
     @Test
@@ -47,10 +44,7 @@ class SaveQueryUseCaseTest {
 
         saveQuery(VAULT, NOTE, VaultQuery())
 
-        assertEquals(
-            "```query\n```\n",
-            store.texts[NOTE]
-        )
+        assertEquals("```query\n```\n", store.texts[NOTE])
     }
 
     private companion object {

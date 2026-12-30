@@ -74,15 +74,10 @@ class EmbedsOnDiskTest {
             Files.write(vault.resolve("Latin.md"), byteArrayOf(0x41, 0xE9.toByte()))
 
             val view = onDiskAttachments(vault, dispatchers)
-                .viewsOf(
-                    RelativePath("Menu.md"),
-                    "![[Latin]]\n"
-                ).single()
+                .viewsOf(RelativePath("Menu.md"), "![[Latin]]\n")
+                .single()
 
-            assertEquals(
-                EmbedProblem.UNREADABLE_NOTE,
-                (view as AttachmentView.Notice).problem
-            )
+            assertEquals(EmbedProblem.UNREADABLE_NOTE, (view as AttachmentView.Notice).problem)
         }
 
     companion object {

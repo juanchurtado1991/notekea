@@ -59,10 +59,7 @@ class SyncEngineInterruptedTest {
 
             val connected = engine().connect(RemoteAddress(URL, null))
 
-            assertEquals(
-                Outcome.Failure(SyncError.Interrupted),
-                connected
-            )
+            assertEquals(Outcome.Failure(SyncError.Interrupted), connected)
         }
 
     @Test
@@ -76,10 +73,7 @@ class SyncEngineInterruptedTest {
 
         engine.resolve(PLAN, ConflictChoice.MINE)
 
-        assertEquals(
-            INTERRUPTED to emptyList<String>(),
-            engine.status.value to repository.calls.toList()
-        )
+        assertEquals(INTERRUPTED to emptyList<String>(), engine.status.value to repository.calls.toList())
     }
 
     @Test

@@ -19,10 +19,7 @@ class FakeAttachmentStore(
     /** Every file read, in order, so a test can tell a picture decoded again from one kept. */
     val reads = mutableListOf<RelativePath>()
 
-    override suspend fun read(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<ByteArray, NotesError> {
+    override suspend fun read(vaultPath: String, path: RelativePath): Outcome<ByteArray, NotesError> {
         gate.pass()
         reads += path
 
@@ -62,10 +59,7 @@ class FakeAttachmentStore(
         return write(vaultPath, path, bytes)
     }
 
-    override fun pathInVault(
-        vaultPath: String,
-        absolutePath: String
-    ): RelativePath? = absolutePath
+    override fun pathInVault(vaultPath: String, absolutePath: String): RelativePath? = absolutePath
         .takeIf { it.startsWith("$vaultPath/") }
         ?.let { RelativePath(it.removePrefix("$vaultPath/")) }
 }

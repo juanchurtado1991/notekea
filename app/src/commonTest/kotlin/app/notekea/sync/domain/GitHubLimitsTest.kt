@@ -16,9 +16,6 @@ class GitHubLimitsTest {
             "https://github.com.evil.org/notes"
         )
 
-        assertEquals(
-            listOf(true, true, true, true, false, false),
-            addresses.map { GitHubLimits.isGitHub(it) }
-        )
+        assertEquals(listOf(true, true, true, true, false, false), addresses.map { GitHubLimits.isGitHub(it) })
     }
 }

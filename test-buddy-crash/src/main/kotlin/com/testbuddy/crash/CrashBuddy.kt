@@ -22,9 +22,7 @@ public class CrashBuddy(
     private val record: (Throwable, String) -> CrashReport = { error, thread ->
         CrashReports.record(config, error, thread)
     },
-    private val fallback: (
-        CrashReport
-    ) -> Unit = { SwingCrashNotice(config = config).show(it) },
+    private val fallback: (CrashReport) -> Unit = { SwingCrashNotice(config = config).show(it) },
     private val later: (() -> Unit) -> Unit = { SwingUtilities.invokeLater(it) }
 ) {
     private val mutableCrash = MutableStateFlow<CrashReport?>(null)
@@ -103,10 +101,7 @@ public class CrashBuddy(
             // Keeping the report failed too: the person can still copy what is known.
             onError(failure)
 
-            CrashReport(
-                error.stackTraceToString(),
-                null
-            )
+            CrashReport(error.stackTraceToString(), null)
         }
     }
 }

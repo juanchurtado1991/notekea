@@ -46,10 +46,7 @@ class EditorBlockCardTest {
             }
         }
 
-        assertEquals(
-            listOf(listOf(1, 1), listOf(1, 1)),
-            counts
-        )
+        assertEquals(listOf(listOf(1, 1), listOf(1, 1)), counts)
     }
 
     @Test
@@ -67,15 +64,9 @@ class EditorBlockCardTest {
         field().performKeyInput { pressKey(Key.DirectionUp) }
         waitForIdle()
 
-        val file = TextRange(
-            FILE_START,
-            FILE_START + FILE.length
-        )
+        val file = TextRange(FILE_START, FILE_START + FILE.length)
 
-        assertEquals(
-            listOf(file, TextRange(file.end + 1), file),
-            places + buffer.selection
-        )
+        assertEquals(listOf(file, TextRange(file.end + 1), file), places + buffer.selection)
     }
 
     @Test
@@ -133,10 +124,7 @@ class EditorBlockCardTest {
             field().performTextInput("bold")
 
             assertEquals(
-                listOf(
-                    DIVIDED to TextRange(5, 8),
-                    "***bold" to TextRange(7)
-                ),
+                listOf(DIVIDED to TextRange(5, 8), "***bold" to TextRange(7)),
                 listOf(drawn, buffer.text.toString() to buffer.selection)
             )
         }
@@ -173,10 +161,7 @@ class EditorBlockCardTest {
         buffer.edit { selection = TextRange(FILE_START + 3) }
         waitForIdle()
 
-        assertEquals(
-            TextRange(FILE_START + 3),
-            buffer.selection
-        )
+        assertEquals(TextRange(FILE_START + 3), buffer.selection)
     }
 
     private fun ComposeUiTest.show(

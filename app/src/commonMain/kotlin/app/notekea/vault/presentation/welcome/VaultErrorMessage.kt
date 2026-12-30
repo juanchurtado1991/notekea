@@ -18,34 +18,22 @@ import org.jetbrains.compose.resources.stringResource
 
 /** A [VaultError] in plain language, with its folder written the way users read paths (`~/Notes`). */
 @Composable
-internal fun vaultErrorMessage(
-    error: VaultError,
-    platformConventions: PlatformConventions
-): String {
+internal fun vaultErrorMessage(error: VaultError, platformConventions: PlatformConventions): String {
     val shown: (String) -> String = {
         displayPath(it, platformConventions)
     }
 
     return when (error) {
         is VaultError.CreationFailed -> {
-            stringResource(
-                Res.string.error_vault_creation_failed,
-                shown(error.path)
-            )
+            stringResource(Res.string.error_vault_creation_failed, shown(error.path))
         }
 
         is VaultError.FolderAlreadyExists -> {
-            stringResource(
-                Res.string.error_vault_folder_exists,
-                shown(error.path)
-            )
+            stringResource(Res.string.error_vault_folder_exists, shown(error.path))
         }
 
         is VaultError.FolderMissing -> {
-            stringResource(
-                Res.string.error_vault_folder_missing,
-                shown(error.path)
-            )
+            stringResource(Res.string.error_vault_folder_missing, shown(error.path))
         }
 
         VaultError.InvalidName -> {
@@ -53,10 +41,7 @@ internal fun vaultErrorMessage(
         }
 
         is VaultError.PermissionDenied -> {
-            stringResource(
-                Res.string.error_vault_permission_denied,
-                shown(error.path)
-            )
+            stringResource(Res.string.error_vault_permission_denied, shown(error.path))
         }
 
         VaultError.RepositoryBadAddress -> {

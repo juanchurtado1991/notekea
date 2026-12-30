@@ -78,10 +78,7 @@ internal fun VaultSidebar(
 ) {
     val untitledNote = stringResource(Res.string.tree_untitled_note)
 
-    Surface(
-        Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface
-    ) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column {
             SidebarHeader(
                 vaultName,
@@ -103,10 +100,7 @@ internal fun VaultSidebar(
             if (state.bookmarks.paths.isNotEmpty()) {
                 NotekeaSectionHeader(
                     stringResource(Res.string.tree_files),
-                    Modifier.padding(
-                        top = NotekeaDimensions.SpacingS,
-                        start = NotekeaDimensions.SpacingXs
-                    )
+                    Modifier.padding(top = NotekeaDimensions.SpacingS, start = NotekeaDimensions.SpacingXs)
                 )
             }
 
@@ -151,10 +145,7 @@ private fun SidebarBody(
 
         loadError != null -> {
             ErrorBanner(
-                notesErrorMessage(
-                    loadError,
-                    state.platformConventions
-                ),
+                notesErrorMessage(loadError, state.platformConventions),
                 Modifier.padding(NotekeaDimensions.SpacingS),
                 action = {
                     NotekeaButton(
@@ -210,10 +201,7 @@ private fun SidebarMessages(state: VaultTreeState, onIntent: (VaultTreeIntent) -
         }
 
         Row(messageModifier, verticalAlignment = Alignment.CenterVertically) {
-            NotekeaMutedText(
-                noticeText(notice),
-                Modifier.weight(1f)
-            )
+            NotekeaMutedText(noticeText(notice), Modifier.weight(1f))
 
             NotekeaButton(
                 stringResource(Res.string.tree_notice_dismiss),
@@ -252,10 +240,7 @@ private fun noticeText(notice: TreeNotice): String = when (notice) {
     }
 
     is TreeNotice.MovedToVaultTrash -> {
-        stringResource(
-            Res.string.tree_moved_to_vault_trash,
-            notice.name
-        )
+        stringResource(Res.string.tree_moved_to_vault_trash, notice.name)
     }
 
     is TreeNotice.UnsavedKept -> {

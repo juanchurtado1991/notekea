@@ -25,10 +25,7 @@ internal class ManagerSession(
     private val suite: Suite,
     private val folders: AutoTestFolders,
     private val environment: () -> AppEnvironment = AppEnvironment::current,
-    private val startRun: (
-        onEvent: (RunnerEvent) -> Unit,
-        onEnd: (Int) -> Unit
-    ) -> AutomaticRun = { onEvent, onEnd ->
+    private val startRun: (onEvent: (RunnerEvent) -> Unit, onEnd: (Int) -> Unit) -> AutomaticRun = { onEvent, onEnd ->
         AutomaticRun(
             log = folders.report.resolve(RUN_LOG),
             onEvent = onEvent,
@@ -105,15 +102,9 @@ internal class ManagerSession(
         )
     }
 
-    fun skip() = showManual(
-        mutableState.value.manualIndex + 1,
-        0
-    )
+    fun skip() = showManual(mutableState.value.manualIndex + 1, 0)
 
-    fun previousCase() = showManual(
-        mutableState.value.manualIndex - 1,
-        0
-    )
+    fun previousCase() = showManual(mutableState.value.manualIndex - 1, 0)
 
     /** The current case's own variables for a restart (a crash test), none for the others. */
     fun launchEnvironment(): Map<String, String> = suite
@@ -188,9 +179,7 @@ internal class ManagerSession(
         val steps = currentManual().stepList.size
 
         mutableState.update {
-            it.copy(
-                manualStep = (it.manualStep + by).coerceIn(0, steps)
-            )
+            it.copy(manualStep = (it.manualStep + by).coerceIn(0, steps))
         }
 
         savePosition()
@@ -234,10 +223,7 @@ internal class ManagerSession(
                 .screenshot
                 ?.takeIf(Files::isRegularFile)
                 ?.let {
-                    copyIntoReport(
-                        it,
-                        it.fileName.toString()
-                    )
+                    copyIntoReport(it, it.fileName.toString())
                 }
         }
 

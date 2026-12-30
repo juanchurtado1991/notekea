@@ -104,10 +104,7 @@ class NotekeaMarkdownCalloutTest {
         val note = File(SMOKE_NOTE).readText()
 
         UiThread.run {
-            markdownScene(
-                content = { note },
-                height = TALL_HEIGHT
-            ).use { scene -> settle(scene) }
+            markdownScene(content = { note }, height = TALL_HEIGHT).use { scene -> settle(scene) }
         }
     }
 

@@ -20,10 +20,7 @@ class EmbedChunksTest {
 
         val embedded = embedChunks(embedder, "Arepas", chunks) as Outcome.Success
 
-        assertEquals(
-            listOf(chunks[0], chunks[2]) to 2,
-            embedded.value.map { it.first } to embedder.embedded.size
-        )
+        assertEquals(listOf(chunks[0], chunks[2]) to 2, embedded.value.map { it.first } to embedder.embedded.size)
     }
 
     @Test

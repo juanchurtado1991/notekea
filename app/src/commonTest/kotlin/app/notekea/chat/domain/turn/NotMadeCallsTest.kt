@@ -34,11 +34,7 @@ class NotMadeCallsTest {
     private val runTurn = loopTurn(
         engine,
         NoteTextCache(FakeNoteContentStore()),
-        Toolsets(
-            mapOf(
-                WorkKind.ASK to listOf(ShowTools.of { false }.first(), AnswerTool())
-            )
-        )
+        Toolsets(mapOf(WorkKind.ASK to listOf(ShowTools.of { false }.first(), AnswerTool())))
     )
 
     @Test
@@ -91,27 +87,18 @@ class NotMadeCallsTest {
         )
 
         (1..8).forEach {
-            val answer = ToolCall(
-                AnswerTool.NAME,
-                mapOf(AnswerTool.TEXT to "answer $it")
-            )
+            val answer = ToolCall(AnswerTool.NAME, mapOf(AnswerTool.TEXT to "answer $it"))
 
             MadeCalls.notMade(answer, ToolResult("(read note $it first)"), state)
         }
 
         val progressed = state.repeated.size
 
-        val same = ToolCall(
-            AnswerTool.NAME,
-            mapOf(AnswerTool.TEXT to "answer 1")
-        )
+        val same = ToolCall(AnswerTool.NAME, mapOf(AnswerTool.TEXT to "answer 1"))
 
         MadeCalls.notMade(same, ToolResult("(read note 1 first)"), state)
 
-        assertEquals(
-            listOf(0, 1),
-            listOf(progressed, state.repeated.size)
-        )
+        assertEquals(listOf(0, 1), listOf(progressed, state.repeated.size))
     }
 
     private companion object {

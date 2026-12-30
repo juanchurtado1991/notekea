@@ -35,10 +35,7 @@ class NotekeaCloseButtonTest {
 
     @Test
     fun `the close button is not red in the light or the dark theme`() {
-        assertEquals(
-            listOf(false, false),
-            listOf(hasRed(false), hasRed(true))
-        )
+        assertEquals(listOf(false, false), listOf(hasRed(false), hasRed(true)))
     }
 
     private companion object {

@@ -60,10 +60,7 @@ class SearchNoteContentUseCase(
 
         if (hasNoTerms) return null
 
-        return Terms(
-            words,
-            tags.map { TextFolder.fold(MarkdownSyntax.tagNameOf(it)) }
-        )
+        return Terms(words, tags.map { TextFolder.fold(MarkdownSyntax.tagNameOf(it)) })
     }
 
     private fun matchOf(note: NoteEntry, text: NoteText, terms: Terms): ContentSearchResult? {
@@ -111,10 +108,7 @@ class SearchNoteContentUseCase(
         var next = 0
 
         while (next < hits.size) {
-            val line = lineAround(
-                body,
-                hits[next].first
-            )
+            val line = lineAround(body, hits[next].first)
 
             val start = next
 
@@ -196,15 +190,9 @@ class SearchNoteContentUseCase(
     }
 
     /** The search split into plain [words] and [tags] (without `#`), both folded. */
-    private class Terms(
-        val words: List<String>,
-        val tags: List<String>
-    )
+    private class Terms(val words: List<String>, val tags: List<String>)
 
-    private class InlineTag(
-        val name: String,
-        val range: IntRange
-    )
+    private class InlineTag(val name: String, val range: IntRange)
 
     companion object {
         const val DEFAULT_LIMIT = 10

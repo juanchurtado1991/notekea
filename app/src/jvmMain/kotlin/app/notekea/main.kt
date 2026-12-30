@@ -79,10 +79,7 @@ fun main() = runNotekea()
  * (the QA build's Test Buddy manager).
  */
 @OptIn(ExperimentalComposeUiApi::class)
-fun runNotekea(
-    modules: List<Module> = desktopModules,
-    extraWindows: @Composable ApplicationScope.() -> Unit = {}
-) {
+fun runNotekea(modules: List<Module> = desktopModules, extraWindows: @Composable ApplicationScope.() -> Unit = {}) {
     // macOS's menu bar at the top of the screen, as every Mac app has it (macOS redesign); other systems ignore it.
     System.setProperty(SCREEN_MENU_BAR, "true")
 
@@ -113,15 +110,11 @@ fun runNotekea(
     // Read before the first window, so it never opens in the default theme first.
     val keptAppearance = runBlocking { environment.appearanceStore.observe().first() }
 
-    val windowOpening = WindowSizes.system.opening(
-        runBlocking { koin.get<WindowBoundsStore>().bounds() }
-    )
+    val windowOpening = WindowSizes.system.opening(runBlocking { koin.get<WindowBoundsStore>().bounds() })
 
     application {
         NotekeaAppLocals(environment, keptAppearance, keptPreferences) {
-            CompositionLocalProvider(
-                LocalWindowExceptionHandlerFactory provides crashBuddy.windowExceptionHandlers()
-            ) {
+            CompositionLocalProvider(LocalWindowExceptionHandlerFactory provides crashBuddy.windowExceptionHandlers()) {
                 if (showGallery) {
                     GalleryWindow()
                 } else {

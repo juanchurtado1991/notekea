@@ -74,10 +74,7 @@ fun NotekeaFolderPicker(
         isChecked = isNaming
     )
 
-    Column(
-        modifier,
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically

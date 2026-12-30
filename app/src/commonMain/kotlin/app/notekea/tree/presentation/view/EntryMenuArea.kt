@@ -73,11 +73,7 @@ private fun menuSections(
     val actedOn = state.actedOn(row.path)
 
     if (actedOn.size > 1) {
-        return listOf(
-            listOf(
-                deleteAllItem(actedOn.size, state, onIntent)
-            )
-        )
+        return listOf(listOf(deleteAllItem(actedOn.size, state, onIntent)))
     }
 
     val deleteResource = when (row) {
@@ -223,9 +219,7 @@ private fun duplicateItem(row: TreeRow, onIntent: (VaultTreeIntent) -> Unit): No
     return NotekeaMenuItem(
         label,
         {
-            onIntent(
-                VaultTreeIntent.OnDuplicate(row.path, suffix)
-            )
+            onIntent(VaultTreeIntent.OnDuplicate(row.path, suffix))
         },
         NotekeaIcons.Duplicate
     )

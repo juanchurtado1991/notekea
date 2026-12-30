@@ -74,9 +74,8 @@ private fun SampleColumn(folders: CaseFolders) {
 
     Column(
         Modifier
-            .verticalScroll(
-                state = rememberScrollState()
-            ).onPreviewKeyEvent { event ->
+            .verticalScroll(state = rememberScrollState())
+            .onPreviewKeyEvent { event ->
                 val isSave =
                     event.type == KeyEventType.KeyDown &&
                         event.key == Key.S &&
@@ -86,10 +85,7 @@ private fun SampleColumn(folders: CaseFolders) {
                 isSave
             }
     ) {
-        BasicTextField(
-            text,
-            { text = it }
-        )
+        BasicTextField(text, { text = it })
 
         // A hidden twin first, as a panel being replaced keeps its text: clicks must reach the button on screen.
         Box(Modifier.size(0.dp)) {
@@ -104,10 +100,7 @@ private fun SampleColumn(folders: CaseFolders) {
 
         LateText()
 
-        Button(
-            { clicks += 10 },
-            Modifier.semantics { contentDescription = "Add ten" }
-        ) { Text("+10") }
+        Button({ clicks += 10 }, Modifier.semantics { contentDescription = "Add ten" }) { Text("+10") }
 
         if (clicks > 0) Text("Hello again")
         LinkAndMenu()
@@ -233,9 +226,7 @@ private fun FarText() {
         buildAnnotatedString {
             append("A line ")
 
-            withLink(
-                LinkAnnotation.Clickable("far") { clicked = true }
-            ) { append("far below") }
+            withLink(LinkAnnotation.Clickable("far") { clicked = true }) { append("far below") }
 
             append(" the window.")
         }

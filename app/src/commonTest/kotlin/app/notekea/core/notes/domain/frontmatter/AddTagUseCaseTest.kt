@@ -14,13 +14,7 @@ import kotlin.test.assertEquals
 class AddTagUseCaseTest {
     private val store = FakeNoteContentStore()
 
-    private val addTag = AddTagUseCase(
-        store,
-        SetPropertyUseCase(
-            store,
-            ApplyLinkUpdatesUseCase(store)
-        )
-    )
+    private val addTag = AddTagUseCase(store, SetPropertyUseCase(store, ApplyLinkUpdatesUseCase(store)))
 
     @Test
     fun `a tag joins the tags, and one held in any case is not added again`() = runTest {
@@ -55,10 +49,7 @@ class AddTagUseCaseTest {
 
         addTag(VAULT, NOTE, "scifi")
 
-        assertEquals(
-            "---\ntags:\n  - scifi\n---\nDune\n",
-            store.texts[NOTE]
-        )
+        assertEquals("---\ntags:\n  - scifi\n---\nDune\n", store.texts[NOTE])
     }
 
     // Tags Prettier wraps over two lines read as none, so the one added took their place.
@@ -68,10 +59,7 @@ class AddTagUseCaseTest {
 
         addTag(VAULT, NOTE, "scifi")
 
-        assertEquals(
-            "---\ntags: [reading, \"to read\", scifi]\nrating: 4\n---\nDune\n",
-            store.texts[NOTE]
-        )
+        assertEquals("---\ntags: [reading, \"to read\", scifi]\nrating: 4\n---\nDune\n", store.texts[NOTE])
     }
 
     @Test
@@ -84,10 +72,7 @@ class AddTagUseCaseTest {
             addTag(VAULT, NOTE, "scifi") to store.texts[NOTE]
         }
 
-        assertEquals(
-            notes.map { Outcome.Failure(RewriteProblem.Unreadable) to it },
-            left
-        )
+        assertEquals(notes.map { Outcome.Failure(RewriteProblem.Unreadable) to it }, left)
     }
 
     @Test

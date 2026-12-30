@@ -65,10 +65,7 @@ class WorkspaceStatusBarScreenTest {
                         path = RelativePath(NOTE),
                         kind = TabKind.NOTE,
                         editor = editor,
-                        buffer = TextFieldState(
-                            BODY,
-                            TextRange(CURSOR)
-                        )
+                        buffer = TextFieldState(BODY, TextRange(CURSOR))
                     )
                 }
             }.use { scene ->

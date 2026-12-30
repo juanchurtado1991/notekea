@@ -12,9 +12,7 @@ object ModelQuestion {
         messages: List<ChatMessage>,
         options: GenerationOptions
     ): Outcome<String, LlmError> = try {
-        Outcome.Success(
-            ReplyText.of(llmEngine, messages, options)
-        )
+        Outcome.Success(ReplyText.of(llmEngine, messages, options))
     } catch (failed: LlmException) {
         Outcome.Failure(failed.error)
     }

@@ -16,27 +16,18 @@ class ToolRegistry(val tools: List<ChatTool>) {
     suspend fun keyOf(call: ToolCall, context: ToolContext): String {
         val tool = byName[call.name]
 
-        val told = (tool as? DistinctCalls)?.sameAs(
-            call,
-            context
-        ) ?: tool?.targetOf(call, context)
+        val told = (tool as? DistinctCalls)?.sameAs(call, context) ?: tool?.targetOf(call, context)
 
         return "${call.name}:${told.orEmpty()}".lowercase()
     }
 
-    fun ends(): ToolRegistry = ToolRegistry(
-        tools.filter { it.effect == ToolEffect.ENDS }
-    )
+    fun ends(): ToolRegistry = ToolRegistry(tools.filter { it.effect == ToolEffect.ENDS })
 
     /** The tools that change or end, none that looks: what a call may be once the turn has looked enough. */
-    fun ending(): ToolRegistry = ToolRegistry(
-        tools.filter { it.effect != ToolEffect.READS }
-    )
+    fun ending(): ToolRegistry = ToolRegistry(tools.filter { it.effect != ToolEffect.READS })
 
     /** These tools without the one named [name]: a call made again is not offered a third time. */
-    fun without(name: String): ToolRegistry = ToolRegistry(
-        tools.filter { it.name != name }
-    )
+    fun without(name: String): ToolRegistry = ToolRegistry(tools.filter { it.name != name })
 
     fun without(names: Collection<String>): ToolRegistry = ToolRegistry(
         tools.filter {

@@ -374,9 +374,7 @@ internal object DatePhrases {
             }
 
             isMonth -> {
-                base.copy(
-                    day = CalendarDate.lengthOfMonth(base.year, base.month)
-                )
+                base.copy(day = CalendarDate.lengthOfMonth(base.year, base.month))
             }
 
             else -> {

@@ -120,9 +120,7 @@ class ChatTodayUnclearTest {
     private class StateHost : ViewModelHost<ChatState, ChatEffect> {
         private val proposed = ChatAction(ActionStatus.PROPOSED, steps = ACTIONS)
 
-        override val state = MutableStateFlow(
-            ChatState(listOf(ChatPreviewData.answered.copy(action = proposed)))
-        )
+        override val state = MutableStateFlow(ChatState(listOf(ChatPreviewData.answered.copy(action = proposed))))
 
         override fun reduce(transform: (ChatState) -> ChatState) = state.update(transform)
 

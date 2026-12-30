@@ -25,10 +25,7 @@ private const val VISIBLE_RECENTS = 5
 
 @Composable
 internal fun RecentVaultsSection(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
-    Column(
-        Modifier.fillMaxWidth(),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         Text(
             stringResource(Res.string.welcome_recent_title),
             Modifier.padding(horizontal = NotekeaDimensions.SpacingXs),
@@ -39,10 +36,7 @@ internal fun RecentVaultsSection(state: WelcomeState, onIntent: (WelcomeIntent) 
         val scrollState = rememberScrollState()
 
         NotekeaCard(Modifier.fillMaxWidth()) {
-            NotekeaScrollArea(
-                scrollState,
-                Modifier.heightIn(max = (VISIBLE_RECENTS * RECENT_ROW_HEIGHT_DP).dp)
-            ) {
+            NotekeaScrollArea(scrollState, Modifier.heightIn(max = (VISIBLE_RECENTS * RECENT_ROW_HEIGHT_DP).dp)) {
                 Column(Modifier.verticalScroll(scrollState)) {
                     RecentRows(state, onIntent)
                 }

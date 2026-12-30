@@ -49,10 +49,7 @@ internal fun ConnectionsHeader(
             .focusBorder(color = colors.primary, shape = shape)
             .clip(shape = shape)
             .then(other = click)
-            .padding(
-                NotekeaDimensions.SpacingM,
-                NotekeaDimensions.SpacingXs
-            ),
+            .padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {

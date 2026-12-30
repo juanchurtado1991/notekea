@@ -21,26 +21,14 @@ class TrashLastTest {
             )
         )
 
-        assertEquals(
-            listOf(
-                append,
-                trash(IDEAS)
-            ),
-            ordered
-        )
+        assertEquals(listOf(append, trash(IDEAS)), ordered)
     }
 
     @Test
     fun `a trash a later step names stays where it was written`() {
-        val steps = listOf(
-            trash(IDEAS),
-            ActionStep(ActionKind.CREATE_FOLDER, folder = IDEAS)
-        )
+        val steps = listOf(trash(IDEAS), ActionStep(ActionKind.CREATE_FOLDER, folder = IDEAS))
 
-        assertEquals(
-            steps,
-            TrashLast.ordered(steps)
-        )
+        assertEquals(steps, TrashLast.ordered(steps))
     }
 
     // Code review 2026-12-11: the rename's new name was not counted, so the trash went last and the rename failed.
@@ -55,16 +43,10 @@ class TrashLastTest {
             )
         )
 
-        assertEquals(
-            steps,
-            TrashLast.ordered(steps)
-        )
+        assertEquals(steps, TrashLast.ordered(steps))
     }
 
-    private fun trash(path: RelativePath) = ActionStep(
-        ActionKind.TRASH,
-        listOf(path)
-    )
+    private fun trash(path: RelativePath) = ActionStep(ActionKind.TRASH, listOf(path))
 
     private companion object {
         val HOME = RelativePath("Home.md")

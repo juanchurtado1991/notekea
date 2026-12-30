@@ -22,17 +22,11 @@ private const val SAVE_DELAY_MILLIS = 500L
  * dragging its edge does not write the settings file on every step.
  */
 @Composable
-fun FrameWindowScope.FollowWindowBounds(
-    state: WindowState,
-    viewModel: WindowBoundsViewModel = koinViewModel()
-) {
+fun FrameWindowScope.FollowWindowBounds(state: WindowState, viewModel: WindowBoundsViewModel = koinViewModel()) {
     LaunchedEffect(window) {
         val minimum = WindowSizes.MINIMUM
 
-        window.minimumSize = Dimension(
-            minimum.width.value.roundToInt(),
-            minimum.height.value.roundToInt()
-        )
+        window.minimumSize = Dimension(minimum.width.value.roundToInt(), minimum.height.value.roundToInt())
     }
 
     LaunchedEffect(state) {

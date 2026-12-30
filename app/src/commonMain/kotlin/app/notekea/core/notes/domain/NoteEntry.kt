@@ -2,10 +2,7 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
-data class NoteEntry(
-    val file: NoteFile,
-    val metadata: NoteMetadata
-) {
+data class NoteEntry(val file: NoteFile, val metadata: NoteMetadata) {
     /** The nearest first, without the vault's root. */
     val folders: List<String>
         get() = file.path.ancestors

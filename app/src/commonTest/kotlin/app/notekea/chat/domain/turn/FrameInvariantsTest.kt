@@ -47,10 +47,7 @@ class FrameInvariantsTest {
 
         val task = "la cita del dentista"
 
-        assertEquals(
-            entriesOf(task, body),
-            entriesOf(task, dressed)
-        )
+        assertEquals(entriesOf(task, body), entriesOf(task, dressed))
     }
 
     @Test
@@ -63,9 +60,6 @@ class FrameInvariantsTest {
 
         val shown = entriesOf("la cita del dentista", long)
 
-        assertEquals(
-            listOf("- 2026-11-24 09:00 — dentista, Clínica Estrela"),
-            shown
-        )
+        assertEquals(listOf("- 2026-11-24 09:00 — dentista, Clínica Estrela"), shown)
     }
 }

@@ -83,10 +83,7 @@ fun ReadingView(
         }
     }
 
-    Column(
-        modifier,
-        Arrangement.spacedBy(NotekeaDimensions.SpacingM)
-    ) {
+    Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
         segments.forEach { segment ->
             when (segment) {
                 is ReadingSegment.Markdown -> {
@@ -174,9 +171,7 @@ private fun linkEdits(
             val start = textStart + segment.start
             val link = links[index]
 
-            onIntent(
-                EditorIntent.OnPieceEdit(start + link.start until start + link.end)
-            )
+            onIntent(EditorIntent.OnPieceEdit(start + link.start until start + link.end))
         }
     }
 
@@ -232,13 +227,7 @@ private fun inlineImage(
         width?.toFloat()
     )
 
-    return ScaledBitmapPainter(
-        image,
-        Size(
-            size.width * density.density,
-            size.height * density.density
-        )
-    )
+    return ScaledBitmapPainter(image, Size(size.width * density.density, size.height * density.density))
 }
 
 /** A note or a file opens, and a tag is searched. */
@@ -285,9 +274,7 @@ private fun openFile(
             }
 
             else -> {
-                EditorIntent.OnLinkClick(
-                    ReadLink.Note(MarkdownPatterns.noteOfTarget(target), LinkKind.WIKI)
-                )
+                EditorIntent.OnLinkClick(ReadLink.Note(MarkdownPatterns.noteOfTarget(target), LinkKind.WIKI))
             }
         }
     )

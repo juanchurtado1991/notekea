@@ -47,10 +47,7 @@ class AgentEntryStepsTest {
     fun `an answer that says what the notes lack beside what they hold is shown`() {
         val partial = "The notes do not give the price, but Garden budget lists $120."
 
-        assertEquals(
-            listOf(TurnOutcome.ANSWERED, partial),
-            endedOn(partial)
-        )
+        assertEquals(listOf(TurnOutcome.ANSWERED, partial), endedOn(partial))
     }
 
     @Test
@@ -71,10 +68,7 @@ class AgentEntryStepsTest {
         val lacked = asked.after(AgentStep.Finished("", beside = "Frank Herbert."))
         val entries = listOf(answered, summed, stopped, lacked)
 
-        assertEquals(
-            listOf(true, false, true, true),
-            entries.map { it.isAnswered }
-        )
+        assertEquals(listOf(true, false, true, true), entries.map { it.isAnswered })
 
         assertEquals(entries.map { it.isAnswered }, entries.map { ChatEntry.of(it.toTurn(), 2).isAnswered })
     }
@@ -128,10 +122,7 @@ class AgentEntryStepsTest {
             AgentStep.Routed(WorkKind.ASK)
         ).map { asked.after(it).goal }
 
-        assertEquals(
-            listOf(ChatGoal.CARDS, ChatGoal.WRITE, ChatGoal.LOOK),
-            goals
-        )
+        assertEquals(listOf(ChatGoal.CARDS, ChatGoal.WRITE, ChatGoal.LOOK), goals)
     }
 
     // The developer, 2026-12-10 (reversing 2026-12-07): the turn's end decides the web offer ([LoopEndTest]); the
@@ -175,10 +166,7 @@ class AgentEntryStepsTest {
             AgentStep.Finished(AnswerPrompt.NOT_FOUND, isWebOffered = true)
         ).map { asked.after(it).canSearchWeb }
 
-        assertEquals(
-            listOf(false, true),
-            offered
-        )
+        assertEquals(listOf(false, true), offered)
     }
 
     // Holdout web 6 (2026-12-12): the turn's word that a private person was not searched reaches the chat, under the
@@ -191,10 +179,7 @@ class AgentEntryStepsTest {
             AgentStep.Finished("A serializer.")
         ).map { asked.after(it).isPersonWithheld }
 
-        assertEquals(
-            listOf(true, true, false),
-            withheld
-        )
+        assertEquals(listOf(true, true, false), withheld)
     }
 
     @Test
