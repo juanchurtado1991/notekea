@@ -83,7 +83,7 @@ class SettingsHelpFromGuideTest {
             # Make text bold
             $OTHER_TOPIC with {bold}.
 
-            # Set up GitHub sync, step by step
+            # ${SettingsHelpFromGuide.titleOf(SettingsTopic.SYNC)}
             1. $SETUP_STEP
             """.trimIndent()
     }
