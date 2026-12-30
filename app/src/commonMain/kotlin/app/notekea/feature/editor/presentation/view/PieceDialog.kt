@@ -74,8 +74,8 @@ internal fun PieceDialog(
     onRemoveLink: () -> Unit,
     onClose: () -> Unit
 ) {
-    var content by remember(draft) { mutableStateOf(draft.content) }
-    var isWrong by remember(draft) { mutableStateOf(false) }
+    var content by remember(draft.content) { mutableStateOf(draft.content) }
+    var isWrong by remember(draft.content) { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val opened = draft.content as? PieceContent.Link
     val isNewLink = opened != null && draft.range == null
@@ -83,7 +83,7 @@ internal fun PieceDialog(
 
     val isNoteShown = opened?.isInVault == true
 
-    LaunchedEffect(draft) { focus.requestFocus() }
+    LaunchedEffect(draft.content) { focus.requestFocus() }
 
     fun submit() {
         val saved = completed(content, draft.content)

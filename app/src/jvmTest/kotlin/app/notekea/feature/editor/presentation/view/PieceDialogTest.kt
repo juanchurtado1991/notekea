@@ -1,10 +1,14 @@
 package app.notekea.feature.editor.presentation.view
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithTag
@@ -105,6 +109,23 @@ class PieceDialogTest {
         onNodeWithText(SAVE).performClick()
 
         assertEquals(listOf<PieceContent>(PieceContent.Link("a site", "https://example.com", false)), saved)
+    }
+
+    @Test
+    fun `what was typed stays when the piece is found gone`() = runComposeUiTest {
+        val opened = PieceDraft(PieceContent.Link("a", "https://example.com", false), 0..1)
+        var draft by mutableStateOf(opened)
+
+        setContent {
+            NotekeaTheme(false) {
+                PieceDialog(draft, {}, {}, { draft = opened.copy(isGone = true) }, {})
+            }
+        }
+
+        onNodeWithTag(TestTags.PIECE_TEXT).performTextReplacement("typed")
+        onNodeWithText(REMOVE).performClick()
+        waitForIdle()
+        onNodeWithTag(TestTags.PIECE_TEXT).assertTextContains("typed")
     }
 
     @Test
