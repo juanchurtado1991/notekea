@@ -27,7 +27,10 @@ $section
 |---|---|
 | Windows | \`Notekea-$version.msi\` |
 | macOS, with Apple silicon | \`Notekea-$version.dmg\` |
-| Linux (Debian, Ubuntu, Pop!_OS) | \`notekea_${version}_amd64.deb\` |
+| Linux (Ubuntu or Pop!_OS 22.04, Debian 12, or later) | \`notekea_${version}_amd64.deb\` |
+
+On Linux, the chat uses the graphics card from Ubuntu and Pop!_OS 24.04 and Debian 13 on. On older ones it runs on the
+processor, and is slow.
 
 The installers are not signed, so the first time your system asks you to confirm that you want to open Notekea:
 [First launch]($repository/blob/$tag/README.md#first-launch) shows what to click. \`SHA256SUMS.txt\` holds each

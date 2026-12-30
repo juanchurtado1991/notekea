@@ -22,7 +22,7 @@ permissions:
 jobs:
   notes:
     name: Write the notes
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # It takes seconds.
     timeout-minutes: 10
 
@@ -58,7 +58,7 @@ jobs:
     name: Draft the release
     if: github.event_name == 'push'
     needs: package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # It only uploads the installers.
     timeout-minutes: 15
     permissions:
