@@ -15,7 +15,6 @@ import app.notekea.resources.settings_about_report_open
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-
 @Composable
 internal fun ReportProblem(state: AboutState, onIntent: (AboutIntent) -> Unit) {
     val openLink = LocalLinkOpening.current
