@@ -1,9 +1,11 @@
 name: Release
 
 # A release (ROADMAP.md 5.3): a tag `v<major>.<minor>.<patch>` (`v1.0.0`) packages Notekea on Windows, macOS and Linux
-# and publishes a GitHub release with the three installers and their SHA-256 checksums. The installers are not signed
-# (5.3, "Unsigned builds"): the release notes link the README's "First launch" section. A pull request that changes
-# this workflow builds the installers without publishing them, so the workflow is checked before a tag needs it.
+# and drafts a GitHub release with the three installers, their SHA-256 checksums and that version's section of
+# CHANGELOG.md. Nobody sees a draft: the developer reads it, tries its installers and publishes it from GitHub. The
+# installers are not signed (5.3, "Unsigned builds"): the notes link the README's "First launch" section. A pull
+# request that changes this workflow writes the notes and builds the installers without publishing them, so the
+# workflow is checked before a tag needs it.
 on:
   push:
     tags:
@@ -12,12 +14,39 @@ on:
     paths:
       - .github/workflows/release.yml
       - .github/workflows/package.yml
+      - .github/scripts/release-notes.sh
 
 permissions:
   contents: read
 
 jobs:
+  notes:
+    name: Write the notes
+    runs-on: ubuntu-latest
+    # It takes seconds.
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # A version with no section in the changelog stops here, before anything is built.
+      - name: Write the notes
+        run: |
+          tag=v1.0.0
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then tag="$GITHUB_REF_NAME"; fi
+          bash .github/scripts/release-notes.sh "$tag" "https://github.com/$GITHUB_REPOSITORY" > notes.md
+          cat notes.md
+
+      - name: Upload the notes
+        uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes.md
+          retention-days: 14
+
   package:
+    needs: notes
     uses: ./.github/workflows/package.yml
     with:
       kind: release
@@ -26,7 +55,7 @@ jobs:
       artifact: installer
 
   publish:
-    name: Publish the release
+    name: Draft the release
     if: github.event_name == 'push'
     needs: package
     runs-on: ubuntu-latest
@@ -42,28 +71,29 @@ jobs:
       - name: Download the installers
         uses: actions/download-artifact@v8
         with:
+          pattern: installer-*
           path: installers
           merge-multiple: true
+
+      - name: Download the notes
+        uses: actions/download-artifact@v8
+        with:
+          name: notes
+
+      # Three systems, three installers: a release that lacks one is not drafted.
+      - name: Count the installers
+        run: |
+          ls -l installers
+          for kind in msi dmg deb; do ls installers/*."$kind"; done
 
       # One line per installer, as `sha256sum -c SHA256SUMS.txt` checks it.
       - name: Checksums
         working-directory: installers
         run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
 
-      - name: Publish
+      - name: Draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          readme="https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/README.md#first-launch"
-          cat > notes.md <<EOF
-          | System | Installer |
-          |---|---|
-          | Windows | \`Notekea-*.msi\` |
-          | macOS | \`Notekea-*.dmg\` |
-          | Linux (Debian, Ubuntu, Pop!_OS) | \`notekea_*.deb\` |
-
-          The installers are not signed yet, so the first time your system asks you to confirm that you want to open
-          Notekea: [First launch](${readme}) shows what to click. \`SHA256SUMS.txt\` holds each installer's checksum.
-          EOF
-          gh release create "${GITHUB_REF_NAME}" installers/* --title "Notekea ${GITHUB_REF_NAME}" \
-            --notes-file notes.md
+        run: >
+          gh release create "$GITHUB_REF_NAME" installers/* --draft --verify-tag
+          --title "Notekea ${GITHUB_REF_NAME#v}" --notes-file notes.md
