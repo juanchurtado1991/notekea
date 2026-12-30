@@ -235,6 +235,7 @@ Everything done so far, in detail.
 - A note changed outside and then put back as it was stops asking which version to keep.
 - A choice of Settings, Files that could not be saved goes back to what the vault has.
 - A note stays where it was scrolled when it is renamed.
+- When a note's embeds or outline cannot be read again, the note says that, and no longer that it is not saved.
 - The chat's card that sets a property says what each note has now beside the new value, a list too: "authors: Ana, Luis
   → Marta". It showed only the new one, so what it wrote over was lost without a word.
 - Every text the chat writes can be read whole on its card before Do it. One note is shown to its last line; several, or
