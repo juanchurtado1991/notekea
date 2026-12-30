@@ -95,7 +95,7 @@ class JvmHardwareProbeTest {
         dmi.writeText(record)
         val memory = InstalledMemory(OperatingSystem.LINUX, dmi)
 
-        return JvmHardwareProbe(OperatingSystem.LINUX, { null }, JvmAppDispatchers(), drm, memory::bytes)
+        return JvmHardwareProbe(OperatingSystem.LINUX, { null }, { true }, JvmAppDispatchers(), drm, memory::bytes)
             .memoryGb((visibleGb * GIBIBYTE).toLong())
     }
 
@@ -132,7 +132,7 @@ class JvmHardwareProbeTest {
         val sizes = answers.map { kilobytes ->
             val memory = InstalledMemory(OperatingSystem.WINDOWS, windowsKilobytes = kilobytes)
 
-            JvmHardwareProbe(OperatingSystem.WINDOWS, { null }, JvmAppDispatchers(), drm, memory::bytes)
+            JvmHardwareProbe(OperatingSystem.WINDOWS, { null }, { true }, JvmAppDispatchers(), drm, memory::bytes)
                 .memoryGb((23.4 * GIBIBYTE).toLong())
         }
 
