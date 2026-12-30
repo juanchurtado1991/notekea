@@ -264,7 +264,9 @@ ones made on your other computers, looking for them as often as Look for changes
 until Sync now; the status bar says Up to date, Syncing… or how many changes are pending, and a click on it opens
 Settings → Sync. Sync now sends everything at once, and Stop syncing forgets the repository and the token. When a sync
 fails, Settings → Sync says why; with no connection, the status bar says Offline. The token is kept in your system's
-keychain.
+password store when it accepts it; if it does not, Notekea says so and you type it again next time. When several files
+are gone and it was not Notekea that moved or deleted them, it asks before syncing: Bring them back, or Delete them on
+every device.
 
 # Set up GitHub sync, step by step: the same notes on two computers, and where the token is kept
 GitHub is a free website that keeps folders of files online. Notekea saves your vault there, in a private place only
@@ -280,8 +282,8 @@ vault that stays on this computer needs nothing. Five steps, once:
    Repository permissions set Contents to Read and write. Click Generate token and copy it: GitHub shows it once.
 5. In Notekea open Settings (the gear at the bottom of the tool rail), then Sync: paste the address and the token,
    and click Connect. On your other computer, open the same Settings → Sync with the same address and a token.
-Your token stays in your system's keychain, never in the vault. Beside Settings, Ask about Settings shows these steps
-when Sync is open and answers questions on them, as on every setting.
+Your token is never kept in the vault, only in your system's password store, if it accepts it. Beside Settings, Ask
+about Settings shows these steps when Sync is open and answers questions on them, as on every setting.
 
 # Sync sign-in failed: the token refused or expired
 The repository refused the token. Most often the token expired (GitHub tokens last the time you chose), was made for
@@ -292,7 +294,8 @@ another repository, or cannot write: Contents must be Read and write. Make a new
 GitHub refuses any single file over 100 MB, and asks that a repository stay under about 1 GB (5 GB at most). When a
 vault over 1 GB is synced with GitHub, or its GitHub address is typed in Settings → Sync, Large vault for GitHub says
 how much it takes, since a free account may refuse or slow it. Keep large videos outside the vault, or use another Git
-host. A vault that stays on this computer, or syncs elsewhere, is never warned.
+host. A file over 100 MB stays as it is on this computer, and your other devices keep the last version that fitted. A
+vault that stays on this computer, or syncs elsewhere, is never warned.
 
 # Settle a sync conflict
 When a note changed on this computer and on another one, a banner over the notes names it. Review shows both versions
