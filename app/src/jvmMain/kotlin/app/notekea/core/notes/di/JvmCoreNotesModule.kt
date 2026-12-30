@@ -2,6 +2,8 @@ package app.notekea.core.notes.di
 
 import app.notekea.core.documents.data.TikaDocumentReader
 import app.notekea.core.documents.domain.DocumentReader
+import app.notekea.core.notes.data.AppRemovals
+import app.notekea.core.notes.data.RecordedMoves
 import app.notekea.core.notes.data.DocumentAwareContentStore
 import app.notekea.core.notes.data.LanguageAwareSettingsReader
 import app.notekea.core.notes.data.LuceneVectorIndex
@@ -78,8 +80,14 @@ val jvmCoreNotesModule = module {
         )
     }
 
+    single { AppRemovals(fileSystem = FileSystem.SYSTEM) }
+
     single<NoteFileOperations> {
-        OkioNoteFileOperations(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get())
+        RecordedMoves(
+            operations = OkioNoteFileOperations(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get()),
+            removals = get(),
+            dispatchers = get()
+        )
     }
 
     single<AttachmentStore> {
