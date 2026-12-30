@@ -18,7 +18,7 @@ internal object JGitPending {
         val vault = git.repository.workTree
         val names = VaultNames(vault)
 
-        return (uncommitted(git.status().call()) - JGitExclude.leftOut(git)).filterNot { path ->
+        return (uncommitted(git) - JGitExclude.leftOut(git)).filterNot { path ->
             !File(vault, path).exists() && isInCloud(names, path)
         }
     }

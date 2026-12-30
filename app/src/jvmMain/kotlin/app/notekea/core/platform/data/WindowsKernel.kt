@@ -1,4 +1,4 @@
-package app.notekea.feature.clips.data.browser
+package app.notekea.core.platform.data
 
 import com.sun.jna.Function
 import com.sun.jna.NativeLibrary
