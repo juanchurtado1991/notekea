@@ -6,7 +6,6 @@ import app.notekea.core.domain.AppDispatchers
 import app.notekea.resources.Res
 import kotlinx.coroutines.withContext
 
-/** [HelpGuideSource] on `files/guide/guide.md` in the app's resources, read once: the guide ships with the app. */
 class BundledHelpGuideSource(private val dispatchers: AppDispatchers) : HelpGuideSource {
     private var guide: HelpGuide? = null
 

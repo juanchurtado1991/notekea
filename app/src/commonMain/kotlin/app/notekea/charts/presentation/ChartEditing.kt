@@ -15,12 +15,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * The charts shown, open in tabs or embedded in notes, for [ChartsViewModel]: each read once however many show it and
- * let go when none does, edited with its undo, and saved a moment after the last change
- * ([ChartsViewModel.SAVE_DELAY_MILLIS]). A file changed outside is never written over: the change made here goes to a
- * copy beside it ([keepUnsaved]).
- */
 internal class ChartEditing(
     private val host: ChartsHost,
     private val vaultPath: String,
@@ -30,21 +24,17 @@ internal class ChartEditing(
 ) {
     private var open: Set<RelativePath> = emptySet()
 
-    // Once for each place in the notes that shows it.
     private val embeds = mutableListOf<RelativePath>()
     private val saves = mutableMapOf<RelativePath, Job>()
     private val histories = mutableMapOf<RelativePath, ChartHistory>()
 
-    // The charts whose file does not have their last change yet.
     private val dirty = mutableSetOf<RelativePath>()
 
-    // What the file of each chart drawn held when last read or written.
     private val onDisk = mutableMapOf<RelativePath, String>()
 
-    // Where the charts moved while shown are now: their editors and embeds may still name the old place.
+    // Charts moved while shown: their editors and embeds may still name the old path.
     private val moves = mutableMapOf<RelativePath, RelativePath>()
 
-    // One read or write at a time: of two of the same chart, the older must not be the one that stays.
     private val saving = Mutex()
 
     fun opened(open: Set<RelativePath>) {
@@ -64,7 +54,6 @@ internal class ChartEditing(
         }
     }
 
-    /** The charts at [from], or in that folder, are now at [to]: what is being edited goes with them. */
     fun moved(from: RelativePath, to: RelativePath) {
         host.launchLogged(MOVE_FAILED) {
             saving.withLock {
@@ -75,7 +64,7 @@ internal class ChartEditing(
         }
     }
 
-    // An edit whose save came between the move and its notice found no file: it is told by what the file held.
+    // An edit saved between a move and its notice finds no file; it is matched by the file's content.
     private fun follow(from: RelativePath, to: RelativePath) {
         val chart = host.state.value.drawn
             .getValue(from)
@@ -96,7 +85,6 @@ internal class ChartEditing(
         }
     }
 
-    // Whether the chart drawn at [path] is not what its file held.
     private fun isUnsaved(path: RelativePath): Boolean {
         val text = onDisk[path] ?: return false
         return codec.read(text) != host.state.value.drawn[path]
@@ -104,7 +92,6 @@ internal class ChartEditing(
 
     private fun placeOf(path: RelativePath): RelativePath = generateSequence(path) { moves[it] }.last()
 
-    /** The charts shown as their files are now: the chat or another app may have drawn one again. */
     fun reread() = (open + embeds).forEach(::read)
 
     private fun isShown(path: RelativePath) = path in open || path in embeds
@@ -114,7 +101,6 @@ internal class ChartEditing(
         if (path !in host.state.value.drawn) read(path)
     }
 
-    // Shown nowhere, it is saved and let go; with a change the disk refused it stays, to be saved later.
     private fun left(shownAt: RelativePath) {
         val path = placeOf(shownAt)
         if (isShown(shownAt) || isShown(path)) return
@@ -129,7 +115,6 @@ internal class ChartEditing(
         }
     }
 
-    // A chart with a change waiting to be saved keeps it; one drawn otherwise in its file starts its undo over.
     private fun read(path: RelativePath) {
         if (path in dirty) return
 
@@ -138,8 +123,7 @@ internal class ChartEditing(
         }
     }
 
-    // Edited while its file was read, the chart keeps the edit and the text it was made over; so does one whose file is
-    // gone, which may have moved with the notice still to come ([moved]).
+    // An edit made during the read is kept; so is a chart whose file is gone, which may have moved.
     private suspend fun load(path: RelativePath) {
         val text = store.read(vaultPath, path)
         val chart = text?.let { codec.read(it) }
@@ -184,7 +168,6 @@ internal class ChartEditing(
         step(history, chart)?.let { change(path, it) }
     }
 
-    // [chart] shown in its editor, and saved a moment after the last change.
     private fun change(path: RelativePath, chart: Chart) {
         host.reduce { it.copy(drawn = it.drawn + (path to chart)) }
         dirty += path
@@ -199,15 +182,14 @@ internal class ChartEditing(
         }
     }
 
-    /** Writes every change waiting to be saved; whether the disk took them all. */
     suspend fun saveAll(): Boolean {
         dirty.toList().forEach { save(it) }
         return dirty.isEmpty()
     }
 
     /**
-     * Writes [path]'s change waiting to be saved, whole even when who asked ends meanwhile. One the disk refuses still
-     * waits, and is said; one whose file is gone (deleted, renamed) is not written back.
+     * Returns only after a non-cancellable save; a refused change stays pending, and a deleted or renamed file is not
+     * recreated.
      */
     suspend fun save(path: RelativePath): Outcome<Unit, NotesError> = withContext(NonCancellable) {
         saving.withLock {
@@ -219,17 +201,13 @@ internal class ChartEditing(
 
             val saved = when {
                 isClash -> setAside(path, chart)
-
-                // Deleted or moved away meanwhile, it is not made again in its old place.
                 written.errorOrNull() is NotesError.EntryMissing -> Outcome.Success(Unit)
-
                 else -> written
             }
 
             val isLatest = host.state.value.drawn[path] === chart
             if (saved is Outcome.Success && isLatest) dirty -= path
             if (isClash) load(path)
-            // Another chart the disk refused still waits: this one saved does not take its notice away.
             host.reduce { state ->
                 state.copy(saveError = saved.errorOrNull() ?: state.saveError.takeIf { dirty.isNotEmpty() })
             }

@@ -8,7 +8,6 @@ import app.notekea.search.domain.PassageResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The palette takes the hybrid search's answer over the exact words it already shows. */
 class QuickSwitcherHybridTest {
     private val exact = listOf(row(SONG), row(ARANCINI))
 

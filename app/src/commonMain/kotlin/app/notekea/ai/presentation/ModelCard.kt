@@ -28,7 +28,6 @@ import app.notekea.resources.models_too_big
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** One model size; the featured size is a card, the other sizes plain rows under it. */
 @Composable
 internal fun ModelCard(
     row: ModelRow,

@@ -10,7 +10,6 @@ private const val PROCESS_LIST =
         "Actividad, en Aplicaciones › Utilidades; Linux: Monitor del sistema)"
 private const val REOPEN = "Abre de nuevo Notekea QA desde el lanzador del sistema: esta ventana vuelve a este caso."
 
-/** The General cases: the installed app, the system and privacy. */
 fun SuiteBuilder.generalCases() {
     installAndLaunch()
     cleanOutput()
@@ -22,7 +21,6 @@ fun SuiteBuilder.generalCases() {
     launcherAndUpdate()
 }
 
-/** The last case: free use, after every other case, to catch what no case thought of. */
 fun SuiteBuilder.freeUseCase() {
     manual("G-09", ManualReason.EYES) {
         prepare(PLAYGROUND)

@@ -3,11 +3,6 @@ package app.notekea.graph.presentation.model
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.graph.domain.GraphEdge
 
-/**
- * [scope] and [depth] say what [dots] and [lines] hold around [center], kept while the notes lack it ([missingCenter]):
- * a rename may tell where it went. [selected] is the note the inspector shows as [preview]. [showsRelated] adds the
- * dashed edges, which need the index. [matchIndex] is -1 before any search move, and [reveals] counts the moves.
- */
 data class GraphState(
     val isLoading: Boolean = true,
     val scope: GraphScope = GraphScope.THIS_NOTE,
@@ -42,11 +37,9 @@ data class GraphState(
                 scope == GraphScope.THIS_NOTE &&
                 showsRelated
 
-    /** No note to go around: the tab asks to find one. */
     val needsNote: Boolean
         get() = !isLoading && hasNoNote
 
-    /** A note with nothing around it, or a vault with no links: the tab teaches how to link. */
     val isEmpty: Boolean
         get() =
             !isLoading &&

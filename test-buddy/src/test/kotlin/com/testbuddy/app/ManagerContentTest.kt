@@ -12,10 +12,6 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * At 200% on macOS and on Windows the manager's window is too short for a case: the case scrolls and its buttons
- * stay inside the window, whole.
- */
 class ManagerContentTest {
     private val suite = sampleSuite {
         manual("1.2-01", ManualReason.SYSTEM) {

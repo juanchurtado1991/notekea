@@ -19,10 +19,6 @@ import kotlinx.coroutines.launch
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 
-/**
- * One installation at a time, on a coroutine scope of its own that outlives every window until [close]. Pausing keeps
- * the downloaded bytes, so starting the same item again resumes it.
- */
 class InstallJob<T : Any>(dispatchers: AppDispatchers, private val clock: Clock) {
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
     private val current = MutableStateFlow<InstallSession<T>?>(null)
@@ -30,10 +26,8 @@ class InstallJob<T : Any>(dispatchers: AppDispatchers, private val clock: Clock)
     @Volatile
     private var job: Job? = null
 
-    /** The installation under way or paused, or the last one that failed; null when there is none. */
     val session: StateFlow<InstallSession<T>?> = current.asStateFlow()
 
-    /** Installs [item] as [install] does, in place of what was being installed; [onInstalled] before it is told. */
     fun start(item: T, install: suspend () -> Flow<InstallProgress>, onInstalled: suspend () -> Unit) {
         val previous = job
         current.value = InstallSession(item, InstallProgress.Downloading(0, 0))
@@ -57,19 +51,17 @@ class InstallJob<T : Any>(dispatchers: AppDispatchers, private val clock: Clock)
         }
     }
 
-    // An installation paused or replaced writes nothing: the session shown is no longer its own.
+    // A paused or replaced installation must not write to the session.
     private suspend fun show(progress: InstallProgress) {
         currentCoroutineContext().ensureActive()
         current.update { it?.copy(progress = progress) }
     }
 
-    /** Stops the download and keeps its bytes for [start]. */
     fun pause() {
         job?.cancel()
         current.update { it?.copy(isPaused = true) }
     }
 
-    /** Stops the installation, and then does away with what it downloaded, as [discard] does. */
     fun cancel(discard: suspend (T) -> Unit) {
         val item = current.value?.item ?: return
         val previous = job
@@ -81,7 +73,6 @@ class InstallJob<T : Any>(dispatchers: AppDispatchers, private val clock: Clock)
         }
     }
 
-    /** Stops every download, keeping their bytes; the job is not used after it. */
     fun close() {
         scope.cancel()
     }

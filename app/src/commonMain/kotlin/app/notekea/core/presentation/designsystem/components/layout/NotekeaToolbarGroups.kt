@@ -16,10 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/**
- * A row of toolbar buttons on the page (the editor's formatting bar): [groups] separated by thin lines in one outlined
- * capsule.
- */
 @Composable
 fun NotekeaToolbarGroups(groups: List<@Composable RowScope.() -> Unit>, modifier: Modifier = Modifier) {
     val shape = MaterialTheme.shapes.medium

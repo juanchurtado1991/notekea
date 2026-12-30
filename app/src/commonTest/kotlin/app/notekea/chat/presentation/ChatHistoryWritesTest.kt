@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A turn is written when asked and when it ends, the writes in order, so the last one on disk is the newest. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatHistoryWritesTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine().apply {
@@ -23,11 +22,9 @@ class ChatHistoryWritesTest : ViewModelTestBase() {
         }
     }
 
-    // How the last turn stood in each conversation written, in the order the writes ended.
     private val written = mutableListOf<TurnOutcome?>()
     private var started = 0
 
-    // The first write takes this long: a slow disk.
     private var firstWriteMillis = 0L
 
     private val history = object : ChatHistoryStore {

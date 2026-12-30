@@ -19,10 +19,8 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note scrolled to its foot when the chat shows its connections ([FootReveal]). */
 @OptIn(ExperimentalTestApi::class)
 class NoteFootRevealTest {
-    // Review: a wheel turned during the scroll cancelled it, and with it every request after.
     @Test
     fun `a scroll the person interrupts does not stop the next one`() = runTest {
         val foot = FootReveal()
@@ -43,7 +41,6 @@ class NoteFootRevealTest {
         assertEquals(2, scrolls)
     }
 
-    // Review: a note just opened has no connections yet, so the page stopped above where they come.
     @Test
     fun `connections found after the note is asked for its foot are scrolled to`() = runComposeUiTest {
         val foot = FootReveal()

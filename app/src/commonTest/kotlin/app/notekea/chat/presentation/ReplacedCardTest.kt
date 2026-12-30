@@ -15,16 +15,13 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A message that goes on with a request replaces its waiting card with the one it makes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReplacedCardTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
     private var calls = 0
 
-    // Whether the second request's turn makes a card, or only answers.
     private var isCarding = true
 
-    // Whether the second request's turn fails before it makes anything.
     private var failsSecond = false
 
     private fun TestScope.started(follows: String): ChatViewModel {
@@ -75,7 +72,6 @@ class ReplacedCardTest : ViewModelTestBase() {
             )
         }
 
-    // The review of the fix: the card is retired only for a card that takes its place.
     @Test
     fun `a follow-up whose turn makes no card leaves the waiting card as it was`() = runTest(testDispatcher) {
         isCarding = false
@@ -85,7 +81,6 @@ class ReplacedCardTest : ViewModelTestBase() {
         assertEquals(listOf(true, false), listOf(first == ActionStatus.PROPOSED, second == ActionStatus.PROPOSED))
     }
 
-    // The review of 2026-12-19 (P2): a follow-up that failed or was stopped left the card Replaced, with no Do it.
     @Test
     fun `a follow-up whose turn fails leaves the waiting card as it was`() = runTest(testDispatcher) {
         failsSecond = true
@@ -93,7 +88,6 @@ class ReplacedCardTest : ViewModelTestBase() {
         assertEquals(ActionStatus.PROPOSED, statusesAfter("yes").first())
     }
 
-    // The joined request kept on the failed turn, its Retry took it for one of its own: the old card stayed pressable.
     @Test
     fun `a follow-up that failed and is tried again still replaces the waiting card`() = runTest(testDispatcher) {
         failsSecond = true

@@ -47,10 +47,6 @@ internal const val NO_LIGATURES = "liga 0, calt 0"
 private const val PREVIEW_HEIGHT_DP = 520
 private const val PREVIEW_WIDTH_DP = 760
 
-/**
- * The note editor: banners on top, then the note's folder, its title (which renames it) and the body beside its
- * outline. Leaving the text saves at once; dropped files are attached at the cursor.
- */
 @Composable
 fun EditorContent(
     state: EditorState,
@@ -163,10 +159,7 @@ private fun EditorTop(
     state.find?.let { find -> EditorFindBar(find, onIntent) }
 }
 
-/**
- * [onIntent], with a link clicked while `Mod` is held ([pressed]) opening behind the current tab: the Markdown renderer
- * does not say how a link was clicked.
- */
+/** The Markdown renderer does not say how a link was clicked. */
 private fun withModClicks(
     pressed: PressedModifiers,
     onIntent: (EditorIntent) -> Unit

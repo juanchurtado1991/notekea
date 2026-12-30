@@ -11,21 +11,14 @@ import okhttp3.HttpUrl
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * A browser that is running, each page read in a context that shares nothing with the others. It asks for no image,
- * video, sound or font of any page or frame, takes no download, and reaches the network by its [guard] alone.
- */
 internal class RunningBrowser private constructor(private val process: BrowserProcess, private val guard: PageGuard) {
     private val devTools = DevTools(process.orders, process.replies, ::onEvent, ::onEnd)
 
-    // The events of each page being read, by its session and by its frame.
     private val pages = ConcurrentHashMap<String, Channel<DevToolsEvent>>()
 
-    /** Whether it ended, on its own or closed: it reads no other page. */
     val isOver: Boolean get() = devTools.isOver
 
     suspend fun read(url: HttpUrl): Outcome<FetchedPage, PageProblem> = try {
-        // Its own limit is shorter: this one is for a browser that answers nothing at all.
         withTimeoutOrNull(SILENCE_LIMIT) { inContext(url) } ?: Outcome.Failure(PageProblem.TOO_SLOW)
     } catch (_: DevToolsFailure) {
         Outcome.Failure(PageProblem.BROWSER_FAILED)
@@ -37,10 +30,8 @@ internal class RunningBrowser private constructor(private val process: BrowserPr
         val events = Channel<DevToolsEvent>(Channel.UNLIMITED)
 
         try {
-            // Said of each context: without its name it is only of the one the browser starts with.
             devTools.call(TAKE_DOWNLOADS, BEHAVIOR to DENIED, context)
             val tab = devTools.call(CREATE_TAB, PageLoad.ADDRESS to PageLoad.BLANK, context).text(TARGET)
-            // A tab's own frame has its name.
             val frame = requireNotNull(tab)
             val attached = devTools.call(ATTACH, TARGET to frame, ONE_CONNECTION to true)
             val session = requireNotNull(attached.text(DevTools.SESSION))
@@ -61,7 +52,7 @@ internal class RunningBrowser private constructor(private val process: BrowserPr
         val request = PageLoad.REQUEST to event.data.text(PageLoad.REQUEST).orEmpty()
 
         when {
-            // A page that asks the person something waits for the answer, and nobody sees it.
+            // A page's dialog waits for an answer nobody would see.
             event.name == DIALOG -> devTools.tell(ANSWER_DIALOG, ACCEPTED to false, session = event.session)
 
             event.session != null -> pages[event.session]?.trySend(event)
@@ -85,7 +76,7 @@ internal class RunningBrowser private constructor(private val process: BrowserPr
         }
     }
 
-    // Only the guard is told a password: a site that asks for one is not given any.
+    // Only the guard is given a password, never a site that asks.
     private fun answer(event: DevToolsEvent): Map<String, String> {
         val isGuard = event.data.data(CHALLENGE).text(SOURCE) == PROXY
         if (!isGuard) return mapOf(RESPONSE to NO_PASSWORD)
@@ -96,7 +87,6 @@ internal class RunningBrowser private constructor(private val process: BrowserPr
         pages.values.forEach { it.close() }
     }
 
-    /** Ends the browser and everything it had: its pages, its profile and its way out. */
     fun close() {
         process.close()
         guard.close()
@@ -144,8 +134,7 @@ internal class RunningBrowser private constructor(private val process: BrowserPr
         private const val RESPONSE = "response"
         private val SILENCE_LIMIT = 40.seconds
 
-        // A document is held when it is asked for, as a browser gives the guard its password only for what is, and once
-        // answered; never asked for, what a page only shows.
+        // Documents are held at request too, as the browser only gives the guard its password for held ones.
         private val HELD = listOf(
             mapOf(KIND to DOCUMENT),
             mapOf(KIND to DOCUMENT, STAGE to ANSWERED),
@@ -154,7 +143,6 @@ internal class RunningBrowser private constructor(private val process: BrowserPr
             mapOf(KIND to FONT)
         )
 
-        /** Speaks to the browser of [process], whose way out is [guard]. */
         suspend fun open(process: BrowserProcess, guard: PageGuard): RunningBrowser {
             val browser = RunningBrowser(process, guard)
             browser.devTools.start()

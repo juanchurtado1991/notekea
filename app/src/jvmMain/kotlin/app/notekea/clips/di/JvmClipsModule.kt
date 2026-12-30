@@ -23,14 +23,9 @@ import org.koin.dsl.module
 import org.koin.dsl.onClose
 import java.nio.file.Path
 
-// The browser Notekea downloads, and the profiles of the ones running, each deleted with its browser.
 private const val BROWSER_FOLDER = "browser"
 private const val PROFILES_FOLDER = "browser-profiles"
 
-/**
- * Web clips on the desktop: a Chromium browser reads the page and its article is taken out of it; and web
- * search.
- */
 val jvmClipsModule = module {
     single(qualifier = named<KtorResultsPage>()) { KtorResultsPage.client() } onClose { it?.close() }
 

@@ -98,7 +98,6 @@ class CalendarDateTest {
         )
     }
 
-    // The code review of 2026-12-11: parts that were not numbers were dropped and a sign was read, so these were days.
     @Test
     fun `only three parts of digits joined by hyphens are a day`() {
         val days = listOf("2026-11-22", "2026-1-5")

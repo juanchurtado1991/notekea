@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A turn that offers the web names what it would search for, as [app.notekea.chat.domain.finish.WebQuery] says. */
 class WebOfferQueryTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -38,7 +37,6 @@ class WebOfferQueryTest {
                 listOf(ReadTool(cache), AnswerTool())
             }
         ),
-        // The note the request means when it names it.
         FrameSource { task, _, _, _, _, _, _, _ ->
             TaskFrame(
                 listOf(FrameTarget(arepas)).filter {
@@ -55,13 +53,11 @@ class WebOfferQueryTest {
         assertEquals(true to "ranas", offeredFor("ask", "investiga qué comen las ranas"))
     }
 
-    // "crea notas sobre gemma 4" searched, found nothing and offered nothing (the developer, 2026-12-14).
     @Test
     fun `a note to write the notes have nothing for offers the web too`() = runTest {
         assertEquals(true to "ranas", offeredFor("write", "crea notas sobre ranas"))
     }
 
-    // "averigua cuántas páginas tiene dune y ponlo en su nota" (practice web, 2026-12-17) offered nothing.
     @Test
     fun `a change that needs what the notes lack offers the web, a note to tag not there does not`() = runTest {
         assertEquals(

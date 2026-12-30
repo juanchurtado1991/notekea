@@ -27,15 +27,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * The connections at the note's foot, rendered headless: which sections show and their counts, the errors they say,
- * their rows, and what their clicks and hover actions send.
- */
 class ConnectionItemsScreenTest {
     private val clock = SceneClock(5)
     private val sent = mutableListOf<String>()
 
-    /** The keys of the rows the last [render] showed. */
     private var keys = emptyList<Any>()
 
     private val actions = ConnectionActions(

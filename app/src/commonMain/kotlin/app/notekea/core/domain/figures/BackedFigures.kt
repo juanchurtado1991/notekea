@@ -1,9 +1,6 @@
 package app.notekea.core.domain.figures
 
-/**
- * Figures of a text written from notes that the notes do not hold. One-digit numbers and sums of copied figures
- * ([WorkedFigures]) are left out, so a right total is not taken for a made-up one.
- */
+/** One-digit numbers and sums of copied figures are left out, so a right total is not taken as made up. */
 internal object BackedFigures {
     private const val MIN_DIGITS = 2
 
@@ -21,7 +18,6 @@ internal object BackedFigures {
             }.distinct()
     }
 
-    // A mark that is no value ("12.03.2026", a version) is backed where a note writes it so.
     private fun isBacked(
         figure: String,
         line: String,

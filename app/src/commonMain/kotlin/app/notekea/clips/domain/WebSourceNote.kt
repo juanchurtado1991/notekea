@@ -10,10 +10,6 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterPatch
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.frontmatter.YamlValues
 
-/**
- * A clipped note read back to update the web sources: its source page, its section's depth, the article under "Original
- * text", and the note with a newer article in its place.
- */
 object WebSourceNote {
     private const val SOURCE = "source"
     private const val LEVELS = "levels"
@@ -22,16 +18,14 @@ object WebSourceNote {
     private val PAGE = Regex("https?://\\S+")
     private const val BLOCK_BREAK = "\n\n"
 
-    // A page that lost two thirds of a real article is more likely a wall or a "not found" than a new version.
+    // A page that lost two thirds of a real article is likely a wall or "not found".
     private const val GONE_SHARE = 3
     private const val REAL_ARTICLE = 400
 
-    /** The address in the note's `source` property; null for a note that was not clipped. */
     fun sourceOf(text: String): String? = valueOf(text, SOURCE)
         ?.takeIf { PAGE.matches(it) }
         ?.replace(oldValue = "%22", newValue = "\"")
 
-    /** The levels of links its section was clipped to, 1 when the note does not say. */
     fun levelsOf(text: String): Int = valueOf(text, LEVELS)?.toIntOrNull() ?: 1
 
     private fun valueOf(text: String, property: String): String? = FrontmatterBlocks
@@ -39,14 +33,12 @@ object WebSourceNote {
         ?.blockNamed(property)
         ?.let { YamlValues.unquoted(it.inlineValue) }
 
-    /** The article under "Original text", as it was clipped, its lines ending as an article's do. */
     fun originalOf(text: String): String {
         val heading = originalIn(text) ?: return ""
 
         return plain(text.substring(heading.last + 1))
     }
 
-    /** What [article], its page read again whole, means for the note at [text]. */
     fun changeOf(text: String, article: String): ArticleChange {
         val mark = markIn(text)
         val kept = originalOf(text)
@@ -54,8 +46,6 @@ object WebSourceNote {
         val isPartNowWhole = WebClipNote.PART_LOADED in headOf(text) && isSame(text, article)
         val isEdited = mark.kept != null && mark.kept != hashOf(kept)
 
-        // An old mark left as it is would have the page's next change taken for another reading of it. And what the
-        // person wrote sets the two readings apart as well, so then nothing tells whether the page changed.
         return when {
             originalIn(text) == null -> ArticleChange.NONE
             isAsRead -> if (mark.isCurrent && !isPartNowWhole) ArticleChange.NONE else ArticleChange.REREAD
@@ -67,15 +57,12 @@ object WebSourceNote {
         }
     }
 
-    // Another way of reading a page leaves parts out or takes more in. Where a part of [kept] is gone and another is in
-    // its place in [article], the page itself was written again; or only a part's own text is read otherwise (a heading
-    // without its "edit"), which cannot be told from a word the page changed: called a change, so that none is hidden.
+    // A part gone with another in its place counts as a change, so no real change is hidden.
     private fun isRewritten(kept: String, article: String): Boolean {
         val shared = kept.split(BLOCK_BREAK).toSet() intersect article.split(BLOCK_BREAK).toSet()
         return (placesOf(kept, shared) intersect placesOf(article, shared)).isNotEmpty()
     }
 
-    // Where the parts of [article] that are not [shared] are: each by the shared one before it.
     private fun placesOf(article: String, shared: Set<String>): Set<String> {
         val places = mutableSetOf<String>()
         var before = ""
@@ -87,27 +74,16 @@ object WebSourceNote {
         return places
     }
 
-    /** Whether [article], read again, says what the note at [text] already keeps. */
     fun isSame(text: String, article: String): Boolean = originalOf(text = text) == plain(article)
 
-    /**
-     * Whether [article] looks like the page went away (a cookie wall, a "not found" that answers as a page): far
-     * shorter than the real article the note at [text] keeps, which is then left as it is.
-     */
     fun looksGone(text: String, article: String): Boolean {
         val kept = originalOf(text).length
         return kept >= REAL_ARTICLE && article.trim().length * GONE_SHARE < kept
     }
 
-    /** Whether [text] is a section's index: it lists its pages above its original text. */
     fun hasPages(text: String): Boolean =
         LineMarks.headingLineIn(text = headOf(text), written = WebClipSection.PAGES) != null
 
-    /**
-     * [text] with [article] as its original text and [today] as the day it was clipped: what the person or the model
-     * wrote above it stays as it is, and the note keeps its own line endings. A note without the heading keeps no
-     * article and stays as it is.
-     */
     fun updated(text: String, article: String, today: String): String {
         if (originalIn(text) == null) return text
         val ending = LineEnds.of(text)
@@ -121,13 +97,8 @@ object WebSourceNote {
         return marked(dated + head + WebClipNote.ORIGINAL + ending + ending + body + ending)
     }
 
-    /** The clipped note [text] saying under its source which article it keeps, so a later edit is told apart. */
     fun marked(text: String): String = withMark(text, ArticleMark(ArticleMark.EXTRACTION, hashOf(originalOf(text))))
 
-    /**
-     * The clipped note [text] saying that [article] is what its page gives now, its own article as it is: the next
-     * change of the page is told from here, and one the person wrote in still is.
-     */
     fun reread(text: String, article: String): String {
         val page = hashOf(article)
         val isSame = isSame(text, article)
@@ -153,10 +124,7 @@ object WebSourceNote {
         return properties.copy(blocks).toHeader() + text.removePrefix(header)
     }
 
-    /**
-     * The index [text] with [pages] added at the end of its list of pages, which is above its original text: a list
-     * inside the article is the page's own and never touched.
-     */
+    /** Only the list above the original text is touched; a list inside the article is the page's own. */
     internal fun withPages(text: String, pages: List<ListedPage>): String {
         if (pages.isEmpty()) return text
         val head = headOf(text)
@@ -171,7 +139,6 @@ object WebSourceNote {
         }
 
         if (heading < 0) {
-            // An index clipped alone has no list yet: it gets one above its original text.
             val list = (listOf(WebClipSection.PAGES, "") + added + "").joinToString(ending)
 
             return head + list + ending + rest
@@ -183,16 +150,14 @@ object WebSourceNote {
         return lines.joinToString(separator = ending) + rest
     }
 
-    /** The pages the index [text] lists. */
     internal fun pagesOf(text: String): List<ListedPage> = headOf(text = text).lines().mapNotNull(ListedPage::of)
 
-    // What is above the "Original text" heading; the whole note when it has none.
     private fun headOf(text: String): String {
         val heading = originalIn(text) ?: return text
         return text.substring(0, heading.first)
     }
 
-    // The heading alone on its line: "### Original text" or "## Original text of the law" are the person's own.
+    // The heading must be alone on its line: "### Original text" and longer headings are the person's own.
     private fun originalIn(text: String): IntRange? = LineMarks.headingLineIn(text, WebClipNote.ORIGINAL)
 
     private fun plain(article: String): String = LineEnds.withEnds(article, StringPatterns.NEW_LINE).trim()

@@ -8,16 +8,7 @@ import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.YamlValues
 
-/**
- * A property's value in words that no one wrote, which the person is asked for: the grammar makes the model write one,
- * so with none to give it writes that there is none ("none", "keine"). One the person leaves to the chat is taken: the
- * card shows it before it is written.
- */
 internal object UnwrittenValue {
-    /**
-     * Why [step]'s value is not taken; null when it is written, left to the chat, or no word: a number, a day and
-     * time, true or false.
-     */
     suspend fun refusedOf(tool: String, step: PlannedStep, context: ToolContext): Refusal? {
         val value = step[ActionField.VALUE] ?: return null
         val isWord = value.any { it.isLetter() } && !YamlValues.isBooleanOrMoment(value.trim())
@@ -31,7 +22,6 @@ internal object UnwrittenValue {
         )
     }
 
-    // By the person, in the task or the memory, by a note for the same property, or by what the turn knows.
     private suspend fun isWritten(value: String, step: PlannedStep, context: ToolContext): Boolean {
         val property = step[ActionField.PROPERTY].orEmpty()
 
@@ -39,7 +29,6 @@ internal object UnwrittenValue {
             .flatMap { it.metadata.properties }
             .any { held -> PropertyKeys.isSame(held.key, property) && held.value.texts.any { it.equals(value, true) } }
 
-        // A value of the chat's own question is the person's only once they accept it.
         return isVaults ||
             (context.known + context.task.own).any { MemoryLines.says(it, value) } ||
             AcceptedAnswer.isOf(context) { MemoryLines.says(it, value) }

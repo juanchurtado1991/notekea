@@ -17,7 +17,6 @@ private const val OPEN_SEARCH =
     "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba) y espera a que la barra de abajo " +
         "diga \"41 notas listas para buscar\".\n2. Pulsa Ctrl+Shift+F (Cmd+Shift+F en macOS)."
 
-/** The hybrid search cases: the palette's Content tab by meaning and keywords. */
 fun SuiteBuilder.hybridSearchCases() {
     passageRows()
     byMeaning()

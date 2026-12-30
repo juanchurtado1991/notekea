@@ -12,10 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What a rewrite leaves out is told, however short (the review of 2026-12-28: a list of short lines came back with six
- * of them missing, and nothing said so).
- */
 class GoneLinesTest {
     @Test
     fun `the short lines a rewrite left out are told on its step, those it kept in other marks are not`() = runTest {
@@ -55,7 +51,6 @@ class GoneLinesTest {
         )
     }
 
-    // Two languages in one note were taken for a translation, and the half left out went unsaid.
     @Test
     fun `a note of two languages that loses one says it, and a translation says how many lines it has`() {
         val body = "- Llamar a la abogada mañana\n- Buy the rope for the tent"

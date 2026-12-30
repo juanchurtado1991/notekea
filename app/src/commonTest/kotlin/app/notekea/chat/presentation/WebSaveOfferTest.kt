@@ -11,7 +11,6 @@ import app.notekea.chat.presentation.viewmodel.after
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Keeping what the web said is offered once, on the answer that read the pages, not on it reloaded or answered. */
 class WebSaveOfferTest {
     private val asked = ChatEntry(
         1,

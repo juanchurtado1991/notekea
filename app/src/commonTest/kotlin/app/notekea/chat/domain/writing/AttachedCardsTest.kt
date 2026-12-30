@@ -15,10 +15,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Study cards of a note that embeds documents are made from the note with the documents it attaches, as the chat reads
- * it.
- */
 class AttachedCardsTest {
     private val store = FakeNoteContentStore()
     private val note = RelativePath("Aero clean Triptico.md")
@@ -53,8 +49,6 @@ class AttachedCardsTest {
         assertEquals(listOf("## Attached document: AeroClean.pdf\n\nLimpieza de fachadas con drones.", null), studied)
     }
 
-    // The drop's probe of 2026-12-05: "a note of the attached file, with its study cards" failed, the note not written
-    // yet. The cards come from what the turn writes it with: the notes of a text all of them, under their index.
     @Test
     fun `cards of a note the same turn writes are made from its drafts`() = runTest {
         val index = RelativePath("Huerta/Huerta.md")

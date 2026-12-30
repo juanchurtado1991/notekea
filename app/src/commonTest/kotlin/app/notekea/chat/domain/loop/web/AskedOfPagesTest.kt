@@ -25,7 +25,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A question to the person once a web turn has read a page. */
 class AskedOfPagesTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())
@@ -43,7 +42,6 @@ class AskedOfPagesTest {
 
     private val turn = loopTurn(engine, cache, toolsets)
 
-    // What was found is the page's start alone: its parts score under the gate.
     @Test
     fun `once a page is read ask_user is not offered, and the answer is written from the page`() = runTest {
         engine.scoreOf = { _, _ -> UNDER_THE_GATE }

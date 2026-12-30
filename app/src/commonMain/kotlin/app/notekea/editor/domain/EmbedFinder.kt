@@ -8,11 +8,6 @@ import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.percentDecoded
 
-/**
- * The embeds of a note's text, as Obsidian reads them: `![[file|300]]` and `![[Note]]`, which only the vault tells
- * apart, `![alt](path)` of a file (in `<…>` or percent-encoded, `|300` after the alt) and
- * `![Title](https://youtu.be/…)`. Anything in code is left out.
- */
 class EmbedFinder {
     fun embeds(text: String): List<Embed> {
         val embeds = mutableListOf<Embed>()
@@ -82,6 +77,5 @@ class EmbedFinder {
         )
     }
 
-    // A YouTube video, shown as its card (`![Title](https://youtu.be/…)`, as Obsidian embeds it).
     private fun isYouTube(target: String): Boolean = YouTubeLinks.idOf(url = target) != null
 }

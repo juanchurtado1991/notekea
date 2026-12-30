@@ -21,7 +21,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chart stays under its tools: a chart panned under the floating shapes and bar never paints over them. */
 @OptIn(ExperimentalTestApi::class)
 class ChartEditorClipTest {
     @Test
@@ -41,7 +40,7 @@ class ChartEditorClipTest {
         waitForIdle()
         val canvas = onNodeWithContentDescription(DESCRIPTION)
 
-        // Their rounded corners show the canvas behind, so only what lies inside the corners' curve is compared.
+        // The corners' curves show the canvas behind, so only pixels inside them are compared.
         val corner = with(density) { NotekeaDimensions.CardRadius.toPx() }
 
         val areas = listOf(TestTags.CHART_SHAPES, TestTags.CHART_BAR).map {
@@ -53,7 +52,6 @@ class ChartEditorClipTest {
 
         val before = inside(onRoot().captureToImage(), areas)
 
-        // Pressed on the empty bottom right corner, the drag pans the chart up and to the left, past its edges.
         canvas.performMouseInput {
             val start = Offset(width - 10f, height - 10f)
 
@@ -80,7 +78,6 @@ class ChartEditorClipTest {
         )
     }
 
-    // The colors of every pixel inside the floating shapes and bar, in order.
     private fun inside(image: ImageBitmap, areas: List<Rect>): List<Int> {
         val pixels = image.toPixelMap()
 

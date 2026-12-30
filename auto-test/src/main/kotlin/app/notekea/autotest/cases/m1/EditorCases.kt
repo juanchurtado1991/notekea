@@ -20,7 +20,6 @@ private const val SHARED = "Shared note"
 private const val SHARED_TEXT = "Another app changes or deletes this note"
 private const val SHARED_FILE = "$PLAYGROUND/Editor/Shared note.md"
 
-/** The editor cases that write and save notes. */
 fun SuiteBuilder.editorCases() {
     typingIsSaved()
     savedOnLeaving()
@@ -144,7 +143,6 @@ private fun SuiteBuilder.deletedOutside() {
     }
 }
 
-/** Opens the Playground Vault and its note [name] with the quick switcher. */
 internal fun CaseScope.openPlaygroundNote(name: String, shownText: String) {
     openPlayground()
     openNote(name, shownText)

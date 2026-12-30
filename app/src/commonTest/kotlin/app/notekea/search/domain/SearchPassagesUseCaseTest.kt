@@ -177,7 +177,6 @@ class SearchPassagesUseCaseTest {
         assertEquals("Una canción lenta. Y sigue.", found(notes, "canción").single().snippet)
     }
 
-    // Bug hunt S3: a short word or a prefix chose no sentence, and a dot in "3.500" started one mid-number.
     @Test
     fun `the snippet starts at the sentence holding a short word or a prefix, whole`() = runTest(testDispatcher) {
         val body = "Intro " + "filler ".repeat(25) +
@@ -199,7 +198,6 @@ class SearchPassagesUseCaseTest {
         )
     }
 
-    // Bug hunt S8: a comment line in a code block was taken for the heading above the result.
     @Test
     fun `a hash line inside a code block is no heading, also when the passage starts in the block`() = runTest(
         testDispatcher

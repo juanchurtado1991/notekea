@@ -12,7 +12,6 @@ import androidx.compose.ui.unit.IntSize
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.motionTween
 
-/** A section's body, shown while [isOpen], sliding and fading open or shut. */
 @Composable
 fun NotekeaFold(isOpen: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val fade = motionTween<Float>(NotekeaDimensions.MOTION_SHORT_MILLIS)

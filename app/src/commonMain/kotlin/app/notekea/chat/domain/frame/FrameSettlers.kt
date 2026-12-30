@@ -4,15 +4,7 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
 
-/** What settles a set of notes a task's words fit alike, all by the code; the person chooses what nothing here does. */
 internal object FrameSettlers {
-    /**
-     * The one note of [group] the task means and what settled it; else its rivals, for the person to choose; none when
-     * it holds things of several kinds, or its one note is of another day than the task tells. The note the chat is on
-     * is no answer to a task that tells its thing from another by something else ([FrameCountReply.which]: "the other
-     * budget", "the one from the chess club"), nor to one whose other words name another ([hintedOf]), nor when
-     * its name does not write the words said, or another's writes one more exactly ([SaidThing.isNameOf]).
-     */
     fun settledByCode(
         task: TurnTask,
         group: List<FrameCandidates.Candidate>,
@@ -20,7 +12,6 @@ internal object FrameSettlers {
         reply: FrameCountReply,
         today: String?
     ): Pair<List<FrameCandidates.Candidate>, FrameReason> {
-        // The day comes before any other word.
         val days = daysOf(reply, today)
         if (isOfNone(days, group)) return FrameGroups.rivalsOf(group) to FrameReason.NONE
 
@@ -48,11 +39,6 @@ internal object FrameSettlers {
         }
     }
 
-    /**
-     * Whether what the person chose for an earlier message of [task] is what its newest means too ("better on
-     * Saturday"): it says its thing by the words of the earlier ones and their answers alone, however short, and tells
-     * it from no other.
-     */
     fun isOfEarlier(task: TurnTask, reply: FrameCountReply): Boolean {
         val earlier = task.earlier ?: return false
         val before = FrameWords.everyOf(earlier.own + earlier.choices.joinToString("") { "\n${it.answer}" })
@@ -60,10 +46,6 @@ internal object FrameSettlers {
         return reply.which.isBlank() && said.isNotEmpty() && said.all { it in before }
     }
 
-    /**
-     * The names the [memory] gives notes of [group] the [task] may say with other small words, as it writes a word of
-     * each itself; none of a task that tells its thing by something else, as for the note the chat is on.
-     */
     fun rememberedOf(
         task: TurnTask,
         reply: FrameCountReply,
@@ -79,11 +61,6 @@ internal object FrameSettlers {
         }
     }
 
-    /**
-     * The one of [group] the rest of the request names, not the words for its thing: "add the work laptop to the
-     * budget" writes the word of Work/Budget and may not mean it, so it is no more than a hint; none against a day
-     * said. What the lines of the notes write names none: it may be there by chance, and the person says which.
-     */
     fun hintedOf(
         task: TurnTask,
         reply: FrameCountReply,
@@ -94,14 +71,11 @@ internal object FrameSettlers {
         return FrameGroups.oneNamedBy(if (isToldApart(task, reply)) task.newest.own else task.own, group, reply.same)
     }
 
-    // The days the thing is told by, "yesterday's meeting".
     private fun daysOf(reply: FrameCountReply, today: String?) = AskedDays("${reply.words} ${reply.which}", today)
 
     private fun isOfNone(days: AskedDays, group: List<FrameCandidates.Candidate>): Boolean =
         days.isOfNone(group.map { it.path.nameWithoutExtension })
 
-    // The one of [group] named by the words for the thing, those that answered which one too. Not by an earlier
-    // message's when the newest tells its thing from another: "and the other budget?" after Home/Budget is not Home's.
     private fun namedOf(
         task: TurnTask,
         group: List<FrameCandidates.Candidate>,
@@ -113,7 +87,6 @@ internal object FrameSettlers {
         return FrameGroups.oneNamedBy((told + task.newest.typedReplies).joinToString(" "), group, reply.same)
     }
 
-    // Whether the newest message says what tells its thing from another of its kind.
     private fun isToldApart(task: TurnTask, reply: FrameCountReply): Boolean =
         reply.which.isNotBlank() && task.newest.own.contains(reply.which, true)
 }

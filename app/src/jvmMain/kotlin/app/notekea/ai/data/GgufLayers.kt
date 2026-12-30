@@ -6,12 +6,8 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/**
- * How many layers a GGUF model has, from its header's `<architecture>.block_count`: the GPU takes a share of them
- * when it cannot hold the whole model. Null when the file is not one it can read, broken lengths included.
- */
 internal object GgufLayers {
-    private const val MAGIC = 0x46554747 // "GGUF", little endian.
+    private const val MAGIC = 0x46554747
     private const val BLOCK_COUNT = ".block_count"
     private const val MOST_KEYS = 4_096
     private const val MOST_TEXT_BYTES = 1L shl 20
@@ -28,8 +24,8 @@ internal object GgufLayers {
 
     private fun countOf(reader: LittleEndian): Int? {
         if (reader.int() != MAGIC) return null
-        reader.int() // version
-        reader.long() // tensors
+        reader.int()
+        reader.long()
         val keys = reader.long().coerceAtMost(MOST_KEYS.toLong())
 
         repeat(keys.toInt()) {
@@ -43,7 +39,6 @@ internal object GgufLayers {
         return null
     }
 
-    // The GGUF value types: their codes, and the bytes of the fixed ones.
     private const val UINT32 = 4
     private const val STRING = 8
     private const val ARRAY = 9
@@ -66,7 +61,6 @@ internal object GgufLayers {
             .long
 
         fun text(): String {
-            // Refused when a broken file makes it negative or too large to read.
             val length = long()
             require(length in 0..MOST_TEXT_BYTES) { "length $length" }
             return bytes(length.toInt()).decodeToString()

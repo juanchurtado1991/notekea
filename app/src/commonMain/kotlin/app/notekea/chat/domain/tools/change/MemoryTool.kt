@@ -16,10 +16,6 @@ import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.memory.domain.SiteLine
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * Proposes a memory line (`remember`, kept at once unless it writes a number as long as an account's), checked first by
- * [MemoryCheck], or removes one the memory holds (`forget`, on the card).
- */
 class MemoryTool private constructor(
     override val name: String,
     override val description: String,
@@ -43,14 +39,11 @@ class MemoryTool private constructor(
             return held.singleOrNull()?.let { added(listOf(it), context, null) } ?: unheld(line, held, context)
         }
 
-        // Written down or kept, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" is a note, not the
-        // chat's memory, and so is "si guárdalo" under a train's price.
         if (context.wordsFor(question = WordsQuestions.REMEMBER) == "") return ToolResult(UNASKED)
 
         val judged = judgedOf(line, context)
         val lines = judged.ifEmpty { listOf(line) }
 
-        // Held already: "gracias!!" after "recuerda que soy alergico al mani" does not remember it again.
         val fresh = lines.filter { new ->
             context.remembered.none { sameFact(it.text, new) }
         }
@@ -69,7 +62,6 @@ class MemoryTool private constructor(
         return added(fresh, context, section)
     }
 
-    // One the memory holds and no turn is given is said, as the person asks for it again when the chat goes against it.
     private fun heldAlready(lines: List<String>, context: ToolContext): ToolResult {
         val isLeftOut = MemoryLines.leftOut(context.remembered).any { held -> lines.any { sameFact(held.text, it) } }
         val next = if (isLeftOut) LEFT_OUT else "Nothing to do for it."
@@ -77,8 +69,6 @@ class MemoryTool private constructor(
         return ToolResult("$name: not added, the memory already holds \"${lines.joinToString()}\". $next")
     }
 
-    // The app's own line for each site [line] names that the person's words judge; the model's wording of it trusts
-    // nothing.
     private suspend fun judgedOf(line: String, context: ToolContext): List<String> {
         if (SiteLine.namedIn(line).isEmpty()) return emptyList()
 
@@ -117,13 +107,11 @@ class MemoryTool private constructor(
 
     private fun textsOf(context: ToolContext): List<String> = context.remembered.map { it.text }.distinct()
 
-    // The [held] lines of the memory [line] means: the one of its words, else those that hold them all.
     private fun heldOf(line: String, held: List<String>): List<String> = held
         .filter { it.equals(line, ignoreCase = true) }
         .ifEmpty { held.filter { sameFact(it, line) } }
         .ifEmpty { held.filter { MemoryLines.says(it, line) } }
 
-    // A line that is not there, or is several: told with the memory's own, never proposed.
     private fun unheld(line: String, held: List<String>, context: ToolContext): ToolResult {
         val lines = held.ifEmpty { textsOf(context) }
         if (lines.isEmpty()) return notAdded("the memory holds no line")
@@ -137,13 +125,11 @@ class MemoryTool private constructor(
         )
     }
 
-    // One fact however it is written: the same words in the same order, case and accents aside.
     private fun sameFact(one: String, other: String): Boolean {
         val words = TextFolder.words(other)
         return words.isNotEmpty() && TextFolder.words(one) == words
     }
 
-    // When and how the line was learnt, kept as its hidden comment: "2026-11-16, chat: you said".
     private fun originOf(context: ToolContext): String {
         val day = context.today ?: return HOW
         return "${day.iso}, $HOW"
@@ -154,7 +140,6 @@ class MemoryTool private constructor(
         const val SECTION = "section"
         private const val MOST_SHOWN = 30
 
-        // The sections a line may go in, by the name the model calls them.
         private val SECTIONS = (MemorySection.entries - MemorySection.OTHER).associateBy { it.name.lowercase() }
 
         private const val HOW = "chat: you said"

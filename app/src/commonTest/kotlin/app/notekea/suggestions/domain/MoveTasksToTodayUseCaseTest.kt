@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Moving last week's open tasks to today's note: added there first, then taken out of the old note. */
 class MoveTasksToTodayUseCaseTest {
     private val store = FakeNoteContentStore()
     private val today = RelativePath("journal/2026-12-05.md")
@@ -57,7 +56,6 @@ class MoveTasksToTodayUseCaseTest {
         )
     }
 
-    // The suggestions' review: nested tasks lost their place, and a line written on since was cut.
     @Test
     fun `a task moves with the lines under it, and one written on since it was found stays`() = runTest {
         store.texts[today] = ""

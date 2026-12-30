@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A "how do I" of no topic of the app's guide is a question for the notes. */
 class HelpOffGuideTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())
@@ -69,7 +68,6 @@ class HelpOffGuideTest {
         return steps.first()
     }
 
-    // The topics were found by lists of English and Spanish words: a how-to in German was never help.
     @Test
     fun `a how-to of no topic of the guide is asked of the notes, one of the guide is help in any language`() =
         runTest {
@@ -95,8 +93,6 @@ class HelpOffGuideTest {
         )
     }
 
-    // The web offer's own request, 2026-12-14: "Busca en internet: como arreglo un iphone" was explained as how to
-    // search the web in Notekea.
     @Test
     fun `a how-to that asks the web in its own words is searched, not help`() = runTest {
         val first = firstOf("Busca en internet: como arreglo un iphone", "Busca en internet")

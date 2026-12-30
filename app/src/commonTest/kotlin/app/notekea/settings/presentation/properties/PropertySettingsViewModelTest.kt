@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Settings → Properties: a property new notes start with turned on and off, statuses added and removed. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PropertySettingsViewModelTest : ViewModelTestBase() {
     private val store = FakePropertyPreferencesStore()

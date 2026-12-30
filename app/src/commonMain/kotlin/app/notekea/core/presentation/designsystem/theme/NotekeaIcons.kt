@@ -145,10 +145,6 @@ import com.composables.icons.lucide.X
 import com.composables.icons.lucide.Zap
 import com.composables.icons.lucide.ZoomIn
 
-/**
- * Every icon of the app, named by meaning rather than look, so the glyph changes here alone; they come from Lucide, the
- * set Obsidian users know.
- */
 object NotekeaIcons {
     private const val BOOKMARKED_NAME = "Bookmarked"
     private const val ICON_SIZE_DP = 24
@@ -216,7 +212,6 @@ object NotekeaIcons {
     val Delete: ImageVector get() = Lucide.Trash2
     val Divider: ImageVector get() = Lucide.SeparatorHorizontal
 
-    /** The choice others start at, such as the status new notes get. */
     val StartChoice: ImageVector get() = Bookmarked
 
     val Expand: ImageVector get() = Lucide.ChevronRight

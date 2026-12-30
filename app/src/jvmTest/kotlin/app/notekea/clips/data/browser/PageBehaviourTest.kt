@@ -12,10 +12,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What a page does by itself while it is read, in a real browser: it downloads, asks the person, goes elsewhere or
- * never ends (the review of 2026-12-28).
- */
 class PageBehaviourTest {
     private val mark = "notekea-${UUID.randomUUID()}"
     private val web = StandInWeb(pagesWith(mark))
@@ -56,7 +52,6 @@ class PageBehaviourTest {
         assertEquals(listOf<Any>(web.addressOf("/late"), true), listOf(page.url, "the other page" in page.html))
     }
 
-    // The second look of 2026-12-28: the text was thrown away as a download, and "one moment" was the page read.
     @Test
     fun `a page whose script leads to a text is that text, and one that leads to a PDF stays as it is`() {
         val read = listOf("/leads-to-text", "/leads-to-json", "/leads-to-pdf").map { web.read(it) }
@@ -72,7 +67,6 @@ class PageBehaviourTest {
         assertEquals(List(3) { "TOO_LARGE" }, read)
     }
 
-    // The files of this test's downloads, wherever a browser may leave one.
     private fun written(): List<Path> {
         val home = Path.of(System.getProperty("user.home"))
         val places = listOf(home, home.resolve("Downloads"), Path.of(""), Path.of(System.getProperty("java.io.tmpdir")))
@@ -88,7 +82,6 @@ class PageBehaviourTest {
 
         fun page(script: String) = StandInSite.Page("<p id='said'>the page stays</p><script>$script</script>")
 
-        // Once it is loaded: its text is there to be taken for the page's.
         fun going(address: String) = page("addEventListener('load', () => location.replace('$address'))")
 
         fun toKeep(mark: String) = mapOf("Content-Disposition" to "attachment; filename=\"$mark-kept.html\"")

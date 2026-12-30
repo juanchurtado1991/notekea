@@ -29,7 +29,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A title still being typed when the window closes renames its note then: its tab is kept under the new name. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class RenameBeforeCloseScreenTest {
     private val guard = WindowCloseGuard()
@@ -62,7 +61,7 @@ class RenameBeforeCloseScreenTest {
             CompositionLocalProvider(LocalWindowCloseGuard provides guard) {
                 FollowTree(state, all)
 
-                // As the editors', which register after the tree's and so run first.
+                // As the editors' guard, which registers after the tree's and so runs first.
                 BeforeWindowClose {
                     app.vault.resolve(OLD.value).moveTo(app.vault.resolve(NEW.value))
                     all.tree.onIntent(VaultTreeIntent.OnEntryRenamed(OLD, NEW))
@@ -76,7 +75,6 @@ class RenameBeforeCloseScreenTest {
         preferences.gate.close()
         tabs.gate.close()
 
-        // The rename reaches the tabs while the tree is still saving, on a disk slow to take them.
         val closing = CoroutineScope(Dispatchers.Main).async { guard.beforeClose() }
         waitUntil(timeoutMillis = TIMEOUT) { all.workspace.state.value.workspace.activePath == NEW }
         preferences.gate.open()

@@ -12,7 +12,6 @@ import app.notekea.settings.presentation.suggestions.SuggestionSettingsViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** The view models of Settings' sections and of Ask about Settings, given together to the dialog. */
 class SettingsViewModels(
     val appearance: AppearanceViewModel,
     val preferences: PreferencesViewModel,
@@ -24,7 +23,6 @@ class SettingsViewModels(
     val help: SettingsHelpViewModel
 ) {
     companion object {
-        /** Settings' view models from Koin; Files' and Chat memory's for the vault at [vaultPath]. */
         @Composable
         fun fromKoin(vaultPath: String?): SettingsViewModels = SettingsViewModels(
             koinViewModel(),

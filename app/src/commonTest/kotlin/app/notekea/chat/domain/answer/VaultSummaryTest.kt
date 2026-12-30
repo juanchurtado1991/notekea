@@ -28,7 +28,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** A small vault's map gives each note's first words, so a summary is not told from the names alone. */
 class VaultSummaryTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
@@ -94,7 +93,6 @@ class VaultSummaryTest {
         assertEquals(expected, folders)
     }
 
-    // The review of 2026-12-28: over 1,000 notes nothing was looked at, and the model was told nothing was found.
     @Test
     fun `a big vault is checked as a small one is`() = runTest {
         val notes = List(size = 1_200) { entry("Notes/Note $it.md") }
@@ -114,8 +112,6 @@ class VaultSummaryTest {
         )
     }
 
-    // Fresh 19, batch 19a: the launch's date and the kitchen on hold, written only in their properties, were never
-    // told in a summary of the vault.
     @Test
     fun `a note's properties but its tags are given beside its name`() = runTest {
         store.texts[RelativePath("Projects/Kitchen.md")] = "# Kitchen\n\nNew counters."
@@ -156,7 +152,6 @@ class VaultSummaryTest {
         assertEquals(listOf(true, true), listOf(room > 900, engine.countTokens(text = prompt) + room <= 4096))
     }
 
-    // Fresh 19, batch 21i: the launch was told as "status: active", its first property, and never when it is due.
     @Test
     fun `when a note is due is given before its other properties`() = runTest {
         store.texts[RelativePath("Projects/Launch.md")] = "The first release."
@@ -179,7 +174,6 @@ class VaultSummaryTest {
         )
     }
 
-    // Fresh 25, 2026-12-13: asked for suggestions, the 12B gave a note with text as empty; it is given what is true.
     @Test
     fun `how the vault could be better is told from what the app finds in it`() = runTest {
         store.texts[RelativePath("Projects/Launch.md")] = "- [ ] Send the announcement\n- [x] Book the room"
@@ -205,9 +199,6 @@ class VaultSummaryTest {
         assertEquals(expected, found)
     }
 
-    // Fresh 25, batch 20i: asked for disagreements, the 12B made one up between two notes that agree; the code finds
-    // a task linking a note checked unlike its checkbox property, and nothing where they agree.
-    // The tasks' text has no brackets, as the scan reads "- [ ] [[Deep Work]]".
     @Test
     fun `a task checked unlike the note it links to is found by the app`() = runTest {
         val tasks = listOf(NoteTask(0, 0, "Deep Work", false), NoteTask(0, 0, "Dune", true))
@@ -231,7 +222,6 @@ class VaultSummaryTest {
         assertEquals("- Task [[Deep Work]] unchecked in Reading list, while Deep Work has finished: true", found)
     }
 
-    // Held-out 14 and fresh 22, batch 20p: what the overview shows, while written and at its end, went unfiltered.
     @Test
     fun `an overview shows no line sending a note to the folder it is in`() = runTest {
         val notes = listOf(entry("Books/Reading list.md"), entry("Home.md"))

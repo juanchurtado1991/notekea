@@ -5,7 +5,6 @@ import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.REVIEW_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 
-/** Has the model route a turn to [work], make its [calls] one by one and mark the reviewed notes with [marks]. */
 fun FakeLlmEngine.scriptTurn(
     vararg calls: String,
     work: String = "ask",

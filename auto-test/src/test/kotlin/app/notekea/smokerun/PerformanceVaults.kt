@@ -2,13 +2,11 @@ package app.notekea.smokerun
 
 import java.io.File
 
-/** What a performance pass measures that is generated rather than kept in `smoke-data/`. */
 internal object PerformanceVaults {
     const val LONG_NOTE = "Long note"
     const val LONG_NOTE_END = "The end of the long note."
     private const val LONG_NOTE_SECTIONS = 300
 
-    /** Writes [LONG_NOTE] into the vault [vault]: 300 sections of headings, text, lists, tasks and code. */
     fun writeLongNote(vault: File) {
         val text = buildString {
             append("# Long note\n\n")

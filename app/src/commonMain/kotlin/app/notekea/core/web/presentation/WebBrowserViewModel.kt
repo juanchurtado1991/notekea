@@ -6,12 +6,10 @@ import app.notekea.core.web.domain.BrowserState
 import app.notekea.core.web.domain.DownloadBrowserUseCase
 import kotlinx.coroutines.Job
 
-/** The browser pages are read with, for the whole window: the chat, the clips and Settings show the same download. */
 class WebBrowserViewModel(
     private val installer: BrowserInstaller,
     private val downloadBrowser: DownloadBrowserUseCase
 ) : BaseViewModel<BrowserState, WebBrowserIntent, Nothing>(installer.state.value) {
-    // What goes on once the browser is there: the last that asked for it.
     private var waiting: Job? = null
 
     init {

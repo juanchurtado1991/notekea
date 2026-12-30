@@ -7,10 +7,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/**
- * A page is never fetched from an address that is no public site: a provider's shared space, "this network", the
- * reserved top and an IPv4 address written inside an IPv6 one included.
- */
 class LocalRefusingDnsTest {
     @Test
     fun `reserved ranges and private addresses inside IPv6 are local, a public address is not`() {
@@ -35,7 +31,6 @@ class LocalRefusingDnsTest {
         )
     }
 
-    // With IPv6 what a computer serves answers at a public address too: a page's script could reach it there.
     @Test
     fun `the computer's own public address is refused, and its neighbour's is not`() {
         val own = InetAddress.getByName("2001:db8:1::7")
@@ -45,7 +40,6 @@ class LocalRefusingDnsTest {
         assertEquals(1, dns.lookup("2001:db8:1::8").size)
     }
 
-    // It was thrown as it came, which nothing that reads a page expects.
     @Test
     fun `where the system does not say which addresses are its own, none is reached`() {
         val dns = LocalRefusingDns({ listOf(InetAddress.getByName("2001:db8:1::8")) }, { throw SocketException() })

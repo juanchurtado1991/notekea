@@ -31,7 +31,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A change asked for is never dropped in silence by a later call or a later card. */
 class KeptChangesTest {
     private val engine = FakeLlmEngine()
     private val sapiens = RelativePath("Books/Sapiens.md")
@@ -105,8 +104,6 @@ class KeptChangesTest {
         return last as AgentStep.Proposed
     }
 
-    // The first batch's web 6: three books appended, then two, then the three again, and the card had two. The shorter
-    // list is held once, so it is called twice to take the place of the first.
     @Test
     fun `a change put back after another took its place is in the proposal again`() = runTest {
         val three = append("- [ ] Digital Minimalism\\n- [ ] Slow Productivity")
@@ -120,7 +117,6 @@ class KeptChangesTest {
         assertEquals(listOf<String?>("- [ ] Digital Minimalism\n- [ ] Slow Productivity"), steps.map { it.text })
     }
 
-    // The review of 2026-12-15: one change alone, and two of one kind on one note; one worded otherwise is put right.
     @Test
     fun `the change alone on the waiting card, or one of two of a kind, is told of too`() = runTest {
         fun tasks(vararg texts: String) = texts.map { text ->
@@ -152,7 +148,6 @@ class KeptChangesTest {
         )
     }
 
-    // Practice 13: the card replaced finished Sapiens and rated it 5; the one in its place had no rating.
     @Test
     fun `a card that replaces a waiting one is told once of the change it lacks`() = runTest {
         val waiting = listOf(FINISHED to "true", RATING to "5").map { (property, value) ->
@@ -174,7 +169,6 @@ class KeptChangesTest {
             waiting
         )
 
-        // Said once: proposed again without it, the person took it back.
         val takenBack = proposed(
             task,
             listOf(finished, PROPOSE, PROPOSE),
@@ -189,8 +183,6 @@ class KeptChangesTest {
         )
     }
 
-    // The review of 2026-12-19 (L3): a turn that ended on a note opened or on the app's guide dropped the changes it
-    // had added, unsaid.
     @Test
     fun `a turn that ends on a note shown or on the guide ends on the card of its changes`() = runTest {
         val rated = set(RATING, "4")
@@ -221,7 +213,6 @@ class KeptChangesTest {
         )
     }
 
-    // Asks for a page that this computer has no browser to read.
     private object UnopenedPage : ChatTool by FakeTool("unopened", "reads a page") {
         override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
             context.web.unread("https://example.de/sapiens", PageProblem.NO_BROWSER)

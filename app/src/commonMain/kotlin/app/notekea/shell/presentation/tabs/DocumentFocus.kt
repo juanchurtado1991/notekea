@@ -6,10 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * The passage of a document to show, asked for by a citation, a search result or a related card; [DocumentReveal.count]
- * tells the same passage asked again.
- */
 @Stable
 internal class DocumentFocus {
     var request by mutableStateOf<DocumentReveal?>(null)

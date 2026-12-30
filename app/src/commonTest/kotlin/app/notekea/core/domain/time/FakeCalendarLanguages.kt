@@ -1,6 +1,5 @@
 package app.notekea.core.domain.time
 
-/** The languages a test gives, one of them the [computer]'s or none, and how often they were asked for. */
 class FakeCalendarLanguages(
     private val languages: List<CalendarNames>,
     var computer: CalendarNames? = null

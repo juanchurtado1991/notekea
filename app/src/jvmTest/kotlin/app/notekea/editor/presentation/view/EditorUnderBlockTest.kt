@@ -15,10 +15,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * The cursor under its block's text, past a blank line: the block is drawn as it reads again (a list, a callout, a
- * picture), and what is typed goes under it.
- */
 @OptIn(ExperimentalTestApi::class)
 class EditorUnderBlockTest {
     private val buffer = TextFieldState(BODY, TextRange(BODY.length))
@@ -53,11 +49,9 @@ class EditorUnderBlockTest {
             drawn(text = "Rest the dough")[0].performMouseInput { click() }
             waitForIdle()
 
-            // The cursor is in the callout's own lines: before the blank line that ends it.
             assertTrue(buffer.selection.start <= BODY.trimEnd().length)
         }
 
-    /** The texts drawn that hold [text]: the field's is the whole note's, so it does not count. */
     private fun ComposeUiTest.drawn(text: String) = onAllNodes(
         hasText(text = text, substring = true) and !hasSetTextAction()
     )

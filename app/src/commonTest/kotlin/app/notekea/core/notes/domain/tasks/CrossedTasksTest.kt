@@ -9,9 +9,7 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The one rule of which tasks disagree with the note they are about, for the chat's reading and its suggestions. */
 class CrossedTasksTest {
-    // The tasks as the vault's scan reads them: the suggestions looked for the brackets it takes out, and found none.
     private val scanned = NoteTaskCollector().apply {
         read("- [ ] [[Dune]]")
         read("- [x] Sapiens")
@@ -34,10 +32,8 @@ class CrossedTasksTest {
             noteOf("Books/Dune.md", "finished"),
             noteOf("Books/Sapiens.md", "finished"),
             noteOf("Books/Emma.md", "finished"),
-            // A name two notes share is none's, though one alone has the property.
             noteOf("Home/Budget.md", "paid"),
             noteOf("Work/Budget.md"),
-            // With two such properties, nothing tells which one counts.
             noteOf("Books/Atlas.md", "finished", "owned")
         )
 

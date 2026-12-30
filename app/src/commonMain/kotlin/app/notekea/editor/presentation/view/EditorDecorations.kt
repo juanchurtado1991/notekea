@@ -28,10 +28,6 @@ import app.notekea.editor.presentation.markdown.MarkdownHighlighter
 import app.notekea.editor.presentation.markdown.ShownText
 import app.notekea.editor.presentation.model.EditorIntent
 
-/**
- * A checkbox over the brackets of every task in [shown], placed with [layout]; a click toggles the character in the
- * note and keeps the focus in the text.
- */
 @Composable
 private fun TaskCheckboxes(
     layout: () -> TextLayoutResult?,
@@ -63,10 +59,6 @@ private fun TaskCheckboxes(
     }
 }
 
-/**
- * What is drawn with the [page]'s field text: code and quote backgrounds behind it, task checkboxes and callout icons
- * over it.
- */
 internal fun decoratorOf(
     page: EditorPageState,
     onIntent: (EditorIntent) -> Unit
@@ -104,10 +96,6 @@ internal fun decoratorOf(
     }
 }
 
-/**
- * Each fenced code block's background, behind its whole lines from fence to fence: shading only the characters leaves a
- * ragged edge.
- */
 @Composable
 private fun BoxScope.CodeBlockBackgrounds(layout: () -> TextLayoutResult?, shown: () -> ShownText) {
     val highlighter = remember { MarkdownHighlighter() }

@@ -3,9 +3,6 @@ package app.notekea.core.download.data
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/**
- * The bytes that arrived over the last second or more, so a short burst does not make the number jump; null until then.
- */
 class DownloadSpeedMeter(private val clock: Clock) {
     private var windowStart: Instant? = null
     private var windowBytes = 0L

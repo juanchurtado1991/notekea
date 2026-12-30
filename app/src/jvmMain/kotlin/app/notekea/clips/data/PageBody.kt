@@ -7,15 +7,8 @@ import io.ktor.utils.io.readAvailable
 import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
 
-/**
- * A page's body as text, read from its stream: never more than a cap kept in
- * memory, and in the charset the response declares, else the one the page's own `<meta>` names, else UTF-8.
- */
 internal object PageBody {
-    /**
-     * The text of [channel], or null when it is over [maxBytes] or [declaredLength] says it will be; throws what cut a
-     * body short, never giving a part of it as the page.
-     */
+    /** Null when over the cap; throws what cut a body short, never returning part of it as the page. */
     suspend fun read(
         channel: ByteReadChannel,
         maxBytes: Int,
@@ -33,7 +26,6 @@ internal object PageBody {
             if (read < 0) break
             bytes.write(buffer, 0, read)
 
-            // Stop as soon as the cap is passed: the rest of a large page never reaches memory.
             if (bytes.size() > maxBytes) return null
         }
 
@@ -43,16 +35,12 @@ internal object PageBody {
         return textOf(bytes.toByteArray(), declaredCharset)
     }
 
-    /** The text of a whole body, in the charset the response declares, the page names, or UTF-8. */
     fun textOf(content: ByteArray, declaredCharset: Charset?): String {
         val charset = declaredCharset ?: sniffed(content) ?: Charsets.UTF_8
 
-        // One line ending, as a note's text is compared: Windows' would make every update of the page a change.
         return LineEnds.withEnds(String(content, charset), StringPatterns.NEW_LINE)
     }
 
-    // The charset a page names in its first bytes: `<meta charset="iso-8859-1">` or the http-equiv Content-Type, which
-    // an older site's Latin-1 page often has with no charset in its HTTP header.
     private fun sniffed(bytes: ByteArray): Charset? {
         val head = String(
             bytes,

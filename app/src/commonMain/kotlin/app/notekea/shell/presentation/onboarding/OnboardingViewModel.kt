@@ -5,10 +5,6 @@ import app.notekea.core.presentation.BaseViewModel
 import co.touchlab.kermit.Severity
 import kotlinx.coroutines.flow.first
 
-/**
- * The first-run welcome: shown at startup until finished or skipped, which [store] keeps, or again after Settings →
- * General's Show again; the notes step moves on by itself once a vault opens.
- */
 class OnboardingViewModel(
     private val store: AppPreferencesStore
 ) : BaseViewModel<OnboardingState, OnboardingIntent, Nothing>(OnboardingState()) {

@@ -35,10 +35,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * What a right click offers beyond the tree: a folder grid's card the tree's own menu, an outline heading Go to
- * heading, and a recent vault Open and Remove.
- */
 class EntryMenusScreenTest {
     private val clock = SceneClock(5)
 

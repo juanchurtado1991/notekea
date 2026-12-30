@@ -2,7 +2,6 @@ package app.notekea.shell.presentation.workspace
 
 import androidx.compose.runtime.Immutable
 
-/** What an editor without tabs offers, and the "+" after the tabs (which finds a note). */
 @Immutable
 data class WorkspaceStartActions(
     val onFindNote: () -> Unit = {},

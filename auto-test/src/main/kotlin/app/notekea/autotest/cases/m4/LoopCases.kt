@@ -4,8 +4,6 @@ import app.notekea.autotest.cases.m1.SAMPLE
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-/** The one loop, which works every request of the whole vault. By hand: it needs the Compact model. */
-
 internal fun SuiteBuilder.loopCases() {
     manual("4.7-08", ManualReason.COSTLY) {
         prepare(SAMPLE)

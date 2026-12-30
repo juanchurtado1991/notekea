@@ -49,7 +49,6 @@ val shellModule = module {
     factoryOf(::WorkspaceTools)
     factoryOf(::VaultActionFinder)
 
-    // Sync commits after a pause in the vault's changes, which the tree's watcher sees.
     single<VaultEdits> { VaultEdits(get<SharedFileWatcher>()::changesIn) }
 
     single<CardMaker> { CardsForChat(makeCards = get()) }
@@ -58,7 +57,6 @@ val shellModule = module {
 
     factoryOf(::SuggestionsForChat) bind VaultFindings::class
 
-    // Today's daily note for the suggestions' Move to today, opened as the tree opens it.
     single<TodayNote> {
         val openDailyNote = get<OpenDailyNoteUseCase>()
 
@@ -67,7 +65,6 @@ val shellModule = module {
         }
     }
 
-    // A card written by hand in the editor, in the cards' own format.
     single<HandCards> { HandCards(CardFormat::handAdded) }
 
     singleOf(::ClipsForChat) binds arrayOf(PageReader::class, WebPageClipper::class)
@@ -75,7 +72,6 @@ val shellModule = module {
 
     single<SettingsHelpSource> { SettingsHelpFromGuide(answerHelp = get(), conventions = get()) }
 
-    // Settings → Chat memory's Forget everything trashes Memory.md as the vault tree trashes a note.
     single<NoteTrash> {
         val trash = get<Trash>()
 
@@ -86,7 +82,6 @@ val shellModule = module {
 
     single<VaultImporter> { SyncVaultImporter(vaultSyncs = get()) }
 
-    // One for the app, as the runner is: the chat's moves reach the window of their vault (code review 2026-12-11).
     single { ChatVaultChanges() }
 
     singleOf(::VaultActionRunner) bind ActionRunner::class

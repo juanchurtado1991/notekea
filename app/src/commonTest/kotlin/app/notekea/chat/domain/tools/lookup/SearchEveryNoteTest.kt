@@ -21,7 +21,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A search names every note that writes its words, not only the best passages. */
 class SearchEveryNoteTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -73,8 +72,6 @@ class SearchEveryNoteTest {
         assertTrue("Every note that writes \"malaga\" (1): Journal/2026-10-20" in said, said)
     }
 
-    // The developer's thumbs (2026-12-10): "Study Cards" found a contract's passage, which the 12B linked, and not the
-    // chart whose name writes it.
     @Test
     fun `the notes and charts whose name writes the words are named first`() = runTest {
         val chart = RelativePath("Ecosistema Qwen y Study Cards.canvas")
@@ -95,7 +92,6 @@ class SearchEveryNoteTest {
         assertEquals("search \"study cards\":\nNamed so: Ecosistema Qwen y Study Cards (a chart)", said)
     }
 
-    // "Books by Herbert", the author only in the frontmatter: under the gate, the passages give none of them.
     @Test
     fun `the notes whose properties hold a word are listed, also when a passage of theirs is`() = runTest {
         val books = listOf("Dune.md" to "Frank Herbert", "Emma.md" to "Jane Austen").map { (path, author) ->
@@ -122,7 +118,6 @@ class SearchEveryNoteTest {
         SearchTool.QUERY to author
     )
 
-    // The code review of 2026-11-22: a word in quotes, in brackets or after "¿" kept its mark and matched no note.
     @Test
     fun `a word written in quotes, in brackets or after an opening question mark is still found`() = runTest {
         store.texts[days[0]] = "Watered the Garden after work."
@@ -142,7 +137,6 @@ class SearchEveryNoteTest {
         assertTrue("Every note that writes \"garden work\" (1): Journal/2026-10-20" in said, said)
     }
 
-    // The code review of 2026-12-01: "cat" matched "category", and "cafe" missed "Café".
     @Test
     fun `a note writes a word only as a whole word, with or without its accents`() = runTest {
         store.texts[days[0]] = "Fed the cat at the Café."
@@ -162,7 +156,6 @@ class SearchEveryNoteTest {
         assertTrue("Every note that writes \"cat cafe\" (1): Journal/2026-10-20\n" in "$said\n", said)
     }
 
-    // The code review of 2026-12-02: matched as a whole word only, "invoice" no longer found "invoices".
     @Test
     fun `a word is written by its plural, and a plural by its word`() = runTest {
         store.texts[days[0]] = "Paid two invoices today."
@@ -192,7 +185,6 @@ class SearchEveryNoteTest {
         )
     }
 
-    // The code review of 2026-12-03: "notes" without its "es" is "not", and every note that wrote "not" was named.
     @Test
     fun `a plural is its singular the notes write, and the other way to cut it is no word of it`() = runTest {
         store.texts[days[0]] = "Meeting notes for the launch."

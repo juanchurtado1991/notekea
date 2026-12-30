@@ -3,7 +3,6 @@ package app.notekea.editor.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The toolbar's line styles read a line as the editor's list keys do: quotes and tabs included. */
 class LineStyleTest {
     @Test
     fun `a list item inside a quote is read as one, and a style keeps the quote`() {

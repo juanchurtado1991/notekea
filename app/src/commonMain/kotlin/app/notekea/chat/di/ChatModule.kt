@@ -32,7 +32,6 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-/** The chat: the agent's loop on the whole vault, answers from a note or a folder, and its panel. */
 val chatModule = module {
     factory<ReplyLines> { ResourceReplyLines() }
     factoryOf(::PassageSearch)
@@ -60,14 +59,10 @@ val chatModule = module {
             clock = get(),
             modelJson = get(),
             pageBrowser = get(),
-            // Bound on the desktop (`SqliteStepMemory`); elsewhere the loop drops what does not fit, as before.
             stepMemory = getOrNull(),
-            // The vault's own web sources, trusted by definition (`docs/agent-web.md`).
             sourceSites = getOrNull(),
             vaultSettings = getOrNull(),
-            // Which notes the task means, said before the turn (`docs/agent-frame.md`).
             frames = get(),
-            // A "how do I" of no topic of the app's guide is a question for the notes, not help with the app.
             helpGuide = get(),
             workContext = get<AppDispatchers>().default,
             replyLines = get()

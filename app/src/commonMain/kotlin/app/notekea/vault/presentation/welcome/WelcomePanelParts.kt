@@ -26,7 +26,6 @@ import app.notekea.resources.welcome_new_vault_cancel
 import app.notekea.resources.welcome_new_vault_change_location
 import org.jetbrains.compose.resources.stringResource
 
-/** The folder a new or imported vault goes into, with Change; [summary] under it, in red when [isError]. */
 @Composable
 internal fun LocationRow(
     parentPath: String,
@@ -62,10 +61,6 @@ internal fun LocationRow(
     )
 }
 
-/**
- * Cancel and [confirm] in the platform's order, after [busy] while [isBusy]. Cancel stays live meanwhile: it is how a
- * slow import is stopped.
- */
 @Composable
 internal fun PanelButtons(
     confirm: String,

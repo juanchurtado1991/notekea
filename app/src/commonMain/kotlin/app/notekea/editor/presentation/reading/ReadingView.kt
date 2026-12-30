@@ -30,10 +30,6 @@ import app.notekea.editor.presentation.markdown.MarkdownHighlighter
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.view.LocalQueryBlock
 
-/**
- * The note rendered, with wiki links and tags as links and embedded files in place; each heading starts a piece. With
- * [isSelectable] off a click is the editor's, and with [isTextShown] off only files and query blocks are drawn.
- */
 @Composable
 fun ReadingView(
     text: String,
@@ -106,7 +102,6 @@ fun ReadingView(
                                 onIntent = onIntent
                             ).takeUnless { isSelectable }
                         },
-                        // A block of the editor stays as it is when the cursor enters it.
                         isAsWritten = !isSelectable
                     )
                 }
@@ -123,10 +118,7 @@ fun ReadingView(
     }
 }
 
-/**
- * Toggles the clicked task where it is in the note. The renderer counts the checkboxes it draws; when the text holds
- * another number of tasks (a task in indented code), the clicked one is unknown and nothing is toggled.
- */
+/** The renderer counts drawn checkboxes; if the text has another number of tasks, nothing is toggled. */
 internal fun taskClicks(
     segment: ReadingSegment.Markdown,
     textStart: Int,
@@ -134,18 +126,13 @@ internal fun taskClicks(
 ): (Int, Int) -> Unit = { index, count ->
     val tasks = TaskFinder().tasks(segment.text)
 
-    // The segment's own start, never a search for its text: an earlier segment with the same text would get the
-    // click.
+    // The segment's own start, not a text search: an identical earlier segment would get the click.
     if (tasks.size == count) {
         val stateIndex = textStart + segment.start + tasks[index].stateIndex
         onIntent(EditorIntent.OnTaskToggle(stateIndex))
     }
 }
 
-/**
- * The links of [segment] a button edits: those to a note or an address, found by their place among them, as
- * [taskClicks] finds a task. Tags, inline files and links to a heading of the same note are edited as text.
- */
 private fun linkEdits(
     segment: ReadingSegment.Markdown,
     textStart: Int,
@@ -186,7 +173,6 @@ private fun linkEdits(
     )
 }
 
-/** A query block as [LocalQueryBlock] draws it, or its code without one. */
 @Composable
 private fun QuerySegment(segment: ReadingSegment.Query) {
     val block = LocalQueryBlock.current
@@ -198,10 +184,6 @@ private fun QuerySegment(segment: ReadingSegment.Query) {
     }
 }
 
-/**
- * An image inside a paragraph or table cell, from the picture already read for its embed, at the note's width or its
- * own, at most [MAX_INLINE_WIDTH_DP]; null when not ready.
- */
 private fun inlineImage(
     address: String,
     attachments: List<AttachmentView>,
@@ -230,7 +212,6 @@ private fun inlineImage(
     return ScaledBitmapPainter(image, Size(size.width * density.density, size.height * density.density))
 }
 
-/** A note or a file opens, and a tag is searched. */
 internal fun openLink(
     link: ReadLink,
     attachments: List<AttachmentView>,
@@ -253,10 +234,6 @@ internal fun openLink(
     }
 }
 
-/**
- * A file link in a paragraph opens its file, or offers to locate it when it is missing from the open note itself; a
- * note named as a file (`Node.js`) opens as its link does.
- */
 private fun openFile(
     target: String,
     attachments: List<AttachmentView>,

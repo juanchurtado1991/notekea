@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The memory's line for the note the person chose, never another of the same name. */
 class RememberingTest {
     @Test
     fun `the note chosen is remembered by its name, or by its path when another offered shares it`() {

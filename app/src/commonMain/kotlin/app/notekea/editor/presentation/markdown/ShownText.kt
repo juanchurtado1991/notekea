@@ -4,10 +4,6 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.markdown.CalloutParser
 
-/**
- * What the field shows of the note's [window]: [text] without the [hidden] marks, some shown as [glyphs] (a list's
- * dot), styled by [spans] in its own offsets. [toShown] and [toNote] convert offsets.
- */
 class ShownText(
     val source: String,
     val window: TextRange,
@@ -37,7 +33,6 @@ class ShownText(
         }
     }
 
-    /** Where the note's [offset] is in the shown text; a hidden mark's characters all map to where the mark was. */
     fun toShown(offset: Int): Int {
         val inWindow = offset.coerceIn(window.min, window.max)
         var removed = 0
@@ -50,7 +45,6 @@ class ShownText(
         return inWindow - window.min - removed
     }
 
-    /** Where the shown text's [offset] is in the note: after the marks hidden there, so before a line's text. */
     fun toNote(offset: Int): Int {
         var inNote = window.min + offset.coerceIn(0, text.length)
 
@@ -66,12 +60,10 @@ class ShownText(
         offset in it
     }
 
-    /** The marks of the line whose opening holds the note's [offset], up to where its text starts. */
     fun lineMarkAt(offset: Int): LineMark? = lineMarks.firstOrNull {
         offset in it.start..it.end
     }
 
-    /** The link, or non-picture file, whose character is at the shown text's [index]; null elsewhere. */
     fun linkAt(index: Int): MarkdownElement? {
         if (index !in text.indices) return null
         val inNote = toNote(index)
@@ -83,7 +75,6 @@ class ShownText(
         }
     }
 
-    /** The quotes of the text, each a run of lines with the mark. */
     val quotes: List<ShownQuote> by lazy {
         val found = mutableListOf<ShownQuote>()
 
@@ -101,7 +92,6 @@ class ShownText(
         found
     }
 
-    /** The quote that is all the text but for the blank lines after it, drawn with its margins. */
     val wholeQuote: ShownQuote?
         get() = quotes.singleOrNull()?.takeIf {
             it.start == window.min && source.substring(it.end - window.min).isBlank()
@@ -119,7 +109,6 @@ class ShownText(
         )
     }
 
-    /** The note's characters of [element], marks included. */
     fun written(element: MarkdownElement): String = source.substring(
         element.start - window.min,
         element.end - window.min

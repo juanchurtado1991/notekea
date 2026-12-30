@@ -8,7 +8,6 @@ import app.notekea.chat.domain.tools.lookup.SearchTool
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What an entry is comes from the tool and the loop that made it, never from how its text reads. */
 class FoundTest {
     @Test
     fun `an entry is of the tool that gave it, and only when it is a result`() {

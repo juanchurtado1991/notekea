@@ -2,7 +2,6 @@ package app.notekea.core.memory.domain
 
 import app.notekea.core.domain.markdown.LineMarks
 
-/** A heading the app does not know is [OTHER]. */
 enum class MemorySection(val heading: String) {
     PEOPLE("People and names"),
     PLACES("Where things go"),
@@ -17,10 +16,6 @@ enum class MemorySection(val heading: String) {
             it != OTHER && it.heading.equals(heading.trim(), true)
         } ?: OTHER
 
-        /**
-         * The section [line] is the `##` heading of, [OTHER] for an unknown one; null when it is none. Any space after
-         * `##` is read.
-         */
         fun ofHeadingLine(line: String): MemorySection? = LineMarks
             .of(line = line.trim())
             .takeIf {

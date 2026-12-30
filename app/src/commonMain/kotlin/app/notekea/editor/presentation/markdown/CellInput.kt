@@ -6,10 +6,6 @@ import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 
-/**
- * Keeps what is typed in a table cell inside it: a line break becomes a space and a pipe is escaped, and a space stays
- * before the cell's closing pipe.
- */
 @OptIn(ExperimentalFoundationApi::class)
 internal class CellInput(private val isInCell: () -> Boolean) : InputTransformation {
     override fun TextFieldBuffer.transformInput() {
@@ -54,7 +50,6 @@ internal class CellInput(private val isInCell: () -> Boolean) : InputTransformat
         private const val PIPE = '|'
         private const val SPACE = " "
 
-        /** [text] as a cell holds it, for an edit not made by typing (a paste), by the same rules. */
         fun cellText(text: String): String = buildString {
             text.forEachIndexed { index, char ->
                 val isBarePipe = char == PIPE && (index == 0 || text[index - 1] != ESCAPE)

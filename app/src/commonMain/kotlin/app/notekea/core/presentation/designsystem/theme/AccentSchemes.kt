@@ -5,11 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 
-/*
- * A theme with the system's accent color in place of its own (macOS redesign 4B). The accent is moved toward the
- * ink until links on the page, the note and the sidebar reach WCAG AA, and the text on it is white or black, whichever
- * reads better, so no accent a person picks makes a text unreadable.
- */
+// The accent is moved toward the ink until links reach WCAG AA, so no accent makes text unreadable.
 
 private const val CONTAINER_DARK = 0.28f
 private const val CONTAINER_LIGHT = 0.14f

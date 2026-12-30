@@ -12,10 +12,7 @@ import app.notekea.resources.welcome_recent_locate
 import app.notekea.vault.domain.VaultError
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The welcome screen's error; null means an unexpected failure. A missing folder offers "Locate…" so the error is never
- * a dead end.
- */
+/** A null error means an unexpected failure. */
 @Composable
 internal fun WelcomeErrorBanner(
     platformConventions: PlatformConventions,

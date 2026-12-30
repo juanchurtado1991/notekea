@@ -5,10 +5,6 @@ import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 import co.touchlab.kermit.Severity
 
-/**
- * Settings → General and Editor on the app's [store]: each change is saved at once, and every screen reading the
- * preferences follows it.
- */
 class PreferencesViewModel(
     private val store: AppPreferencesStore
 ) : BaseViewModel<AppPreferences, PreferencesIntent, Nothing>(AppPreferences()) {

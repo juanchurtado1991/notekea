@@ -3,13 +3,6 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.StringPatterns
 
-/*
- * New entries take the first free name, numbered as Obsidian does: `Untitled`, `Untitled 1`, `Untitled 2`…, in their
- * folder as the vault names it, so the path answered is the one its tree and its notes go by. A name
- * taken between the check and the creation (another app, a sync) moves on to the next one instead of failing. The
- * candidates are bounded, so a folder that reports every name as taken cannot loop forever.
- */
-
 private const val MAX_CANDIDATES = 1_000
 
 suspend fun createUnderFreeName(
@@ -36,7 +29,6 @@ suspend fun createUnderFreeName(
     return Outcome.Failure(NotesError.NameTaken(baseName + extension))
 }
 
-/** The first free name in [folder], without creating it. */
 suspend fun freePathOf(
     noteFileOperations: NoteFileOperations,
     vaultPath: String,

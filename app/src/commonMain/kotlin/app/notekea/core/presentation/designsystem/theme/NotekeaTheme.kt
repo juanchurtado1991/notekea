@@ -13,13 +13,8 @@ import androidx.compose.ui.text.TextStyle
 import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.appearance.domain.ThemeMode
 
-/** Code blocks read their style from here; set by [NotekeaTheme]. */
 val LocalNotekeaCodeTextStyle = staticCompositionLocalOf { TextStyle.Default }
 
-/**
- * Root theme of the app: the [theme] chosen in Settings in light or dark as its mode says, bundled typography and the
- * app's corner radii.
- */
 @Composable
 fun NotekeaTheme(
     darkTheme: Boolean = isDark(LocalAppearance.current.mode),
@@ -35,7 +30,7 @@ fun NotekeaTheme(
 
     val themeScheme = ColorThemeSchemes.of(theme, darkTheme)
 
-    // The system's accent in place of the theme's, when Appearance asks for it and the system has one (4B).
+    // The system accent replaces the theme's only when Appearance asks for it and the system has one.
     val accent = LocalSystemAccent.current.takeIf { LocalAppearance.current.usesSystemAccent }
 
     val colorScheme = remember(themeScheme, accent, darkTheme) {
@@ -44,7 +39,7 @@ fun NotekeaTheme(
 
     MaterialTheme(colorScheme, typography = notekeaTypography(), shapes = shapes) {
         CompositionLocalProvider(
-            // A text with no style of its own is interface text, 13 as on macOS (3A); a note's text names bodyLarge.
+            // Text without a style is interface text (13); note text names bodyLarge.
             LocalTextStyle provides MaterialTheme.typography.bodyMedium,
             LocalNotekeaCodeTextStyle provides notekeaCodeTextStyle(),
             LocalReduceMotion provides

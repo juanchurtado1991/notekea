@@ -11,11 +11,6 @@ import app.notekea.core.appearance.domain.WindowBounds
 import java.awt.GraphicsEnvironment
 import java.awt.HeadlessException
 
-/**
- * The main window's size, the same for the welcome screen and a vault's workspace: large enough for the tool rail, the
- * sidebar, a note at a readable width and the outline, but never larger than the screen's usable area ([usableArea]).
- * [screens] are those connected now: a window comes back only where one can show it.
- */
 class WindowSizes(private val usableArea: () -> DpSize?, private val screens: () -> List<DpRect> = { emptyList() }) {
     val initial: DpSize
         get() {
@@ -24,9 +19,6 @@ class WindowSizes(private val usableArea: () -> DpSize?, private val screens: ()
             return DpSize(minOf(WINDOW.width, area.width), minOf(WINDOW.height, area.height))
         }
 
-    /**
-     * How the window opens: as it was [kept], on a screen that shows it and within its limits, or as the first time.
-     */
     fun opening(kept: WindowBounds?): WindowOpening {
         val isMaximized = kept?.isMaximized == true
         val centered = WindowPosition.Aligned(Alignment.Center)
@@ -47,7 +39,6 @@ class WindowSizes(private val usableArea: () -> DpSize?, private val screens: ()
         )
     }
 
-    /** Where it was kept, if a screen still shows its title bar: a screen may be gone since the last run. */
     private fun positionOf(kept: WindowBounds): WindowPosition? {
         val x = kept.xDp?.dp ?: return null
         val y = kept.yDp?.dp ?: return null
@@ -63,15 +54,12 @@ class WindowSizes(private val usableArea: () -> DpSize?, private val screens: ()
     ): Boolean = x + TITLE_BAR_GRIP in left..right && y + TITLE_BAR_GRIP in top..bottom
 
     companion object {
-        /** The tool rail and a note at its narrowest (480 dp); below 760 dp the sidebar floats over the note. */
         val MINIMUM = DpSize(560.dp, 400.dp)
         private val TITLE_BAR_GRIP = 16.dp
         private val WINDOW = DpSize(1440.dp, 900.dp)
 
-        /** The sizes for this computer's main screen. */
         val system = WindowSizes(::screenArea, ::connectedScreens)
 
-        /** The main screen's area without the taskbar or dock; none without a screen. */
         private fun screenArea(): DpSize? = try {
             val bounds = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
             DpSize(bounds.width.dp, bounds.height.dp)

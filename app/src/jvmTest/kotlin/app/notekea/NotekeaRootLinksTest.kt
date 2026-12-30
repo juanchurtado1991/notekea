@@ -42,7 +42,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the whole window says of its links, over the app's own modules, its data in a folder of the test's. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class, ExperimentalPathApi::class)
 class NotekeaRootLinksTest {
     private val folder = createTempDirectory("notekea-root")

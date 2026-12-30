@@ -2,9 +2,7 @@ package app.notekea.editor.domain
 
 import app.notekea.core.notes.domain.CardLine
 
-/** A block of a deck note that holds only study cards, each with its place in the block. */
 data class DeckBlock(val cards: List<PlacedCard>) {
-    /** A card of the block: its line at [line], and with its schedule line under it at [whole]. */
     data class PlacedCard(
         val card: CardLine,
         val line: IntRange,
@@ -12,7 +10,6 @@ data class DeckBlock(val cards: List<PlacedCard>) {
     )
 
     companion object {
-        /** The cards of a block's [text]; null when a line of it is neither a card, its schedule, nor blank. */
         fun of(text: String): DeckBlock? {
             val cards = mutableListOf<PlacedCard>()
             var start = 0

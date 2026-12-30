@@ -4,10 +4,6 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * Notes almost the same: one named as the other with more after it ("Arepas", "Arepas (Copy 1)"), and nine in ten
- * of their lines alike. A note too short to tell is left out.
- */
 internal class DuplicatesFinder {
     fun of(look: VaultLook): List<Suggestion.Duplicate> {
         val named = look
@@ -29,7 +25,6 @@ internal class DuplicatesFinder {
 
     private fun nameOf(note: NoteEntry): String = nameKeyOf(note.file.path.nameWithoutExtension)
 
-    // Nine in ten of the lines either has are in both.
     private fun isAlike(first: RelativePath, second: RelativePath, look: VaultLook): Boolean {
         val one = linesOf(first, look)
         val other = linesOf(second, look)

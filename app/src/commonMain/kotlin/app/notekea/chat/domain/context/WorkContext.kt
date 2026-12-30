@@ -1,19 +1,12 @@
 package app.notekea.chat.domain.context
 
-/**
- * What the person has open as they ask, always sent and shown as a chip: the [place]
- * and its [name] (a note's or folder's path), the [section] the cursor is in and the text [selected], if any.
- */
 data class WorkContext(
     val place: WorkPlace,
     val name: String = "",
     val section: String? = null,
     val selected: String? = null
 ) {
-    /**
-     * The context as the model reads it, one line, said as what "here" and "this" mean and nothing more: read as the
-     * task's subject, an open folder named the notes made from an attachment and the folder they went to.
-     */
+    /** Said only as what "here" and "this" mean: read as the task's subject, an open folder took over new notes. */
     fun described(): String {
         val where = listOf(place.said, name)
             .filter { it.isNotBlank() }
@@ -30,7 +23,6 @@ data class WorkContext(
     }
 
     companion object {
-        /** The most of a selection the model reads, and the chip shows a short start of it. */
         const val MAX_SELECTED = 1_500
     }
 }

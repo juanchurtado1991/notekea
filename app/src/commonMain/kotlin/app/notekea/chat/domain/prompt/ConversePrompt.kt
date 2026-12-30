@@ -5,10 +5,6 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LongText
 
-/**
- * What the model is given to talk rather than answer from the notes: a greeting, an opinion, advice. It replies in the
- * message's language, says an opinion is its own, and grounds what it says about a note in that note's text.
- */
 object ConversePrompt {
     private const val INSTRUCTIONS =
         "You are the assistant of Notekea, a notes app that runs on the user's computer, and you can read the " +
@@ -37,7 +33,6 @@ object ConversePrompt {
 
     private const val NOTE_CHARS = 6_000
 
-    /** Whether [text] is a note's too long to be given whole. */
     fun isCut(text: String): Boolean = text.length > NOTE_CHARS
 
     private fun shown(text: String): String = if (isCut(text)) text.take(NOTE_CHARS) + LongText.CUT else text

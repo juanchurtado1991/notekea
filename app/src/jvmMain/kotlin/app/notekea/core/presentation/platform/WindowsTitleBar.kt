@@ -6,22 +6,17 @@ import com.sun.jna.Pointer
 import com.sun.jna.ptr.IntByReference
 import java.awt.Window
 
-/**
- * The title bar Windows draws above Notekea's window, made dark or light as the app's theme is: Windows keeps it light
- * unless the window asks (DWM's immersive dark mode, Windows 10 1809 and later).
- */
 internal object WindowsTitleBar {
     private const val DARK_MODE = 20
     private const val DARK_MODE_BEFORE_20H1 = 19
     private const val BOOL_SIZE = 4
 
-    // SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER and SWP_FRAMECHANGED: the frame drawn again, nothing else changed.
+    // SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER and SWP_FRAMECHANGED: only redraws the frame.
     private const val REDRAW_FRAME = 0x0001 or 0x0002 or 0x0004 or 0x0020
 
     private val dwm by lazy { NativeLibrary.getInstance("dwmapi") }
     private val user32 by lazy { NativeLibrary.getInstance("user32") }
 
-    /** Makes [window]'s title bar dark when [isDark], light otherwise; nothing where the system cannot. */
     fun follow(window: Window, isDark: Boolean) {
         runCatching {
             val handle = Pointer(Native.getWindowID(window))

@@ -56,10 +56,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val DIALOG_WIDTH_DP = 520
 private val DEEPER = listOf(2, 3)
 
-/**
- * "Clip web page…": the address to clip, what clipping does, how far it is (downloading, writing notes, checking them
- * against the article), and why it failed in plain words; Cancel stops it.
- */
 @Composable
 fun ClipDialog(state: ClipDialogState, onIntent: (ClipIntent) -> Unit) {
     if (!state.isOpen) return
@@ -125,7 +121,6 @@ fun ClipDialog(state: ClipDialogState, onIntent: (ClipIntent) -> Unit) {
     }
 }
 
-/** "This page links 30 more pages under …/integrations/": only it, or them too. */
 @Composable
 private fun SectionQuestion(links: SectionLinks, summary: String?, onIntent: (ClipIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
@@ -154,7 +149,6 @@ private fun SectionQuestion(links: SectionLinks, summary: String?, onIntent: (Cl
                 { onIntent(ClipIntent.OnClipSection) }
             )
 
-            // The pages those pages link, and the ones they link: how deep is the person's to say.
             if (links.canGoDeeper) {
                 DEEPER.forEach { levels ->
                     NotekeaButton(

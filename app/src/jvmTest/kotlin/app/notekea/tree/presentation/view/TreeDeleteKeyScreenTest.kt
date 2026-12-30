@@ -20,10 +20,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The Delete key of a Mac keyboard (Backspace) asks to delete the selected note in the list of notes, as
- * Cmd+Backspace does.
- */
 @OptIn(InternalComposeUiApi::class)
 class TreeDeleteKeyScreenTest {
     private val clock = SceneClock(5)

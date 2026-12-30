@@ -7,11 +7,9 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Study's deck is read from the notes the rest of the app calls decks. */
 class ReadDeckUseCaseTest {
     private val store = FakeNoteContentStore()
 
-    // The code review of 2026-12-20: Study skipped "#flashcards/spanish", which Suggestions counted as a deck.
     @Test
     fun `a note tagged under flashcards is a deck too`() = runTest {
         val nested = RelativePath("Spanish.md")

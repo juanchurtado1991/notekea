@@ -9,11 +9,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicInteger
 
-/**
- * The [orders] a browser takes and its [replies], by its DevTools protocol: JSON messages, each ended by a zero.
- * [onEvent] is told what it says on its own, and is never to wait for a [call]; [onEnd], that it is gone. Whoever orders
- * never waits for a browser that stopped reading: one thread alone writes, and one alone reads and closes [replies].
- */
+/** onEvent must never wait for a call; one thread writes, one reads, so callers never block on a stalled browser. */
 internal class DevTools(
     private val orders: OutputStream,
     private val replies: InputStream,
@@ -28,9 +24,8 @@ internal class DevTools(
     var isOver = false
         private set
 
-    /** Listens to the browser from now on, until it ends. */
     fun start() {
-        // Not virtual threads: a Windows pipe would hold the ones that carry them.
+        // Not virtual threads: a Windows pipe would pin the threads that carry them.
         val threads = Thread.ofPlatform().daemon().name(THREAD)
         threads.start(::listen)
         threads.start(::write)
@@ -99,14 +94,12 @@ internal class DevTools(
         }
     }
 
-    /** Orders [method] and waits for what it gives; throws [DevToolsFailure] when the browser cannot or is gone. */
     suspend fun call(method: String, vararg parameters: Pair<String, Any>, session: String? = null): DevToolsData {
         val id = lastId.incrementAndGet()
         val reply = CompletableDeferred<DevToolsData>().also { waiting[id] = it }
 
         try {
             send(id, method, parameters.toMap(), session)
-            // One that ended meanwhile answers no more.
             if (isOver) throw DevToolsFailure(GONE)
             return reply.await()
         } finally {
@@ -114,7 +107,6 @@ internal class DevTools(
         }
     }
 
-    /** Orders [method] and goes on: its reply is not waited for. */
     fun tell(method: String, vararg parameters: Pair<String, Any>, session: String? = null) =
         send(lastId.incrementAndGet(), method, parameters.toMap(), session)
 
@@ -126,7 +118,6 @@ internal class DevTools(
     }
 
     companion object {
-        /** The name a page's session goes by, in what is said of it and to it. */
         const val SESSION = "sessionId"
 
         private const val ID = "id"

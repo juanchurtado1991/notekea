@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A hard card written anew from its sentence and, when chosen, replaced in its note, over fakes. */
 class RewriteCardsTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

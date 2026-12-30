@@ -1,9 +1,6 @@
 package app.notekea.core.settings.domain
 
-/**
- * Every setting a user can be shown: its section ([topic]) and what it does ([about]), as the chat model reads it to
- * tell which one a question is about, whatever language it is asked in.
- */
+/** [about] is read by the chat model to tell which setting a question is about, in any language. */
 enum class SettingsPlace(val topic: SettingsTopic, val about: String) {
     CHAT_MEMORY_ON(SettingsTopic.CHAT_MEMORY, "whether the chat remembers things between conversations"),
     CHAT_MEMORY_FORGET_ALL(SettingsTopic.CHAT_MEMORY, "erase everything the chat remembers"),

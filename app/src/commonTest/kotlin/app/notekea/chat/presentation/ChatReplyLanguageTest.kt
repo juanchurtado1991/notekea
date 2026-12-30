@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The app's lines of a reply are in the reply's language; a question too short to tell takes the chat's. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatReplyLanguageTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

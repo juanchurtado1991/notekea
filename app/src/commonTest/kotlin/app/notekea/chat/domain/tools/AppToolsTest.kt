@@ -22,10 +22,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What the app does itself and does not ask of the model: sums, counts and dates, which a small model gets wrong with
- * confidence.
- */
 class AppToolsTest {
     private val store = FakeNoteContentStore()
     private val arepas = RelativePath("Recipes/Arepas.md")
@@ -98,7 +94,6 @@ class AppToolsTest {
         )
     }
 
-    // Code review, 2026-11-15: large and small results came back as "1.234567825E7", and -3^2 as 9.
     @Test
     fun `results are written out in full, and a minus before a power is taken after it`() {
         val sums = listOf("12345678.25 * 1", "1 / 2000", "-3^2 + 10", "2 ^ -1", "-(0.00001)")
@@ -126,7 +121,6 @@ class AppToolsTest {
         )
     }
 
-    // The loop's dev run, 2026-11-18: "120 + (2027-03-01 - 2026-11-11)" came to 95.
     @Test
     fun `a sum with a date in it is refused and sent to days`() = runTest {
         val said = said(CalculateTool(), "expression" to "120 + (2027-03-01 - 2026-11-11)")
@@ -149,7 +143,6 @@ class AppToolsTest {
                 "count: 2 open tasks in the vault.",
                 "count: 1 done tasks in the vault.",
                 "count: no folder, tag or note \"Trips\".",
-                // A property summed: the loop's fifth run answered 10 and 4 for the 16 servings of the recipes.
                 "count: servings sums 2 over 1 notes (Soup 2)."
             ),
             listOf(
@@ -159,14 +152,12 @@ class AppToolsTest {
                 said(count, "what" to "words", "where" to "Arepas"),
                 said(count, "what" to "open tasks"),
                 said(count, "what" to "done tasks"),
-                // A place the person names that the vault lacks is said; one the model made up counts the vault.
                 said(count, "what" to "notes", "where" to "Trips", task = TurnTask("how many notes are in Trips?")),
                 said(count, "what" to "figures", "of" to "servings", "where" to "Recipes")
             )
         )
     }
 
-    // The loop's dev run, 2026-11-19: the unpaid sessions were counted as the first paid one, "2026" their one word.
     @Test
     fun `a tally counts each figure on the line closest to its words, not the first that shares a year`() = runTest {
         store.texts[arepas] = listOf(
@@ -187,8 +178,6 @@ class AppToolsTest {
         assertEquals(listOf(true, true, false), listOf("Single-leg" in said, "Hop tests" in said, "Assessment" in said))
     }
 
-    // The E2B's blind pool, seed 10, 2026-11-27: "1.240 € | Pedido maderas octubre" was refused, as the table row
-    // that writes it does not write the note's name.
     @Test
     fun `a tally finds a figure on a line of the note its item names`() = runTest {
         store.texts[arepas] = "| Roble francés | 0,6 m³ | 1.240 € |\n| Nogal americano | 0,5 m³ | 1.860 € |"
@@ -200,7 +189,6 @@ class AppToolsTest {
         assertEquals(listOf(true, true), listOf(said.startsWith("tally sum of 2:"), "Roble" in said))
     }
 
-    // The E2B's blind pool, seed 10, 2026-11-28: a whole row given as the item was counted by its date's year.
     @Test
     fun `a tally of whole lines counts each line's amount, not its date`() = runTest {
         store.texts[arepas] = listOf(
@@ -242,7 +230,6 @@ class AppToolsTest {
             "next month",
             "2027-02-03",
             "someday",
-            // A day and a month's name: the date tool could not say "el 15 de noviembre" (the loop's fifth run).
             "el 15 de noviembre",
             "November 3rd, 2027",
             "31 de febrero"
@@ -291,8 +278,6 @@ class AppToolsTest {
         )
     }
 
-    // The code review of 2026-11-22: a tally refused, then made again with its figures put right, had the same key
-    // ("sum of 2") and was told its result was above.
     @Test
     fun `two tallies of as many lines are two calls, and the same tally twice is one`() = runTest {
         val tally = TallyTool(NoteTextCache(store))

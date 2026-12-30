@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A create_folder beside the note asked is left out, not asked about, unless a folder is asked for too. */
 class FolderLeftOutTest {
     private fun contextOf(
         task: String = "ok save that\n\nYour notes: Books, Meetings and Recipes.",
@@ -38,7 +37,6 @@ class FolderLeftOutTest {
 
         val beside = createdFolder(context)
 
-        // A folder the person asks for without its name is still asked about, beside the note.
         val asked = contextOf("make a note of that and put it in a new subfolder", "in a new subfolder")
 
         ChangeTools.createNote.run(ToolCall(ChangeTools.createNote.name, mapOf("title" to "Note Overview")), asked)

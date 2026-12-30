@@ -12,9 +12,7 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
-/**
- * A write replaces the note atomically, keeping its [attributes]; on failure the note is left as it was ([writeWhole]).
- */
+/** Replaces the note atomically, keeping its attributes; on failure it is unchanged. */
 class OkioNoteContentStore(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers,
@@ -86,6 +84,6 @@ class OkioNoteContentStore(
         }
     }
 
-    // By its exact name: "Ideas.md" gone, the text for it is never taken from nor written over "ideas.md".
+    // Exact name: if "Ideas.md" is gone, never read or overwrite "ideas.md".
     private fun fileOf(vaultPath: String, path: RelativePath): Path = vaultPath.toPath() / path.value
 }

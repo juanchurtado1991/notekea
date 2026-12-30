@@ -2,7 +2,6 @@ package app.notekea.chat.domain.prompt
 
 import app.notekea.core.llm.domain.ChatMessage
 
-/** The question of which pages a request to clip one asks for, and the shape of its reply. */
 internal object ClipPrompt {
     const val PAGES = "pages"
     const val EVERY = "every"

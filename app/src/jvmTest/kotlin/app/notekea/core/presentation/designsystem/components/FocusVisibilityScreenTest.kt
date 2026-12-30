@@ -19,7 +19,6 @@ import app.notekea.core.presentation.UiThread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A click takes the focus ring away and a key brings it back, as a browser's :focus-visible. */
 @OptIn(InternalComposeUiApi::class)
 class FocusVisibilityScreenTest {
     @Test
@@ -30,7 +29,6 @@ class FocusVisibilityScreenTest {
 
         UiThread.run {
             ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
-                // Keys reach what holds the focus, as a window's content does.
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -54,7 +52,6 @@ class FocusVisibilityScreenTest {
         assertEquals(listOf(true, false, true), seen)
     }
 
-    // CI of #265: a menu clicked in one test hid the focus rings of every scene after it, all sharing one default.
     @Test
     fun `outside a window no focus visibility is shared between compositions`() {
         val given = mutableListOf<FocusVisibility?>()

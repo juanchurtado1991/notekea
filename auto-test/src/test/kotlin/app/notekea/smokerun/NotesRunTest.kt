@@ -11,11 +11,6 @@ import java.io.File
 import java.time.LocalDate
 import kotlin.test.Test
 
-/**
- * Automated smoke runs of what notes hold and how they are found:
- * a search inside the notes, attachments, today's daily note, the template picker, properties and embeds, on a copy of
- * the Sample Vault.
- */
 @OptIn(ExperimentalTestApi::class)
 class NotesRunTest {
     @Test

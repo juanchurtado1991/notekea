@@ -5,8 +5,8 @@ import co.touchlab.kermit.Logger
 import org.koin.core.Koin
 
 /**
- * The browser that reads pages is closed and its profile deleted however the process ends, as none of those ways stops
- * Koin. A process that is killed runs nothing: the profile it left is deleted as the next one starts.
+ * Closed however the process ends, as none of those ways stops Koin; a killed process's profile is deleted at next
+ * start.
  */
 internal object BrowserWithApp {
     private const val LOG_TAG = "BrowserWithApp"

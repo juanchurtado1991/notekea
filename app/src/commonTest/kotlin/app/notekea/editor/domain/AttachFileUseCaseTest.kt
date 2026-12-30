@@ -78,8 +78,6 @@ class AttachFileUseCaseTest {
         assertEquals(setOf(RelativePath("Recipes/menu.pdf")), store.contents.keys)
     }
 
-    // A file such as `Game [0100][v0].nsp` cannot be embedded as `![[Game [0100][v0].nsp]]`: the first `]]` ends
-    // that link, which shows as broken.
     @Test
     fun `a file whose name would end its embed is saved under a name the embed can hold`() = runTest {
         store.outside["/home/ana/Downloads/Game [0100][v0] #1 | demo.nsp"] = PNG
@@ -93,7 +91,6 @@ class AttachFileUseCaseTest {
         assertEquals("attachments/Game (0100)(v0) 1 demo.nsp", (copied as Outcome.Success).value.value)
     }
 
-    // "Report: May.pdf" kept its colon, which no name on Windows takes: a vault synced there could not hold it.
     @Test
     fun `an attached file loses from its name what Windows or an embed cannot hold`() = runTest {
         val names = listOf("Report: May.pdf", "a?b*c.png", "plan [v2] #3|final.png").map { name ->
@@ -103,7 +100,6 @@ class AttachFileUseCaseTest {
         assertEquals(listOf("Report May.pdf", "a b c.png", "plan (v2) 3 final.png"), names)
     }
 
-    // "?.png" became "png", a file of no kind.
     @Test
     fun `a file whose name has nothing left is still a file of its kind`() = runTest {
         val names = listOf("?.png", "#.png", "notes").map { name ->

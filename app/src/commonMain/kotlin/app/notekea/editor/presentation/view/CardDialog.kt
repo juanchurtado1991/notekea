@@ -35,10 +35,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val DIALOG_WIDTH_DP = 440
 
-/**
- * A hand-written study card, added at the note's end with [onAdd] or saved as the note's own card; an empty field is
- * reported and nothing is written.
- */
 @Composable
 internal fun CardDialog(
     draft: CardDraft,

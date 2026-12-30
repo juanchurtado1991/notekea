@@ -3,10 +3,6 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 
-/**
- * The changes the loop may propose, each an action under the name and arguments the model is given; the app carries
- * them out after the card's Do it.
- */
 object ChangeTools {
     val writeNote = ChangeTool(
         "write_note",
@@ -19,7 +15,6 @@ object ChangeTools {
         setOf(ActionField.FOLDER)
     )
 
-    // The text pasted in the request split into notes by topic (3.9): the app writes them from that text alone.
     val notesFromText = ChangeTool(
         "notes_from_text",
         "only when the task asks for several notes or notes by topic: the long text pasted in " +
@@ -113,7 +108,6 @@ object ChangeTools {
         listOf(ActionField.NOTE, ActionField.LINE, ActionField.TEXT)
     )
 
-    // What change_line adds when its text is empty: the line taken out, shown struck through on the card.
     val removeLine = ChangeTool(
         changeLine.name,
         changeLine.description,
@@ -121,7 +115,6 @@ object ChangeTools {
         listOf(ActionField.NOTE, ActionField.LINE)
     )
 
-    // "Make the note pretty", "format it": a note's own text written anew, in order.
     val rewriteNote = ChangeTool(
         "rewrite_note",
         "a note's own text written again as the task asks (formatted with headings, lists, tables " +

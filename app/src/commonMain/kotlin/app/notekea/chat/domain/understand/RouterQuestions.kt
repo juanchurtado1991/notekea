@@ -3,7 +3,6 @@ package app.notekea.chat.domain.understand
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/** The router's questions about a request, each asked apart and answered by one field ([TurnRouter]). */
 internal object RouterQuestions {
     const val PERSON = "person"
     const val FOLLOWS = "follows"
@@ -13,8 +12,7 @@ internal object RouterQuestions {
     const val NO = "no"
     private const val ANSWER_SHOWN = 300
 
-    // Asked only of a request that would use the web: told to search, a model looks up neighbours, clients and
-    // students the notes rightly do not hold.
+    // Asked only of requests that would use the web: told to search, a model looks up people the notes rightly lack.
     fun personOf(task: String): List<ChatMessage> = listOf(
         ChatMessage(
             ChatRole.SYSTEM,
@@ -31,8 +29,6 @@ internal object RouterQuestions {
         ChatMessage(ChatRole.USER, "Request: $task")
     )
 
-    // Alone, such a message says nothing of what to do: the loop, the frame and the checks read the request it
-    // goes on with as well, not only the chat's history.
     fun followsOf(task: String, earlier: String): List<ChatMessage> = listOf(
         ChatMessage(
             ChatRole.SYSTEM,
@@ -46,7 +42,6 @@ internal object RouterQuestions {
         ChatMessage(ChatRole.USER, "Earlier request: $earlier\nMessage: $task")
     )
 
-    // The answer's start is enough to say what "that" is; the whole of a long one only costs time.
     fun saveOf(task: String, answer: String): List<ChatMessage> = listOf(
         ChatMessage(
             ChatRole.SYSTEM,

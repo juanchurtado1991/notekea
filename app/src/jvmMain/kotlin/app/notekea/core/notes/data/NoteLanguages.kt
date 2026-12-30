@@ -42,16 +42,8 @@ import org.apache.lucene.analysis.ta.TamilAnalyzer
 import org.apache.lucene.analysis.te.TeluguAnalyzer
 import org.apache.lucene.analysis.tr.TurkishAnalyzer
 
-/**
- * The language of each note, told by the words every text of a language holds, and how a question's words are cut. A
- * language Lucene does not know keeps its words whole.
- */
 internal class NoteLanguages(private val computerLanguage: String = ComputerLocale.value.language) {
-    /**
-     * The language [text] holds most common words of. When several tie, as they do in a note of a few words, it is the
-     * one of them the vault uses most, of [usual] by their codes, or the computer's; when it is neither of these, the
-     * vault's own.
-     */
+    /** On a tie: the vault's most used of them, then the computer's, then the vault's own. */
     fun of(text: String, usual: () -> List<String>): NoteLanguage {
         val words = wordsOf(text)
         val said = all.associateWith { language -> words.count { language.commonWords.contains(it) } }
@@ -63,10 +55,8 @@ internal class NoteLanguages(private val computerLanguage: String = ComputerLoca
         return known.firstOrNull { it in likely } ?: known.firstOrNull() ?: PLAIN
     }
 
-    /** The language of [code]; null when there is none. */
     fun named(code: String): NoteLanguage? = (all + PLAIN).firstOrNull { it.code == code }
 
-    /** The words of [text], lower case, as they are written. */
     fun wordsOf(text: String): List<String> = SPLITTER.termsOf(text)
 
     private companion object {
@@ -75,13 +65,11 @@ internal class NoteLanguages(private val computerLanguage: String = ComputerLoca
 
         const val ENGLISH_WORDS = "english_stop.txt"
 
-        // The analyzer's own list for English is of 33 words, without "I", "have" or "her", against some 90 to 300 of
-        // its neighbours', so a short English note had more words in common with Danish. This is English's list in the
-        // collection Lucene takes those of Danish, German, Spanish and others from.
+        // Lucene's English stop list is far shorter than its neighbours', so short English notes matched Danish; this
+        // is Snowball's.
         private fun englishWords(): CharArraySet =
             WordlistLoader.getSnowballWordSet(SnowballFilter::class.java.getResourceAsStream(ENGLISH_WORDS))
 
-        // Every language Lucene has common words and word endings for, by its ISO code.
         val all: List<NoteLanguage> by lazy {
             listOf(
                 NoteLanguage("ar", ArabicAnalyzer.getDefaultStopSet(), ::ArabicAnalyzer),

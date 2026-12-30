@@ -1,6 +1,5 @@
 package app.notekea.core.domain.time
 
-/** In the largest whole unit ("3 days ago"). */
 sealed interface ElapsedTime {
     data class Days(val count: Int) : ElapsedTime
 

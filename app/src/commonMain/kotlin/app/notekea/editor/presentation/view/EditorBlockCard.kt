@@ -39,13 +39,8 @@ import app.notekea.resources.piece_edit_code
 import app.notekea.resources.piece_edit_query
 import org.jetbrains.compose.resources.stringResource
 
-/** Cards with no corner button: a deck, whose study cards have menus of their own, and a divider. */
 private val WITHOUT_BUTTON = setOf(CardKind.DECK, CardKind.DIVIDER)
 
-/**
- * A [card] of the note, drawn from its [text]: framed while [isSelected], with its button (none for a deck or a
- * divider) at its corner then or under the pointer.
- */
 @Composable
 internal fun EditorBlockCard(
     card: NoteCard,
@@ -104,7 +99,7 @@ internal fun EditorBlockCard(
                 )
             }
 
-            // Kept while it is not seen, or its open menu would close as the pointer moved into it.
+            // Kept while unseen, or its open menu would close as the pointer moved into it.
             if (card.kind !in WITHOUT_BUTTON) {
                 CardActions(
                     card,

@@ -6,9 +6,6 @@ import org.jsoup.Jsoup
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A clipped article keeps its shape as Markdown: headings, lists, code and tables, without the site's menu and buttons.
- */
 class HtmlMarkdownTest {
     private val filler =
         "This tutorial explains in full sentences how a theme is made from its first file to its last. "
@@ -42,7 +39,6 @@ class HtmlMarkdownTest {
 
         assertEquals(
             listOf(
-                // One link alone may be the article's: nothing but its class says it is not.
                 "[Docs](https://x.com/docs)",
                 "A **theme** is made of *files*, see [the files](https://x.com/docs/files).",
                 filler.repeat(6).trim(),
@@ -56,7 +52,6 @@ class HtmlMarkdownTest {
         )
     }
 
-    // The words are in no list: a hidden part of a heading, a button, and links alone to this page or a copy of it.
     @Test
     fun `buttons and links to the page itself are left out in any language, a heading's and a list's links kept`() {
         val page =
@@ -93,7 +88,6 @@ class HtmlMarkdownTest {
         )
     }
 
-    // Any element with "cookie", "sidebar" or "feedback" in its class or id was removed, whatever it held.
     @Test
     fun `an article keeps its text whatever its page calls its parts, without its table of contents`() {
         val page =
@@ -127,7 +121,6 @@ class HtmlMarkdownTest {
         )
     }
 
-    // The review of the word lists: a paragraph that was only a link to a page above this one was taken for its trail.
     @Test
     fun `a link to a page above stays in the article, alone before it or among others after its first words`() {
         val page =
@@ -157,7 +150,6 @@ class HtmlMarkdownTest {
         )
     }
 
-    // With no class name to tell a menu by, one of long links in <main> passed for the article.
     @Test
     fun `a menu of long links is not taken for the article beside it`() {
         val menu = (1..60).joinToString("") { number ->
@@ -176,7 +168,6 @@ class HtmlMarkdownTest {
         assertEquals(listOf(filler.repeat(6).trim()), article.value.paragraphs)
     }
 
-    // Any short raised text was taken for a footnote: "10<sup>6</sup>" was clipped as "10".
     @Test
     fun `an exponent stays raised, and a footnote's number is left out`() {
         val texts = listOf(
@@ -187,7 +178,6 @@ class HtmlMarkdownTest {
         assertEquals(listOf("10⁶ m², 10⁻³, the 4th", "Bees dance and sleep."), texts)
     }
 
-    // Each run of text lost the spaces at its ends, so an item's words were glued and its bold never closed.
     @Test
     fun `the words of an item's parts keep the spaces between them`() {
         val items = listOf(
@@ -204,7 +194,6 @@ class HtmlMarkdownTest {
         )
     }
 
-    // "Install .NET 8" was clipped as "Install.NET 8".
     @Test
     fun `a point that starts a word keeps the space before it, one that ends it does not`() {
         val text = "Install .NET 8 , then the .env file ; a gap of .5 mm ."

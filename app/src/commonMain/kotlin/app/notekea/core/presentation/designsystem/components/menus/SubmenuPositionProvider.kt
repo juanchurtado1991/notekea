@@ -6,10 +6,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.PopupPositionProvider
 
-/**
- * Places a submenu beside its row, to the right or to the left when there is no room, its top level with the row's and
- * moved up to stay inside the window.
- */
 class SubmenuPositionProvider : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,

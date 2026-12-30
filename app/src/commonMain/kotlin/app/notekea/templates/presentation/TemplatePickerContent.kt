@@ -35,10 +35,6 @@ private const val PREVIEW_HEIGHT_DP = 420
 private const val PREVIEW_WIDTH_DP = 760
 private const val ROWS_MAX_HEIGHT_DP = 320
 
-/**
- * Over the workspace while [TemplatePickerState.isOpen]; without a templates folder it explains one and offers Create,
- * which makes it with an example.
- */
 @Composable
 fun TemplatePickerContent(
     state: TemplatePickerState,
@@ -83,7 +79,6 @@ fun TemplatePickerContent(
     }
 }
 
-/** The rows, scrolling in a short window and keeping the selected one in view as the arrows move it. */
 @Composable
 private fun Rows(
     rows: List<TemplatePickerRow>,
@@ -104,7 +99,6 @@ private fun Rows(
     }
 }
 
-/** No templates folder: what it is for, and Create, which makes it with an example (or why that failed). */
 @Composable
 private fun NoFolder(
     state: TemplatePickerState,
@@ -133,7 +127,6 @@ private fun NoFolder(
     )
 }
 
-/** An empty templates folder, or a search that matches none of its templates. */
 @Composable
 private fun NoTemplates(state: TemplatePickerState) {
     val message = if (state.hasTemplates) {

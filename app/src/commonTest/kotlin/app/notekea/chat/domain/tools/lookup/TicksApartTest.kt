@@ -13,7 +13,6 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A ticked box and the property of the note it names are told apart when they differ. */
 class TicksApartTest {
     private val list = listOf("Dune" to false, "Sapiens" to false, "Call the library" to true).let { lines ->
         entry(

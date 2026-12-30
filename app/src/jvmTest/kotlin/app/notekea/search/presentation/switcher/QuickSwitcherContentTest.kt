@@ -14,13 +14,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The palette rendered headless and clicked like a user would, in every state it can show. Every scene runs on the AWT
- * event thread, as in the app: Compose may resume effects there, and a scene measured from another thread then fails
- * with a multithreaded access error in whichever test runs next ([UiThread]).
- */
 class QuickSwitcherContentTest {
-    // A few frames, so the field takes focus and the list scrolls to the selection.
     private val clock = SceneClock()
     private val intents = mutableListOf<QuickSwitcherIntent>()
     private val state = mutableStateOf(QuickSwitcherPreviewData.notes())

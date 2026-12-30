@@ -173,7 +173,6 @@ class ManagerSessionTest {
         assertTrue(log.readText().isNotBlank())
     }
 
-    // The code review of 2026-11-22: an event that broke the manager ended the reading before the end was told.
     @Test
     fun `a run whose event breaks the manager still tells its end`() {
         val exitCode = CompletableFuture<Int>()
@@ -188,7 +187,6 @@ class ManagerSessionTest {
         assertEquals(0, exitCode.get(10, TimeUnit.SECONDS))
     }
 
-    // A process that already said [output] and ended well.
     private class EndedProcess(output: String) : Process() {
         private val said = output.byteInputStream()
 

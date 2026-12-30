@@ -2,10 +2,7 @@ package app.notekea.sync.data
 
 import java.io.File
 
-/**
- * The files left out of the repository for their size that the person has not been told of yet: a path a line in
- * `.git/notekea-left-out`. Kept on disk, so a commit that fails afterwards or the app closing never loses it.
- */
+/** Kept on disk, so a failed commit or closing app never loses it. */
 internal object LeftOutNotice {
     private const val NAME = "notekea-left-out"
     private const val NEW_LINE = "\n"
@@ -13,7 +10,6 @@ internal object LeftOutNotice {
     @Synchronized
     fun add(gitDir: File, paths: List<String>) = write(gitDir, waiting(gitDir = gitDir) + paths)
 
-    /** The paths waiting to be told, each once, in the order they were left out. */
     @Synchronized
     fun waiting(gitDir: File): List<String> = File(gitDir, NAME)
         .takeIf { it.isFile }
@@ -22,7 +18,6 @@ internal object LeftOutNotice {
         .filter { it.isNotBlank() }
         .distinct()
 
-    /** The person read [paths]: they wait no longer. */
     @Synchronized
     fun told(gitDir: File, paths: List<String>) = write(gitDir, waiting(gitDir = gitDir) - paths.toSet())
 

@@ -4,7 +4,6 @@ import app.notekea.autotest.cases.m3.languageOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How a chat case tells the language of a reply. */
 class ChatLanguageTest {
     @Test
     fun `a reply in Spanish with no el, la or es is Spanish, whatever language its sources are in`() {

@@ -7,9 +7,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the action card shows of a note it will write: its lines as they read, without their Markdown marks. */
 class DraftPreviewTest {
-    // The review of 2026-12-20: the card read a link by a rule of its own, "[[Arepas|]]" showed as nothing.
     @Test
     fun `a draft's lines read without their marks, and links as they show`() {
         val draft = NoteDraft(
@@ -24,7 +22,6 @@ class DraftPreviewTest {
         )
     }
 
-    // The review of 2026-12-28: study cards were a count on the card, and a template's text was not shown at all.
     @Test
     fun `study cards and a template's text are shown whole, from their first line`() {
         val note = RelativePath("Biologie/Zelle.md")

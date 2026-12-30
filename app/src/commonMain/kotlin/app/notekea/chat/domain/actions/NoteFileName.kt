@@ -4,26 +4,18 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.files.TitleAsFileName
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * A note's title as its file's name: the characters no system allows in one are left out. One rule for the plan's
- * checks and for the writer, so a later step finds a new note where it is written ("Ideas?" is `Ideas.md`).
- */
+/** One rule for plan checks and writer, so a later step finds a new note where it is written. */
 object NoteFileName {
     private const val UNTITLED = "Untitled"
 
     fun of(title: String?): String = TitleAsFileName.of(title.orEmpty(), StringPatterns.EMPTY).ifEmpty { UNTITLED }
 
-    /** Where a new note of [title] is written in [folder], the vault's root when there is none. */
     fun pathIn(title: String?, folder: RelativePath?): RelativePath =
         (folder ?: RelativePath.ROOT).child(of(title) + RelativePath.MARKDOWN_EXTENSION)
 
-    /** The index note of [folder], named as it. */
     fun indexIn(folder: RelativePath): RelativePath = folder.child(folder.name + RelativePath.MARKDOWN_EXTENSION)
 
-    /**
-     * The name a rename to [title] gives, as a new note's is made, without the ".md" the rename adds itself: "Ideas.md"
-     * is not "Ideas.md.md", and a name the writer refuses fails before Do it.
-     */
+    /** The rename adds ".md" itself, so "Ideas.md" must not become "Ideas.md.md". */
     fun renamed(title: String): String {
         return of(RelativePath.withoutMarkdownExtension(title.trim()))
     }

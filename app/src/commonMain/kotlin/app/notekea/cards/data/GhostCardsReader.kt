@@ -7,10 +7,6 @@ import app.notekea.cards.domain.WrittenCard
 import app.notekea.core.data.jsonOrNull
 import com.ghost.serialization.Ghost
 
-/**
- * [CardsReader] over Ghost: a reply that is not the JSON asked for is none. Cards cut before their end (a line's cards
- * of long answers are more than their room) keep the ones written whole.
- */
 class GhostCardsReader : CardsReader {
     override fun read(json: String): List<WrittenCard>? = cardsOf(json) ?: cardsOf(closed(json))
 
@@ -37,7 +33,6 @@ class GhostCardsReader : CardsReader {
             }
     }
 
-    // What follows the last card written whole is left out, and the list and the reply are closed.
     private fun closed(json: String): String = json.substringBeforeLast(delimiter = CARD_END) + LIST_END
 
     private companion object {

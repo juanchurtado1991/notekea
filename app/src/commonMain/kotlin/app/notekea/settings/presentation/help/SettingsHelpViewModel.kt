@@ -12,11 +12,6 @@ import app.notekea.settings.domain.SettingsHelpSource
 import app.notekea.settings.domain.SettingsHelpStep
 import kotlinx.coroutines.Job
 
-/**
- * Ask about Settings: the [helper] answers a question about the open section with the earlier ones, and the setting it
- * is about ([findSetting]) is shown before the reply; Show shows it again. Asking follows [modelReadiness], as the chat
- * does.
- */
 class SettingsHelpViewModel(
     private val helper: SettingsHelpSource,
     private val findSetting: FindSettingUseCase,
@@ -81,7 +76,6 @@ class SettingsHelpViewModel(
         }
     }
 
-    /** [place] is the setting of the last question, and is shown. */
     private fun shown(place: SettingsPlace) {
         reduce {
             it.copy(it.exchanges.dropLast(n = 1) + it.exchanges.last().copy(place = place))
@@ -101,13 +95,12 @@ class SettingsHelpViewModel(
         reduce { it.copy(isAnswering = false) }
     }
 
-    // Kept for the dialog's next opening, an old spotlight moved it to that setting's section.
+    // A spotlight kept for the next opening would move the dialog to that setting's section.
     private fun close() {
         answer?.cancel()
         reduce { it.copy(isAnswering = false, spotlight = null) }
     }
 
-    // Any failure says so under the question, not only the model's: an empty reply told nothing.
     private fun failed(throwable: Throwable) {
         logger.w(throwable) { FAILED_MESSAGE }
         reduce { it.copy(isAnswering = false, error = SettingsHelpError.ModelFailed) }

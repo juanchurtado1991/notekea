@@ -3,10 +3,7 @@ package app.notekea.editor.presentation.markdown
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.markdown.ListGlyphs
 
-/**
- * Builds the [ShownText] of the note's window, without Markdown marks; a list's become a dot, a number or a box. The
- * last one built is kept while its text is the same, so moving the cursor causes no new layout.
- */
+/** The last one built is kept while its text is the same, so moving the cursor causes no new layout. */
 class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHighlighter()) {
     private var lastMarks = ShownMarks.HIDDEN
     private var last: ShownText? = null
@@ -57,15 +54,10 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
             },
             reading.elements.map { it.movedBy(window.min) },
             reading.lineMarks.map { it.movedBy(window.min) },
-            // A list's number is the text's color, as it is drawn, and no other mark is left to style.
             reading.spans.filter { it.kind != HighlightKind.MARKER }
         )
     }
 
-    /**
-     * A heading's and a quote's marks are hidden; a list's is a dot, or nothing before a task's box, which the editor
-     * draws over its brackets; a callout's type leaves room for its icon.
-     */
     private fun hideLineMark(
         source: String,
         mark: LineMark,
@@ -109,14 +101,12 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
         } else {
             hidden += list until box
 
-            // As the drawn list has it: the box is drawn over the brackets, as wide as they are.
             if (source[box + 1] == 'X') {
                 glyphs += IndexedValue(box + 1, 'x')
             }
         }
     }
 
-    /** [ranges] in text order, touching or overlapping ones joined and empty ones left out. */
     private fun merged(ranges: List<IntRange>): List<IntRange> {
         val joined = mutableListOf<IntRange>()
 

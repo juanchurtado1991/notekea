@@ -14,10 +14,6 @@ import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 
-/**
- * The note's properties above its text: each edit is written into the frontmatter at once; YAML typed in the source is
- * written once typing pauses, and any earlier save writes it first ([writePending]). What cannot be written waits.
- */
 internal class EditorProperties(
     private val host: EditorHost,
     private val saving: EditorSaving,
@@ -31,7 +27,6 @@ internal class EditorProperties(
     // The frontmatter as the person has it and the file does not yet.
     private var pendingHeader: String? = null
 
-    /** Follows the statuses and custom properties as Settings → Properties has them. */
     suspend fun watchPreferences() {
         propertyPreferences.observe().collect { chosen ->
             host.reduce { it.copy(propertyPreferences = chosen) }
@@ -66,10 +61,8 @@ internal class EditorProperties(
         }
     }
 
-    /** Whether an edit waits to be written; an outside change then asks instead of reloading. */
     fun hasPending(): Boolean = pendingHeader != null
 
-    /** Writes the edits not written yet, before any other save. */
     suspend fun writePending() {
         sourceJob?.cancel()
         sourceJob = null
@@ -83,28 +76,23 @@ internal class EditorProperties(
         }
 
         val isWritten = !host.state.value.isSaveBlocked && host.state.value.saveError == null
-        // A write that failed or met an outside change leaves the edit pending, to be written or kept later, as does
-        // YAML typed during the write.
+        // A failed or conflicting write leaves the edit pending, as does YAML typed during the write.
         if (isWritten && pendingHeader == header) pendingHeader = null
     }
 
-    /** Forgets the unwritten edits: the user chose the file's own text, or another note opens. */
     fun cancelPending() {
         sourceJob?.cancel()
         sourceJob = null
         pendingHeader = null
     }
 
-    /** [document]'s header with the edits a blocked save could not write. */
     fun headerWithPending(document: NoteDocument): String = pendingHeader ?: document.header
 
-    /** Takes back [header], kept unsaved when the note at [path] was left, as YAML typed and not written yet. */
     fun restoreSource(path: RelativePath, header: String) {
         val yaml = PropertyEditing.sourceOf(header)
         if (yaml != host.state.value.propertiesSource) editSourceLater(PropertyIntent.OnSourceEdit(path, yaml))
     }
 
-    /** Shows [header] as the note's properties and writes it, or leaves it pending while it cannot be written. */
     suspend fun change(header: String) {
         pendingHeader = header
 
@@ -115,7 +103,6 @@ internal class EditorProperties(
         writePending()
     }
 
-    /** A status typed in a status menu joins the user's statuses, at the end, and becomes the note's. */
     private fun addStatus(intent: PropertyIntent.OnStatusAdd, visit: Int) {
         val status = intent.status.trim()
         if (status.isEmpty()) return
@@ -134,7 +121,6 @@ internal class EditorProperties(
         editAfterSource(intent.copy(status = status), visit)
     }
 
-    /** An edit of the form is made on the YAML typed before it, in the note it was made in. */
     private fun editAfterSource(intent: PropertyIntent, visit: Int) {
         saving.runSave {
             if (visit != host.state.value.visit) return@runSave
@@ -143,10 +129,7 @@ internal class EditorProperties(
         }
     }
 
-    /**
-     * Typed YAML is written once typing pauses, the next keystroke waiting again. It shows meanwhile, even while it
-     * cannot be written; what is typed as another note opens is not that note's.
-     */
+    /** Shown meanwhile even when it cannot be written; typing as another note opens is not that note's. */
     private fun editSourceLater(intent: PropertyIntent.OnSourceEdit) {
         if (intent.path != host.state.value.notePath) return
         val header = headerAfter(intent) ?: return
@@ -161,10 +144,6 @@ internal class EditorProperties(
         }
     }
 
-    /**
-     * The note's header after [intent], made on the edits still pending, with the note's own line breaks; null when the
-     * edit is invalid.
-     */
     private fun headerAfter(intent: PropertyIntent): String? {
         val document = saving.opened ?: return null
         val header = headerWithPending(document)

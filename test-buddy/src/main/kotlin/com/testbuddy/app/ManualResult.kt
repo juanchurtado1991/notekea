@@ -22,11 +22,6 @@ import androidx.compose.ui.unit.sp
 import com.testbuddy.ManualCase
 import java.nio.file.Path
 
-/**
- * A manual case's result, after its last step: the case's [header], what the tester should have seen, then the case's
- * two answers ([ManualCase.passLabel], [ManualCase.failLabel]). The second asks what they saw and takes a screenshot;
- * the steps they took in the app are added to the report. Save and [otherCases] stay under it.
- */
 @Composable
 internal fun ManualResult(
     case: ManualCase,
@@ -95,7 +90,6 @@ private fun Answers(case: ManualCase, actions: ManagerActions, onFail: () -> Uni
     }
 }
 
-/** What the tester saw, and a screenshot: the note is needed to save a failure. */
 @Composable
 private fun WhatYouSaw(
     note: String,

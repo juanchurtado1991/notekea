@@ -14,12 +14,6 @@ import app.notekea.core.platform.domain.Shortcut
 import app.notekea.core.platform.domain.ShortcutKey
 import app.notekea.core.platform.domain.ShortcutModifier
 
-/*
- * Domain shortcuts in the UI: labels written the way each operating system writes them (⌘O on macOS, Ctrl+O
- * elsewhere, modifiers in the platform's canonical order, named keys as their symbols on macOS) and matching against
- * Compose key events.
- */
-
 private const val ALT_NAME = "Alt"
 private const val BACKSLASH_NAME = "\\"
 private const val BACKSPACE_NAME = "Backspace"
@@ -56,7 +50,6 @@ fun Shortcut.label(operatingSystem: OperatingSystem): String = keys(operatingSys
     if (operatingSystem == OperatingSystem.MACOS) "" else KEY_SEPARATOR
 )
 
-/** The shortcut's keys one by one, as keycaps show them: modifiers first, in the platform's order. */
 fun Shortcut.keys(operatingSystem: OperatingSystem): List<String> {
     val ordered = MODIFIER_ORDER.filter {
         it in modifiers
@@ -133,7 +126,6 @@ internal fun ShortcutKey.composeKey(): Key = when (this) {
     ShortcutKey.W -> Key.W
 }
 
-/** How keys with a name of their own are written; the others as their letter or digit. */
 private val KEY_NAMES = mapOf(
     ShortcutKey.BACKSLASH to BACKSLASH_NAME,
     ShortcutKey.BACKSPACE to BACKSPACE_NAME,
@@ -148,7 +140,6 @@ private val KEY_NAMES = mapOf(
     ShortcutKey.TAB to TAB_NAME
 )
 
-/** How macOS writes keys as symbols. */
 private val MAC_KEY_SYMBOLS = mapOf(
     ShortcutKey.BACKSPACE to MAC_BACKSPACE_SYMBOL,
     ShortcutKey.DELETE to MAC_DELETE_SYMBOL,

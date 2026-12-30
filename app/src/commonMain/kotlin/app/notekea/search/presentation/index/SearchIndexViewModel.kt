@@ -18,10 +18,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
-/**
- * Keeps the index of the vault at [vaultPath] up to date while open: every notes change starts a run a moment later,
- * stopping the previous one, which resumes where it was. An index another Notekea holds is retried later.
- */
 class SearchIndexViewModel(
     private val vaultPath: String,
     private val indexVault: IndexVaultUseCase,
@@ -62,7 +58,6 @@ class SearchIndexViewModel(
         }
     }
 
-    /** Opens or closes the details, refreshing how long ago the last run was when they open. */
     private fun toggleDetails() {
         val lastRun = lastRunAt?.let { describeElapsedTime(it) }
 
@@ -71,7 +66,6 @@ class SearchIndexViewModel(
         }
     }
 
-    /** Stops the current run and starts another [after] a delay, so a burst of changes starts one run. */
     private fun start(after: Duration) {
         val current = notes ?: return
 
@@ -81,7 +75,6 @@ class SearchIndexViewModel(
         }
     }
 
-    /** Stops the current run and does [work] once it has ended, so two never touch the index at the same time. */
     private fun replaceRun(work: suspend () -> Unit) {
         val previous = run
         previous?.cancel()
@@ -136,10 +129,6 @@ class SearchIndexViewModel(
         if (progress?.error == IndexRunError.Index) start(RETRY_DELAY)
     }
 
-    /**
-     * About how long the run has left, at the pace of the notes it did itself ([doneBefore] came from an earlier run);
-     * null before its first one.
-     */
     private fun remaining(progress: IndexProgress, doneBefore: Int, since: Instant): Duration? {
         val doneNow = progress.done - doneBefore
         val hasNoEstimate = doneNow <= 0 || progress.done >= progress.total
@@ -147,7 +136,6 @@ class SearchIndexViewModel(
         return (clock.now() - since) / doneNow * (progress.total - progress.done)
     }
 
-    /** A change of the notes may replace this run before it begins: [isRebuildAsked] makes the next run rebuild. */
     private fun rebuild() {
         isRebuildAsked = true
         replaceRun { rebuildNow() }
@@ -163,8 +151,8 @@ class SearchIndexViewModel(
     }
 
     /**
-     * Forgets what the index holds, returning whether it could. The state goes first and nothing stops halfway: a state
-     * saying "done" over an empty index would keep notes out of it for good.
+     * The state is cleared first and nothing stops halfway, or "done" over an empty index would keep notes out for
+     * good.
      */
     private suspend fun forgetIndex(): Boolean = withContext(NonCancellable) {
         isRebuildAsked = false
@@ -181,7 +169,6 @@ class SearchIndexViewModel(
     private companion object {
         const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error indexing the vault"
 
-        // A save writes the note, then the tree reports it: one run for the burst, well within 2 s.
         val CHANGE_DELAY = 300.milliseconds
         val RETRY_DELAY = 30_000.milliseconds
     }

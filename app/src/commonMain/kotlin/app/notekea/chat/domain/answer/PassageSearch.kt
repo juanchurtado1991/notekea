@@ -11,20 +11,12 @@ import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.index.SearchHit
 import app.notekea.core.notes.domain.index.VectorIndex
 
-/**
- * The passages of the notes that answer a query: the index's closest passages
- * reranked, none when even the best scores below [GATE]. What the loop's search and its frame read.
- */
 class PassageSearch(
     private val textEmbedder: TextEmbedder,
     private val vectorIndex: VectorIndex,
     private val noteTextCache: NoteTextCache,
     private val llmEngine: LlmEngine
 ) {
-    /**
-     * The passages the reranker scores best for [query] (none under [GATE]), numbered from 1. [isScoped] when [notes]
-     * are a note's or a folder's: the index looks among them alone, as the whole vault's closest may be all elsewhere.
-     */
     suspend fun excerpts(
         vaultPath: String,
         notes: Collection<NoteEntry>,
@@ -45,7 +37,6 @@ class PassageSearch(
         }
     }
 
-    /** The index's [CANDIDATES] closest passages to [question], with their text. */
     private suspend fun passagesFor(
         vaultPath: String,
         notes: Collection<NoteEntry>,
@@ -79,8 +70,6 @@ class PassageSearch(
             sourceOf(hit, texts[hit.note]?.body)
         }
 
-        // The frontmatter is not in the index: the properties of the notes the question names, or the index found,
-        // compete beside it.
         val properties = PropertyPassages.of(
             question,
             notes,
@@ -94,8 +83,8 @@ class PassageSearch(
         val isInBody = body != null && hit.range.last < body.length
         if (!isInBody) return null
 
-        // A clipped page is cited from its own text, never from the notes a model wrote about it above: a citation
-        // must hold what the source says, not a summary that may be wrong.
+        // A clipped page is cited from its original text, never from the model-written summary above it, which may be
+        // wrong.
         val original = WebSourcesFolder.originalStartIn(body)
         val isSummary = original != null && hit.range.first < original
         if (isSummary) return null
@@ -109,7 +98,6 @@ class PassageSearch(
         )
     }
 
-    /** The [EXCERPTS] passages the reranker scores best, numbered from 1; none when even the best is under [GATE]. */
     private suspend fun best(question: String, passages: List<AnswerSource>): Outcome<List<AnswerSource>, ChatError> {
         val scores = when (
             val reranked = llmEngine.rerank(question, passages.map { it.text })
@@ -137,7 +125,6 @@ class PassageSearch(
     }
 
     companion object {
-        /** Under this best reranker score the notes do not answer the question. */
         const val GATE = -8f
 
         private const val CANDIDATES = 20

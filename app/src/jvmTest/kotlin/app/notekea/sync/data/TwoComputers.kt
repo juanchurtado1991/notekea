@@ -9,10 +9,6 @@ import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.time.Clock
 
-/**
- * Two computers, [laptop] and [desktop], and the bare [remote] they sync with at [url], in a temporary folder named
- * [name]: what the tests of sync over real repositories start from.
- */
 abstract class TwoComputers(name: String) {
     protected val root: File = Files.createTempDirectory(name).toFile()
     protected val remote = File(root, "remote.git")

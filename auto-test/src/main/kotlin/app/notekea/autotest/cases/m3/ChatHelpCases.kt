@@ -10,10 +10,6 @@ private const val WHAT_IS_IN = "explícame qué hay en las notas"
 private const val IN_ENGLISH = "what is in my notes?"
 private const val IN_SPANISH = "en español"
 
-/**
- * The chat on how to use Notekea and on the vault as a whole, with a chat model on the machine: explained from the
- * app's guide with the system's shortcuts, never done.
- */
 internal fun SuiteBuilder.chatHelpCases() {
     howTo()
     overview()
@@ -79,7 +75,6 @@ private fun SuiteBuilder.sayAgain() {
     }
 }
 
-/** Fails when [reply] (a [replyTo]) shows the chat planned or did an action: how to is explained, never done. */
 private fun expectNoAction(reply: String) {
     if ("Action:" in reply) throw CaseFailure("expected an explanation and no action, it acted:\n$reply")
 }

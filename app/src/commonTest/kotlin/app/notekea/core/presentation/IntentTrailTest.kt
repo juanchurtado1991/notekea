@@ -4,10 +4,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A failure's last steps are what the person did: the vault's notes reaching each ViewModel
- * (`Workspace: OnTreeChange`, `TagPicker: OnTagsChange`…) would hide them, so they are not kept.
- */
 class IntentTrailTest {
     private val steps = mutableListOf<String>()
 

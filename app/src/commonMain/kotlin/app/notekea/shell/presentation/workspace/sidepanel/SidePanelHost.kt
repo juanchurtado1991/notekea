@@ -10,9 +10,6 @@ import app.notekea.core.presentation.requestFocusWhenLaidOut
 import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 
-/**
- * Whether a narrow window floats the side panel over the notes ([isOverlay]), open only while used ([isOverlayOpen]).
- */
 @Stable
 class SidePanelHost(
     private val send: (WorkspaceIntent.SidePanel) -> Unit,
@@ -23,7 +20,6 @@ class SidePanelHost(
     var isOverlay by mutableStateOf(false)
     var isOverlayOpen by mutableStateOf(false)
 
-    /** Sends [intent] through [send], except toggling a floating panel, which only opens or closes it here. */
     fun onIntent(intent: WorkspaceIntent.SidePanel) {
         val isOverlayToggle = intent == WorkspaceIntent.OnSidePanelToggle && isOverlay
         if (isOverlayToggle) isOverlayOpen = !isOverlayOpen else send(intent)
@@ -33,7 +29,6 @@ class SidePanelHost(
         outline.focus()
     }
 
-    /** Opens a floating panel, then focuses the question field once laid out, which may take a few frames. */
     suspend fun focusChat() {
         if (isOverlay) isOverlayOpen = true
         chatFocus.requestFocusWhenLaidOut(FOCUS_FRAMES)

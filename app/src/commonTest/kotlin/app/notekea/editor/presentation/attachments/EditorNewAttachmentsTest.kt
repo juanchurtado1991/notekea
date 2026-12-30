@@ -1,35 +1,21 @@
 package app.notekea.editor.presentation.attachments
 
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.CompressError
 import app.notekea.editor.domain.CompressStep
-import app.notekea.editor.domain.EmbedProblem
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.VideoCompression
-import app.notekea.editor.presentation.viewmodel.EditorViewModels
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlin.io.encoding.Base64
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Files pasted, dropped, picked, opened and located from the open note, over an in-memory vault. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
     @Test
@@ -71,7 +57,6 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
             )
         }
 
-    // The developer's request of 2026-11-11 (#141): a pasted YouTube link becomes its card, titled once.
     @Test
     fun `a pasted YouTube link becomes its embed, titled by YouTube once, and its kept picture shows on the card`() =
         runViewModelTest(::viewModel) {
@@ -142,7 +127,6 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
             assertEquals("![[recipe.pdf]]\n![[plate.png|1]]\n\n![[recipe 1.pdf]]\n\n", viewModel.buffer.text.toString())
         }
 
-    // The developer's request of 2026-11-11 (#141): a video over GitHub's 100 MB is made smaller before it is attached.
     @Test
     fun `a video over 100 MB is attached as its smaller copy, a failed or cancelled one is not attached`() =
         runViewModelTest(::viewModel) {
@@ -225,7 +209,6 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
             )
         }
 
-    // The developer's smoke of 2026-11-13: a PDF's chip opened its app, and a video played inside the note.
     @Test
     fun `a PDF and a video clicked in a note open in a tab of Notekea, not with their app`() =
         runViewModelTest(::viewModel) {

@@ -28,7 +28,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the tree or the chat moves is followed, over the app's own view models and real files. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChartMoveFollowedTest {
     private val dispatcher = StandardTestDispatcher()

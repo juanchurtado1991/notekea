@@ -23,7 +23,6 @@ import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeState
 import kotlinx.coroutines.CompletableDeferred
 
-/** What the vault's tools follow: the graph, queries and tasks. */
 @Composable
 internal fun FollowTools(
     viewModels: WorkspaceViewModels,
@@ -37,10 +36,6 @@ internal fun FollowTools(
     FollowGraph(viewModels, state, searchIndex)
 }
 
-/**
- * What queries follow while the vault is open: its notes and whether their tab shows, as they run only then. A note a
- * table wrote reaches the editor that has it open.
- */
 @Composable
 private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val dialogs = LocalWindowDialogs.current
@@ -68,10 +63,6 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
     }
 }
 
-/**
- * What the notes' query blocks follow, for [content]: each runs against the notes [query] knows. The window closing
- * waits for what the tables, cards and rules in [content] write.
- */
 @Composable
 internal fun FollowQueryBlocks(query: QueryViewModel, content: @Composable () -> Unit) {
     // Registered before the fields', so it runs after them: what they commit is written.

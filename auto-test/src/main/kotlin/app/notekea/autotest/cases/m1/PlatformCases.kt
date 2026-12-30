@@ -166,7 +166,6 @@ private fun filesIn(folder: Path): Set<String> = Files.walk(folder).use { paths 
     paths.map { folder.relativize(it).toString() }.toList().toSet()
 }
 
-/** The machine as JvmSystemEnvironment reads it, with XDG_DATA_HOME set. */
 private class XdgEnvironment(private val xdgDataHome: String) : SystemEnvironment by JvmSystemEnvironment() {
     override val operatingSystemName: String = "Linux"
 

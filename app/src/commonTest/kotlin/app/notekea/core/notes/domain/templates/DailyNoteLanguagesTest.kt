@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The language of a vault's daily notes, told by the notes alone. */
 class DailyNoteLanguagesTest {
     private val platform = FakeCalendarLanguages(
         listOf(
@@ -34,7 +33,6 @@ class DailyNoteLanguagesTest {
         assertEquals(List(3) { listOf(CalendarNames.ENGLISH) } to 0, found to platform.askedCount)
     }
 
-    // The second review of the word lists: English won over the computer's language where both read every note.
     @Test
     fun `days English and the computer's language both read are followed by one in the computer's`() {
         val german = FakeCalendarLanguages.GERMAN
@@ -91,7 +89,7 @@ class DailyNoteLanguagesTest {
     @Test
     fun `a name two languages give to different months is read by the one that reads the other days`() {
         val settings = DailyNoteSettings("", "D MMMM YYYY", null)
-        // The last path is read first: the name two languages give, before any other day says which one it is.
+        // The last path is read first: a name two languages give, before a day that says which.
         val notes = listOf("23 listopad 2026.md", "15 grudzień 2026.md").map { RelativePath(it) }
         val polish = languages.of(notes, settings)
 
@@ -128,7 +126,6 @@ class DailyNoteLanguagesTest {
         )
     }
 
-    // The review of the word lists: "1er" alone gave "2er", and "4th Dezember" put English marks after German names.
     @Test
     fun `a mark is learned from several days of the language's own, never from one or from another language`() {
         val found = listOf(
@@ -155,7 +152,6 @@ class DailyNoteLanguagesTest {
         assertEquals(mapOf(CalendarDate(2026, 12, 4) to RelativePath("4th décembre 2026.md")), found.days)
     }
 
-    // Of "octubre" alone, Catalan came before Spanish, and November was "novembre".
     @Test
     fun `languages that read the vault alike write a day they name alike, and English writes the others`() {
         val names = listOf("23 octubre 2026")
@@ -175,7 +171,6 @@ class DailyNoteLanguagesTest {
         )
     }
 
-    // The review of the word lists: a name in Arabic digits taught nothing, so today's was "26 December 2026".
     @Test
     fun `a new note is written in the digits the vault's days are in, with names or without`() {
         val arabicDigits = FakeCalendarLanguages.FRENCH.copy(zero = '٠')
@@ -195,7 +190,6 @@ class DailyNoteLanguagesTest {
         )
     }
 
-    // The review of the word lists: one more note that only starts like a day hid that the days are the computer's.
     @Test
     fun `a note that names no day after a date is no day in any language, and changes nothing`() {
         platform.computer = FakeCalendarLanguages.GERMAN
@@ -246,14 +240,13 @@ class DailyNoteLanguagesTest {
         return found.languages
     }
 
-    // The new note of each of [days], in a vault with the notes [names].
     private fun newNamesOf(format: String, names: List<String>, vararg days: CalendarDate): List<String> {
         val settings = DailyNoteSettings("", format, null)
         val found = languages.of(names.map { RelativePath(it + RelativePath.MARKDOWN_EXTENSION) }, settings)
         return days.map { dailyNotes.pathOf(it, found).nameWithoutExtension }
     }
 
-    // Sunday 2026-12-27 is of week 52 in Spanish and of week 1 in English: a format of weeks asked for no language.
+    // Sunday 2026-12-27 is in week 52 in Spanish and week 1 in English.
     @Test
     fun `days named with their week tell the language, which fills the week of a template`() {
         platform.computer = FakeCalendarLanguages.SPANISH

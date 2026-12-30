@@ -21,12 +21,6 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 
-/**
- * The loop as its tests run it: [engine] answers, [cache] holds the notes and [toolsets] are the test's own; the
- * guide, the proposal's checks and the clock are the app's. What a test varies besides is named: [frames],
- * [stepMemory], the [clipper] a proposal's clips are read with, the app's [helpGuide],
- * the [vaultSettings], where it works ([workContext]) and the browser its pages are read with ([pageBrowser]).
- */
 fun loopTurn(
     engine: LlmEngine,
     cache: NoteTextCache,

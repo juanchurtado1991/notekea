@@ -13,9 +13,9 @@ kotlin {
 
 // Test Buddy depends on no Notekea module, so it can become a standalone SDK.
 dependencies {
-    // CaseScope hands a case Compose UI Test itself (ComposeUiTest), for what the verbs do not cover.
+    // `api` because CaseScope hands a case ComposeUiTest itself.
     api(libs.compose.ui.test)
-    // AppEnvironment is in the signature of formatReport.
+    // `api` because AppEnvironment is in the signature of formatReport.
     api(projects.testBuddyCrash)
     implementation(compose.desktop.common)
     implementation(libs.compose.material3)

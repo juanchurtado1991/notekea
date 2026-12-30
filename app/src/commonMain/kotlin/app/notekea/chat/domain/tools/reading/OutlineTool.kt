@@ -8,7 +8,6 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.notes.domain.NoteTextCache
 
-/** A note's headings and each part's length, attached documents included, so only the part that matters is read. */
 class OutlineTool(noteTextCache: NoteTextCache) : ChatTool {
     private val opener = NoteOpener(noteTextCache)
 
@@ -25,7 +24,7 @@ class OutlineTool(noteTextCache: NoteTextCache) : ChatTool {
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val name = call.text(NOTE)
 
-        // Its headings are no reading of what it says: Dune outlined is not summarized as "a book".
+        // Outlining is not reading: headings alone must not mark the note as read.
         val note = opener.open(
             name,
             context,

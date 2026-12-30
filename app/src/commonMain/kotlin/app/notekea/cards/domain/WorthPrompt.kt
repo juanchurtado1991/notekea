@@ -3,26 +3,15 @@ package app.notekea.cards.domain
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/**
- * What the model is given to choose the lines of a note worth a flashcard: the note, a number before each line a card
- * can come from, and the rule of what is worth studying. It replies with the note's language and the line numbers, JSON
- * ([SCHEMA]).
- */
 object WorthPrompt {
-    // A note's cards cover all of it, so a part has room for more than the few lines a short note holds: parts of
-    // 4 000 characters, the lines chosen the only cap.
     const val MAX_CARDS = 16
     const val MAX_NOTE_CHARS = 4_000
 
-    // The note's language is written before its lines, and given to each card's writer: an English note gets
-    // English questions.
     val SCHEMA =
         "{\"type\":\"object\",\"properties\":{\"language\":{\"type\":\"string\"},\"lines\":{\"type\":\"array\"," +
             "\"maxItems\":$MAX_CARDS,\"items\":{\"type\":\"integer\"}}},\"required\":[\"language\",\"lines\"]}"
 
-    // Left to it, the E2B thought before its JSON on a note in eight, mostly notes with little worth a card, and its
-    // thought took the reply's room or never ended: 27 of 217 notes got no cards. Told so, it wrote the JSON in all
-    // eight notes tried (two before).
+    // Without this, the E2B model sometimes thinks before its JSON, filling the reply's room and returning no cards.
     private const val AT_ONCE = "Reply with the JSON alone, at once."
 
     private const val INSTRUCTIONS =
@@ -40,10 +29,6 @@ object WorthPrompt {
             "a log or of a trip's diary), a trivial preference or a passing remark, an open question, and what " +
             "one only looks up (a phone number, one amount of a budget). A note may have no such line. $AT_ONCE"
 
-    /**
-     * [title] is the note's folders and title ("Trips/Norway 2023/Budget"); [text] is the note with its lines
-     * numbered, or the part of it at [place] ("part 2 of 5") when it is cut into several.
-     */
     fun messages(title: String, text: String, place: String? = null): List<ChatMessage> = listOf(
         ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
         ChatMessage(ChatRole.USER, "Note \"$title\"${place?.let { ", $it" }.orEmpty()}:\n${text.take(MAX_NOTE_CHARS)}")

@@ -5,10 +5,6 @@ import app.notekea.core.notes.domain.FileOpener
 import app.notekea.core.notes.domain.FileRevealer
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * The sidebar's entries outside Notekea: a file that is not a note opens with its app and an entry
- * is shown in the file manager. Both show a failure as the sidebar's action error.
- */
 internal class TreeFiles(
     private val host: TreeHost,
     private val vaultPath: String,

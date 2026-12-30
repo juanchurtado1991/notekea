@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tools
 
-/** A tool that says what it was called with: its target is the note its call names, by the vault's path. */
 class FakeTool(
     override val name: String,
     override val description: String,

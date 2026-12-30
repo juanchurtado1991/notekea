@@ -4,7 +4,6 @@ import app.notekea.chat.domain.writing.ReadPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The web pages a new note is written from, as the model names them. */
 class PagesNamedTest {
     private val page = ReadPage("https://example.org/fig-trees-of-spain", "Fig trees of Spain\nPrune in winter.")
 

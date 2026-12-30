@@ -16,7 +16,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A call that is not the change asked is told so, by the reading of the request and no list of verbs. */
 class AskedOtherwiseTest {
     private fun toldOf(kind: ActionKind, vararg asked: AskedChange): Boolean = AskedOtherwise.of(
         kind = kind,
@@ -60,7 +59,6 @@ class AskedOtherwiseTest {
         )
     }
 
-    // Practice 9 (2026-12-18): a task added as asked, then a tag no one asked for was tried on its note.
     @Test
     fun `once the change asked is made, one of another kind is refused, and the rest of those asked are not`() {
         fun besideOf(
@@ -87,7 +85,6 @@ class AskedOtherwiseTest {
         )
     }
 
-    // Review of the second batch (2026-12-16): a later message's change brought back those of a card already done.
     @Test
     fun `a change of an earlier message goes on only while its card waits`() = runTest {
         val told = listOf(emptyList(), listOf(ActionStep(ActionKind.APPEND_TEXT))).map { waiting ->
@@ -107,7 +104,6 @@ class AskedOtherwiseTest {
         assertEquals(listOf(true, false), told)
     }
 
-    // The review of 2026-12-16: what was asked before and never done was refused each time.
     @Test
     fun `a change of an earlier message never done is asked still`() = runTest {
         val told = listOf(setOf(AskedChange.ADD_TASK), emptySet()).map { earlier ->
@@ -127,7 +123,6 @@ class AskedOtherwiseTest {
         assertEquals(listOf(false, true), told)
     }
 
-    // "Tag Trip travel, and I have to pack the bags" read as a tag alone: the task was refused each time, unasked.
     @Test
     fun `a task the reading left out is added when the words ask for it, and refused when they do not`() = runTest {
         val task = requireNotNull(ChangeQuestions.of(ActionKind.ADD_TASK))
@@ -150,7 +145,6 @@ class AskedOtherwiseTest {
         assertEquals(listOf(listOf(true, true), listOf(false, false)), added)
     }
 
-    // "Move it and tag it" with only the move made was told to propose.
     @Test
     fun `a change beside part of what is asked is refused without calling it whole`() {
         val told = listOf(setOf(ActionKind.MOVE), setOf(ActionKind.MOVE, ActionKind.ADD_TAG)).map {
@@ -166,7 +160,6 @@ class AskedOtherwiseTest {
         assertEquals(listOf(false, true), told)
     }
 
-    // "Pasa lo de A a B y borra A", read as a text to add alone: the words are asked before it is refused for good.
     @Test
     fun `a change the reading left out is made when the words ask for it`() = runTest {
         val trash = requireNotNull(ChangeQuestions.of(ActionKind.TRASH))

@@ -18,7 +18,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The pictures kept on disk: each made once, and never kept in part. */
 @OptIn(ExperimentalPathApi::class)
 class DesktopFilePostersTest {
     private val root = Files.createTempDirectory("notekea-kept-posters")
@@ -53,7 +52,6 @@ class DesktopFilePostersTest {
         FakeAppDispatchers(Dispatchers.IO)
     )
 
-    /** A disk that takes the start of what is written and no more. */
     private class FullDisk : ForwardingFileSystem(SYSTEM) {
         override fun openReadWrite(file: Path, mustCreate: Boolean, mustExist: Boolean): FileHandle {
             startOf(file)

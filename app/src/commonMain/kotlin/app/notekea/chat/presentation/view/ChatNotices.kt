@@ -11,10 +11,6 @@ import app.notekea.resources.chat_empty_message
 import app.notekea.resources.chat_empty_title
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * What the chat shows instead of a conversation: why it cannot answer ([status] that cannot ask), with Settings →
- * AI model ([onModelSettingsOpen]), or the invitation to ask when it can and nothing was asked yet.
- */
 @Composable
 internal fun ChatNotice(
     status: ModelReadiness,

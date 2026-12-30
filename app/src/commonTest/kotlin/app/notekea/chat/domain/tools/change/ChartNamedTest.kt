@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A change of a note that names a chart says how a chart changes. */
 class ChartNamedTest {
     @Test
     fun `a change of a note that names a chart is told to draw the chart again, and nothing is added`() = runTest {
@@ -37,7 +36,6 @@ class ChartNamedTest {
         )
     }
 
-    // A chart is moved, renamed or linked as a file: told to draw it again, the model drew a second one (review).
     @Test
     fun `a chart named with its folder is told the same, and a move of it is not`() = runTest {
         val appended = runOf(ChangeTools.append, mapOf("text" to "Servir con queso"))
@@ -49,7 +47,6 @@ class ChartNamedTest {
         assertEquals(true to false, (chart in appended) to (chart in moved))
     }
 
-    // The first of the two was named, and drawn again over whichever the person meant.
     @Test
     fun `a name two charts share is asked about, and its path is the chart it names`() = runTest {
         val context = ToolContext(

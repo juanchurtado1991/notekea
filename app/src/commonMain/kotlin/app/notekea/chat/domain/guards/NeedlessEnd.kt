@@ -4,15 +4,9 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.turn.TurnState
-import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
 
-/** An end with nothing behind it: a question with nothing to ask, or an answer to a change asked and not made. */
 internal object NeedlessEnd {
-    /**
-     * Whether nothing is left to ask the person: the turn only answers, and its frame leaves nothing open, the person
-     * was asked, or its pages are read. A note the model only guessed settles nothing.
-     */
     fun hasNothingToAsk(state: TurnState): Boolean {
         val isAnswering = state.kind in ANSWERING && !canChange(state)
         return isAnswering && (isSettled(state.frame) || isAnsweredByPages(state))
@@ -30,7 +24,6 @@ internal object NeedlessEnd {
         return hasPages && state.frame?.isOpen != true
     }
 
-    /** Whether a change or a note asked is still owed ([Asked.owed]) and the turn has added none. */
     fun isUnmade(state: TurnState): Boolean = hasNoChange(state) && (isChangeOwed(state) || isNoteOwed(state))
 
     private fun isChangeOwed(state: TurnState): Boolean =
@@ -38,7 +31,6 @@ internal object NeedlessEnd {
             canChange(state) &&
             !state.reading?.owed.isNullOrEmpty()
 
-    // Of a turn that reads the web and may write what it says.
     private fun isNoteOwed(state: TurnState): Boolean =
         state.tools[FetchTool.NAME] != null &&
             canChange(state) &&

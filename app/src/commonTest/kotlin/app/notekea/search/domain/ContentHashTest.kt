@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
-/** A note's text fingerprint: the same for the same text, another for any change. */
 class ContentHashTest {
     @Test
     fun `the same text has the same fingerprint, a one-letter change another`() {

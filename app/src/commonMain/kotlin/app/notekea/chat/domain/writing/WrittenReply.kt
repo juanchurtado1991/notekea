@@ -5,7 +5,6 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ReplyText
 
-/** What the model writes for a note, trimmed: a little freer than an answer, which says only what the notes say. */
 internal object WrittenReply {
     private const val TEMPERATURE = 0.3f
 

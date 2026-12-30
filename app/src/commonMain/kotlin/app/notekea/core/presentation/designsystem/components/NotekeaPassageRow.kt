@@ -48,13 +48,8 @@ private const val ICON_DP = 14
 private const val TITLE_ROW_DP = 22
 private const val TEXT_START_DP = 22
 
-// The folder gives way to the title: it never takes more than this.
 private const val SUBTITLE_MAX_DP = 150
 
-/**
- * A row quoting a passage with its [highlights] marked. Its [actions] show on hover or keyboard focus, or always when
- * [showsActions]; screen readers get them as [accessibilityActions].
- */
 @Composable
 fun NotekeaPassageRow(
     title: String,
@@ -152,7 +147,6 @@ private fun TitleRow(
     }
 }
 
-/** One color for every folder. */
 @Composable
 private fun Subtitle(text: String) {
     Text(
@@ -184,7 +178,6 @@ private fun Passage(text: String, highlights: List<IntRange>) {
     )
 }
 
-/** A range outside the text, or overlapping an earlier one, is left out. */
 private fun marked(
     text: String,
     ranges: List<IntRange>,

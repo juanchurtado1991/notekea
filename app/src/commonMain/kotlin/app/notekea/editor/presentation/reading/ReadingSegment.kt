@@ -8,12 +8,7 @@ import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.notes.domain.OutlineHeading
 import app.notekea.editor.presentation.attachments.AttachmentView
 
-/**
- * A piece of a note as drawn: Markdown for the renderer, a file embedded on its own line, or a query block drawn as its
- * table. Files inside a paragraph stay in the Markdown as links.
- */
 sealed interface ReadingSegment {
-    /** Markdown [text] that starts [start] characters into the text it was cut from. */
     data class Markdown(val text: String, val start: Int) : ReadingSegment
 
     data class Attachment(val view: AttachmentView) : ReadingSegment
@@ -21,11 +16,6 @@ sealed interface ReadingSegment {
     data class Query(val text: String, val source: String) : ReadingSegment
 
     companion object {
-        /**
-         * [text] cut at lines holding only an embedded file of [attachments], around its query blocks, and before every
-         * line of [headings]; blank pieces are left out. [text] is the note's from [offset] on, and embedded files
-         * outside it are left out.
-         */
         fun of(
             text: String,
             attachments: List<AttachmentView>,
@@ -65,7 +55,6 @@ sealed interface ReadingSegment {
             return segments
         }
 
-        /** Where [text] is cut, in text order: the embedded files' own lines and the headings' lines. */
         private fun cutsOf(
             text: String,
             attachments: List<AttachmentView>,
@@ -90,7 +79,6 @@ sealed interface ReadingSegment {
             return (files + titles + queriesOf(text)).sortedBy { it.lineStart }
         }
 
-        /** The closed ```` ```query ```` blocks of [text]; an unclosed block is no query yet. */
         private fun queriesOf(text: String): List<Cut> {
             if (!MarkdownBlocks.mayHoldQuery(text)) return emptyList()
             val tracker = FenceTracker()
@@ -149,7 +137,6 @@ sealed interface ReadingSegment {
             )
         }
 
-        /** One place [of] cuts the text: an embedded file's line ([view]), a query block, or a heading's line. */
         private data class Cut(
             val lineStart: Int,
             val lineEnd: Int,

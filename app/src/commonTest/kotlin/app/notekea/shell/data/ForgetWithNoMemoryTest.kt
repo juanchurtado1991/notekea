@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A line to forget is taken out of the memory note, never a reason to make one. */
 class ForgetWithNoMemoryTest {
     private val fixture = ChatRunnerFixture()
 

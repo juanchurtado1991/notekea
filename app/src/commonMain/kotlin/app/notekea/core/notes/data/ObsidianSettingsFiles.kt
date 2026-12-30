@@ -1,6 +1,5 @@
 package app.notekea.core.notes.data
 
-/** Where Obsidian keeps a vault's settings: the folder and the files Notekea reads and writes. */
 internal object ObsidianSettingsFiles {
     const val FOLDER = ".obsidian"
     const val APP = "app.json"

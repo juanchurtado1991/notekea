@@ -4,13 +4,11 @@ import app.notekea.core.presentation.effectsOf
 import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.graph.presentation.model.GraphScope
-import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class GraphSearchAndLinkTest : GraphViewModelFixture() {
 
-    // Review: a note open in an editor went on with its old text, and the next save was a conflict.
     @Test
     fun `Link and Undo tell the editors the note changed`() = runGraphTest {
         val effects = effectsOf(viewModel)
@@ -22,7 +20,6 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         assertEquals(List<GraphEffect>(2) { GraphEffect.NoteRewritten(AREPAS) }, effects)
     }
 
-    // Review: a quick second click wrote the link twice, and Undo took back one.
     @Test
     fun `a second click on Link while the first runs writes nothing more`() = runGraphTest {
         send(GraphIntent.OnOpen(AREPAS))
@@ -71,7 +68,6 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         assertEquals(TASKS to false, state.center to state.needsNote)
     }
 
-    // Review: with one match, Enter did nothing once the map had been dragged away.
     @Test
     fun `Enter on a single match moves the map to it every time`() = runGraphTest {
         send(GraphIntent.OnOpen(AREPAS))
@@ -148,7 +144,6 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         )
     }
 
-    // Review: a note of a folder left out of the graph was offered, and Link joined it out of sight.
     @Test
     fun `no note of a folder left out is suggested`() = runGraphTest(
         {

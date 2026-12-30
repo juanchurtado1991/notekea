@@ -23,7 +23,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A table edited by cells: the text field is over one cell, the keys move between cells, the bar edits the table. */
 @OptIn(ExperimentalTestApi::class)
 class EditorTableCellsTest {
     private val buffer = TextFieldState(BODY, TextRange(0))
@@ -175,7 +174,6 @@ class EditorTableCellsTest {
         }
     }
 
-    /** What the editor does with a table's action: the edit written into the note. */
     private fun write(editing: TableEditing, action: TableAction) {
         val edit = editing.edit(
             buffer.text.toString(),
@@ -197,7 +195,6 @@ class EditorTableCellsTest {
 
     private fun ComposeUiTest.bar(label: String) = onAllNodes(hasContentDescription(label))
 
-    /** The text of the cell the cursor is in: what lies between the pipes around it. */
     private fun cursorCell(): String {
         val text = buffer.text.toString()
         val cursor = buffer.selection.start

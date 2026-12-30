@@ -5,14 +5,10 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
-/**
- * A note's callouts written as prose ("Waiting: Nothing starts…"), since a model reads past the marks and gives only
- * the callout's title.
- */
+/** Callouts are written as prose, since a model reads past the marks and gives only the callout's title. */
 internal object CalloutText {
     private val parser = CalloutParser()
 
-    /** [text] with each callout written as its title, a colon and its lines; code and other lines as they are. */
     fun plain(text: String): String {
         val lines = text.lines()
         val fences = FenceTracker()
@@ -44,8 +40,6 @@ internal object CalloutText {
         return written.joinToString("\n")
     }
 
-    // The title a callout's first line shows ([CalloutParser]: its kind, capitalized, when it has none); null when
-    // the line opens no callout.
     private fun headOf(line: String): String? {
         if (!LineMarks.of(line).isCallout) return null
         val quote = MarkdownSyntax.QUOTE_PREFIX
@@ -58,7 +52,6 @@ internal object CalloutText {
     private fun isQuoted(lines: List<String>, index: Int): Boolean =
         index < lines.size && LineMarks.of(line = lines[index]).quoteDepth > 0
 
-    // Its title, a colon and its lines.
     private fun lineOf(title: String, body: List<String>): String {
         val text = body
             .filter { it.isNotEmpty() }

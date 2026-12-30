@@ -49,10 +49,6 @@ import app.notekea.resources.settings_properties_type_text_hint
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * "+ New property" under the cards: a click opens a short form for its name, what it holds (words, a number or a date)
- * and Create, disabled for a name a property already has.
- */
 @Composable
 internal fun NewPropertyCard(
     preferences: PropertyPreferences,

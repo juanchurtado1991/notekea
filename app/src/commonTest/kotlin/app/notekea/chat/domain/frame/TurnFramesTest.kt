@@ -17,14 +17,12 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The notes a frame is built from: those the memory names among them, though no search finds them. */
 class TurnFramesTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())
     private val search = PassageSearch(FakeTextEmbedder(), FakeVectorIndex(), cache, engine)
     private val frames = TurnFrames(TaskFramer(engine, GhostModelJson()), search, VaultGuide(cache))
 
-    // "my garden budget" says no "the", and the note "the garden budget" means was never shown.
     @Test
     fun `a note the memory names is shown when the task says its name with other small words, in any language`() =
         runTest {

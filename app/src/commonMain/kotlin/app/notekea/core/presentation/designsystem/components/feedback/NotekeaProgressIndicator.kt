@@ -12,9 +12,6 @@ import androidx.compose.ui.unit.dp
 private const val SIZE_DP = 16
 private const val STROKE_DP = 2
 
-/**
- * Small inline spinner shown next to the content it works on, never over it; [label] is announced to screen readers.
- */
 @Composable
 fun NotekeaProgressIndicator(label: String, modifier: Modifier = Modifier) {
     CircularProgressIndicator(

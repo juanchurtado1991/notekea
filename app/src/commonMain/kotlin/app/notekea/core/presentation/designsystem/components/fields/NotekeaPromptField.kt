@@ -55,10 +55,6 @@ import app.notekea.core.presentation.designsystem.theme.motionTween
 private const val MAX_LINES = 6
 private const val BUTTON_DP = 26
 
-/**
- * A prompt field: Enter sends, Shift+Enter breaks the line, Esc stops a running reply; [isCompact] puts the button
- * beside one line of text.
- */
 @Composable
 fun NotekeaPromptField(
     value: String,
@@ -168,7 +164,6 @@ private fun PromptText(
     }
 }
 
-/** Handles Enter (send, when [canSend]) and Esc (stop, while [isRunning]); returns whether [event] was handled. */
 private fun isPromptKey(
     event: KeyEvent,
     canSend: Boolean,
@@ -195,7 +190,6 @@ private fun isPromptKey(
     return isSend || isStop
 }
 
-/** Send button that turns into Stop while a reply runs. */
 @Composable
 private fun PromptButton(isRunning: Boolean, canSend: Boolean, label: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme

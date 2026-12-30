@@ -13,21 +13,17 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The frame's entries of dated records, when the task's words tell none of them apart. */
 class TaskFramerEntriesTest {
     private val engine = FakeLlmEngine()
 
     private val framer = TaskFramer(engine, GhostModelJson())
 
-    // Each question's reply, by the prompt that asks it.
     private suspend fun frameOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         replies: Map<String, String>
     ): TaskFrame? = framer.framed(engine, TurnTask(task), candidates, replies)
 
-    // The 12B's blind pool, seed 10, 2026-11-29: "pasa la cita al miércoles que viene" was settled on the one cita
-    // the model marked, of three, though the task writes no word of it beyond the note's name.
     @Test
     fun `the entries of a note stay open when the thing is said by the note's name in the singular`() = runTest {
         val citas = candidate(
@@ -51,8 +47,6 @@ class TaskFramerEntriesTest {
         assertEquals(citas.entries, frame?.openEntries)
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-29: "change the GP appointment" was open between every dated record, as
-    // GP, two letters, was no word the marked one writes.
     @Test
     fun `initials the task writes tell a dated record apart`() = runTest {
         val appointments = candidate(
@@ -72,8 +66,6 @@ class TaskFramerEntriesTest {
         assertEquals(appointments.entries[0], frame?.entry)
     }
 
-    // The 12B's blind pool, seed 11, 2026-11-29: "move the pickup to Friday" marked none of the pickups and was
-    // settled on the whole note, though it changes one of them.
     @Test
     fun `a change that says its thing by the note's name alone leaves its entries open`() = runTest {
         val pickups = candidate(
@@ -93,8 +85,6 @@ class TaskFramerEntriesTest {
         assertEquals(pickups.entries, frame?.openEntries)
     }
 
-    // The 12B's blind pool, seed 11, 2026-11-29: once the unmarked records were all left open, "move my call with
-    // Tom Okafor" and "the Okafor invoice from 2026-10-20" were asked, though the task names the one.
     @Test
     fun `a dated record changed is asked about with those the words and the date fit too`() = runTest {
         val calls = candidate(
@@ -133,8 +123,6 @@ class TaskFramerEntriesTest {
         )
     }
 
-    // The code review of 2026-12-01: "untick the sworn translation" was settled on the one box not ticked, though
-    // the model marked the ticked one.
     @Test
     fun `boxes of the same words stay open, ticked or not`() = runTest {
         val visa = candidate(

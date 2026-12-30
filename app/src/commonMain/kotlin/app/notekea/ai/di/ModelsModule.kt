@@ -19,10 +19,6 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 
-/**
- * The model manager: the bundled catalog, the model in use, the installer, whether it can answer and Settings → AI
- * model.
- */
 val modelsModule = module {
     single<ModelCatalogSource> { BundledModelCatalogSource(dispatchers = get()) }
     single<ActiveModelStore> { SettingsActiveModelStore(settings = get(), dispatchers = get()) }
@@ -31,7 +27,6 @@ val modelsModule = module {
         EngineModelReadinessSource(llmEngine = get(), models = get(), installer = get())
     }
 
-    // Its coroutines are cancelled with Koin (the Auto-Test starts it once per case).
     single {
         CoroutineModelInstaller(
             downloadFiles = get(),

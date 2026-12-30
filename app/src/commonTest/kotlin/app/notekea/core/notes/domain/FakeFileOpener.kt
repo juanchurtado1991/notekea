@@ -2,7 +2,6 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.Outcome
 
-/** Opens files by recording them; [failure] makes every opening fail with it, as a missing app would. */
 class FakeFileOpener : FileOpener {
     val opened = mutableListOf<RelativePath>()
     var failure: NotesError? = null

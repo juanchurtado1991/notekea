@@ -27,10 +27,6 @@ import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Tasks in Edit mode: a checkbox over each `[ ]` toggles that task; clicking the text does not. The tasks of the
- * blocks the cursor is not in are drawn by the renderer, and their checkboxes toggle them the same way.
- */
 @OptIn(ExperimentalTestApi::class)
 class EditorTaskCheckboxTest {
     @Test
@@ -69,7 +65,6 @@ class EditorTaskCheckboxTest {
         )
     }
 
-    // Found in the smoke of One editing mode: the drawn boxes sat above their texts' line.
     @Test
     fun `a drawn task's checkbox is at the middle of its text's line`() = runComposeUiTest {
         setContent {
@@ -112,8 +107,7 @@ class EditorTaskCheckboxTest {
                 }
             }
 
-            // With the text focused the cursor's line shows its marks: moving the focus to the box would hide
-            // them again and take the box from under the pointer before the click ends.
+            // Focusing the box instead would hide the line's marks and move the box before the click ends.
             onAllNodes(matcher = hasSetTextAction())[1].requestFocus()
             onAllNodes(matcher = hasSetTextAction())[1].assertIsFocused()
 
@@ -165,7 +159,6 @@ class EditorTaskCheckboxTest {
         private const val BODY = "# Groceries\n\n- [ ] Buy flour\n- [x] Soak the beans\n"
         private const val DENSITY = 1.5f
 
-        // Not the first heading's name, which would hide while the cursor is elsewhere.
         private const val NOTE = "Projects/Shopping.md"
         private const val WINDOW_HEIGHT = 520
         private const val WINDOW_WIDTH = 900

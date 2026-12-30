@@ -18,7 +18,6 @@ import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The text field shows the block the cursor is in without its marks, all of them in Source, and its keys mind them. */
 @OptIn(ExperimentalTestApi::class)
 class EditorHiddenMarksTest {
     @Test
@@ -28,7 +27,6 @@ class EditorHiddenMarksTest {
         assertEquals("Made with corn flour\nand water, see the dough\n", fieldText())
     }
 
-    // The developer's finding of 2026-12-18: the text turned to Markdown as the cursor passed over it.
     @Test
     fun `the cursor's line shows no mark either`() = runComposeUiTest {
         show(false)
@@ -131,7 +129,6 @@ class EditorHiddenMarksTest {
         assertEquals(BODY, fieldText())
     }
 
-    /** The note's text after [key] with the cursor at [cursor] of [text]. */
     private fun pressed(text: String, cursor: Int, key: Key): String {
         var result = ""
 
@@ -169,7 +166,6 @@ class EditorHiddenMarksTest {
         return buffer
     }
 
-    /** What the view model does with a list's key. */
     private fun TextFieldState.apply(edit: TextEdit) {
         edit {
             replace(edit.start, edit.end, edit.replacement)

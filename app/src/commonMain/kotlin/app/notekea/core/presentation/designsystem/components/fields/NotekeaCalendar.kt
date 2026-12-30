@@ -49,10 +49,6 @@ private const val DAY_CELL_DP = 32
 private const val DAY_INSET_DP = 2
 private const val MONTH_YEAR_SEPARATOR = " "
 
-/**
- * A month calendar with weeks starting on Monday; it opens on [selected]'s month and offers "Today" when [today] is
- * known.
- */
 @Composable
 fun NotekeaCalendar(
     selected: CalendarDate,
@@ -140,7 +136,6 @@ private fun WeekdayRow() {
     }
 }
 
-/** One day; null is an empty cell. */
 @Composable
 private fun DayCell(
     isSelected: Boolean,
@@ -202,7 +197,6 @@ private fun TodayFooter(onPick: () -> Unit) {
     )
 }
 
-/** [month]'s weeks, Monday to Sunday, padded with null before its first day and after its last. */
 private fun weeksOf(month: CalendarDate): List<List<CalendarDate?>> {
     val leading = month.dayOfWeek - 1
 
@@ -216,5 +210,4 @@ private fun weeksOf(month: CalendarDate): List<List<CalendarDate?>> {
     }
 }
 
-/** The first day of the month [by] months after [month]. */
 private fun shifted(month: CalendarDate, by: Int): CalendarDate = month.copy(day = 1).plusMonths(by.toLong())

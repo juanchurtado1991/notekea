@@ -10,10 +10,6 @@ import app.notekea.sync.domain.VaultSyncs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
-/**
- * The [SyncEngine] of each vault, one for the app's life, so the status bar of the open vault and Settings → Sync,
- * which opens over any window, share it.
- */
 class SyncEngines(
     private val repository: GitRepository,
     private val tokens: TokenStore,

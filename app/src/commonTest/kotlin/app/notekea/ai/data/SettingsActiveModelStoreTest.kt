@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The model in use is kept between runs, and none is kept after its deletion. */
 class SettingsActiveModelStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()

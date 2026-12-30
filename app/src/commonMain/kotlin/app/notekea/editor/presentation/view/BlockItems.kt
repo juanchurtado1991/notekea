@@ -3,10 +3,6 @@ package app.notekea.editor.presentation.view
 import androidx.compose.ui.text.TextRange
 import app.notekea.editor.domain.NoteBlocks
 
-/**
- * The note's [blocks] as list items: one per block, except the blocks of the [window], which share the text field's
- * item.
- */
 internal data class BlockItems(val blocks: NoteBlocks, val window: IntRange) {
     private val span: Int get() = window.last - window.first
 
@@ -17,7 +13,6 @@ internal data class BlockItems(val blocks: NoteBlocks, val window: IntRange) {
 
     fun isWindow(item: Int): Boolean = item == window.first
 
-    /** The block the [item] draws; the window's first block for the text field. */
     fun blockOf(item: Int): Int = if (item <= window.first) item else item + span
 
     fun itemOf(block: Int): Int = when {
@@ -26,7 +21,6 @@ internal data class BlockItems(val blocks: NoteBlocks, val window: IntRange) {
         else -> block - span
     }
 
-    /** The text of [block] as it is drawn: without the line break that ends its blank line. */
     fun textOf(text: CharSequence, block: Int): String = text.substring(
         blocks.start(block),
         blocks.textEnd(block..block)

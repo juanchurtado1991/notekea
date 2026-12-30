@@ -6,11 +6,6 @@ import app.notekea.core.download.domain.DownloadStorage
 import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.flow.first
 
-/**
- * Deletes a chat model's files, installed or partial; the reranker goes with the last chat model. A cancelled
- * installation [keepsInstalledReranker], so trying again does not download it twice. A model whose
- * file cannot be deleted stays as it was.
- */
 class DeleteModelUseCase(
     private val storage: DownloadStorage,
     private val activeModelStore: ActiveModelStore,

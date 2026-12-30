@@ -37,11 +37,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val MAX_ROWS = 100
 
-/**
- * A `query` block as a note shows it: the live table of what its [text] finds ([run]), rerun when [notesVersion]
- * changes. A block that is not a valid query names the line it cannot read, above its [source]. Past [MAX_ROWS] the
- * table says how many it leaves out; [found] keeps each query's table for redraws.
- */
 @Composable
 fun QueryBlock(
     text: String,
@@ -97,7 +92,7 @@ private fun ValidBlock(
     found: MutableMap<VaultQuery, QueryResult>,
     notice: QueryNotice?
 ) {
-    // The last result stays until the next one, so the note does not jump when the vault changes.
+    // The last result stays until the next one, so the note does not jump.
     val result by produceState(found[query], query, notesVersion) {
         value = run(query).also { found[query] = it }
     }

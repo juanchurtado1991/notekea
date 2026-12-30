@@ -31,10 +31,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val LEADING_MAX_WIDTH_DP = 220
 
-/**
- * The toolbar after [leading]: the formatting groups, marked while the cursor is in their format ([active]), then
- * Source and Find; groups that do not fit move into More.
- */
 @Composable
 fun EditorToolbar(
     isSource: Boolean,

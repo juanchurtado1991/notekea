@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the request asks and the notes lack is written apart, under "No viene de tus notas", its figures unchecked. */
 class GeneralPartTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -68,7 +67,6 @@ class GeneralPartTest {
         )
     }
 
-    // Practice 11 (2026-12-15): "@general@@" was left in the note, its part shown as the notes'.
     @Test
     fun `a mark written a sign short still sets the general part apart`() {
         assertEquals(
@@ -79,7 +77,6 @@ class GeneralPartTest {
         )
     }
 
-    // Review: a mark written twice is not kept, and a note of general knowledge alone is all checked as the notes'.
     @Test
     fun `every mark is taken out, and general knowledge alone is no part of its own`() {
         val mark = WritePrompt.GENERAL_MARK
@@ -93,7 +90,6 @@ class GeneralPartTest {
         )
     }
 
-    // Review: written from a page, a note holds nothing of the model's, not even under its heading.
     @Test
     fun `a note written from a page has no part of general knowledge`() = runTest {
         val page = ReadPage("https://example.org/arepas", "Arepas: corn flour and salt.")
@@ -115,8 +111,6 @@ class GeneralPartTest {
         assertEquals(false, "cheese" in text || "Not from your notes" in text)
     }
 
-    // Suite3 web 4, batch 20a: told to reply NOT_FOUND when the sources say nothing of the request, the writer
-    // refused a fetched flights page asked to be kept, and no note was saved. Only notes of the vault may be refused.
     @Test
     fun `the writer of a note from a fetched page is never asked to refuse it`() = runTest {
         val page = ReadPage("https://example.org/flights", "Madrid to Lisbon from 25 euros.")
@@ -147,7 +141,6 @@ class GeneralPartTest {
             listOf(entry(recipe.value))
         )
 
-        // The developer, 2026-12-14: notes about something else may still be refused, as no note of the request.
         val notesAsked = engine.generated
             .last()
             .first()
@@ -159,7 +152,6 @@ class GeneralPartTest {
         )
     }
 
-    // The user suite, 2026-12-09: a summary of Dune got the plot "not from your notes", which nobody asked for.
     @Test
     fun `a part about nothing the request asks and the notes lack is left out`() = runTest {
         val dune = RelativePath("Books/Dune.md")

@@ -3,7 +3,6 @@ package app.notekea.core.domain.figures
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The figures a written note may hold: those its sources write and those worked out from them. */
 class BackedFiguresTest {
     private val sources = listOf("Rent: 1,250.00, due 12.03.2026", "Lamp: 45.50\nDesk: 310\nChair: 120")
 
@@ -56,7 +55,6 @@ class BackedFiguresTest {
         )
     }
 
-    // The review of 2026-12-20: a row without its closing pipe was read as a line, its figures shifted a column.
     @Test
     fun `a table's rows without their closing pipe keep their columns`() {
         val table = "| Item | Price | Spare\n| Lamp | 45.50 | 120\n| Desk |  | 310"

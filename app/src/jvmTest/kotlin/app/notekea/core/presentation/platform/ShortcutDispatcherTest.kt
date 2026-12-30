@@ -12,11 +12,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 
-/**
- * Drives the dispatcher with desktop Compose key events, the type the window forwards from `onPreviewKeyEvent`.
- * Compose's `KeyEvent(key, type, …)` factory is the only way to build one outside a window, and it is marked
- * internal; the opt-in is limited to this test.
- */
 @OptIn(InternalComposeUiApi::class)
 class ShortcutDispatcherTest {
     private val openFolder = Shortcut(ShortcutKey.O, setOf(ShortcutModifier.CONTROL))

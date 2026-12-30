@@ -4,7 +4,6 @@ import app.notekea.core.domain.lineNumberAt
 import app.notekea.core.notes.domain.links.BrokenLinks
 import app.notekea.core.notes.domain.links.LinkFinder
 
-/** A suggestion for each of the vault's [BrokenLinks], to make its note. */
 internal class BrokenLinksFinder(linkFinder: LinkFinder) {
     private val brokenLinks = BrokenLinks(linkFinder)
 

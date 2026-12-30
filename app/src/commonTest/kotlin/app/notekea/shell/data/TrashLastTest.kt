@@ -7,7 +7,6 @@ import app.notekea.shell.data.chat.TrashLast
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A plan's trash steps run last, in one step, unless a later step names what they trash. */
 class TrashLastTest {
     @Test
     fun `trash steps go last in one step, a note inside a trashed folder going with the folder`() {
@@ -31,7 +30,6 @@ class TrashLastTest {
         assertEquals(steps, TrashLast.ordered(steps))
     }
 
-    // Code review 2026-12-11: the rename's new name was not counted, so the trash went last and the rename failed.
     @Test
     fun `a trash whose name a later rename takes stays where it was written`() {
         val steps = listOf(

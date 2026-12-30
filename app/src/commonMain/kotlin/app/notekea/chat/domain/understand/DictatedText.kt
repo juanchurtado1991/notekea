@@ -5,37 +5,27 @@ import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * Tells the text a request gives a note, which [TurnTask.given] reads, from what it asks: one dictated on the request's
- * own line ("anota esto: …") goes to the line under it, and lines under it that say how to write are no text of it.
- */
 internal class DictatedText(private val words: WordsReader) {
-    /** [task] with what it dictates told from what it asks; as it is when it dictates nothing. */
     suspend fun of(task: TurnTask): TurnTask {
         val under = task.said.trim().substringAfter('\n', "")
         return if (under.isBlank()) dictated(task) else task.copy(how = howIn(task.said))
     }
 
-    // Not read, every line is the text's, as a line kept too many is seen and one lost is not.
     private suspend fun howIn(said: String): String = words
         .of(WordsQuestions.HOW_WRITTEN, TextEnds.of(said))
         ?.values
         ?.first()
         .orEmpty()
 
-    // What it dictates after a colon, put on a line of its own.
     private suspend fun dictated(task: TurnTask): TurnTask {
         val said = task.said.substringBefore("\n\n")
         val colon = COLON.find(said)
 
-        // A choice's words are the app's own, with their colon.
         val isRead = task.given != null || task.choice != null
         if (colon == null || isRead) return task
 
         val text = said.substring(colon.range.last)
 
-        // What is after the colon whole: "llamada Reunión: martes" names a note, and dictates nothing.
-        // Of a long text the words copied are its first ones.
         val dictated = words
             .of(WordsQuestions.DICTATED, said)
             ?.values
@@ -52,7 +42,6 @@ internal class DictatedText(private val words: WordsReader) {
     private fun foldedOf(text: String): String = TextFolder.fold(text).trim()
 
     private companion object {
-        // A colon and the words after it: neither an hour nor an address.
         val COLON = Regex(":[ \\t]+\\S")
     }
 }

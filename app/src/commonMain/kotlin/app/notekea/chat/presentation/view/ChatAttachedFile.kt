@@ -67,10 +67,6 @@ private val ACTIONS = listOf(
     AttachedAction(Res.string.chat_attached_cards, Res.string.chat_attached_cards_request)
 )
 
-/**
- * The file dropped on the chat, above the field: its name, kind and size, × to remove it, and what to make of it in the
- * chat's [language] when it has one; a line while it is read, and any problem with the drop.
- */
 @Composable
 internal fun ChatAttachedFile(
     onRemove: () -> Unit,
@@ -82,7 +78,6 @@ internal fun ChatAttachedFile(
 ) {
     if (isReading) ReadingLine(onRemove)
 
-    // The card rises into place as the dropped file lands, with a little bounce; taken off, it folds away.
     var shown by remember { mutableStateOf(attached) }
     if (attached != null) shown = attached
 
@@ -128,7 +123,6 @@ private fun AttachedCard(
     }
 }
 
-// Asked in the chat's own language when it has one, else in the app's.
 @Composable
 private fun requestOf(action: AttachedAction, language: ReplyLanguage?): String = when (language) {
     null -> stringResource(action.request)
@@ -214,7 +208,6 @@ private fun AttachProblemText(problem: AttachProblem) {
     AttachNote(text, isProblem)
 }
 
-// A file still read: what it waits on, and × to stop it, since nothing is sent meanwhile.
 @Composable
 private fun ReadingLine(onStop: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {

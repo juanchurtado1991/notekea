@@ -4,17 +4,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 
-/**
- * The room the model's calls share: [total] tokens of one context among [slots] calls at most. A call waits while its
- * tokens and those running would pass the total; llama.cpp does not, and then fails them all.
- */
+/** Calls wait for room: llama.cpp does not make them wait, and fails them all when the context overflows. */
 class TokenRoom(private val total: Int, private val slots: Int) {
     private val used = MutableStateFlow(Used())
 
-    /** Whether a call of [tokens] can ever run: one longer than the whole context cannot. */
     fun fits(tokens: Int): Boolean = tokens <= total
 
-    /** Runs [block] once [tokens] have room beside the calls running, and gives the room back when it ends. */
     suspend fun <T> withRoom(tokens: Int, block: suspend () -> T): T {
         take(tokens)
 

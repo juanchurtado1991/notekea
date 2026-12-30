@@ -7,10 +7,6 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * The vault's text for its readers: a note as stored, a document as the Markdown read out of it. Documents are never
- * written.
- */
 class DocumentAwareContentStore(
     private val notes: NoteContentStore,
     private val documents: DocumentReader

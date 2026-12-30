@@ -9,10 +9,6 @@ import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.RewriteProblem
 
-/**
- * Sets a property, adding it when missing, with the properties view's patch so the rest of the note stays byte for
- * byte. Written only if the note does not change meanwhile; null if nothing was, [written] says why.
- */
 class SetPropertyUseCase(
     private val noteContentStore: NoteContentStore,
     private val applyLinkUpdates: ApplyLinkUpdatesUseCase
@@ -25,7 +21,6 @@ class SetPropertyUseCase(
         property: NoteProperty
     ): NoteRewrite? = written(vaultPath, path, property).valueOrNull()
 
-    /** What was written, or why nothing was: the note changed or went away meanwhile, or the disk refused the write. */
     suspend fun written(
         vaultPath: String,
         path: RelativePath,
@@ -36,7 +31,7 @@ class SetPropertyUseCase(
 
         val document = NoteDocument.fromText(original)
 
-        // The key as the note writes it (`Status`, `tag`): set under another name it would be written twice.
+        // Use the key as the note writes it, or the property would be written twice.
         val written = FrontmatterBlocks
             .of(document.header)
             ?.blockNamed(key = property.key)

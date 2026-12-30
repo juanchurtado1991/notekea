@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Reading the deck, answering a card and making cards with the model, over fakes. */
 class StudyCardsUseCasesTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
@@ -75,7 +74,6 @@ class StudyCardsUseCasesTest {
         assertEquals(listOf<Any?>(null, "#flashcards\nCapital of Chile::Santiago"), listOf(answered, store.texts[note]))
     }
 
-    // The answer was written over what was saved between the note's reading and its writing.
     @Test
     fun `a note saved as its card is about to be written keeps what was saved`() = runTest {
         val read = "#flashcards\nCapital of Peru::Lima"
@@ -111,8 +109,6 @@ class StudyCardsUseCasesTest {
         assertEquals(listOf("Capital of Peru?"), (made as Outcome.Success).value.map { it.question })
     }
 
-    // The developer's review of 2026-12-01: "How many nights at the B&B?" could not say which trip, the note's
-    // folder alone told it.
     @Test
     fun `the model is given the note's folders with its title`() = runTest {
         val budget = RelativePath("Trips/Norway 2023/Budget.md")
@@ -131,8 +127,6 @@ class StudyCardsUseCasesTest {
         )
     }
 
-    // The E2B's cards of 2026-12-02: it thought before its JSON on a note in eight and ran out of room, and 27 of
-    // 217 notes got no cards; told to reply with the JSON alone, it did in each note tried.
     @Test
     fun `the model that chooses the lines is told to reply with the JSON alone, at once`() = runTest {
         store.texts[note] = PERU
@@ -146,8 +140,6 @@ class StudyCardsUseCasesTest {
         assertEquals(true, task.endsWith("Reply with the JSON alone, at once."))
     }
 
-    // The developer's review of 2026-12-02: a task and a row of a log are not studied; and the model points at a
-    // line by its number, where the small models copied its sentence wrong.
     @Test
     fun `the model is given the note's lines numbered, tasks and dated rows left out`() = runTest {
         store.texts[note] =
@@ -174,8 +166,6 @@ class StudyCardsUseCasesTest {
         )
     }
 
-    // The developer's direction of 2026-12-02, divide and conquer: one call chooses the lines, one a line writes
-    // its cards, one a card says what kind of thing it asks, and each has one thing to do.
     @Test
     fun `each line's cards are written in a call of their own, and each card sorted in another`() = runTest {
         val flat = RelativePath("Pisos/Delicias 40.md")
@@ -209,8 +199,6 @@ class StudyCardsUseCasesTest {
         )
     }
 
-    // The developer's choice of 2026-12-02: the code says which note a card is of, the model need not. It is judged
-    // so, and written without it since 2026-12-07: Study shows the note, and in the note it was noise.
     @Test
     fun `a question is judged with its note's name before it, and written without it`() = runTest {
         val flat = RelativePath("Pisos/Delicias 40.md")
@@ -259,7 +247,6 @@ class StudyCardsUseCasesTest {
         )
     }
 
-    // The developer's rule of 2026-12-02, asked of the model a card a call: a rota's turn is not studied.
     @Test
     fun `a card the model sorts among what nobody studies is left out`() = runTest {
         store.texts[note] =
@@ -315,7 +302,6 @@ class StudyCardsUseCasesTest {
             )
         }
 
-        // Only the capital's cards are backed: the reranker finds "Where is Lima?" not told by its sentence.
         engine.scoreOf = { query, _ ->
             if ("capital" in query.lowercase()) 2f else -8f
         }
@@ -338,8 +324,6 @@ class StudyCardsUseCasesTest {
         )
     }
 
-    // The model's replies: the lines it chooses of the note, the cards it writes for the line asked of it, and the
-    // kind it gives each card it is asked to sort, knowledge unless told.
     private fun script(
         lines: List<Int>,
         language: String = "English",
@@ -358,18 +342,14 @@ class StudyCardsUseCasesTest {
         }
     }
 
-    // The cards the model writes for a line.
     private fun cardsOf(vararg cards: String): String = "{\"cards\":[${cards.joinToString(",")}]}"
 
-    // One card as the model writes it, about Peru unless told.
     private fun card(question: String, answer: String, subject: String = "Peru"): String =
         "{\"subject\":\"$subject\",\"question\":\"$question\",\"answer\":\"$answer\"}"
 
     private companion object {
-        // A note of one line a card can come from, with a card it already has.
         const val PERU = "# Peru\n\nThe capital of Peru is Lima, on the coast.\n\n#flashcards\nOld question::old"
 
-        // How the model's task starts when it chooses a note's lines, and when it sorts a card.
         const val CHOOSING = "You choose the lines"
         const val SORTING = "You sort a study flashcard"
     }

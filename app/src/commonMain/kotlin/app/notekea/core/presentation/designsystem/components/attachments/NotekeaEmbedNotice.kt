@@ -16,10 +16,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-/**
- * Placeholder for an embedded note that cannot be shown, with [message] saying why; [isWarning] (a cyclic or too-deep
- * embed) shows a yellow bar.
- */
 @Composable
 fun NotekeaEmbedNotice(
     title: String,

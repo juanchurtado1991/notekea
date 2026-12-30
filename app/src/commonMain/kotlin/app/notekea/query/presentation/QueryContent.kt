@@ -55,7 +55,6 @@ import app.notekea.resources.query_write_failed
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The Kanban tab: the board or table of what the query finds. [saveTarget] is the note a query can be saved in. */
 @Composable
 fun QueryContent(
     state: QueryState,
@@ -66,7 +65,6 @@ fun QueryContent(
     Column(modifier.fillMaxSize()) {
         KanbanHeader(state, saveTarget, onIntent)
 
-        // While a description becomes rules, the line under the query moves.
         if (state.isDescribing) {
             NotekeaLoadingLine(stringResource(Res.string.query_describe_wait))
         } else {
@@ -137,7 +135,6 @@ private fun ResultTable(state: QueryState, onIntent: (QueryIntent) -> Unit, modi
     }
 }
 
-/** What the last write told the person, until dismissed. */
 @Composable
 internal fun QueryNoticeLine(notice: QueryNotice?, onIntent: (QueryIntent) -> Unit) {
     val message = when (notice) {
@@ -211,8 +208,6 @@ private fun failureText(failure: QueryTranslation.Failure): String = when (failu
     }
 }
 
-// "No note has … Did you mean …?", or only the first part when the vault has nothing close: "Did you mean ?" said
-// nothing.
 @Composable
 private fun unknownText(
     withSuggestions: StringResource,

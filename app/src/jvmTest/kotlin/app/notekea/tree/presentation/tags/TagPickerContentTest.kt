@@ -11,7 +11,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The tag picker palette, rendered headless on the AWT event thread: a click on a row adds that tag. */
 class TagPickerContentTest {
     @Test
     fun `clicking a tag or the new tag row chooses it`() {

@@ -6,7 +6,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
-/** The speed shown next to a download: measured over a second or more, as browsers do. */
 class DownloadSpeedMeterTest {
     private val clock = FakeClock(Instant.fromEpochMilliseconds(0))
     private val meter = DownloadSpeedMeter(clock)

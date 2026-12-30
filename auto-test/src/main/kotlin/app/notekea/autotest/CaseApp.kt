@@ -62,11 +62,6 @@ import org.koin.dsl.onClose
 import java.nio.file.Files
 import java.nio.file.Path
 
-/**
- * The real Notekea for one case: the desktop app's Koin modules, its data in [appData], its vaults in [vaults], a home
- * of its own ([home]), the system's dialogs and apps replaced ([fileOpener], [linkOpener], [clipboard]…) and the web by
- * a documentation site ([StandInDocsSite]). [closeGuard] runs before the window closes.
- */
 class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
     val home: Path = appData.resolveSibling(HOME)
     val linkOpener = RecordingLinkOpener()
@@ -78,7 +73,6 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
     val fileOpener = RecordingFileOpener()
     val fileRevealer = RecordingFileRevealer()
 
-    // The app's view models live here, so closing the case stops their work (the vault's scan) with them.
     private val viewModels = object : ViewModelStoreOwner {
         override val viewModelStore = ViewModelStore()
     }
@@ -87,14 +81,13 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
     private val host: WindowHost
 
     init {
-        // As the installed app finds it: its data folder exists before the database and the settings open there.
+        // The data folder must exist before the database and the settings open there.
         Files.createDirectories(appData)
         Files.createDirectories(home.resolve(DOCUMENTS))
 
         koin = startKoin { modules(desktopModules + overrides()) }.koin
 
-        // A case starts past the first-run welcome and in English, the words the cases look for, once per data
-        // folder, so a case that asks for the welcome again (5.1-01) still gets it after Notekea starts again.
+        // Written once per data folder, so a case asking for the welcome again still gets it after a relaunch.
         val welcomeMarker = appData.resolve(WELCOME_MARKER)
 
         if (!Files.exists(welcomeMarker)) {
@@ -110,10 +103,7 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
 
     val windowTitle: String get() = host.title
 
-    /**
-     * Puts the chat model of [ChatModels] in use, as if downloaded in Settings → AI model; before the chat shows, which
-     * looks at the model then. A Notekea started again on the same data keeps it.
-     */
+    /** Call before the chat shows, which looks at the model then. */
     fun useChatModel() {
         val size = requireNotNull(ChatModels.preferred()) { "No chat model is on this machine" }
 
@@ -122,7 +112,6 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
         runBlocking { koin.get<ActiveModelStore>().save(size = size) }
     }
 
-    /** Takes the browser for web pages away, as on a computer with none; its download is a stand-in's. */
     fun removeBrowser() = koin.get<StandInBrowser>().remove()
 
     private fun startPastWelcomeInEnglish() {
@@ -133,14 +122,12 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
         }
     }
 
-    /** Whether the next Notekea started on this data shows the first-run welcome (false) or not. */
     fun setWelcomeSeen(isSeen: Boolean) {
         runBlocking {
             koin.get<AppPreferencesStore>().update { it.copy(hasSeenWelcome = isSeen) }
         }
     }
 
-    /** The sync of the vault [name], for the performance runs that time it without the UI. */
     fun syncOf(name: String): VaultSync = koin.get<VaultSyncs>().of(vaultPath = vaultPath(name = name))
 
     fun vaultPath(name: String): String = vaults.resolve(name).toString()
@@ -161,7 +148,6 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
                         .onPreviewKeyEvent(onPreviewKeyEvent = shortcuts::dispatch)
                         .holdingKeyboard()
                 ) {
-                    // Closing the window quits, as in the app: the case's Notekea quits and starts again (1.1-07).
                     NotekeaRoot(host = host, onClose = { CaseApps.quit(vaults = vaults, whileClosed = {}) })
                 }
             }
@@ -169,14 +155,12 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
     }
 
     /**
-     * Takes the keyboard whenever nothing inside holds it (a note still opening, the last tab closed): in the app the
-     * window gets every key, here only what is focused does, and a shortcut pressed in that moment would be lost.
+     * Only what is focused gets keys here, unlike the app's window, so shortcuts would be lost with nothing focused.
      */
     @Composable
     private fun Modifier.holdingKeyboard(): Modifier {
         val scope = rememberCoroutineScope()
         val window = remember { FocusRequester() }
-        // Read by the effect alone, never by what is drawn.
         val isHeld = remember { mutableStateOf(false) }
 
         return focusRequester(focusRequester = window)
@@ -189,7 +173,6 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
             }.focusable()
     }
 
-    /** Stops the app once: the view models' work, then Koin. */
     override fun close() {
         if (isClosed) return
         isClosed = true
@@ -220,7 +203,6 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
 
         single<Trash> { VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get()) }
 
-        // The index's embedder (2.3): the bundled model in Notekea QA, a stand-in where it is not there (CI).
         if (!hasBundledModel()) {
             single<TextEmbedder> { StandInTextEmbedder() }
         }

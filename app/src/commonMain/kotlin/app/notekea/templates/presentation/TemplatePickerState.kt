@@ -3,10 +3,6 @@ package app.notekea.templates.presentation
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.templates.TemplateSettings
 
-/**
- * [hasFolder] is false while the vault has no templates folder ([folder]); [hasTemplates] tells an empty folder from a
- * search that matches nothing.
- */
 data class TemplatePickerState(
     val isOpen: Boolean = false,
     val target: TemplateTarget = TemplateTarget.CurrentNote,

@@ -30,7 +30,6 @@ private const val THUMB_SHADOW_DP = 1
 private const val TRACK_HEIGHT_DP = 18
 private const val TRACK_WIDTH_DP = 32
 
-/** A macOS-style 32 × 18 on/off switch whose thumb slides unless motion is reduced; [label] is for screen readers. */
 @Composable
 fun NotekeaSwitch(
     isOn: Boolean,
@@ -52,7 +51,7 @@ fun NotekeaSwitch(
         modifier
             .size(width = TRACK_WIDTH_DP.dp, height = TRACK_HEIGHT_DP.dp)
             .background(color = track, shape = CircleShape)
-            // Before what takes the focus, which it then sees: after it the ring never showed.
+            // Must come before what takes the focus, or the ring never shows.
             .focusBorder(color = colors.primary, shape = CircleShape)
             .toggleable(value = isOn, role = Role.Switch, onValueChange = onToggle)
             .semantics { contentDescription = label }

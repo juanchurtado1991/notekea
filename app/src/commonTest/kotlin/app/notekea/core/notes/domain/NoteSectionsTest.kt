@@ -3,7 +3,6 @@ package app.notekea.core.notes.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note's sections: one per heading, with the titles above it, as the outline nests them. */
 class NoteSectionsTest {
     private val sections = NoteSections(OutlineFinder())
 

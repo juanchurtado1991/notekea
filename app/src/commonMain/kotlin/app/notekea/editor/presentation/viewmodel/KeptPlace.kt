@@ -5,11 +5,6 @@ import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
 import app.notekea.editor.domain.CarriedEdit
 
-/**
- * Where the person asked for something that takes a while: the [selection] of then in the [asked] text, moved along
- * with every edit made since. Once the selected words changed only its end is left, so nothing new is ever replaced.
- * [visit] is the note's, as [app.notekea.editor.presentation.model.EditorState] counts them.
- */
 internal class KeptPlace(private val asked: String, selection: TextRange, val visit: Int) {
     private val held = asked.substring(selection.min, selection.max)
     private val lines = linesOf(asked, selection)
@@ -20,7 +15,6 @@ internal class KeptPlace(private val asked: String, selection: TextRange, val vi
 
     val isTextAsAsked: Boolean get() = text == asked
 
-    /** Whether nobody wrote in the lines of the place. */
     val areLinesAsAsked: Boolean get() = linesOf(text, selection) == lines
 
     fun follow(now: String) {

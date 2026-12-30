@@ -13,10 +13,6 @@ import androidx.compose.ui.unit.dp
 
 private const val HEIGHT_DP = 6
 
-/**
- * A thin progress bar; [fraction] runs from 0 to 1, or is null for an indeterminate bar. [label] is announced to screen
- * readers.
- */
 @Composable
 fun NotekeaProgressBar(
     label: String,

@@ -41,7 +41,6 @@ class PropertiesFileSettingsFactoryTest {
         )
     }
 
-    // The code review of 2026-11-13: each Notekea wrote its whole memory, undoing what the other had saved.
     @Test
     fun `two apps running each keep what the other saved, and a key one removes stays removed`() {
         val first = PropertiesFileSettingsFactory(appData.toString()).create()
@@ -80,8 +79,6 @@ class PropertiesFileSettingsFactoryTest {
 
     @Test
     fun `settings changed from several threads at once are all saved, none failing`() {
-        // Opening a folder saves the tree's open folders and the tabs at the same time: one save must not move the
-        // temporary file away while the other is still writing it.
         val settings = PropertiesFileSettingsFactory(appData.toString()).create()
         val pool = Executors.newFixedThreadPool(THREADS)
         val failures = ConcurrentLinkedQueue<Throwable>()
@@ -109,8 +106,6 @@ class PropertiesFileSettingsFactoryTest {
 
     @Test
     fun `two apps saving in one folder at once never fail, and leave no temporary file`() {
-        // 1.3-03 on CI: the Auto-Test's quitting Notekea and the next one saved at once, each with its own lock, and
-        // one moved the shared temporary file away from the other (NoSuchFileException: settings.properties.tmp).
         val apps = List(2) {
             PropertiesFileSettingsFactory(appData.toString()).create()
         }
@@ -142,8 +137,6 @@ class PropertiesFileSettingsFactoryTest {
         )
     }
 
-    // The code review of 2026-11-22: a change was taken as written before it was on disk, so one whose save failed
-    // was left out of every later save.
     @Test
     fun `a change whose save failed is written by the next save that works`() {
         val settings = PropertiesFileSettingsFactory(appData.toString()).create()
@@ -169,8 +162,6 @@ class PropertiesFileSettingsFactoryTest {
         )
     }
 
-    // The code review of 2026-12-11: a save that could not read the file merged onto nothing and wrote only its own
-    // change, wiping every other setting.
     @Test
     fun `a save that cannot read the file keeps the settings this app knows`() {
         val settings = PropertiesFileSettingsFactory(appData.toString()).create()

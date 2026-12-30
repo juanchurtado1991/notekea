@@ -14,11 +14,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The Sample Vault holds what it promises: every wiki link leads to a note but the two missing
- * on purpose, every callout type is shown, every note's properties can be read, and its Obsidian settings put
- * attachments, daily notes and templates where the guide says.
- */
 class SampleVaultTest {
     private val testDispatcher = StandardTestDispatcher()
     private val vault = File(SAMPLE_VAULT)

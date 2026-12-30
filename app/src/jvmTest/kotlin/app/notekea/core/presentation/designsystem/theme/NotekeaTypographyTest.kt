@@ -9,7 +9,6 @@ import app.notekea.core.presentation.UiThread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note is read in its own serif, its headings too, while every interface text keeps the interface's family. */
 class NotekeaTypographyTest {
     @Test
     fun `the note's slots share one family and every interface slot another`() {

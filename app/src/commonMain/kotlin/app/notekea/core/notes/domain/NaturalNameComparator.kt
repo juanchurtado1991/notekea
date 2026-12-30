@@ -2,10 +2,7 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.StringPatterns
 
-/**
- * Orders names as file managers do: case ignored, numbers by value (`Note 2` before `Note 10`). Compares in place
- * without allocating, as large vaults compare names thousands of times.
- */
+/** Compares without allocating, as large vaults compare names thousands of times. */
 class NaturalNameComparator : Comparator<String> {
     override fun compare(a: String, b: String): Int {
         var startA = 0
@@ -30,7 +27,6 @@ class NaturalNameComparator : Comparator<String> {
             startB = endB
         }
 
-        // Equal so far: the name with runs left comes after, and two equal names keep a case-sensitive order.
         return compareValues(startA < a.length, startB < b.length).takeIf {
             it != 0
         } ?: a.compareTo(b)
@@ -55,7 +51,7 @@ class NaturalNameComparator : Comparator<String> {
         startB: Int,
         endB: Int
     ): Int {
-        // The same digits [chunkEnd] cuts runs by: a digit of another script is text, or the order has cycles.
+        // Only ASCII digits, as chunkEnd cuts runs: other digits would create order cycles.
         val areNumbers = isAsciiDigit(a[startA]) && isAsciiDigit(b[startB])
 
         if (!areNumbers) {
@@ -77,11 +73,9 @@ class NaturalNameComparator : Comparator<String> {
             .substring(startIndex = startB, endIndex = endB)
             .trimStart(StringPatterns.ZERO_CHAR)
 
-        // Comparing lengths first keeps numbers of any size exact, with no overflow.
         return compareValuesBy(digitsA, digitsB, { it.length }, { it })
     }
 
-    /** By [nameKeyOf]: character by character when both are ASCII. */
     private fun compareText(
         a: String,
         startA: Int,

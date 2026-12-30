@@ -6,14 +6,6 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.frontmatter.YamlValues
 
-// Keys, conditions and orders are read whatever their case and spacing (`Filters:`, `Is empty`, `Descending`), as a
-// person types them by hand, and a comment after a value is left out as on a note's own frontmatter.
-
-/**
- * A query as the YAML of its `query` code block: `filters` (each a `property`, `condition` and `value`), `sort` (a
- * `property` and an `order`, or the property alone) and `columns`, all optional; [read] names the first line it cannot
- * read.
- */
 class QueryYaml {
     private val frontmatterReader = FrontmatterReader()
 
@@ -117,7 +109,6 @@ class QueryYaml {
         }
     }
 
-    /** A value is always read back as text, so a number or a date needs no quotes to stay one. */
     private fun writtenValue(text: String): String = if (frontmatterReader.scalarValue(
             text = text
         ) is PropertyValue.Text
@@ -164,11 +155,9 @@ class QueryYaml {
         return Read.Done(filters)
     }
 
-    /** The filter of [parts], or null when one is missing or its condition is unknown. */
     private fun filterOf(parts: Map<String, String>): QueryFilter? {
         val condition = parts[CONDITION]?.let { QueryCondition.of(it) } ?: return null
 
-        // An empty value is one the person wrote; a rule with no value at all is not finished.
         val isMissingValue = condition.needsValue && VALUE !in parts
         if (isMissingValue) return null
 
@@ -221,7 +210,6 @@ class QueryYaml {
         return Read.Done(QuerySort(property, parts[ORDER] == DESCENDING))
     }
 
-    /** `sort: rating`: the property alone, ascending; lines under it as well would say two things. */
     private fun inlineSortOf(block: FrontmatterBlocks.Block, line: Int): Read<QuerySort?> {
         val offset = block.continuation.indexOfFirst {
             !isIgnored(it)
@@ -234,7 +222,6 @@ class QueryYaml {
         return Read.Done(QuerySort(property))
     }
 
-    /** The columns of [block], or null when it is no list. */
     private fun columnsOf(block: FrontmatterBlocks.Block): List<String>? = when (
         val value = frontmatterReader.valueOf(block)
     ) {
@@ -243,10 +230,7 @@ class QueryYaml {
         else -> null
     }
 
-    /**
-     * The key and value of a line under a key, without list mark, indent, comment and quotes; the comment goes first,
-     * or `value: 3 # stars` is no number.
-     */
+    /** The comment is stripped before quotes, or `value: 3 # stars` is no number. */
     private fun partOf(text: String): Pair<String, String>? {
         val line = text.trim().removePrefix(YamlValues.ITEM_MARK).trim()
 
@@ -261,7 +245,6 @@ class QueryYaml {
 
     private fun unknownKey(line: Int) = QueryParse.Invalid(line, QueryProblem.UNKNOWN_KEY)
 
-    /** A part of the block: read, or the reason it cannot be. */
     private sealed interface Read<out T> {
         data class Done<T>(val value: T) : Read<T>
 

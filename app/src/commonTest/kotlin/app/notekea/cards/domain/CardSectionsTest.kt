@@ -12,10 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Cards named by their sections: the note's name is its outermost heading with no "# " line, and a section that tells
- * what its siblings tell of other things is named by every card of it.
- */
 class CardSectionsTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
@@ -52,7 +48,6 @@ class CardSectionsTest {
         assertEquals(listOf(CardVerdict.UNNAMED), verdictsOf(note))
     }
 
-    // "yes", "no", "sí" and "si" alone were known for a yes or no: "versichert: ja" was studied.
     @Test
     fun `a card whose answer is only a yes or a no, in the note's language, is not kept`() = runTest {
         val note = RelativePath("Reisen/Wohnung.md")
@@ -73,8 +68,6 @@ class CardSectionsTest {
         return (judged as Outcome.Success).value.map { it.verdict }
     }
 
-    // The model chooses [lines] and writes one card with [question] and [subject] for each, whose answer the line
-    // backs unless [answer] is given; every card is of [kind].
     private fun script(
         question: String,
         subject: String,

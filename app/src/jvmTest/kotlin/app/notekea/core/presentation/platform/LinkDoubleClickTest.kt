@@ -22,7 +22,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A link that asks first, double-clicked: the scene gets the clicks where the pointer is, as a window does. */
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalCoroutinesApi::class)
 class LinkDoubleClickTest {
     @Test

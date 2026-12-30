@@ -18,10 +18,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/**
- * Templates on real files: Obsidian's `templates.json` read from a temporary vault, the templates
- * folder made with its example, and a note filled from a template by the real adapters, in a real time zone.
- */
 class TemplatesOnDiskTest : VaultOnDiskTestBase() {
     private val locks = NoteLocks()
     private val settings = ObsidianVaultSettingsReader(FileSystem.SYSTEM, dispatchers)
@@ -100,7 +96,6 @@ class TemplatesOnDiskTest : VaultOnDiskTestBase() {
     )
 
     companion object {
-        // Written on Windows: the new note still uses one kind of line break.
         private const val EXAMPLE = "---\r\ntags: meeting\r\n---\r\n# {{title}}\r\n{{date}} {{time}}\r\n"
     }
 }

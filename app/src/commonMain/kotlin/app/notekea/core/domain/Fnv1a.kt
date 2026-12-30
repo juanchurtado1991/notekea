@@ -1,6 +1,6 @@
 package app.notekea.core.domain
 
-/** The 64-bit FNV-1a hash, the same on every platform and run: what is stored is named by it. */
+/** The hash must be the same on every platform and run: stored things are named by it. */
 internal object Fnv1a {
     const val START = -0x340d631b7bdddcdbL
     private const val PRIME = 0x100000001b3L

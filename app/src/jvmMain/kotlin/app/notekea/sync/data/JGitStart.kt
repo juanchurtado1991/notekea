@@ -13,26 +13,19 @@ import org.eclipse.jgit.treewalk.filter.PathFilterGroup
 import java.io.File
 import java.nio.file.Files
 
-/**
- * Where a vault stands while another remote is tried: its [address], its branch and commit before the notes of the
- * other are brought in, the commit they were brought to, and what is set aside while it goes back. Kept in the vault's
- * own Git settings, so an attempt cut short anywhere is taken back the next time.
- */
+/** Kept in the vault's Git config, so an attempt cut short anywhere is undone next time. */
 internal class JGitStart(private val git: Git) {
     private val repository = git.repository
     private val vault: File = repository.workTree
     private val aside = VaultAside(vault)
     private val config = repository.config
 
-    /** Whether an attempt began and did not [end]. */
     val isOpen: Boolean
         get() = config.getBoolean(SECTION, OPEN, false)
 
-    /** Whether [goBack] began and may have stopped half way. */
     val isGoingBack: Boolean
         get() = folders.isNotEmpty()
 
-    /** The remote the vault synced with; null for none. */
     val address: String?
         get() = config.getString(SECTION, null, ADDRESS)
 
@@ -45,14 +38,12 @@ internal class JGitStart(private val git: Git) {
         config.save()
     }
 
-    /** The vault, all of it committed, is about to get the other remote's notes. */
     fun bringing() {
         config.setString(SECTION, null, BRANCH, repository.branch)
         config.setString(SECTION, null, COMMIT, repository.resolve(Constants.HEAD)?.name)
         config.save()
     }
 
-    /** The other remote's notes are in: what is committed from here on is the person's. */
     fun brought() {
         config.setString(SECTION, null, BROUGHT, repository.resolve(Constants.HEAD)?.name)
         config.save()
@@ -63,11 +54,7 @@ internal class JGitStart(private val git: Git) {
         config.save()
     }
 
-    /**
-     * The branch, its commits and the files as they were, and on them what was written since, committed or not. A note
-     * that the remote had changed too goes back as it was, with what was written on the remote's version in its conflict
-     * copy. Stopped half way, it is done again from the start: what was set aside stays until all of it is back.
-     */
+    /** Stopped half way, it is redone from the start: what was set aside stays until all is back. */
     fun goBack() {
         val branch = config.getString(SECTION, null, BRANCH) ?: return
         val commit = commitOf(COMMIT) ?: return
@@ -75,7 +62,7 @@ internal class JGitStart(private val git: Git) {
         val isAsBefore = head == commit && repository.branch == branch
         if (isAsBefore && !isGoingBack) return
 
-        // While another Git holds the index, a reset would move the branch and leave the files.
+        // With another Git holding the index, a reset would move the branch and leave the files.
         repository.lockDirCache().unlock()
 
         val brought = commitOf(BROUGHT) ?: head
@@ -86,7 +73,7 @@ internal class JGitStart(private val git: Git) {
         setAside(touched, commit, brought)
         reset(branch, commit)
 
-        // One that another program holds open is left by the reset, which says nothing.
+        // A file another program holds open is silently skipped by the reset.
         git
             .status()
             .call()
@@ -111,7 +98,6 @@ internal class JGitStart(private val git: Git) {
         config.save()
     }
 
-    // Those of [paths] that hold neither commit's version: with the files half way back, the rest are Git's.
     private fun writtenOf(
         paths: Set<String>,
         commit: ObjectId,
@@ -159,7 +145,6 @@ internal class JGitStart(private val git: Git) {
             .call()
     }
 
-    // The last written goes in its note, whatever else was written of it beside.
     private fun putBack(theirs: Set<String>) {
         val taken = theirs.toMutableSet()
 

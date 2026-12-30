@@ -6,11 +6,6 @@ import org.junit.jupiter.api.TestFactory
 import java.nio.file.Files
 import java.nio.file.Path
 
-/**
- * Runs a suite's automated cases as JUnit 5 tests, one per case named after its ID, so CI runs the cases the Auto-Test
- * app runs: `class MyAppSuiteTest : TestBuddyJUnit(myAppSuite)`. A case
- * without its [Precondition] is reported as skipped.
- */
 public abstract class TestBuddyJUnit(private val suite: Suite) {
     @TestFactory
     public fun automatedCases(): List<DynamicTest> {
@@ -28,7 +23,6 @@ public abstract class TestBuddyJUnit(private val suite: Suite) {
         }
     }
 
-    // `testbuddy.workFolder` keeps the work, screenshots of failures included, where CI uploads its reports.
     private fun workFolder(): Path = System.getProperty(WORK_FOLDER_PROPERTY)?.let {
         Files.createDirectories(Path.of(it))
     }

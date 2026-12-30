@@ -27,7 +27,6 @@ import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.deleteRecursively
 
-/** The app's own view models over a [vault] of real files, their work on [dispatcher]; [overrides] replace a port. */
 internal class VaultViewModels(dispatcher: CoroutineDispatcher, overrides: Module.() -> Unit = {}) : AutoCloseable {
     private val folder: Path = createTempDirectory(TEMP_PREFIX)
     private val created = mutableListOf<ViewModel>()
@@ -81,7 +80,6 @@ internal class VaultViewModels(dispatcher: CoroutineDispatcher, overrides: Modul
         created += viewModel
     }
 
-    /** Ends the view models' work: the tree and the tasks go on by the clock, which would keep a test from ending. */
     fun cancel() = created.forEach { it.viewModelScope.cancel() }
 
     @OptIn(ExperimentalPathApi::class)

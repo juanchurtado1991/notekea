@@ -23,7 +23,6 @@ private const val THUMBNAIL_WIDTH_DP = 120
 private const val VIDEO_RATIO = 16f / 9f
 private const val PLAY_DP = 28
 
-/** A video in a note before it plays; nothing is loaded until [onPlay]. Without a [thumbnail] it shows a play mark. */
 @Composable
 fun NotekeaVideoCard(
     title: String,
@@ -42,7 +41,6 @@ fun NotekeaVideoCard(
     ) { Thumbnail(thumbnail) }
 }
 
-// The video's picture, or a dark frame, with a play mark over it.
 @Composable
 private fun Thumbnail(thumbnail: ImageBitmap?) {
     val colors = MaterialTheme.colorScheme

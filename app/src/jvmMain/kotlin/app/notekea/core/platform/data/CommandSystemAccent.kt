@@ -5,15 +5,9 @@ import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.SystemAccent
 import kotlinx.coroutines.withContext
 
-/**
- * [SystemAccent] through each system's own tool, as the JDK does not read it: `defaults` on macOS, whose accent is one
- * of eight named colors (blue when none was chosen), and the registry on Windows, which keeps it as 0xAABBGGRR. Linux
- * has no common accent, so it is null there. [run] gives what a command printed, null when it fails or hangs.
- */
 class CommandSystemAccent(
     private val operatingSystem: OperatingSystem,
     private val dispatchers: AppDispatchers,
-    // Internal so `ReadCommandTextTest` pins the default: a reader that never gives up blocks an IO thread.
     internal val run: (List<String>) -> String? = ::readCommandText
 ) : SystemAccent {
     override suspend fun read(): Long? = withContext(dispatchers.io) {
@@ -24,13 +18,12 @@ class CommandSystemAccent(
         }
     }
 
-    // `defaults` fails with no value when the accent is macOS's default, multicolor: blue.
     private fun macAccent(output: String?): Long = output?.trim()?.toIntOrNull()?.let {
         MACOS_ACCENTS[it]
     }
         ?: MACOS_BLUE
 
-    // "AccentColor    REG_DWORD    0xffd77800": alpha, blue, green, red.
+    // "AccentColor REG_DWORD 0xffd77800": alpha, blue, green, red.
     private fun windowsAccent(output: String?): Long? {
         val abgr = output
             ?.let { WINDOWS_VALUE.find(it) }

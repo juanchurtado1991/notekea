@@ -3,12 +3,8 @@ package app.notekea.tree.presentation.viewmodel
 import app.notekea.tree.domain.BookmarkStore
 import app.notekea.tree.domain.Bookmarks
 import app.notekea.tree.presentation.model.BookmarkIntent
-import app.notekea.tree.presentation.model.VaultTreeState
 
-/**
- * The vault's bookmarks; a change is applied to the saved list, never to the copy shown,
- * since the chat writes bookmarks too.
- */
+/** A change applies to the saved list, never the shown copy, since the chat writes bookmarks too. */
 internal class TreeBookmarks(
     private val host: TreeHost,
     private val vaultPath: String,
@@ -49,10 +45,6 @@ internal class TreeBookmarks(
         }
     }
 
-    /**
-     * Changes the bookmarks: shown at once, then made to the saved ones and saved; the list shown becomes
-     * the saved one when no other change waits.
-     */
     fun change(transform: (Bookmarks) -> Bookmarks) {
         host.reduce { it.copy(bookmarks = transform(it.bookmarks)) }
         pending++

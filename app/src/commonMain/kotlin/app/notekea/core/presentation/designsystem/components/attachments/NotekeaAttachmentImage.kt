@@ -12,10 +12,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * An attached image at its own size or [width], never wider than its space, proportions kept; [contentDescription] is
- * its alt text.
- */
 @Composable
 fun NotekeaAttachmentImage(
     bitmap: ImageBitmap,

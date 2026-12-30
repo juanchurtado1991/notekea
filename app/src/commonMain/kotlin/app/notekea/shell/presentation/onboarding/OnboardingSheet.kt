@@ -64,10 +64,6 @@ private const val FEATURE_ICON_DP = 24
 private const val PREVIEW_MODEL = "Compact"
 private const val PREVIEW_SIZE = "6.4 GB"
 
-/**
- * The first-run welcome's sheet: a big mark, a title, the step's rows, and its buttons at the bottom with "n of 3". The
- * steps follow each other in place.
- */
 @Composable
 internal fun OnboardingSheet(
     step: OnboardingStep,
@@ -255,7 +251,6 @@ private fun StepIcon(icon: ImageVector) {
     )
 }
 
-// One promise of the welcome: an icon in the theme's color, a bold title and a line under it.
 @Composable
 private fun Feature(icon: ImageVector, title: String, text: String) {
     Row(
@@ -282,7 +277,6 @@ private fun Feature(icon: ImageVector, title: String, text: String) {
     }
 }
 
-// A way to choose the notes, a row that acts on a click.
 @Composable
 private fun Choice(icon: ImageVector, label: String, onClick: () -> Unit) {
     Row(

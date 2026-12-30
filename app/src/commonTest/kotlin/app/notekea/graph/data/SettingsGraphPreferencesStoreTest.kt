@@ -8,13 +8,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Each vault's folders left out of the graph, kept in the app settings as the tree keeps its expanded ones. */
 class SettingsGraphPreferencesStoreTest {
     private val dispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
     private val store = SettingsGraphPreferencesStore(settings, FakeAppDispatchers(dispatcher))
 
-    // The code review of 2026-12-20 (X10): a folder named with spaces alone was dropped on reading, as blank.
     @Test
     fun `every folder left out comes back, one named with a space too`() = runTest(dispatcher) {
         val preferences = GraphPreferences(setOf("Archive", " ", "Café"))
@@ -24,7 +22,6 @@ class SettingsGraphPreferencesStoreTest {
         assertEquals(preferences, store.read(VAULT))
     }
 
-    // The code review of 2026-12-20 (X10): no folder left out wrote an empty text, kept for good.
     @Test
     fun `no folder left out leaves nothing kept`() = runTest(dispatcher) {
         store.write(VAULT, GraphPreferences(setOf("Archive")))

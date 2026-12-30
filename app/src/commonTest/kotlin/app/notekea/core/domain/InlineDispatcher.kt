@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Runnable
 import kotlin.coroutines.CoroutineContext
 
-/** Runs its work where it is given, and tells while it does ([isRunning]): what a test of who does a work asks. */
 class InlineDispatcher : CoroutineDispatcher() {
     private var depth = 0
 

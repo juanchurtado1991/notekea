@@ -21,7 +21,6 @@ import androidx.compose.ui.text.font.FontWeight
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-/** With [onToggle], a click folds or opens the section. */
 @Composable
 fun NotekeaSectionHeader(
     title: String,

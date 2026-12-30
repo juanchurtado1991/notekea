@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.FeedIntent
 
-/** What the user did on the graph, plus what it follows: the vault's notes and its index. */
 sealed interface GraphIntent {
     data class OnNotesChange(val notes: Collection<NoteEntry>) :
         GraphIntent,
@@ -14,38 +13,30 @@ sealed interface GraphIntent {
         GraphIntent,
         FeedIntent
 
-    /** The note or folder at [from] moved to [to]: the graph follows it. */
     data class OnRenamed(val from: RelativePath, val to: RelativePath) :
         GraphIntent,
         FeedIntent
 
-    /** The graph's tab became, or stopped being, the one a pane shows: it works only then. */
     data class OnShownChange(val isShown: Boolean) :
         GraphIntent,
         FeedIntent
 
-    /** The graph was asked for from [note], or with no note open. */
     data class OnOpen(val note: RelativePath?) : GraphIntent
 
     data class OnScopeSelect(val scope: GraphScope) : GraphIntent
 
     data class OnDepthSelect(val depth: Int) : GraphIntent
 
-    /** A click on a dot, or an arrow key: around a note, it moves to the center. */
     data class OnNoteSelect(val path: RelativePath) : GraphIntent
 
     data class OnMove(val direction: GraphDirection) : GraphIntent
 
-    /** `Enter` or Open. */
     data object OnOpenSelected : GraphIntent
 
-    /** A double click on the note at [path], which a first click did not select. */
     data class OnNoteOpen(val path: RelativePath) : GraphIntent
 
-    /** `Esc`: back to the note the graph was opened from. */
     data object OnBack : GraphIntent
 
-    /** `Space` or the toolbar's Note details: shows or hides the selected note's card. */
     data object OnInspectorToggle : GraphIntent
 
     data object OnRelatedToggle : GraphIntent
@@ -58,14 +49,11 @@ sealed interface GraphIntent {
 
     data class OnQueryChange(val query: String) : GraphIntent
 
-    /** The next match, or the previous when [isForward] is false; the map moves to it. */
     data class OnMatchStep(val isForward: Boolean) : GraphIntent
 
-    /** Link, in the inspector: the shown note gets a link to [path]. */
     data class OnLink(val path: RelativePath) : GraphIntent
 
     data object OnLinkUndo : GraphIntent
 
-    /** A legend folder left out or brought back. */
     data class OnFolderToggle(val folder: String) : GraphIntent
 }

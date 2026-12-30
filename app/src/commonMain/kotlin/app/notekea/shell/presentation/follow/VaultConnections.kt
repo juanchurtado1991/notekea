@@ -26,17 +26,11 @@ import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.tree.presentation.model.VaultTreeState
 
-/** The side panel's host with the vault's [chat]; its requests go to the tabs ([workspace]). */
 internal fun chatSidePanel(workspace: WorkspaceViewModel, chat: ChatViewModel): SidePanelHost = SidePanelHost(
     workspace::onIntent,
     { inputFocus -> VaultChatPanel(chat, inputFocus) }
 )
 
-/**
- * The active note's connections at its foot: "Linked from" and "Mentioned without a link" ([mentions]), then "Related"
- * ([related]). A row opens its note (a mention where it names the open one), opens it beside, or links to it at the
- * active editor's cursor.
- */
 internal fun connectionsFooter(
     related: RelatedNotesViewModel,
     mentions: NoteMentionsViewModel,
@@ -59,14 +53,12 @@ internal fun connectionsFooter(
     }
 }
 
-/** What Connections' rows do on the tabs and the [editors]. */
 internal fun connectionActions(editors: PaneEditors, notes: () -> Set<RelativePath>): ConnectionActions {
     val workspace = editors.workspace
 
     fun reveal(path: RelativePath, range: IntRange, isShownOnly: Boolean = false) {
         workspace.onIntent(WorkspaceIntent.OnOpen(path))
 
-        // A document opens in its own tab at the passage, not in a note's editor.
         if (DocumentFormat.of(path = path) != null) {
             return editors.documents.reveal(path, range)
         }
@@ -93,7 +85,6 @@ internal fun connectionActions(editors: PaneEditors, notes: () -> Set<RelativePa
     )
 }
 
-/** A link to [path] from the active editor's note, written as the vault's [notes] resolve it. */
 internal fun noteLinkTo(
     path: RelativePath,
     notes: Collection<RelativePath>,
@@ -104,10 +95,6 @@ internal fun noteLinkTo(
     return FormatAction.NoteLink(target, path, source)
 }
 
-/**
- * Connections follow the vault: Related the active [editor]'s note, its edits and the index's runs; Linked and Unlinked
- * the note and the [tree]'s notes, whatever the index does.
- */
 @Composable
 fun FollowConnections(
     tree: VaultTreeState,

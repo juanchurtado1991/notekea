@@ -1,6 +1,5 @@
 package app.notekea.shell.presentation.onboarding
 
-/** What the welcome's buttons do: the steps, the three ways to choose notes, and the download. */
 data class OnboardingActions(
     val onContinue: () -> Unit = {},
     val onBack: () -> Unit = {},

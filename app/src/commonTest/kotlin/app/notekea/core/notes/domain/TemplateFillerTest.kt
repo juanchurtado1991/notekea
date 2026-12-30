@@ -3,11 +3,9 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.notes.domain.templates.TemplateFiller
-import app.notekea.core.notes.domain.templates.Templates
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Template variables as Obsidian's Templates and Daily notes plugins fill them in. */
 class TemplateFillerTest {
     @Test
     fun `date, time and title are filled in in any case, with their own formats, and other braces stay`() {
@@ -49,7 +47,6 @@ class TemplateFillerTest {
         )
     }
 
-    // "{{date:Mo}}" was written "10o", and "{{date:LL}}" "LL", as if that were the date.
     @Test
     fun `a format Notekea does not know how to write leaves the variable as it is`() {
         val text = "{{date:Mo}} {{time:LT}} {{date:YYYY [Lo]}}"

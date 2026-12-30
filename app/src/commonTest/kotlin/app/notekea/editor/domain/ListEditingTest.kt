@@ -138,10 +138,7 @@ class ListEditingTest {
         action: ListAction
     ): String = applyOrNull(marked, action) ?: error("No edit for $marked")
 
-    /**
-     * The text after [action] on [marked], where `|` is the cursor or `[` … `]` the selection, written back the same
-     * way; null when the key keeps its usual meaning.
-     */
+    /** `|` is the cursor and `[`…`]` the selection; null when the key keeps its usual meaning. */
     private fun applyOrNull(marked: String, action: ListAction): String? {
         val (text, start, end) = unmark(marked)
 

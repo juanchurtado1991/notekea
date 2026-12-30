@@ -26,9 +26,6 @@ private const val PREVIEW_WIDTH_DP = 760
 private const val ROWS_MAX_HEIGHT_DP = 320
 private const val TAG_MARK = "#"
 
-/**
- * Over the workspace while [TagPickerState.isOpen]: matching tags, then "New tag: #name" for a name the vault lacks.
- */
 @Composable
 fun TagPickerContent(
     state: TagPickerState,
@@ -54,14 +51,13 @@ fun TagPickerContent(
     }
 }
 
-/** The rows, scrolling in a short window and keeping the selected one in view as the arrows move it. */
 @Composable
 private fun Rows(
     rows: List<TagPickerRow>,
     selectedIndex: Int,
     onIntent: (TagPickerIntent) -> Unit
 ) {
-    // A new tag's name is never one of the found tags', so the name alone tells the rows apart.
+    // A new tag's name is never one of the found tags', so the name alone tells rows apart.
     NotekeaPaletteList(
         rows,
         selectedIndex,

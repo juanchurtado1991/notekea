@@ -15,11 +15,6 @@ import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.name
 
-/**
- * A browser started for reading pages, with an empty [profile] of its own that goes with it. It takes its [orders] and
- * gives its [replies] by two pipes only Notekea holds, never a port of the computer, and ends when they close: Notekea
- * closed them, or is gone. On Windows a [WindowsJob] ends too whatever it started.
- */
 internal class BrowserProcess private constructor(
     private val process: Process,
     private val profile: Path,
@@ -32,7 +27,7 @@ internal class BrowserProcess private constructor(
     @Volatile
     private var isSandboxRefused = false
 
-    // Read to its end: a browser whose words nobody takes stops writing, and waits.
+    // Must be read to its end: a browser whose output nobody takes stops writing and waits.
     private val saying = Thread.ofVirtual().start {
         val words: BufferedReader = if (job == null) process.errorReader() else process.inputReader()
 
@@ -43,21 +38,13 @@ internal class BrowserProcess private constructor(
         }
     }
 
-    /**
-     * Whether the system did not let the browser close its pages in a sandbox, without which it does not start; asked
-     * once it is closed, as it is the last thing it says.
-     */
     fun wasSandboxRefused(): Boolean {
         saying.join(Duration.ofSeconds(LEAVE_SECONDS))
         return isSandboxRefused
     }
 
-    /**
-     * Ends the browser, giving it a moment to leave on its own, and deletes its profile. Its [replies] are left to who
-     * reads them, as they end with it.
-     */
     override fun close() {
-        // Not waited for: one that stopped reading holds what is being written to it, until it is ended.
+        // Closed on another thread: a browser that stopped reading blocks the write until it is ended.
         Thread.ofPlatform().daemon().start {
             try {
                 orders.close()
@@ -73,7 +60,6 @@ internal class BrowserProcess private constructor(
         try {
             delete(profile)
         } catch (exception: IOException) {
-            // The next start deletes it.
             logger.w { "A browser's profile stays until the next start: ${exception::class.simpleName}" }
         }
     }
@@ -84,17 +70,15 @@ internal class BrowserProcess private constructor(
         private const val LEAVE_SECONDS = 2L
         private const val PID_END = "-"
 
-        // Windows still holds the files of a program that was ended, 2.8 seconds at most in what was measured.
+        // Windows holds the files of an ended program for a few seconds.
         private const val HELD_SECONDS = 5L
         private const val TRY_MILLIS = 50L
 
-        // A browser takes its orders by its descriptor 3 and replies by its 4; Java gives a program its first three.
+        // A piped browser takes orders on descriptor 3 and replies on 4; Java only passes the first three.
         private const val PIPED = "exec \"$@\" 3<&0 4>&1 </dev/null >&2"
 
-        // What Windows is told the pipes by: the numbers of their ends.
         private const val PIPES = "--remote-debugging-io-pipes="
 
-        /** Starts [browser] on [system] with [arguments] and a new profile in [profiles]. */
         @OptIn(ExperimentalPathApi::class)
         fun start(
             browser: BrowserProgram,
@@ -119,7 +103,7 @@ internal class BrowserProcess private constructor(
             return BrowserProcess(process, profile, process.outputStream, process.inputStream, null)
         }
 
-        // Windows gives a program no more than three pipes by itself, and ends with Notekea only what is in a job.
+        // Windows passes no more than three pipes by itself, and only a job ends children with Notekea.
         private fun onWindows(command: List<String>, profile: Path): BrowserProcess {
             val made = mutableListOf<AutoCloseable>()
 
@@ -129,7 +113,6 @@ internal class BrowserProcess private constructor(
                 val job = WindowsJob().also(made::add)
                 val pipes = "$PIPES${orders.number},${replies.number}"
                 val process = ProcessBuilder(command + pipes).redirectErrorStream(true).start()
-                // One that cannot be tied to Notekea is not left running.
                 made += AutoCloseable(process::destroyForcibly)
                 job.take(process.pid())
                 orders.give()
@@ -141,7 +124,6 @@ internal class BrowserProcess private constructor(
             }
         }
 
-        /** Deletes the profiles in [profiles] of a Notekea that is gone without closing its browser, those it can. */
         @OptIn(ExperimentalPathApi::class)
         fun sweep(profiles: Path) {
             profiles.toFile().listFiles().orEmpty().forEach { folder ->
@@ -149,9 +131,7 @@ internal class BrowserProcess private constructor(
             }
         }
 
-        // Whether the Notekea that made [profile] still runs. Its number is given to another program once it is gone:
-        // that one started after the profile was made. One the system does not tell the start of is taken as the owner:
-        // a profile is better left than taken from a browser that reads.
+        // A process number is reused, so one started after the profile is not its owner; unknown start counts as owner.
         private fun isOwned(profile: Path): Boolean {
             val number = profile.name.substringBefore(PID_END).toLongOrNull() ?: return false
             val owner = ProcessHandle.of(number).orElse(null) ?: return false
@@ -160,7 +140,6 @@ internal class BrowserProcess private constructor(
             return !started.isAfter(made.toInstant())
         }
 
-        /** Deletes [profile], waiting for the files the system still holds of a browser that ended. */
         @OptIn(ExperimentalPathApi::class)
         private fun delete(profile: Path) {
             val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(HELD_SECONDS)

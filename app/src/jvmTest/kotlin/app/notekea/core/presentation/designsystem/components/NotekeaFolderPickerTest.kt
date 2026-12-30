@@ -14,7 +14,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Where a new note goes: a folder of the vault, or a new folder named and placed inside one. */
 @OptIn(ExperimentalTestApi::class)
 class NotekeaFolderPickerTest {
     @Test

@@ -2,20 +2,12 @@ package app.notekea.editor.domain
 
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.links.LinkResolver
-import app.notekea.core.notes.domain.links.NoteLink
-import app.notekea.core.notes.domain.links.relativeTo
-import java.io.File
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
-/** The note as a person edits it: the toolbar's edits at a selection or the cursor, and typing over a selection. */
 internal class FormattingSteps(var text: String) {
     private val formatter = MarkdownFormatter()
     private val listEditing = ListEditing()
 
-    // Nothing selected and the cursor at the start: an empty range whose last is -1.
+    // Nothing selected, cursor at the start: an empty range whose last is -1.
     private var selection = IntRange(0, -1)
     val cursor: Int get() = selection.last + 1
 
@@ -37,7 +29,6 @@ internal class FormattingSteps(var text: String) {
         }
     }
 
-    /** The cursor at the end of [line], then [key] pressed there, if any. */
     fun atEndOf(line: String, key: ListAction?) {
         val end = text.indexOf(string = line) + line.length
         selection = end..<end

@@ -17,10 +17,6 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The reply's language, the properties a question names and a move into a folder, each as the rule
- * that fixes it.
- */
 class ChatProbeRulesTest {
     @Test
     fun `the language is the message's, or the one it asks for by name`() {
@@ -84,7 +80,6 @@ class ChatProbeRulesTest {
         )
     }
 
-    // Until 2026-12-29 the move alone made the folder, unsaid: a name misheard made a second one beside the vault's.
     @Test
     fun `a move goes into a new folder the plan makes`() {
         val moved = CheckPlanUseCase()(
@@ -117,8 +112,6 @@ class ChatProbeRulesTest {
         assertEquals(true, talk.first().text.endsWith("Today is 2026-11-11."))
     }
 
-    // Held-out 18 (2026-12-11): "send the budget table to luis by email" was answered "I did not understand it"; its
-    // review: writing the message is still done, and a reminder is offered as a dated task, not a note to copy.
     @Test
     fun `the talk says what the app cannot do outside it, and offers what it can`() {
         val talk = ConversePrompt.messages(

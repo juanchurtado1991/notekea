@@ -4,12 +4,7 @@ import app.notekea.chat.domain.finish.TurnSources
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * Whether a message routed as talk is still about a note: it writes a note's whole name and either opens the chat or
- * asks a change.
- */
 internal object NamedInTalk {
-    /** [route] as the work of a change when its talk names a note, which may still end in a plain answer. */
     fun routed(
         route: TurnRoute,
         task: String,
@@ -31,13 +26,12 @@ internal object NamedInTalk {
         return if (isNamed) route.copy(WorkKind.ORGANIZE) else route
     }
 
-    /** Whether [task] writes a note's whole name, when it opens the chat or asks a change ([isTold]). */
     fun isIn(task: String, notes: Collection<NoteEntry>, isTold: Boolean): Boolean {
         if (!isTold) return false
 
         val said = TextFolder.fold(task)
 
-        // The whole name, word by word: "Plan B" is not named by "qué plan hay?", nor a day's note by its year.
+        // The whole name, word by word: "Plan B" is not named by "qué plan hay?".
         return notes.any { note ->
             val name = TextFolder.fold(note.file.path.nameWithoutExtension)
             name.any { it.isLetter() } && TurnSources.namedAt(answer = said, name = name) != null

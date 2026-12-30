@@ -4,10 +4,6 @@ import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
-/**
- * A Markdown line as a reader sees it: without block marker, callout kind, link brackets and addresses, backticks,
- * emphasis and comments; `#tags` stay. Highlight ranges follow the text; one fully removed is dropped.
- */
 class MarkdownLineStripper {
     fun strip(line: String, ranges: List<IntRange>): PlainLine {
         val removed = BooleanArray(line.length)
@@ -54,7 +50,6 @@ class MarkdownLineStripper {
         remove(removed, 0 until LineMarks.of(line).textStart)
     }
 
-    /** `[[target|alias]]` keeps the alias, `[[target]]` the target, `[text](address)` the text; an embed its caption. */
     private fun removeLinkSyntax(line: String, removed: BooleanArray, code: BooleanArray) {
         MarkdownPatterns.WIKI_LINK
             .findAll(input = line)
@@ -84,7 +79,6 @@ class MarkdownLineStripper {
         }
     }
 
-    /** The kept characters, and each range moved to them (from its first kept character to its last). */
     private fun plainLine(line: String, removed: BooleanArray, ranges: List<IntRange>): PlainLine {
         val newIndex = IntArray(line.length)
 
@@ -107,7 +101,6 @@ class MarkdownLineStripper {
     }
 
     companion object {
-        // To its end, or the line's: a passage can be cut inside one.
         private val COMMENT = Regex("\\s*<!--.*?(?:-->|$)")
     }
 }

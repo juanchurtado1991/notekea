@@ -49,10 +49,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val PICTURE_DP = 170
 
-/**
- * A chart in the Charts tab: its picture large on a panel of its own, then its name with its
- * menu, how many boxes it has and the notes that show it; a click anywhere opens it.
- */
 @Composable
 internal fun ChartCard(
     path: RelativePath,
@@ -148,7 +144,6 @@ private fun CardPicture(path: RelativePath, chart: Chart?) {
     }
 }
 
-// More than its click: the card's own actions, Delete apart at the end.
 @Composable
 private fun CardMenu(path: RelativePath, actions: ChartCardActions) {
     val copy = stringResource(Res.string.charts_copy_suffix)

@@ -8,7 +8,6 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A video's poster is never a black frame when the video has another. */
 class VideoPosterTest {
     private val black = frame(Color.BLACK)
     private val street = frame(Color(120, 140, 90))

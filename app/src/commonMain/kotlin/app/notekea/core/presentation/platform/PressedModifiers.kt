@@ -8,10 +8,7 @@ import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 
-/**
- * Remembers whether the last press inside an element held `Mod` (Cmd or Ctrl on macOS, since Ctrl+click there is a
- * right click) or Shift, so a click handler that only gets a link can still tell a `Mod+click`.
- */
+/** On macOS Ctrl+click is a right click, so `Mod` there is Cmd or Ctrl; lets a link-only handler detect `Mod+click`. */
 class PressedModifiers {
     var isModPressed: Boolean = false
         private set
@@ -19,7 +16,6 @@ class PressedModifiers {
     var isShiftPressed: Boolean = false
         private set
 
-    /** The modifier that reads every press inside the element before anything handles it; nothing is consumed. */
     fun tracking(): Modifier = Modifier.pointerInput(this) {
         awaitPointerEventScope {
             while (true) {

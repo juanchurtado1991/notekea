@@ -12,10 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A long note read whole shows, after its first part, the headings of the rest and the paragraphs that write the task's
- * words.
- */
 class LongNoteTest {
     private val store = FakeNoteContentStore()
     private val path = RelativePath("Contracts/Service agreement.md")

@@ -40,7 +40,6 @@ private const val PANEL_WIDTH_SLACK = 20f
 private const val WIDE_WIDTH = 1700
 private const val WIDE_HEIGHT = 900
 
-/** The template cases, and the panels' first width. */
 fun SuiteBuilder.templateCases() {
     firstTemplate()
     templatesFromSettings()
@@ -89,7 +88,6 @@ private fun SuiteBuilder.templatesFromSettings() {
         waitForResult("Meeting")
         waitForResult("Work/Weekly review")
         type("wee")
-        // Related (2.4) may show the Meeting snippet as a card: only the picker must let it go.
         expectNoResult("Meeting")
         clearText()
         waitForResult("Meeting")
@@ -115,7 +113,6 @@ private fun SuiteBuilder.templatesFromSettings() {
 }
 
 private fun SuiteBuilder.emptyNoteBecomesTemplate() {
-    // A wide window, so the toolbar has room for Insert template outside More.
     automated(
         "1.12-03",
         "Insert template in the toolbar fills an empty note with the template",
@@ -234,7 +231,6 @@ private fun SuiteBuilder.panelsFirstWidth() {
     }
 }
 
-/** Waits until the tree's name field of a new entry, showing [name], has the keyboard. */
 private fun CaseScope.waitForNameField(name: String) {
     ui.waitUntil(timeoutMillis = waitMillis) {
         ui
@@ -244,7 +240,6 @@ private fun CaseScope.waitForNameField(name: String) {
     }
 }
 
-/** The sidebar and the side panel are as wide: a row of the tree spans one, the chat's title starts the other. */
 private fun CaseScope.expectSameWidths() {
     expectSidePanel()
 

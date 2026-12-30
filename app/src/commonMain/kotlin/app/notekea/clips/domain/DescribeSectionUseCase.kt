@@ -6,10 +6,6 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
-/**
- * What a section's pages offer, in one sentence, for the question that asks whether to clip them; null without a model
- * or when it fails.
- */
 class DescribeSectionUseCase(private val llmEngine: LlmEngine) {
     suspend operator fun invoke(links: SectionLinks, language: String? = null): String? {
         val listed = links.urls.joinToString("\n") { "- ${links.aboutOf(it)}" }

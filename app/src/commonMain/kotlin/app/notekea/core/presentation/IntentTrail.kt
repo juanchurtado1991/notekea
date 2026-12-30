@@ -6,10 +6,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlin.concurrent.Volatile
 
-/**
- * Each intent's name (`Editor: OnSaveShortcut`), never its content, without [FeedIntent]s: for crash reports
- * ([listener]) and tips ([steps]).
- */
+/** Intent names only, never their content, without [FeedIntent]s. */
 object IntentTrail {
     @Volatile
     var listener: ((step: String) -> Unit)? = null
@@ -19,7 +16,6 @@ object IntentTrail {
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
 
-    /** From now on, as they come. */
     val steps: SharedFlow<String> = recorded.asSharedFlow()
 
     fun record(owner: Any, intent: Any?) {

@@ -8,9 +8,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * What a clip keeps of a page, with no network: an article is taken out of its page, a home page is not one.
- */
 class ClipAdaptersTest {
     private val extractor = HtmlArticleExtractor()
 
@@ -49,7 +46,6 @@ class ClipAdaptersTest {
         )
     }
 
-    // Readability kept the sentences of a page and lost what it is read for: 8 of 11 pages of the trial, 2026-12-28.
     @Test
     fun `a page that marks no main part keeps its prices, its table and who wrote each answer`() {
         val card = "<div><a href='/w/1'><div><span>1.009 €</span></div><div>38 m²</div><div>Britz</div></a></div>"
@@ -100,8 +96,6 @@ class ClipAdaptersTest {
         assertEquals(listOf("Tiramisù", "富士山", "Post logs / Newbie Corner / Arch Linux Forums"), titles)
     }
 
-    // The developer's clip of a github.io playground, 2026-12-07: a page written in JavaScript has no article, and
-    // the clip failed. What it says of itself for search engines and links is kept, each description once.
     @Test
     fun `a page with no article is read from what it says of itself`() {
         val page = "<html><head><title>Ghost playground</title>" +
@@ -119,7 +113,6 @@ class ClipAdaptersTest {
         )
     }
 
-    // The review of 2026-12-07: a login wall, with a form, is still no article, its site's tagline not kept.
     @Test
     fun `a page's own description is read however long it is`() {
         val text = "A live speed test. ".repeat(20_000)
@@ -139,7 +132,6 @@ class ClipAdaptersTest {
         assertEquals(Outcome.Failure(PageProblem.NOT_ARTICLE), extractor.extract(FetchedPage(URL, page)))
     }
 
-    // The review of 2026-12-28: ASP.NET's WebForms and older SharePoint put a whole page in one form.
     @Test
     fun `an article written inside a form is read, without the form's fields`() {
         val html = "<html><head><title>Trámite de matrícula</title></head><body><form action='./default.aspx'>" +
@@ -155,7 +147,6 @@ class ClipAdaptersTest {
         )
     }
 
-    // Counted by its spaces, prose in a script that writes none was a word or two, and its page no article.
     @Test
     fun `a short article is read in a script that writes no space between its words`() {
         val texts = listOf(
@@ -172,7 +163,6 @@ class ClipAdaptersTest {
         assertEquals(texts.map { listOf(it) }, read)
     }
 
-    // Bootstrap's alerts, Starlight's asides and the tabs of a documentation page were lost in silence.
     @Test
     fun `the notes, warnings and other tabs of a text are read, not what stands beside it`() {
         val html = "<html><head><title>Installation</title></head><body>" +
@@ -192,9 +182,6 @@ class ClipAdaptersTest {
         )
     }
 
-    // Code review of 2026-11-11: an address checked public could turn local when looked up again to connect.
-    // The Traceloop docs (2026-11-11): a short page had its menu taken for the article, and Mintlify writes paragraphs
-    // as <span data-as="p">.
     @Test
     fun `a short docs page is read from its main, with its paragraphs written as spans, not its menu`() {
         val menu = (1..20).joinToString("") { "<li><a href=\"/docs/p$it\">Page $it</a></li>" }
@@ -238,8 +225,6 @@ class ClipAdaptersTest {
         assertEquals(listOf<Any?>(listOf("93.184.216.34"), true), listOf(first, second is LocalRefusingDns.Refused))
     }
 
-    // A browser moves the page's head into its body when a stray tag comes before it: the title was lost and said as
-    // the article's first words.
     @Test
     fun `a title the browser left in the body is the title, and not a line of the article`() {
         val prose =

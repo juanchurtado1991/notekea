@@ -14,10 +14,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The template picker palette, rendered headless on the AWT event thread: a click on a row chooses
- * that template, and Create, without a templates folder, asks for it with the example template in the app's language.
- */
 class TemplatePickerContentTest {
     private val clock = SceneClock(3)
 
@@ -37,7 +33,6 @@ class TemplatePickerContentTest {
 
         val created = clicks(
             TemplatePickerState(true, hasFolder = false),
-            // Create by its word, wherever the layout puts the button.
             {
                 clickText(CREATE) { clock.render(this) }
             }

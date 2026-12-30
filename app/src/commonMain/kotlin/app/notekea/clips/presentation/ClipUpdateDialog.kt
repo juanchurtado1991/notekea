@@ -33,10 +33,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val DIALOG_WIDTH_DP = 520
 private const val MOST_NAMED = 5
 
-/**
- * "Update web sources": how far the update is, page by page with a bar, then
- * what it did, how many notes it updated, added and left as they were; Cancel stops it, what is written stays.
- */
 @Composable
 fun ClipUpdateDialog(state: ClipUpdateState, onIntent: (ClipIntent) -> Unit) {
     if (!state.isShown) return
@@ -95,7 +91,6 @@ private fun Progress(reading: UpdateStep.Reading?) {
     )
 }
 
-// The update broke before it could count anything: said in the words Settings uses for it.
 @Composable
 private fun Failure() {
     Text(stringResource(Res.string.settings_web_failed), style = MaterialTheme.typography.bodyMedium)

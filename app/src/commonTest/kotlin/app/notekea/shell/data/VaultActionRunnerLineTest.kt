@@ -15,7 +15,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A line changed by the chat: written in place at Do it, written back by Undo, and never a guess. */
 class VaultActionRunnerLineTest {
     private val fixture = ChatRunnerFixture()
     private val store = fixture.store
@@ -85,7 +84,6 @@ class VaultActionRunnerLineTest {
         )
     }
 
-    // The sixth review, 2026-12-26: with the card's line gone, one that holds its words was changed in its place.
     @Test
     fun `a line that only holds the card's words, or tells another date, is not the card's`() = runTest {
         val held = "- [ ] Appeler maman pour le voyage\n- [x] Appeler maman\n- [ ] Appeler maman 📅 2026-12-28\n"
@@ -127,7 +125,6 @@ class VaultActionRunnerLineTest {
         assertEquals("- Oat milk\n- [ ] Call dad\n", store.texts[DAY])
     }
 
-    // The index keeps a task's date apart from its text, so the card lost it and the first of the two was ticked.
     @Test
     fun `of two tasks told apart by their dates, the one the plan names is ticked`() = runTest {
         val note = "# Home\n- [ ] Water 📅 2026-12-26\n- [ ] Water 📅 2027-01-02\n"

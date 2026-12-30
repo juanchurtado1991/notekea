@@ -6,7 +6,6 @@ import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.copyToRecursively
 import kotlin.io.path.deleteRecursively
 
-/** Makes each case's [CaseFolders] under [workFolder], with a fresh copy of [dataSources], and deletes them after. */
 @OptIn(ExperimentalPathApi::class)
 internal class CaseWorkspace(private val workFolder: Path, private val dataSources: List<Path>) {
     fun prepare(caseId: String): CaseFolders {
@@ -29,10 +28,7 @@ internal class CaseWorkspace(private val workFolder: Path, private val dataSourc
         return folders
     }
 
-    /**
-     * Deletes the case's folders. An app may still be finishing work there (a database closing), so what cannot be
-     * deleted now is deleted when the process ends.
-     */
+    /** An app may still be closing its database, so what cannot be deleted now is deleted at process exit. */
     fun clean(caseId: String) {
         val root = caseRoot(caseId)
 

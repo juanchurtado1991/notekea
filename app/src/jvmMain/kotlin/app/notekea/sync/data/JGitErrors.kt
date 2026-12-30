@@ -8,9 +8,7 @@ import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
-/** What JGit threw, as the [SyncError] the app shows: a refused token, no network, a bad address, or its message. */
 internal object JGitErrors {
-    // What JGit says of a refused token (HTTP and SSH), and an HTTP status standing on its own.
     private val AUTH_WORDS = listOf(
         "not authorized",
         "authentication",
@@ -20,7 +18,7 @@ internal object JGitErrors {
     private val AUTH_STATUS = Regex("\\b40[13]\\b")
     private val SECRET = Regex("://[^@/\\s]+@")
 
-    // An address in a message, quoted or not: its path may hold anything, "401" and "403" too.
+    // An address in a message is stripped, as its path may hold "401" or "403".
     private val ADDRESS = Regex("'?[a-z][a-z0-9+.-]*:/\\S*")
 
     fun of(throwable: Throwable): SyncError {
@@ -52,7 +50,6 @@ internal object JGitErrors {
                 SyncError.BadAddress
             }
 
-            // An address written with its token ("https://token@host/…") is never shown or kept with it.
             else -> {
                 SyncError.Failed((throwable.message ?: throwable::class.simpleName.orEmpty()).replace(SECRET, "://"))
             }

@@ -2,31 +2,20 @@ package app.notekea.core.domain.time
 
 import app.notekea.core.platform.composed
 
-/**
- * Dates written and read with Moment.js format strings, as Obsidian names daily notes and fills templates, with the
- * names and the digits of [names]: English unless told otherwise. Bracketed text and non-token characters are written
- * as they are, but for their digits, as Moment.js does.
- */
+/** Moment.js format strings, as Obsidian uses; digits in literal text follow the script of [names] too. */
 class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
-    // Moment.js counts the weeks of English in its own way, those of most other languages as ISO does.
+    // Moment.js numbers weeks its own way in English, ISO-like in most other languages.
     private val weeks = if (names.months == CalendarNames.ENGLISH.months) WeekCount.ENGLISH else WeekCount.ISO
 
-    // Daily notes read every note name with the same pattern: its tokens and regular expression are built once.
     private val readers = mutableMapOf<String, Reader>()
 
     fun format(moment: LocalMoment, pattern: String): String =
         ScriptDigits.toScriptOf(names.zero, written(tokensOf(pattern), moment, null))
 
-    /**
-     * The date [text] names in [pattern], or null: only a real day whose name, written again with [pattern], is
-     * [text], whatever their case, their digits, their punctuation and however their accents are written.
-     */
     fun parseDate(text: String, pattern: String): CalendarDate? = read(text, pattern)?.first
 
-    /** The number of the day as [text], a date in [pattern], writes it (`3rd`, `1er`), in `0` to `9`; null for none. */
     fun ordinalIn(text: String, pattern: String): String? = read(text, pattern)?.second
 
-    // The date with its ordinal as written: a language whose ordinals are not known takes any.
     private fun read(text: String, pattern: String): Pair<CalendarDate, String?>? {
         val reader = readers.getOrPut(pattern) { readerOf(pattern) }
         val key = keyOf(text)
@@ -45,7 +34,6 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         return (date to ordinal).takeIf { withMarksAlike(keyOf(again)) == withMarksAlike(key) }
     }
 
-    /** [ordinal] in place of the day's own, when it is given. */
     private fun written(tokens: List<Token>, moment: LocalMoment, ordinal: String?): String = tokens
         .joinToString("") { token ->
             when {
@@ -197,7 +185,6 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         }
     }
 
-    /** A captured group for the fields that name the date, a non-capturing one for the rest. */
     private fun readPatternOf(token: String): String = when (token) {
         MONTH_NAME -> anyOf(names.months)
         MONTH_SHORT_NAME -> anyOf(names.shortMonths)
@@ -205,17 +192,14 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         else -> numberPatternOf(token)
     }
 
-    /** From 1, as months are counted. */
     private fun numberOf(name: String, written: List<String>): Int = written.indexOfFirst { keyOf(it) == name } + 1
 
-    /** [captured] are the tokens whose text the groups of [regex] hold, in their order. */
     private class Reader(
         val tokens: List<Token>,
         val regex: Regex,
         val captured: List<String>
     )
 
-    /** [isUnwritten]: Moment.js writes something for it, and Notekea its own text. */
     internal data class Token(
         val text: String,
         val isLiteral: Boolean,
@@ -223,10 +207,8 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
     )
 
     companion object {
-        /** Obsidian's default daily note format. */
         const val ISO_DATE = "YYYY-MM-DD"
 
-        /** The format of `{{time}}` in Obsidian's templates. */
         const val SHORT_TIME = "HH:mm"
         private const val AM = "AM"
         internal const val ANY_ORDINAL = "(\\d{1,2}[^\\d\\s]*)"
@@ -325,30 +307,21 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
             MERIDIEM_LOWER
         )
 
-        // Moment.js's other tokens: ordinals but the day's, whole dates (`LL`), zones, eras and fractions of a second.
         private val UNWRITTEN =
             Regex("[MQwW]o|DDDo|do|Y{5,6}|yo|y{1,4}|g{5}|G{5}|N{1,5}|S{1,9}|[xX]|z{1,2}|Z{1,2}|LTS?|L{1,4}|l{1,4}")
         private val SHORT_NAMES = setOf(MONTH_SHORT_NAME, WEEKDAY_SHORT_NAME)
         private val PUNCTUATION_MARK = Regex(ANY_PUNCTUATION)
         internal val NAMES = SHORT_NAMES + setOf(MONTH_NAME, WEEKDAY_NAME, WEEKDAY_MIN_NAME, DAY_ORDINAL)
 
-        /** What a language counts in its own way. */
         internal val WEEKS = setOf(WEEK_YEAR, SHORT_WEEK_YEAR, WEEK_PADDED, WEEK, WEEKDAY_OF_WEEK)
 
-        /** Whether every token of [pattern] is one Notekea knows how to write. */
         fun canWrite(pattern: String): Boolean = tokensOf(pattern).none { it.isUnwritten }
 
-        /** Whether [pattern] writes something that changes with the language. */
         fun isOfLanguage(pattern: String): Boolean =
             tokensOf(pattern).any { !it.isLiteral && (it.text in NAMES || it.text in WEEKS) }
 
-        /** Whether [pattern] writes a month or a weekday shortened, which one language does in several ways. */
         fun hasShortNames(pattern: String): Boolean = tokensOf(pattern).any { !it.isLiteral && it.text in SHORT_NAMES }
 
-        /**
-         * What a date in [pattern] looks like: its numbers and its literal text in place, with any text for the names
-         * of its month and weekday, or one of those of [languages] when they are given.
-         */
         fun shapeOf(pattern: String, languages: List<CalendarNames> = emptyList()): DateShape {
             val shape = tokensOf(pattern).joinToString("", "^", "$") {
                 if (it.isLiteral) literalPatternOf(it.text) else shapeOf(it, languages)
@@ -386,19 +359,16 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
             .distinct()
             .joinToString("|", "(", ")") { Regex.escape(it) }
 
-        // As the disk is asked for a name: "Décembre", its accent joined or apart, is "décembre". A number is one in
-        // the digits of any script.
+        // Composed and lowercased, as the disk may join or split accents; digits of any script count.
         internal fun keyOf(text: String): String = ScriptDigits.toWestern(text.composed().lowercase())
 
-        /** [text] with every mark of punctuation as one, but for the `/` between folders. */
         internal fun withMarksAlike(text: String): String = text.replace(PUNCTUATION_MARK, PUNCTUATION)
 
-        // A mark of the format stands for any: Obsidian in Arabic, Persian or Kurdish writes its "," as "،".
+        // A punctuation mark matches any: Arabic, Persian and Kurdish Obsidian write "," as "،".
         private fun literalPatternOf(text: String): String = keyOf(text)
             .map { it.toString() }
             .joinToString("") { if (PUNCTUATION_MARK.matches(it)) ANY_PUNCTUATION else Regex.escape(it) }
 
-        /** [pattern] cut into tokens and literal text, the longest token first where several start alike. */
         internal fun tokensOf(pattern: String): List<Token> {
             val tokens = mutableListOf<Token>()
             var index = 0

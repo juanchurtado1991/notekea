@@ -14,10 +14,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * Marks painted behind rendered Markdown, as Find's matches in the editor's drawn blocks: they follow the state their
- * ranges read, with no new layout of the text. Rendered headless on the AWT event thread ([UiThread]).
- */
 class TextMarksTest {
     private val clock = SceneClock(3)
 
@@ -55,7 +51,6 @@ class TextMarksTest {
         }
     }
 
-    /** How many pixels of the scene are the marks' color. */
     private fun marked(scene: ImageComposeScene): Int {
         val pixels = IntArray(SCENE_WIDTH * SCENE_HEIGHT)
 

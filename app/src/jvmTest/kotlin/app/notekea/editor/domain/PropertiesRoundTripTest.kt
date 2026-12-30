@@ -9,10 +9,6 @@ import app.notekea.core.notes.domain.smokeNotes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Properties on every note of `smoke-data`: its frontmatter reads as properties (but the one
- * broken on purpose), and writing each property back with the value read changes not a byte.
- */
 class PropertiesRoundTripTest {
     private val reader = FrontmatterReader()
     private val patch = FrontmatterPatch()

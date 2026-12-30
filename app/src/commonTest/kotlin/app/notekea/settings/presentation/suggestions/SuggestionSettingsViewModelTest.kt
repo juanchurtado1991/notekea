@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Settings → Suggestions: a kind off, the tips hidden, and the tips shown again from the first. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SuggestionSettingsViewModelTest : ViewModelTestBase() {
     private val store = FakeSuggestionPreferencesStore(

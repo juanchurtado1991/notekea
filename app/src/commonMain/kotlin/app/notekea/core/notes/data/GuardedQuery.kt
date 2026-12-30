@@ -2,7 +2,6 @@ package app.notekea.core.notes.data
 
 import co.touchlab.kermit.Logger
 
-/** What [query] answers; a failing database is logged as [failureMessage] and answers [fallback]. */
 internal fun <T> guarded(
     logger: Logger,
     failureMessage: String,

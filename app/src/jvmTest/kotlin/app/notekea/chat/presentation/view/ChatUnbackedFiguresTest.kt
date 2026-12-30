@@ -9,7 +9,6 @@ import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/** An answer that gives figures nothing backs says which, under it. */
 @OptIn(ExperimentalTestApi::class)
 class ChatUnbackedFiguresTest {
     @Test

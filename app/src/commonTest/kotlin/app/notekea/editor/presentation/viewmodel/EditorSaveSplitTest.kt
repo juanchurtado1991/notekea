@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a save leaves behind: the file split again as it is read, and text that changed during the write. */
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalFoundationApi::class)
 class EditorSaveSplitTest : EditorViewModelTestBase() {
     @Test
@@ -77,7 +76,6 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
         assertEquals(AREPAS_TEXT, store.texts[AREPAS])
     }
 
-    // The code review of 2026-12-11: a body with no line break was read back as `\n`, and so was every later save.
     @Test
     fun `a windows note joined into one line keeps its windows line breaks`() = runViewModelTest(::viewModel) {
         putOnDisk(TASKS, "a\r\nb")

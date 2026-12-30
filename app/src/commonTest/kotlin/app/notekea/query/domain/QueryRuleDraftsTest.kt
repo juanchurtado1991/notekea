@@ -3,7 +3,6 @@ package app.notekea.query.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a rule of the query's filters may be while it is edited, decided outside the composable that shows it. */
 class QueryRuleDraftsTest {
     private val rating = QueryKey("rating", QueryValueKind.NUMBER)
 

@@ -64,7 +64,6 @@ class MarkdownPatternsTest {
         )
     }
 
-    // The third review of 2026-12-20: a lone `[` in a link's text opened a text that ran on into the next link.
     @Test
     fun `a link's text takes escaped and paired brackets, and a lone one never swallows the next link`() {
         assertEquals(
@@ -78,7 +77,6 @@ class MarkdownPatternsTest {
         )
     }
 
-    // The third review of 2026-12-20: in angle brackets any character but `>` may follow, parentheses of any kind.
     @Test
     fun `an angle target holds any parenthesis, an unclosed angle is no link`() {
         assertEquals(
@@ -145,7 +143,6 @@ class MarkdownPatternsTest {
         assertEquals(listOf("a b.pdf", "a.pdf"), listOf("<a b.pdf>", "a.pdf").map { MarkdownPatterns.unbracketed(it) })
     }
 
-    // The fourth review of 2026-12-20: the balanced text took `[Dune]`, so `[[Dune]](1965)` linked to `1965`.
     @Test
     fun `a wiki link before parentheses opens no Markdown link`() {
         val text = "[[Dune]](1965) and [[Dune]](https://a.com) and [a [b] c](d.md)"
@@ -171,7 +168,6 @@ class MarkdownPatternsTest {
         )
     }
 
-    // The fifth review of 2026-12-20: refusing any `[[` lost a link whose text opens with a bracket pair.
     @Test
     fun `a text that opens with a bracket pair is a link, a closed wiki link is none`() {
         val text = "[[PDF] Annual report](https://x.com/a.pdf), see [[1] Smith](https://doi.org/1), [[Dune]](1965)"
@@ -195,8 +191,6 @@ class MarkdownPatternsTest {
         )
     }
 
-    // The seventh review of 2026-12-20: the parser's code span crosses a line break, and the reading view showed
-    // its backticks.
     @Test
     fun `a code span's text crosses one line break, never a blank line, and takes a run of backticks`() {
         val spans = listOf("`git\nstatus`", "`a\n\nb`", "``a``", "`a`")

@@ -1,16 +1,9 @@
 package app.notekea.autotest.cases.m4
 
-import app.notekea.autotest.StandInDocsSite
 import app.notekea.autotest.cases.m1.PLAYGROUND
-import app.notekea.autotest.cases.m1.WELCOME
-import app.notekea.autotest.openVault
-import app.notekea.autotest.rightClickInTree
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
-import java.nio.file.Files
 
-// The developer's requests of 2026-11-13: what the notes do not hold is looked for in the site the web sources came
-// from, and study cards are made of a subject, not only of a note.
 internal fun SuiteBuilder.lookFurtherCases() {
     manual("4.4-07", ManualReason.COSTLY) {
         prepare(PLAYGROUND)

@@ -12,10 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What the answer is written from: what a tool gave, what the budget kept aside and a result shown again, never the
- * loop's own lines.
- */
 class FinalAnswerTest {
     private val engine = FakeLlmEngine()
     private val finalAnswer = AgentFinalAnswer(engine)
@@ -46,7 +42,6 @@ class FinalAnswerTest {
             assertEquals(listOf("The rent is 950 euros.", "The rent is 950 euros.", SUMMARY), answers.map { it.text })
         }
 
-    // A note that writes "nothing found" was taken for a search that found nothing: the answer was thrown away.
     @Test
     fun `only a result its tool says is empty is nothing found, whatever a note writes`() = runTest {
         engine.reply = { "The dig: nothing found in trench 2." }
@@ -61,7 +56,6 @@ class FinalAnswerTest {
         assertEquals(listOf(null, Held.NOTHING), held)
     }
 
-    // The first batch's web 3 (2026-12-15): a recipe with its page linked in every line was cut in its third step.
     @Test
     fun `an answer from the web has room for its links`() = runTest {
         val long = "Mix the flour. ".repeat(270).trim()
@@ -109,17 +103,13 @@ class FinalAnswerTest {
             assertEquals(FoundAnswer("", Held.NOTHING), answer)
         }
 
-    // Pool 11 (2026-12-16): "does anyone keep a dog?" over many notes that write of none was said to find nothing, and
-    // the answer already worked out was thrown away.
     @Test
     fun `an answer that says there is none is kept, one that says it is not known is the not found one`() = runTest {
         val none = "No one has a dog; Ana keeps two cats."
         val unknown = "The notes do not say who has a dog."
 
-        // The review of 2026-12-16: made up, it answers as well as a true one.
         val invented = "It is old Bernardo who has a dog."
 
-        // Its nouns, each with a capital, are in nothing read: it was thrown away as made up.
         val german = "Von den Nachbarn hat niemand einen Hund; Ana hat zwei Katzen."
 
         engine.reply = { messages ->
@@ -172,7 +162,6 @@ class FinalAnswerTest {
         )
     }
 
-    // The open conversations of 2026-12-28: "I have marked it as completed" was shown over notes left as they were.
     @Test
     fun `a change told as made when none was is no answer, though its note was read`() = runTest {
         engine.reply = { messages ->
@@ -204,7 +193,6 @@ class FinalAnswerTest {
         assertEquals(listOf(Held.NOTHING, Held.ALL), answers)
     }
 
-    // The opinions of 2026-12-27: "part" was said of the note asked about, then not found, over a good answer.
     @Test
     fun `an answer over what holds part of the task stands when it is backed, one with a name made up does not`() =
         runTest {
@@ -234,7 +222,6 @@ class FinalAnswerTest {
             assertEquals(listOf(FoundAnswer(backed, Held.PART), FoundAnswer("NOT_FOUND", Held.PART)), answers)
         }
 
-    // Held-out 11 again (2026-12-16): told of the call left out, the answer written again left it out too.
     @Test
     fun `a short answer still short of a note gives way to the move's own only when what was found backs it`() =
         runTest {
@@ -271,7 +258,6 @@ class FinalAnswerTest {
             assertEquals(listOf(backed, some), answers.map { it.text })
         }
 
-    // The review of 2026-12-16: the move's own told of Vendor call and left Kickoff out, which the answer had.
     @Test
     fun `a short answer stays when the move's own leaves out a note it tells of`() = runTest {
         val some = "Kickoff: the launch."
@@ -294,7 +280,6 @@ class FinalAnswerTest {
         assertEquals(some, answer.text)
     }
 
-    // Held-out 11 (2026-12-16): "resumen rapido" of October's meetings lost the vendor call its conclusion told.
     @Test
     fun `a short answer about each of several notes leaves none of them out, one about a note may be as short`() =
         runTest {
@@ -324,8 +309,6 @@ class FinalAnswerTest {
             assertEquals(listOf(all, some), answers.map { it.text })
         }
 
-    // A conclusion the found text backs, such as why a change cannot be made, is weighed too (the code review of
-    // 2026-12-01).
     @Test
     fun `whether what was found answers is asked with the loop's conclusion`() = runTest {
         engine.reply = { "{\"holds\": \"all\"}" }
@@ -343,7 +326,6 @@ class FinalAnswerTest {
         assertEquals(true, "There is no Archive folder" in asked)
     }
 
-    // Suite3 26 (batch 17h, 2026-12-13): the five books read and answered, the answer from them came back NOT_FOUND.
     @Test
     fun `a not found answer from what was said to answer leaves the move's own answer`() = runTest {
         engine.reply = { messages ->
@@ -365,8 +347,6 @@ class FinalAnswerTest {
         assertEquals(listOf("Dune, by Frank Herbert, rated 5.", "NOT_FOUND"), answers.map { it.text })
     }
 
-    // How much was found goes with the answer: the web is offered under one that lacks something, whatever its words
-    // and its language ("**Garden plan** does not specify when to plant" offered none, the second batch, 2026-12-16).
     @Test
     fun `an answer says how much of the task was found, as the model says and not as it is worded`() = runTest {
         val held = listOf("all", "part", "some").map { said ->
@@ -392,8 +372,6 @@ class FinalAnswerTest {
         )
     }
 
-    // Fresh web 2 (2026-12-16): "a week in April" of a trip's note was told as the best time to visit Sintra: the
-    // answer that did not say April was asked to be written again with it.
     @Test
     fun `what a task of no note lacks is not pushed back into its answer`() = runTest {
         val asked = listOf(true, false).map { isOfNoNote ->
@@ -419,7 +397,6 @@ class FinalAnswerTest {
         assertEquals(listOf(2, 3), asked)
     }
 
-    // The measurement of 2026-12-27: "7050 planned" was concluded, and the final answer added 860 spent, which is wrong.
     @Test
     fun `a figure made up only in the final answer leaves the move's own, in what is shown too`() = runTest {
         engine.reply = { "Spent 860 of 7050." }
@@ -444,8 +421,6 @@ class FinalAnswerTest {
         assertEquals(listOf(List(2) { "Planned: 7050." }, written, written), answers)
     }
 
-    // The review of 2026-12-27: a good answer gave way whole to a poorer summary for one figure. Asked for once without
-    // it, the second is given unless it loses more of what was found than the summary does.
     @Test
     fun `an answer with a figure made up is asked for without it, and gives way to the summary that says more`() =
         runTest {
@@ -473,11 +448,9 @@ class FinalAnswerTest {
             assertEquals(listOf(List(2) { seconds.first() }, List(2) { "Geplant: 7050." }), answers)
         }
 
-    // The review of 2026-12-27: on a tie the second answer won, though it lost an hour or a name the summary held.
     @Test
     fun `an answer asked for without its made up figure gives way to a summary that loses no more, names counted`() =
         runTest {
-            // The summary, the answer and the answer asked for again.
             val written = listOf(
                 Triple("Geplant sind 7050, um 8 pm.", "Geplant um 20:00: 860 von 7050.", "Geplant sind 7050."),
                 Triple(

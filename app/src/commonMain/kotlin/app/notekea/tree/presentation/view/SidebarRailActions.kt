@@ -2,7 +2,6 @@ package app.notekea.tree.presentation.view
 
 import androidx.compose.runtime.Immutable
 
-/** Each button does nothing unless its action is given; [dueCards] and [suggestionCount] say how many wait. */
 @Immutable
 data class SidebarRailActions(
     val onSearch: () -> Unit = {},

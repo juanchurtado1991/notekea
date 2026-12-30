@@ -58,15 +58,9 @@ import app.notekea.vault.presentation.welcome.WelcomeScreen
 import org.koin.compose.viewmodel.koinViewModel
 import java.awt.Cursor
 
-/*
- * Static, so a new language recomposes every scope under it, windows and dialogs included, keeping what they remember:
- * Compose's resources read the locale only when they recompose.
- */
+// Static, so a new language recomposes every scope: Compose resources read the locale only when they recompose.
 private val LocalLanguage = staticCompositionLocalOf { AppLanguage.SYSTEM }
 
-/**
- * What every window reads: system theme and reduced motion, the kept appearance, file drop, resize cursor and version.
- */
 @Composable
 fun NotekeaAppLocals(
     environment: AppEnvironment,
@@ -91,7 +85,7 @@ fun NotekeaAppLocals(
         value = environment.systemAccent.read()?.let { Color(it) }
     }
 
-    // The replies' languages are read once before anything shows, as each changes the default locale for a moment.
+    // Read before anything shows, as reading each reply language changes the default locale for a moment.
     remember { ReplyLanguage.entries.forEach { AppLocale.resourcesOf(it.tag) } }
     remember(preferences.language) { AppLocale.apply(preferences.language) }
 
@@ -136,9 +130,6 @@ private fun AppLocals(
     )
 }
 
-/**
- * The whole window's content, in the real window and in an Auto-Test case, which differ only in [host] and [onClose].
- */
 @Composable
 fun NotekeaRoot(host: WindowHost, onClose: () -> Unit) {
     val focusVisibility = remember { FocusVisibility() }
@@ -162,11 +153,9 @@ fun NotekeaRoot(host: WindowHost, onClose: () -> Unit) {
 
 @Composable
 private fun WindowContent(host: WindowHost) {
-    // Settings → Sync is about the open vault, and Settings opens over the welcome screen too.
     var openVault by remember { mutableStateOf<String?>(null) }
 
     App {
-        // In the theme, whose colors its banner takes.
         WithWebBrowser {
             LinkOpening {
                 WindowsTitleBarTheme()
@@ -211,14 +200,12 @@ private fun WindowContent(host: WindowHost) {
 
                 WindowCloseQuestion(host.closeGuard)
 
-                // The first-run welcome over everything, until it is finished or skipped (5.1).
                 OnboardingHost()
             }
         }
     }
 }
 
-// The browser web pages are read with, one for every screen of the window.
 @Composable
 private fun WithWebBrowser(viewModel: WebBrowserViewModel = koinViewModel(), content: @Composable () -> Unit) {
     val state by viewModel.state.collectAsState()

@@ -1,10 +1,8 @@
 package app.notekea.chat.domain.tools
 
 data class ToolCall(val name: String, val arguments: Map<String, String> = emptyMap()) {
-    /** The argument [name], trimmed; empty when the model left it out. */
     fun text(name: String): String = arguments[name]?.trim().orEmpty()
 
-    /** The list argument [name], one item a line as the loop keeps it; empty when the model left it out. */
     fun list(name: String): List<String> = arguments[name]
         .orEmpty()
         .lines()
@@ -12,7 +10,6 @@ data class ToolCall(val name: String, val arguments: Map<String, String> = empty
         .filter { it.isNotEmpty() }
 
     companion object {
-        /** The call [fields] are, the tool named in [ToolRegistry.NAMED]; null when they name none. */
         fun of(fields: Map<String, String>): ToolCall? {
             val name = fields[ToolRegistry.NAMED]?.takeIf { it.isNotBlank() } ?: return null
 

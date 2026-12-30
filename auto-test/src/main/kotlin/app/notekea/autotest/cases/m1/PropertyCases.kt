@@ -205,7 +205,6 @@ private fun SuiteBuilder.propertiesOfEachNote() {
     }
 }
 
-/** Opens the status pill showing [current], picks "Add status…" and names a new one, [status]. */
 private fun CaseScope.chooseNewStatus(current: String, status: String) {
     click(current)
     click("Add status…")
@@ -217,7 +216,6 @@ private fun CaseScope.openPractice() {
     openPlaygroundNote(PRACTICE, PRACTICE_TEXT)
 }
 
-/** Types [item] in the empty field at the end of the list [property] and presses Enter. */
 private fun CaseScope.addToList(property: String, item: String) {
     onRowOf(property, hasSetTextAction() and hasText("")).clickWhenStill()
 

@@ -8,13 +8,11 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.WebAddress
 
-/** Reads the code, query, link or video title written in a note as its [PieceContent], and writes it back. */
 object PieceText {
     private const val QUERY_LANGUAGE = "query"
     private const val SCHEME_END = "://"
     private val BRACKETS = Regex("[\\[\\]|]")
 
-    /** What [written] holds; null when it is none of them. */
     fun read(written: String): PieceContent? {
         val isCode = written.firstOrNull()?.let(MarkdownBlocks::isFenceChar) == true
         if (isCode) return codeOf(written)
@@ -58,7 +56,6 @@ object PieceText {
         }
     }
 
-    /** [content] as a note writes it; [isInTable] escapes a link's `|` for a table row. */
     fun write(content: PieceContent, isInTable: Boolean = false): String = when (content) {
         is PieceContent.Code -> {
             fenced(content.language.trim(), content.text)
@@ -83,7 +80,6 @@ object PieceText {
         }
     }
 
-    /** The embed [written] asking for a [width] in dp, or for the image's own when null. */
     fun withWidth(written: String, width: Int?): String {
         MarkdownPatterns.WIKI_EMBED.matchEntire(written)?.let { match ->
             val target = match.groups[2]!!.range
@@ -99,7 +95,6 @@ object PieceText {
         return "${MarkdownPatterns.EMBED_MARK}[${resized(match.groupValues[2], width)}](${match.groupValues[3]})"
     }
 
-    // [text] ending in [width] instead of the size it had; a table's cell keeps its pipes escaped.
     private fun resized(text: String, width: Int?): String {
         val option = EmbedText.widthOption(width)
         val isEscaped = MarkdownSyntax.LINK_LABEL_SEPARATOR_ESCAPED in text
@@ -144,7 +139,6 @@ object PieceText {
             MarkdownSyntax.WIKI_LINK_CLOSE
     }
 
-    /** `[text](address)` without what would end either part early; `<address>` when that is all it shows. */
     private fun webLink(text: String, address: String): String {
         val trimmed = address.trim()
         val isOwnText = text.isNotBlank() && text.trim() != trimmed
@@ -157,7 +151,6 @@ object PieceText {
     private fun labelled(text: String, address: String): String {
         val shown = text.replace(BRACKETS, StringPatterns.SPACE).trim()
 
-        // `[text](address "title")`: the title's spaces are its own.
         val title = MarkdownPatterns.LINK_TITLE
             .find(address.trim())
             ?.value

@@ -4,10 +4,6 @@ import app.notekea.chat.domain.turn.TurnTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The pages a request asks for are those of the person's own words and the sources they ticked, not every site a pasted
- * document names.
- */
 class WebAskedPagesTest {
     @Test
     fun `the pages asked are the person's and the ticked ones, never those of a file attached`() {
@@ -33,8 +29,6 @@ class WebAskedPagesTest {
         )
     }
 
-    // The review of 2026-12-07: a page a file attached names was clipped first, and a question of two paragraphs lost
-    // the sources ticked under it.
     @Test
     fun `a page a file names is no page to keep, and ticked sources come under any question`() {
         val attached =

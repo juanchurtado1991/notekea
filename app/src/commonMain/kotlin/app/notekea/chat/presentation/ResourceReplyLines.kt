@@ -16,7 +16,6 @@ import app.notekea.resources.chat_which_country
 import app.notekea.resources.chat_which_one
 import app.notekea.resources.chat_which_one_cut
 
-/** [ReplyLines] from the app's string resources. */
 class ResourceReplyLines : ReplyLines {
     override suspend fun remembered(lines: String, language: ReplyLanguage): String =
         stringIn(language.tag, Res.string.chat_remembered, lines)

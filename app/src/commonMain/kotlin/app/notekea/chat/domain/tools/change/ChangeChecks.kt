@@ -12,24 +12,15 @@ import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * What a change tool checks beyond the plan's own check: a value as written, a refusal in words, a change the vault
- * cannot take caught before the card, and a change that corrects one already added.
- */
 internal object ChangeChecks {
     private const val MOST_TASKS = 15
     private const val MOST_TRASHED = 10
 
-    // `{"value": 2}`, `{ "priority" : "high" }`: an object around the value a broken call wrote.
     private val OBJECT = Regex("^\\{\\s*[\"']?[^\"'{}:]+[\"']?\\s*:\\s*(.*?)\\s*}$", RegexOption.DOT_MATCHES_ALL)
 
     private val WRAPPERS = listOf('{' to '}', '"' to '"', '\'' to '\'')
     private val WRAPPING = WRAPPERS.flatMap { listOf(it.first, it.second) } + ' '
 
-    /**
-     * A tag, property or value as written, without the braces or quotes a broken call puts around it ("{2}"), and
-     * nothing when it is only those ("}"); an object-shaped one is its value first.
-     */
     fun writtenOf(text: String): String {
         val inner = OBJECT
             .matchEntire(text.trim())
@@ -40,7 +31,7 @@ internal object ChangeChecks {
         return if (written.all { it in WRAPPING }) "" else written
     }
 
-    // [text] out of the pairs around all of it: one mark alone is the person's own (6", rock 'n').
+    // A single mark is the person's own (6", rock 'n'); only pairs around the whole text are removed.
     private tailrec fun unwrapped(text: String): String {
         val isWrapped = WRAPPERS.any { (open, close) ->
             text.length > 1 &&
@@ -52,7 +43,6 @@ internal object ChangeChecks {
         return if (isWrapped) unwrapped(text.drop(1).dropLast(1).trim()) else text
     }
 
-    /** Why a step is not added, in words that name what is wrong rather than a data class's text. */
     fun said(problem: ActionProblem): String = when (problem) {
         is ActionProblem.Missing -> {
             "the ${problem.field.written} is missing"
@@ -96,14 +86,9 @@ internal object ChangeChecks {
         }
     }
 
-    /**
-     * A change of a note that names a chart: a chart's step is added by drawing it again, not by changing the note it
-     * was drawn from.
-     */
     fun chartNamed(problem: ActionProblem, kind: ActionKind, context: ToolContext): String? {
         val named = (problem as? ActionProblem.UnknownNote)?.name ?: return null
 
-        // Only a change of a note's text: a chart is moved, renamed, linked or trashed as a file.
         if (kind !in TEXT_CHANGES) return null
 
         val name = nameKeyOf(ChartFile.withoutExtension(named.trim()))
@@ -134,7 +119,6 @@ internal object ChangeChecks {
             "title \"${ChartFile.nameOf(chart)}\"$folder, the whole chart written with the change. No note is changed."
     }
 
-    // The changes of a note's text, the ones a chart takes only drawn again.
     private val TEXT_CHANGES = setOf(
         ActionKind.APPEND_TEXT,
         ActionKind.ADD_TASK,
@@ -144,10 +128,6 @@ internal object ChangeChecks {
         ActionKind.REWRITE_NOTE
     )
 
-    /**
-     * create_note from a note that is no template, which would copy it; a template is one the task calls so ([isAsked])
-     * or one in the vault's templates folder.
-     */
     fun notTemplate(step: PlannedStep, context: ToolContext, isAsked: Boolean): String? {
         val template = step[ActionField.TEMPLATE] ?: return null
         val isFine = isAsked || isTemplate(template, context)
@@ -158,15 +138,10 @@ internal object ChangeChecks {
             "without a template."
     }
 
-    /** Whether [name] is a note of the vault's templates folder. */
     fun isTemplate(name: String, context: ToolContext): Boolean = context
         .noteNamed(name = name)
         ?.let { context.isTemplate(it) } == true
 
-    /**
-     * A change the vault cannot take, told before the card: a task matching no open task of the note, or added where
-     * it is. [checked] is the step the plan's check found, [before] the steps before it.
-     */
     fun impossible(
         checked: ActionStep,
         before: List<ActionStep>,
@@ -194,13 +169,11 @@ internal object ChangeChecks {
         }
     }
 
-    // A turn trashes a few notes at most, or "borra todas mis notas" proposes the whole vault on one card. Past that,
-    // the trash proposed in batches before goes too: the person trashes many by selecting them in the file list.
+    // The limit counts earlier batches too, so a vault is not trashed in pieces.
     private fun manyTrashed(step: ActionStep, before: List<ActionStep>): Refusal? {
         val trashed = (before.filter { it.kind == ActionKind.TRASH } + step).sumOf { it.notes.size }
         if (trashed <= MOST_TRASHED) return null
 
-        // Only the trash goes: the other changes to those notes (a property, a line, a move) were asked for too.
         return Refusal(
             "a turn moves at most $MOST_TRASHED notes to the trash, and this is $trashed: none is trashed, the " +
                 "ones proposed before taken out too. Answer that the chat trashes a few notes at a time, and that " +
@@ -248,18 +221,12 @@ internal object ChangeChecks {
         }
     }
 
-    /**
-     * The change [step] corrects, put in its place rather than beside it: one of the same kind and fields whose notes
-     * it narrows or widens ("set status on A", then "on A and B"), or the new note of the same title.
-     */
     fun corrected(step: PlannedStep, changes: List<PlannedStep>): PlannedStep? = changes.lastOrNull { earlier ->
         val isAlike = earlier.kind == step.kind && earlier.fields == step.fields
         val notes = namedOf(step)
         val others = namedOf(earlier)
         val isNested = notes.containsAll(others) || others.containsAll(notes)
 
-        // A new note is its title where it goes: written again, one note would be proposed over and over; made empty
-        // then written, the second would fail as it is there. "Notes" in Projects and "Notes" in Archive are two notes.
         val isWrittenOver = earlier.kind == step.kind || step.kind == ActionKind.WRITE_FROM_NOTES
 
         val isSameNewNote =
@@ -268,8 +235,7 @@ internal object ChangeChecks {
                 isWrittenOver &&
                 NotePlace.of(earlier).isSame(NotePlace.of(step))
 
-        // A change naming no note is the open note's, never one inside another's list: "this note and Ideas" set
-        // twice had the second take the first's place, and the open note was left out (the code review of 2026-12-11).
+        // A change naming no note is the open note's and must never replace one naming it in a list.
         val isRenoted =
             isAlike &&
                 isNested &&
@@ -281,13 +247,8 @@ internal object ChangeChecks {
             isRewritten(earlier, step)
     }
 
-    /** The notes [step] names, in its list or as its one note. */
     fun namedOf(step: PlannedStep): Set<String> = (step.notes + listOfNotNull(step[ActionField.NOTE])).toSet()
 
-    // Text added to a note again that holds all of the earlier one, is it with lines left out, which [AppendedAgain]
-    // asks about first, or is its section written again: the same text written over, not appended once more. Or a note
-    // written again whole once more: beside the first, it would find the note changed at Do it. The last takes its
-    // place.
     private fun isRewritten(earlier: PlannedStep, step: PlannedStep): Boolean {
         val isSameKind = earlier.kind == step.kind
 
@@ -314,7 +275,6 @@ internal object ChangeChecks {
             isWrittenOver
     }
 
-    // One note however it is written, "Arepas de queso" and "Recipes/Arepas de queso.md"; one not named is none.
     fun isSameNote(one: String?, other: String?): Boolean =
         one != null && other != null && NotePlace.named(one).isSame(NotePlace.named(other))
 

@@ -65,7 +65,6 @@ abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
         listOf(WELCOME, ROADMAP).forEach { scanner.addNote(file(it)) }
     }
 
-    /** Daily notes over the fakes, at [NOW] for a user two hours east of UTC, where it is already the next day. */
     protected fun newNoteTools(): NewNoteTools = NewNoteTools(
         CreateNotes.withoutProperties(operations),
         ApplyTemplateUseCase(

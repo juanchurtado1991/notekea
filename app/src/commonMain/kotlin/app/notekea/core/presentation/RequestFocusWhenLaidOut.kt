@@ -14,7 +14,6 @@ suspend fun FocusRequester.requestFocusWhenLaidOut(frames: Int): Boolean {
         val isFocused = try {
             requestFocus()
         } catch (_: IllegalStateException) {
-            // Not attached to anything laid out yet.
             false
         }
 

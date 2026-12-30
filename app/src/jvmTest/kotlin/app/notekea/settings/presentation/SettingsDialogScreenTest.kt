@@ -15,7 +15,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Settings over the window: it closes with its ✕ and shows the section asked for. */
 @OptIn(ExperimentalTestApi::class)
 class SettingsDialogScreenTest {
     private var dismissed = 0
@@ -48,7 +47,6 @@ class SettingsDialogScreenTest {
         assertEquals(1, dismissed)
     }
 
-    // On macOS the menu bar asks for About and the shortcuts with Settings already open.
     @Test
     fun `About and the shortcuts asked for show their sections, Settings open or not`() = runComposeUiTest {
         showSettings()

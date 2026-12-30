@@ -12,7 +12,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/** What the card says of its steps in words, before Do it (the review of 2026-12-28). */
 @OptIn(ExperimentalTestApi::class)
 class ChatActionCardSaysTest {
     @Test

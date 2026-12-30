@@ -16,10 +16,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkResolver
 
-/**
- * The notes a note links to and those linking to it, for "what is related to…"; with no note, the vault's links that
- * lead to no note.
- */
 class LinksTool(
     private val noteTextCache: NoteTextCache,
     private val linkFinder: LinkFinder,

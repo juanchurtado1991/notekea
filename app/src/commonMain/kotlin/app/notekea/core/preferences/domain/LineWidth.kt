@@ -1,6 +1,5 @@
 package app.notekea.core.preferences.domain
 
-/** A readable column, a wide page, or the whole pane. */
 enum class LineWidth(val id: String) {
     READABLE("readable"),
     WIDE("wide"),

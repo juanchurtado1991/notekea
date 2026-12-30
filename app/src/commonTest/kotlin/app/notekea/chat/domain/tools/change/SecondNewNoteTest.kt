@@ -22,12 +22,10 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A second new note where the task means one is held once, the first named. */
 class SecondNewNoteTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())
 
-    // The model makes [calls] in order, then proposes; the titles of the new notes the turn proposes.
     private suspend fun proposedOf(count: FrameCount, calls: List<String>): List<String?> {
         val queue = ArrayDeque(calls)
 

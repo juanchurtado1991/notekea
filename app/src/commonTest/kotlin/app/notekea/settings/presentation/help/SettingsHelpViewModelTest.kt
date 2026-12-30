@@ -22,7 +22,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Settings → Sync's help: questions answered, follow-ups, no model, Stop. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsHelpViewModelTest : ViewModelTestBase() {
     private val model = FakeLlmEngine()
@@ -117,7 +116,6 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // The developer's request of 2026-11-11: the chat opens the setting it is about, as an intent opens a screen.
     @Test
     fun `the setting a question is about is shown before the reply, none for one about none, and Show again`() =
         runTest(testDispatcher) {
@@ -187,7 +185,6 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
             )
         }
 
-    // Regression (the developer, 2026-12-18): with a model that cannot answer, the field took a question anyway.
     @Test
     fun `while the model cannot answer no question is asked, and it can once the model is ready`() =
         runTest(testDispatcher) {

@@ -19,11 +19,6 @@ import app.notekea.editor.presentation.reading.ReadLink
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Embedded notes inside each other and the notes that cannot be shown, rendered headless: a nested note's frame and a
- * picture show inside their parent's, each notice says why in plain words, Create note asks for the missing note as a
- * link to it does, and Open note opens the note.
- */
 class EmbedNoticeScreenTest {
     @Test
     fun `a nested note shows inside its frame, notices explain themselves, and their buttons create or open notes`() {
@@ -44,7 +39,6 @@ class EmbedNoticeScreenTest {
                 texts = scene.texts()
                 scene.clickText(CREATE) { scene.render(0L) }
 
-                // The frames' titles say Open note too; the missing heading's button is the last one.
                 scene.clickText(OPEN_NOTE, OPEN_NOTE_BUTTON) { scene.render(0L) }
             }
         }

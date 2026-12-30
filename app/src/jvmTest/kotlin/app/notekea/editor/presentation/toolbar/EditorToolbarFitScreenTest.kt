@@ -19,10 +19,6 @@ import app.notekea.editor.presentation.model.PropertyChoices
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The editor toolbar in a narrow editor, rendered headless: it stays one line, and the buttons that
- * do not fit open from More, where they still work.
- */
 class EditorToolbarFitScreenTest {
     private val clock = SceneClock(frameNanos = SceneClock.MENU_FRAME_NANOS)
 

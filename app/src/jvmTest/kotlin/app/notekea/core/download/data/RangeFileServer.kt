@@ -4,11 +4,6 @@ import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 
-/**
- * A local HTTP server of one file, [body], as Hugging Face serves a model: it answers a `Range` with 206 and the rest
- * of the bytes, unless [ignoresRange]; [status] other than 200 answers with no body, and [cutAfter] closes the
- * connection after that many bytes, as a dropped connection does. Every `Range` asked is kept in [ranges].
- */
 class RangeFileServer(private val body: ByteArray) : AutoCloseable {
     var ignoresRange = false
     var status = OK

@@ -56,10 +56,6 @@ private const val ITEMS_SEPARATOR = ", "
 private const val TAG_MARK = "#"
 private const val SOURCE_KEY_SEPARATOR = ":"
 
-/**
- * One property as a chip: its type's icon, name and value. A click opens its row in a popover; a status keeps its pill,
- * and a checkbox is ticked on the chip itself.
- */
 @Composable
 internal fun PropertyChip(
     property: NoteProperty,
@@ -130,10 +126,7 @@ internal fun PropertyChip(
     }
 }
 
-/**
- * Keeps the keyboard in the popover: a field left with Enter or Esc gives focus back to it, so the next Esc closes it
- * instead of reaching the note behind.
- */
+/** A field left with Enter or Esc gives focus back to the popover, so the next Esc closes it. */
 @Composable
 private fun PopoverKeys(onClose: () -> Unit, content: @Composable () -> Unit) {
     val focus = remember { FocusRequester() }
@@ -204,7 +197,6 @@ private fun ChipValue(
     }
 }
 
-/** A value as one short line: a date as read, a list's items (tags with their `#`), the rest as written. */
 @Composable
 private fun summaryOf(property: NoteProperty): String = when (val value = property.value) {
     is PropertyValue.Text -> {

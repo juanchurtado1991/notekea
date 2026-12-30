@@ -39,10 +39,6 @@ private const val DEEPER = 2
 private const val SECONDS_A_PAGE = 3
 private const val MINUTE = 60
 
-/**
- * "I found 23 links on this page": a row per way to go on, with what it clips and how much (the page, its links, a
- * level deeper, the whole documentation); a counted deep choice is asked to confirm. [onChoose] says which.
- */
 @Composable
 internal fun ChatSectionQuestion(
     section: SectionAsked,
@@ -93,7 +89,6 @@ private fun Found(section: SectionAsked, onChoose: (isWhole: Boolean, isEvery: B
             isSuggested = !isDeepSuggested
         )
 
-        // An index of the site already lists every page: there is no deeper level to follow.
         if (section.canGoDeeper) {
             NotekeaOptionRow(
                 replyString(Res.string.chat_section_deep),

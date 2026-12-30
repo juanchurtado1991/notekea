@@ -9,13 +9,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Each vault's marks kept apart, read back as written, ids with the separator in them too. */
 class SettingsSuggestionMarksStoreTest {
     private val dispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
     private val store = SettingsSuggestionMarksStore(settings, FakeAppDispatchers(dispatcher))
 
-    // The code review of 2026-12-20 (X10): no mark left wrote an empty text, kept for good.
     @Test
     fun `no mark left leaves nothing kept`() = runTest(dispatcher) {
         store.write("/notes", SuggestionMarks(setOf("link|A.md|b")))

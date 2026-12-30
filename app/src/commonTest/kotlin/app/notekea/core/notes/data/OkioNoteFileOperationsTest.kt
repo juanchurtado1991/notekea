@@ -22,7 +22,6 @@ class OkioNoteFileOperationsTest {
         createDirectories(VAULT.toPath() / IDEAS)
     }
 
-    // Audit: a path with `..` wrote outside the vault, Okio taking `\\` for a separator as well.
     @Test
     fun `nothing is created or moved out of the vault`() = runTest(testDispatcher) {
         val note = path("$IDEAS/Note.md")

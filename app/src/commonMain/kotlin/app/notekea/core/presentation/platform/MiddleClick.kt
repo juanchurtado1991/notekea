@@ -12,10 +12,6 @@ import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 
-/**
- * A middle mouse button click, as browsers and editors use for tabs; the press is consumed, other buttons are left to
- * the element.
- */
 @Composable
 fun Modifier.onMiddleClick(onClick: () -> Unit): Modifier {
     val currentOnClick by rememberUpdatedState(onClick)
@@ -34,7 +30,7 @@ private suspend fun PointerInputScope.awaitMiddleClicks(onClick: () -> Unit) {
 
             press.changes.forEach { it.consume() }
 
-            // A hand moves the mouse a little as it clicks: only the release tells whether it is one.
+            // A hand moves the mouse a little while clicking: only the release tells whether it is a click.
             var next = awaitPointerEvent(PointerEventPass.Initial)
             while (next.type != PointerEventType.Release) next = awaitPointerEvent(PointerEventPass.Initial)
 

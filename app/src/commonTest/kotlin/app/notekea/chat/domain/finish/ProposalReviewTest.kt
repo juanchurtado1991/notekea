@@ -17,12 +17,10 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The notes of a change to many the model marks as not asked, taken out before the card, and only those. */
 class ProposalReviewTest {
     private val engine = FakeLlmEngine()
     private val review = ProposalReview(engine, GhostModelJson())
 
-    // The code review of 2026-12-01: every note not yet in the vault was one, so one marked "no" took out them all.
     @Test
     fun `a new note marked no is taken out alone, the new notes marked yes stay`() = runTest {
         engine.reply = { "{\"N1\":\"no\",\"N2\":\"yes\"}" }

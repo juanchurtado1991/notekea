@@ -15,11 +15,7 @@ import co.touchlab.kermit.Logger
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
-/**
- * [NoteMetadataCache] on SQLDelight, in the app's database (never inside the vault). Dates are stored as epoch
- * milliseconds. A database error only costs speed: reading answers as empty and a failed update is skipped, both
- * logged without note content, and the notes are read from disk again.
- */
+/** A database error only costs speed: reads answer empty and updates are skipped, logged without note content. */
 class SqlDelightNoteMetadataCache(
     private val database: NotekeaDatabase,
     private val dispatchers: AppDispatchers

@@ -22,10 +22,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Content search over the production scanner, frontmatter reader and content store, on real files: Windows line
- * breaks, accents, tags in frontmatter and in code, and a note changed on disk between two searches.
- */
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class ContentSearchOnDiskTest {
     private val locks = NoteLocks()
@@ -111,7 +107,6 @@ class ContentSearchOnDiskTest {
 
     private suspend fun loadTree(): VaultTree = treeOnDisk(vault.toString(), dispatchers)
 
-    /** The real store, recording which notes it reads. */
     private fun counting(real: NoteContentStore): NoteContentStore = object : NoteContentStore by real {
         override suspend fun read(
             vaultPath: String,

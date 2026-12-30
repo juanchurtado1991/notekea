@@ -9,10 +9,6 @@ import app.notekea.resources.clip_update_status
 import app.notekea.resources.clip_update_status_tooltip
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The update of the web sources in the status bar: "Web sources · 12 of 45"
- * with a ring that fills while it runs, asked for or on its own; nothing otherwise. A click shows its dialog.
- */
 @Composable
 fun WebUpdateStatus(state: ClipUpdateState, onIntent: (ClipIntent) -> Unit) {
     val reading = state.step as? UpdateStep.Reading ?: return

@@ -8,13 +8,7 @@ import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.AnswerCited
 
-/** The answer a turn ends on, written from what it found, with its sources and what the notes lack. */
 internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val offer: WebOffer) {
-    /**
-     * The answer written from what the turn [found] (all it found, as far as the context goes, unless said), shown as
-     * it is written ([report]), with the tables and the sources of the notes it is from; the call's own
-     * [summary] when it looked nothing up.
-     */
     suspend fun of(
         state: TurnState,
         summary: String,
@@ -52,7 +46,6 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
             sources,
             pages,
             offered.isMade,
-            // Said not to be searched only when the web was asked for them.
             state.isPrivate,
             offered.topic,
             AnswerFigures.madeUpIn(text, state),
@@ -61,7 +54,6 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
         )
     }
 
-    /** The text of the answer, written from what the turn [found], else from all it found. */
     suspend fun written(
         state: TurnState,
         summary: String,
@@ -69,8 +61,6 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
         found: List<Found>? = null,
         isUnchanged: Boolean = false
     ): FoundAnswer {
-        // With no conclusion of its own, the last answer drafted is it: written from what was found with none, the
-        // answer can deny what the held drafts named.
         val drafted = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
 
         return finalAnswer.written(
@@ -92,22 +82,17 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
         )
     }
 
-    /** What was found, as far as the context goes. */
     suspend fun fittedOf(state: TurnState): List<Found> {
         val fitted = state.budget.fit(Found.textsOf(state.found), state.dropped)
         return Found.fittedOf(fitted, state.found)
     }
 
-    // Whether the note the task means was read: the one its words or the person settled, or the open one it points at.
-    // Any other pick of the model's may be the wrong note, which the notes' own silence then tells.
     private fun isMeantRead(state: TurnState): Boolean {
         val frame = state.frame ?: return false
         val isSure = !frame.isGuessed || frame.meant == state.turn.openNote
         return isSure && frame.meant in state.turn.reads.opened
     }
 
-    // Whether the notes lack some of what the task asks: asked of what was found before the answer is written, never
-    // read from its words; where nothing was looked up, they lack what its frame found no note about.
     private fun isLacked(answer: FoundAnswer, state: TurnState): Boolean {
         if (AnswerPrompt.isNotFoundReply(answer.text)) return true
 
@@ -118,7 +103,6 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
         }
     }
 
-    // Neither a page read nor a sum worked out is the notes lacking it.
     private fun isOfNoNote(state: TurnState): Boolean =
         state.frame?.count == FrameCount.NONE &&
             state.turn.web.pagesRead

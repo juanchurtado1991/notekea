@@ -33,10 +33,8 @@ import app.notekea.core.presentation.platform.LocalAwtWindow
 import app.notekea.core.presentation.platform.LocalTitleBarSpace
 import app.notekea.core.presentation.platform.MacMenuBar
 import app.notekea.core.presentation.platform.MacTitleBar
-import app.notekea.core.presentation.platform.ShortcutDispatcher
 import app.notekea.core.presentation.platform.SystemAppMenu
 import app.notekea.core.presentation.platform.SystemQuit
-import app.notekea.core.presentation.platform.WindowCloseGuard
 import app.notekea.core.presentation.platform.WindowHost
 import app.notekea.core.presentation.platform.WindowOpening
 import app.notekea.core.presentation.platform.WindowQuit
@@ -67,20 +65,10 @@ private const val GALLERY_WIDTH_DP = 1280
 private const val WINDOW_LOG_TAG = "Window"
 private const val WINDOW_OPENED = "Window opened"
 
-/**
- * Starts Notekea. Errors are kept as crash reports from the first moment (`CrashBuddy`): any thread, and the window,
- * whose failure shows a notice instead of Compose's raw message; each report lists the last steps ([IntentTrail]) and
- * the machine. With `NOTEKEA_CRASH_TEST=1` the window fails on purpose a few seconds after it opens.
- */
 fun main() = runNotekea()
 
-/**
- * Runs Notekea with the Koin [modules] given (the QA build adds its own) and, next to its window, the [extraWindows]
- * (the QA build's Test Buddy manager).
- */
 @OptIn(ExperimentalComposeUiApi::class)
 fun runNotekea(modules: List<Module> = desktopModules, extraWindows: @Composable ApplicationScope.() -> Unit = {}) {
-    // macOS's menu bar at the top of the screen, as every Mac app has it (macOS redesign); other systems ignore it.
     System.setProperty(SCREEN_MENU_BAR, "true")
 
     val koin = startKoin { modules(modules) }.koin
@@ -89,7 +77,6 @@ fun runNotekea(modules: List<Module> = desktopModules, extraWindows: @Composable
 
     val environment = koin.get<AppEnvironment>()
 
-    // Read before the first window and the crash notice's words, so both are in the language picked from the start.
     val keptPreferences = runBlocking { environment.preferencesStore.observe().first() }
     AppLocale.apply(keptPreferences.language)
 
@@ -97,7 +84,6 @@ fun runNotekea(modules: List<Module> = desktopModules, extraWindows: @Composable
 
     crashBuddy.installThreadHandler()
     IntentTrail.listener = Breadcrumbs::record
-    // What the app logs goes to the console and to the log file Copy diagnostics reads.
     Logger.setLogWriters(platformLogWriter(), koin.get<FileLogWriter>())
     FileKit.init(APP_ID)
     val showGallery = System.getProperty(GALLERY_PROPERTY).toBoolean()
@@ -107,7 +93,6 @@ fun runNotekea(modules: List<Module> = desktopModules, extraWindows: @Composable
 
     val conventions = koin.get<PlatformConventions>()
 
-    // Read before the first window, so it never opens in the default theme first.
     val keptAppearance = runBlocking { environment.appearanceStore.observe().first() }
 
     val windowOpening = WindowSizes.system.opening(runBlocking { koin.get<WindowBoundsStore>().bounds() })
@@ -148,11 +133,6 @@ private fun ApplicationScope.GalleryWindow() {
     ) { DesignSystemGallery() }
 }
 
-/**
- * The app window: its native parts around the [NotekeaRoot] it shares with the Auto-Test's cases. Every key event goes
- * through the [ShortcutDispatcher] first, it remembers where it is left. However Notekea ends
- * ([WindowQuit]), the [WindowCloseGuard] finishes first (the editor saving the note being typed).
- */
 @Composable
 private fun ApplicationScope.NotekeaWindow(
     crashBuddy: CrashBuddy,
@@ -189,7 +169,6 @@ private fun ApplicationScope.NotekeaWindow(
         FollowWindowBounds(windowState)
         if (isCrashTest) CrashTest()
 
-        // macOS's unified title bar (1A); Windows and Linux keep the system's own above the content.
         val isMac = conventions.operatingSystem == OperatingSystem.MACOS
 
         val titleBar = if (isMac) {
@@ -211,7 +190,6 @@ private fun ApplicationScope.NotekeaWindow(
     }
 }
 
-/** The [WindowQuit] of the [host], with the system's quit and its app menu leading to it and to its dialogs. */
 @Composable
 private fun rememberSystemIntegration(host: WindowHost): WindowQuit {
     val scope = rememberCoroutineScope()
@@ -226,7 +204,6 @@ private fun rememberSystemIntegration(host: WindowHost): WindowQuit {
     return quit
 }
 
-/** Fails the window on purpose after a few seconds, to check crash reports (`NOTEKEA_CRASH_TEST=1`). */
 @Composable
 private fun CrashTest() {
     var isTime by remember { mutableStateOf(false) }

@@ -4,7 +4,6 @@ import app.notekea.core.domain.figures.FigureValues
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The figures a word is written with (a journal's "Spent"), gathered and added by the app, every one of them. */
 class WrittenFiguresTest {
     private val journal =
         """
@@ -66,7 +65,6 @@ class WrittenFiguresTest {
         assertEquals(listOf(true, null), listOf(points?.endsWith("These 2 figures add up to 25."), rainfall))
     }
 
-    // T6: "Homework 1 (10 points), 27 August" read 27, the number after the word.
     @Test
     fun `the number right before the word is its figure, not the one after it`() {
         val notes = "Homework 1 (10 points), 27 August.\nHomework 2 (15 points), 3 September."
@@ -82,7 +80,6 @@ class WrittenFiguresTest {
         )
     }
 
-    // The final review of 2026-12-28: "Day 3 spent: 40" read 3, the number before the word.
     @Test
     fun `the figure a word names is its own, whatever number is before it`() {
         val notes = "Tag 3 bezahlt: 40\nTag 4 bezahlt： 25"
@@ -111,7 +108,6 @@ class WrittenFiguresTest {
         assertEquals("These 3 figures add up to 42.5 € and 15 $.", paid?.lines()?.last())
     }
 
-    // T5: every day's spending was added, also the days the task did not ask about.
     @Test
     fun `the lines a word of the task picks out are added apart from the others`() {
         val counted = WrittenFigures.of(
@@ -129,7 +125,6 @@ class WrittenFiguresTest {
         )
     }
 
-    // "total" is in one line too, and its sum alone hid the one asked for.
     @Test
     fun `every word of the task that picks lines tells their sum, not the first one alone`() {
         val counted = WrittenFigures.of(
@@ -147,7 +142,6 @@ class WrittenFiguresTest {
         )
     }
 
-    // The code review of 2026-12-01: "1,234.56" was dropped, and 10.1 and 20.2 added up to 30.299999999999997.
     @Test
     fun `a figure with thousands and decimals is read, and a sum is written as a person writes it`() {
         val notes = "Rent: 1,234.56\nWater: 10.1\nPower: 20.2"
@@ -161,7 +155,6 @@ class WrittenFiguresTest {
         assertEquals("These 3 figures add up to 1264.86.", counted?.substringAfterLast("\n"))
     }
 
-    // The code review of 2026-11-22: "0.125" was read as 125, three digits after one mark taken for thousands.
     @Test
     fun `three digits after a mark are thousands only after one to three digits that do not open with a zero`() {
         val written = listOf("0.125", "0,125", "2.500", "12,000", "1.234.567", "1234.567", "38,5", "1,234.50")
@@ -172,7 +165,6 @@ class WrittenFiguresTest {
         )
     }
 
-    // An accent the person leaves out, or the note does, hid every line (2026-12-21).
     @Test
     fun `a word is found with or without its accents, and so is the one that picks its lines`() {
         val notes = "## Café\nPropina: 10\n\n## Avión\nPropina: 20\n\n## Avión de vuelta\nPropina: 30"
@@ -187,7 +179,6 @@ class WrittenFiguresTest {
         assertEquals(true, counted?.contains("Of them, the 2 that write \"avion\" add up to 50, and the other 1 to 10"))
     }
 
-    // No list of words says which are common: the vault does, in its own language.
     @Test
     fun `a word many other notes write too picks no lines, and one only these write does`() {
         val notes = "## Nach Kyoto\nAusgaben: 10\n\n## Kyoto\nAusgaben: 20\n\n## Tokyo\nAusgaben: 5"

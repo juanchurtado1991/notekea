@@ -4,10 +4,6 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.index.PassageSnippet
 
-/**
- * Keeps only the sentences of the model's notes the article backs: each is scored by the reranker against the article's
- * passages and dropped when under [SUPPORT] for all; a heading left empty goes too.
- */
 class SupportCheck(private val llmEngine: LlmEngine) {
     suspend fun backed(notes: String, article: Article): String {
         val passages = passagesOf(article)
@@ -16,15 +12,13 @@ class SupportCheck(private val llmEngine: LlmEngine) {
         return withoutEmptyHeadings(lines = kept).joinToString("\n").trim()
     }
 
-    /** [line] with only its backed sentences; null when none is. */
     private suspend fun keptOf(line: String, passages: List<String>): String? {
         val marks = LineMarks.of(line)
         if (line.isBlank() || marks.isHeading) return line
 
         val marker = line.substring(0, marks.textStart)
 
-        // Split as the search's snippets are ([PassageSnippet.SENTENCE]): at every dot, "Node.js 3.5" came back as
-        // "Node. js 3. 5", and links and file names broke the same way (code review 2026-12-11).
+        // Splitting at every dot would break "Node.js 3.5", links and file names.
         val sentences = PassageSnippet.SENTENCE
             .findAll(input = line.removePrefix(marker))
             .map { it.value.trim() }
@@ -69,7 +63,7 @@ class SupportCheck(private val llmEngine: LlmEngine) {
     }
 
     companion object {
-        /** The reranker's score a sentence needs against one passage to be backed by the article. */
+        /** Reranker score a sentence needs against one passage to count as backed. */
         const val SUPPORT = -3f
         private const val PASSAGE_CHARS = 700
         private const val MAX_PASSAGES = 40

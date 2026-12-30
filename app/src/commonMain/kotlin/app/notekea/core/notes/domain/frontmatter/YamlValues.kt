@@ -2,7 +2,6 @@ package app.notekea.core.notes.domain.frontmatter
 
 import app.notekea.core.domain.time.CalendarDate
 
-/** How frontmatter values are written and read back: quoting, list items and the words YAML gives a type. */
 internal object YamlValues {
     const val COMMENT_MARK = "#"
     const val FALSE = "false"
@@ -27,26 +26,17 @@ internal object YamlValues {
     val LIST_KEYS = setOf("tags", "aliases", "cssclasses", "tag", "alias")
     val NUMBER = Regex("-?\\d+(\\.\\d+)?")
 
-    /** What YAML reads as a timestamp: a date, alone or with a time and a zone. */
     private val DATE_LIKE = Regex(
         "${CalendarDate.ISO_PATTERN}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?\\s*(Z|[+-]\\d{2}(:?\\d{2})?)?)?"
     )
 
-    /**
-     * Whether [text] is true or false, or a day with its time or none: a value that is no word. "No" is one, which may
-     * say that there is none.
-     */
     fun isBooleanOrMoment(text: String): Boolean = text.lowercase() in TRUE_OR_FALSE || DATE_LIKE.matches(text)
 
-    /** Whether YAML reads [text] as a yes or a no: its own words, the same whatever language the note is in. */
     fun isYesOrNo(text: String): Boolean = text.lowercase() in YES_OR_NO
 
     fun isComment(line: String): Boolean = line.trimStart().startsWith(COMMENT_MARK)
 
-    /**
-     * [text], a value with the space before it, trimmed and without its comment (" draft # for now" is "draft", " # for
-     * now" nothing): a `#` after a space and outside quotes starts one, as YAML reads it.
-     */
+    /** A `#` after a space, outside quotes, starts a comment, as YAML reads it. */
     fun withoutComment(text: String): String {
         var quote: Char? = null
         var index = 0
@@ -54,14 +44,11 @@ internal object YamlValues {
         while (index < text.length) {
             val char = text[index]
 
-            // `''` inside single quotes is one apostrophe, not the end of the quote.
             val isDoubledApostrophe =
                 quote == APOSTROPHE &&
                     char == APOSTROPHE &&
                     text.getOrNull(index = index + 1) == APOSTROPHE
 
-            // Only double quotes have escapes, and `\\` is one of them: read otherwise, `'C:\'` and `"C:\\"` never
-            // close, and their comment stays in the value.
             val isEscape = quote == QUOTE && char == ESCAPE
 
             when {
@@ -90,10 +77,7 @@ internal object YamlValues {
         return text.trim()
     }
 
-    /**
-     * Whether [index] is a quote opening a value: at the value's start or an inline list item's, so the apostrophe in
-     * "Don't" is text.
-     */
+    /** A quote opens only at a value's or list item's start, so the apostrophe in "Don't" is text. */
     private fun opensQuote(text: String, index: Int): Boolean {
         if (text[index] !in QUOTES) return false
         val before = text.substring(0, index).trimEnd()
@@ -105,22 +89,18 @@ internal object YamlValues {
             text.first() == text.last() &&
             (text.first() == QUOTE || text.first() == APOSTROPHE)
 
-    /** Its escapes undone. */
     fun unquoted(text: String): String = when {
         !isQuoted(text) -> text
         text.first() == APOSTROPHE -> text.substring(1, text.lastIndex).replace("''", "'")
         else -> YamlEscapes.decoded(text.substring(1, text.lastIndex))
     }
 
-    /** `[a, "b c"]` as its items. */
     fun inlineItems(text: String): List<String> = scalarItems(
         text.removePrefix(prefix = INLINE_OPEN).removeSuffix(INLINE_CLOSE)
     )
 
-    /** A block list's [line] as its item, still quoted, without the comment after it. */
     fun itemOf(line: String): String = withoutComment(line.trimStart().removePrefix(ITEM_MARK))
 
-    /** Each item of a list [block] as written, by its value: its quotes and the comment on its line included. */
     fun writtenItems(block: FrontmatterBlocks.Block): Map<String, String> {
         val inline = block.inlineList ?: block.inlineValue
 
@@ -137,13 +117,11 @@ internal object YamlValues {
             .filterKeys { it.isNotEmpty() }
     }
 
-    /** `a, b` as its items. */
     fun scalarItems(text: String): List<String> = rawItems(text = text)
         .map {
             unquoted(it)
         }.filter { it.isNotEmpty() }
 
-    /** Split only outside quotes; a quote opens only at an item's start, so the apostrophe in `it's` is text. */
     private fun rawItems(text: String): List<String> {
         val items = mutableListOf<String>()
         var itemStart = 0
@@ -193,7 +171,6 @@ internal object YamlValues {
         end: Int
     ): Boolean = (start until end).all { text[it].isWhitespace() }
 
-    /** [text] as an inline list item, quoted when a comma, bracket or brace would break it, as a note link's do. */
     fun writtenInline(text: String, quote: Char? = null): String = written(
         text,
         quote ?: QUOTE.takeIf {
@@ -203,10 +180,6 @@ internal object YamlValues {
         }
     )
 
-    /**
-     * As it is when that reads back the same, else quoted. [quote] keeps the quotes a property already had, even where
-     * none are needed.
-     */
     fun written(text: String, quote: Char? = null): String {
         if (quote == null && !needsQuotes(text)) return text
 
@@ -231,7 +204,7 @@ internal object YamlValues {
             YamlEscapes.needsEscapes(text)
     )
 
-    // What a YAML reader takes for a number though NUMBER does not: "+34600111222", "1e5", ".5", ".inf", "0x1F".
+    // A YAML reader takes these as numbers though NUMBER does not: "+34600111222", "1e5", ".inf", "0x1F".
     private val NUMBER_LIKE = Regex(
         "[+-]?(\\d[\\d_]*(\\.\\d*)?([eE][+-]?\\d+)?|\\.\\d+([eE][+-]?\\d+)?|\\.(inf|nan)|" +
             "0x[0-9a-f]+|0o[0-7]+)",

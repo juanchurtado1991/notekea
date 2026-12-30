@@ -21,7 +21,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A total no one worked out is held back twice when the model concludes it, and left out when it is only added. */
 class AnswerFiguresTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -40,7 +39,6 @@ class AnswerFiguresTurnTest {
         written: (List<ChatMessage>) -> String
     ): String = endOf(task, calls, written).summary
 
-    // The end of the turn on [task] whose model makes [calls], then writes what [written] gives for its messages.
     private suspend fun endOf(
         task: String,
         calls: List<String>,
@@ -101,7 +99,6 @@ class AnswerFiguresTurnTest {
         assertEquals(listOf<Any>("São 370.", true), listOf(answer, told > 0))
     }
 
-    // The final review (2026-12-28): held twice, the same total was then told as any other fact.
     @Test
     fun `a total given again after its holds is told as one nothing backs, a figure of the notes is not`() = runTest {
         val said = """{"tool":"answer","text":"Foram gastos 470 no total."}"""

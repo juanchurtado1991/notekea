@@ -3,10 +3,6 @@ package app.notekea.chat.domain.writing
 import app.notekea.chat.domain.turn.TaskChoice
 import app.notekea.chat.domain.turn.TurnTask
 
-/**
- * The task of an answer to the question of a page's links ([SectionAsked]): the choice, and the words that tell it to
- * the model.
- */
 object ClipRequest {
     private const val ONLY = "clip only "
     private const val CLIP = "clip "

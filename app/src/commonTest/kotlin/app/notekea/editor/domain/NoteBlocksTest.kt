@@ -62,7 +62,6 @@ class NoteBlocksTest {
         )
     }
 
-    // The sixth review of 2026-12-20: the editor read dashes under a list item, or spaced ones, as a setext title.
     @Test
     fun `dashes under a list item or a quote, and spaced dashes, are a divider, as CommonMark reads them`() {
         assertEquals(
@@ -71,8 +70,6 @@ class NoteBlocksTest {
         )
     }
 
-    // The ninth review of 2026-12-20 found these read as a title's. As the base reads them again since the thirteenth,
-    // a line that opens with a pipe, after an item's marks too, is no title's words: a table and a rule.
     @Test
     fun `dashes under a table with a link's pipe or an item's header are a divider`() {
         val tables = listOf(
@@ -191,8 +188,6 @@ class NoteBlocksTest {
         )
     }
 
-    // The fourth review of 2026-12-20: a heading is read by LineMarks, a tab after its marks too; an indented or quoted
-    // one opens no block.
     @Test
     fun `a heading after a tab opens a block, an indented or a quoted one does not`() {
         assertEquals(
@@ -213,9 +208,6 @@ class NoteBlocksTest {
         }
     }
 
-    // The base's reading (a76cab840), the sub-cases of tests the thirteenth review deleted that hold as CommonMark
-    // and GFM read them. Left out, a limit of the base:
-    // `| a | b |⏎---` and `| [[a|b]] | c |⏎|---|---|⏎| 1 | 2 |⏎---`, titles in GFM, and indented code.
     @Test
     fun `the base's reading, dashes under a table or a list's lazy row are a divider, under a paragraph a title`() {
         val rules = listOf(

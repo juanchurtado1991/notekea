@@ -2,10 +2,6 @@ package app.notekea.charts.domain
 
 import kotlin.math.roundToInt
 
-/**
- * A chart as an edit leaves it: boxes on a grid of [GRID], ids new and unique, an arrow joining two boxes once, and
- * none pointing at nothing.
- */
 object ChartEdits {
     const val GRID = 10
     const val MIN_WIDTH = 40
@@ -57,10 +53,8 @@ object ChartEdits {
         }
     }
 
-    /** The id the next box or arrow of [chart] gets. */
     fun nextId(chart: Chart): String = idsAfter(chart).first()
 
-    /** A coordinate on the grid. */
     fun snap(value: Int): Int = (value.toFloat() / GRID).roundToInt() * GRID
 
     private fun added(chart: Chart, edit: ChartEdit.Add): Chart {
@@ -118,7 +112,6 @@ object ChartEdits {
         return chart.copy(edges = edges)
     }
 
-    // The copies' ids follow the chart's; an arrow is copied only when both its boxes are.
     private fun pasted(chart: Chart, edit: ChartEdit.Paste): Chart {
         val ids = idsAfter(chart).iterator()
 
@@ -148,7 +141,6 @@ object ChartEdits {
         return chart.copy(nodes = chart.nodes + nodes, edges = chart.edges + edges)
     }
 
-    // A box's arrows go with it.
     private fun removed(chart: Chart, ids: Set<String>): Chart {
         val nodes = chart.nodes.filterNot { node ->
             node.id in ids

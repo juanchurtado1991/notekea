@@ -6,14 +6,11 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/** Where a chart's parts are, in the canvas's units: what a point touches, and where an arrow starts and ends. */
 object ChartGeometry {
-    /** The box at [x], [y], the topmost (drawn last) when boxes overlap; a group only by its frame's label. */
     fun nodeAt(chart: Chart, x: Float, y: Float): ChartNode? = chart.nodes.lastOrNull { node ->
         node.kind != ChartNodeKind.GROUP && contains(node, x, y)
     }
 
-    /** The arrow passing within [reach] of [x], [y], if a box is not there first. */
     fun edgeAt(
         chart: Chart,
         x: Float,
@@ -24,10 +21,6 @@ object ChartGeometry {
         distance(x = x, y = y, ends = ends) <= reach
     }
 
-    /**
-     * Where [edge] leaves its first box and reaches its second: on the sides it names, else each on the side facing
-     * the other; null if a box is gone.
-     */
     fun endsOf(chart: Chart, edge: ChartEdge): Ends? {
         val from = chart.nodeOf(edge.from) ?: return null
         val to = chart.nodeOf(edge.to) ?: return null
@@ -43,7 +36,6 @@ object ChartGeometry {
         return Ends(start, end)
     }
 
-    /** The smallest frame around every box; an empty chart's is a box's size at the origin. */
     fun boundsOf(chart: Chart): Frame {
         if (chart.nodes.isEmpty()) return EMPTY
         val left = chart.nodes.minOf { it.x }.toFloat()
@@ -70,8 +62,6 @@ object ChartGeometry {
             y >= node.y &&
             y <= node.y + node.height
 
-    // The middle of the side of [node] that faces [toward]'s middle: left or right when they are wider apart than
-    // high, else top or bottom.
     private fun sideOf(node: ChartNode, toward: ChartNode): Point {
         val dx = (toward.x + toward.width / 2f) - (node.x + node.width / 2f)
         val dy = (toward.y + toward.height / 2f) - (node.y + node.height / 2f)
@@ -87,7 +77,6 @@ object ChartGeometry {
         return ChartSides.pointOf(node, side)
     }
 
-    // The distance from a point to the segment between [ends].
     private fun distance(x: Float, y: Float, ends: Ends): Float {
         val dx = ends.end.x - ends.start.x
         val dy = ends.end.y - ends.start.y
@@ -112,7 +101,6 @@ object ChartGeometry {
         ChartLayout.HEIGHT.toFloat()
     )
 
-    /** Where an arrow starts and where its head is. */
     data class Ends(val start: Point, val end: Point)
 
     data class Frame(

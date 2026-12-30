@@ -3,13 +3,7 @@ package app.notekea.chat.domain.prompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Each thing asked of the whole vault has instructions of its own, so a word changed for one does not change another.
- */
 class OverviewKindTest {
-    // Batch 18y: "resúmeme todo el vault en pocas líneas" copied each note's first words out (fresh 19), and "how
-    // would u organize them" kept every folder, Home among them, and changed none (held-out 14). A layout told
-    // the app's findings, unasked (suite3 32, batch 18z).
     @Test
     fun `an overview tells each note in its own words, and a layout makes the changes worth making`() {
         val summary = askedOf(OverviewKind.SUMMARY)
@@ -32,7 +26,6 @@ class OverviewKindTest {
         )
     }
 
-    // "Summarize my vault and tell me how to improve it" asks two things, and is given both.
     @Test
     fun `a reply names one kind or two, a short summary being one, and none is a summary`() {
         val replies = listOf(
@@ -51,7 +44,6 @@ class OverviewKindTest {
         )
     }
 
-    // What the app found was told in a layout, unasked: only a vault asked how it could be better is given it.
     @Test
     fun `what the app found is given only to be told`() {
         val given = OverviewKind.entries.filter { kind ->

@@ -36,11 +36,6 @@ import app.notekea.editor.presentation.properties.PropertyTools
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlin.time.Instant
 
-/**
- * The fakes behind an [EditorViewModel] and the ViewModel over them with real use cases, shared by the editor's
- * ViewModel tests. [attachmentStore] sees the files [operations] holds and
- * [scanner] those of both, as the disk would.
- */
 class EditorViewModels(dispatcher: CoroutineDispatcher, io: CoroutineDispatcher = dispatcher) {
     val store = FakeNoteContentStore()
     val propertyPreferences = FakePropertyPreferencesStore()

@@ -8,14 +8,12 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.YouTubeLinks
 
-/** What Enter makes of a line that only starts an element: the code or the query of a fence, a table or a video. */
 enum class LineCompletion {
     CODE,
     TABLE,
     VIDEO;
 
     companion object {
-        /** What the line of [text] that ends at the [cursor] becomes; null when Enter only breaks it. */
         fun of(text: CharSequence, cursor: Int): LineCompletion? {
             val start = text.lineStartAt(cursor)
             val isAtEnd = cursor > start && text.lineEndAt(index = cursor) == cursor
@@ -45,7 +43,6 @@ enum class LineCompletion {
             return completion?.takeUnless { isInCode(text, start) }
         }
 
-        /** The table whose first row is [header], plus an empty row; null when [header] is not a row with text. */
         fun tableOf(header: String): String? {
             val row = header.trimEnd()
             val columns = TableRow.pipesOf(row = row).size - 1

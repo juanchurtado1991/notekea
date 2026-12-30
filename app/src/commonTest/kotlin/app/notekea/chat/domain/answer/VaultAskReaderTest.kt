@@ -8,10 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The code finds the folders a message may name and the model says which one it means, so asking for one folder does
- * not lay out all.
- */
 class VaultAskReaderTest {
     private val engine = FakeLlmEngine()
     private val reader = VaultAskReader(engine)
@@ -26,7 +22,6 @@ class VaultAskReaderTest {
     @Test
     fun `a layout is of the one folder the model says the message names`() = runTest {
         val asks = listOf(
-            // After Personal/Meetings and Work, which its words may name too.
             askOf("organize Work/Meetings", 3),
             askOf("how would you lay out projects?", 1),
             askOf("give me ideas to organize my notes", 0)

@@ -2,11 +2,7 @@ package app.notekea.core.domain.figures
 
 import app.notekea.core.domain.time.CalendarDate
 
-/**
- * Reads the figures of one text, a note's as a rule. A mark that may be for thousands or decimals ("1.234") is read as
- * the figures of its own unit show, the prices for a price: figures of another unit, "10.30" said of an hour, may
- * confirm its thousands and never make them decimals. A date and a time of the day are no figures.
- */
+/** An ambiguous mark ("1.234") is read as figures of the same unit show; dates and times are not figures. */
 internal class FigureReader(text: String) {
     private val parts = partsIn(text)
     private val mark = FigureValues.decimalMarkOf(parts.map { it.written })
@@ -17,7 +13,6 @@ internal class FigureReader(text: String) {
 
     fun allIn(line: String): List<Figure> = partsIn(line).mapNotNull { figureOf(it) }
 
-    /** The figure [cell] is, with nothing else but its sign and its unit; null when it says more. */
     fun wholeOf(cell: String): Figure? = FigureValues.wholePartOf(cell)?.let { figureOf(it) }
 
     private fun figureOf(part: FigurePart): Figure? {
@@ -33,7 +28,7 @@ internal class FigureReader(text: String) {
         )
     }
 
-    // Each in its place in [text]: what is no figure is written over with spaces.
+    // Non-figures are blanked with spaces so figures keep their positions.
     private fun partsIn(text: String): List<FigurePart> = FigureValues.partsIn(
         NO_FIGURES.fold(text) { left, pattern ->
             pattern.replace(left) { " ".repeat(it.value.length) }

@@ -11,7 +11,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.llm.nameResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The model in use under the question field ("Compact"). */
 @Composable
 internal fun ChatModelLabel(tier: ModelSize, modifier: Modifier = Modifier) {
     Text(

@@ -48,7 +48,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_HEIGHT_DP = 560
 private const val PREVIEW_WIDTH_DP = 560
 
-/** Settings → AI model: the featured size as a card, the others folded under "Other sizes"; scrolls when short. */
 @Composable
 fun ModelManagerContent(
     state: ModelManagerState,
@@ -56,7 +55,6 @@ fun ModelManagerContent(
     modifier: Modifier = Modifier,
     spotlight: SettingsSpotlight? = null
 ) {
-    // Other sizes shown by the help unfold first, as a tab opens before its setting is shown.
     LaunchedEffect(spotlight) {
         val isOtherSizes = spotlight?.place == SettingsPlace.AI_MODEL_OTHER_SIZES
         val isFolded = !state.isOtherSizesShown
@@ -105,7 +103,6 @@ private fun Models(
 ) {
     val featured = state.rowOf(state.featured)
 
-    // The models Notekea did not measure are offered apart, for computers that hold them.
     val (others, powerful) = state
         .models
         .filterNot { it == featured }
@@ -169,7 +166,6 @@ private fun Models(
     }
 }
 
-/** Models folded under a heading: the sizes not featured, or those for powerful computers; plain rows once open. */
 @Composable
 private fun ModelFold(
     title: String,

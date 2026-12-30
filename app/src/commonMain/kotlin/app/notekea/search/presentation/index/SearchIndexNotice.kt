@@ -9,10 +9,6 @@ import app.notekea.resources.search_index_dismiss
 import app.notekea.resources.search_index_notice
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The first large run's notice: notes are being read, related notes and chat come soon, writing goes on meanwhile;
- * Dismiss hides it for this run.
- */
 @Composable
 fun SearchIndexNotice(onIntent: (SearchIndexIntent) -> Unit, modifier: Modifier = Modifier) {
     NotekeaNotice(

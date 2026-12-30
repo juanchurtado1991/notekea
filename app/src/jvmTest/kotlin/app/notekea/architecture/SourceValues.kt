@@ -1,10 +1,5 @@
 package app.notekea.architecture
 
-/**
- * The values of a Kotlin file's literals and names, as far as they are written in it ([GrammarCopies]): literals,
- * their templates, `+`, `plus`, `Regex.escape`, `repeat`, collections, the file's own constants, and [core]'s (every
- * file's) by their qualified name, an import's simple name or alias (`as S`), a companion's or a package's.
- */
 internal class SourceValues(val kotlin: KotlinSource, private val core: Map<String, SourceValue>) {
     private val pairs = pairsOf(kotlin.tokens)
     private val declared = declarationsOf(kotlin.tokens)
@@ -17,12 +12,10 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
     private val reading = mutableSetOf<String>()
     private val known = mutableMapOf<String, SourceValue?>()
 
-    /** The tokens' matching brackets, by index: `(` to `)` and back, and so for `[` and `{`. */
     fun pairOf(index: Int): Int = pairs.getOrElse(index) {
         -1
     }
 
-    /** The value of the tokens [from] until [to] of [tokens]; null when nothing in it is written in the source. */
     fun valueOf(from: Int, to: Int, tokens: List<SourceToken> = kotlin.tokens): SourceValue? {
         val terms = splitAt(tokens, from, to, "+")
         val values = terms.map { (start, end) -> termOf(tokens, start, end) }
@@ -37,10 +30,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
         return SourceValue(listOf(text))
     }
 
-    /**
-     * The values of the constants declared in this file, by the object or class that holds them
-     * (`MarkdownSyntax.FENCE`) or, at the file's top, by its package: what [core] is made of, read from every file.
-     */
     fun constants(): Map<String, SourceValue> = declared
         .keys
         .mapNotNull { name ->
@@ -51,8 +40,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
             }
         }.toMap()
 
-    // A constant's key in [core]: its object's or class's (`MarkdownSyntax.FENCE`), else its package's when it is
-    // declared at the file's top (`app.notekea.c.TOP`); null in a function.
     private fun keyOf(name: String): String? {
         val at = declared.getValue(name).first
         val owner = ownerOf(at)
@@ -64,7 +51,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
         }
     }
 
-    // Whether the token at [at] is in no bracket: at the file's top.
     private fun isTopLevel(at: Int): Boolean {
         val tokens = kotlin.tokens
         var index = at - 1
@@ -79,8 +65,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
         return true
     }
 
-    // The object or class whose body the token at [at] is in, a companion's class for its companion; null in a
-    // function or at the file's top.
     private fun ownerOf(at: Int): String? {
         val tokens = kotlin.tokens
         var index = at - 1
@@ -93,8 +77,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
                     tokens[it].text !in BOUNDARIES || tokens[it].literal != null
                 }
 
-                // The nearest word that declares a type (never `A::class`): a named type's block is its own, a
-                // companion's is in its class's; an anonymous object's, a function's, an `init`'s or a lambda's none.
                 val opener = header.firstOrNull {
                     tokens[it].text in OWNERS && tokens.getOrNull(index = it - 1)?.text != "::"
                 } ?: return null
@@ -111,7 +93,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
         return null
     }
 
-    /** The ranges of the top-level pieces of [from] until [to] split at [symbol] (`+`, `,`). */
     fun splitAt(
         tokens: List<SourceToken>,
         from: Int,
@@ -172,7 +153,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
         }
     }
 
-    // `Regex.escape(x)`, `x.repeat(3)`, `x.toString()`, `listOf(a, b)`.
     private fun callOf(tokens: List<SourceToken>, from: Int, to: Int): SourceValue? {
         val open = openOf(tokens, to - 1) ?: return null
 
@@ -282,8 +262,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
         return SourceValue(listOf(text))
     }
 
-    // A name as the file sees it: the file's own, else [core]'s by its path, an import's head written out;
-    // `this.X` is `X`.
     private fun nameOf(written: List<String>): SourceValue? {
         val path = written.dropWhile { it == "this" }.ifEmpty {
             return null
@@ -339,7 +317,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
     private fun SourceValue.mapped(change: (String) -> String): SourceValue = copy(texts.map(change))
 
     companion object {
-        /** A part of a text that the source does not hold, as a variable's value: never a token. */
         const val UNKNOWN = '\u0000'
 
         val COLLECTIONS = setOf(
@@ -375,8 +352,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
         private fun pathOf(tokens: List<SourceToken>, from: Int, to: Int): List<String> =
             (from until to step 2).map { tokens[it].text }
 
-        // Each import's path by the name the file reads it by: `import a.b.MarkdownSyntax.FENCE` and
-        // `import a.b.MarkdownSyntax as S` make `FENCE` and `S` paths' heads.
         private fun importsOf(code: String): Map<String, List<String>> = IMPORT
             .findAll(input = code)
             .associate {
@@ -408,8 +383,7 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
             return pairs
         }
 
-        // `val NAME = …`, `const val NAME: String? = …`, `val NAME get() = …`: the tokens of what it is set to, up to
-        // the statement's end; its `=` within [TYPE_TOKENS] of the `val`, so a longer type is not read.
+        // The `=` must be within TYPE_TOKENS of the `val`, so a longer type is not read.
         private fun declarationsOf(tokens: List<SourceToken>): Map<String, Pair<Int, Int>> {
             val found = mutableMapOf<String, Pair<Int, Int>>()
 
@@ -428,7 +402,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
 
         private const val TYPE_TOKENS = 6
 
-        /** Where the statement that starts at [from] ends: a token on a line of its own past its brackets. */
         fun statementEnd(tokens: List<SourceToken>, from: Int): Int {
             var depth = 0
             var at = from
@@ -451,8 +424,6 @@ internal class SourceValues(val kotlin: KotlinSource, private val core: Map<Stri
             return at
         }
 
-        // A token that opens a line starts another statement, unless it or the token before joins them (a literal's
-        // text holds its quotes, so it is never a joiner).
         private fun isNewStatement(tokens: List<SourceToken>, at: Int): Boolean {
             val before = tokens[at - 1]
             val token = tokens[at]

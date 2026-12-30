@@ -1,9 +1,5 @@
 package app.notekea.chat.domain.understand
 
-/**
- * The kinds of work a turn can be, each with its own few tools; the router names one from the request ([written],
- * [description]).
- */
 enum class WorkKind(
     val written: String,
     val description: String,
@@ -46,7 +42,6 @@ enum class WorkKind(
             "or how to do it (help)."
     ),
 
-    // Replies the loop hands to the chat's own answers, with no tool to call (`docs/agent-loop.md`, step 6).
     TALK(
         "talk",
         "not about anything the notes hold: a greeting, thanks, small talk, or the chat's last " +

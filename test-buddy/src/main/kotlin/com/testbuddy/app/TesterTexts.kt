@@ -3,7 +3,6 @@ package com.testbuddy.app
 import com.testbuddy.ManualReason
 import com.testbuddy.TesterLanguage
 
-/** The manager's own words, in the suite's [TesterLanguage]; read through [LocalTesterTexts]. */
 internal class TesterTexts(
     val tabAutomatic: String,
     val tabManual: String,

@@ -5,10 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 
-/**
- * Compose's own drags, whose [onCancel] also ends one its element leaves half way: gone from the screen, or its input
- * started again with another key.
- */
+/** [onCancel] also ends a drag whose element leaves half way or restarts its input with another key. */
 suspend fun PointerInputScope.detectDragsToEnd(
     onStart: (Offset) -> Unit,
     onEnd: () -> Unit,

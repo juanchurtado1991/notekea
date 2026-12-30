@@ -17,7 +17,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The last copies of unsaved text on real files, read by another run of the app. */
 @OptIn(ExperimentalPathApi::class)
 class FileUnsavedDraftStoreTest {
     private val root = Files.createTempDirectory("notekea-unsaved")
@@ -56,7 +55,6 @@ class FileUnsavedDraftStoreTest {
         assertEquals(listOf(null, null, draft, draft), places.map { store.read(VAULT, RelativePath(it)) })
     }
 
-    // Both panes tell the store of a rename: the second could delete what the first had just moved.
     @Test
     fun `a rename told twice waits for the first to end`() = runBlocking {
         val renamed = RelativePath("Recipes/Reina.md")

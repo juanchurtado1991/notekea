@@ -6,14 +6,9 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
-/**
- * Finds what to highlight in a note's body, line by line, fast enough for every keystroke, and which marks belong
- * together. Code and link targets are never searched for emphasis, highlights or tags.
- */
 class MarkdownHighlighter {
     fun highlight(text: CharSequence): List<HighlightSpan> = read(text).spans
 
-    /** [hasLineMarks] is false for a table cell, where a line opens with no mark: a `- ` there is text. */
     fun read(text: CharSequence, hasLineMarks: Boolean = true): MarkdownReading {
         val spans = mutableListOf<HighlightSpan>()
         val elements = mutableListOf<MarkdownElement>()
@@ -59,7 +54,6 @@ class MarkdownHighlighter {
         )
     }
 
-    /** The closed code blocks that start a line, whose marks are their two fence lines. */
     private fun codeElements(text: CharSequence): List<MarkdownElement> = codeBlocks(text = text).mapNotNull { block ->
         val contentStart = text.indexOf(char = NEW_LINE_CHAR, startIndex = block.first) + 1
         val contentEnd = text.lastIndexOf(NEW_LINE_CHAR, block.last)
@@ -89,7 +83,6 @@ class MarkdownHighlighter {
         }
     }
 
-    /** The fenced code blocks of [text], each from its opening fence to its closing one (or the end of the text). */
     fun codeBlocks(text: CharSequence): List<IntRange> {
         val blocks = mutableListOf<IntRange>()
         val fences = FenceTracker()

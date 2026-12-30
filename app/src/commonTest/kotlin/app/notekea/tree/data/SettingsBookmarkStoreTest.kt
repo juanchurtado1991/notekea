@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Each vault's bookmarks kept in the app settings, in order, and gone when none are left. */
 class SettingsBookmarkStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()

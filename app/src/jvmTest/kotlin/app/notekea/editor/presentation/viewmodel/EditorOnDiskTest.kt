@@ -61,10 +61,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/**
- * The editor over the real disk adapters, on a real file: what unit tests with fakes cannot prove. Time is real, so
- * each step waits for its result.
- */
 @OptIn(ExperimentalCoroutinesApi::class, kotlin.io.path.ExperimentalPathApi::class)
 class EditorOnDiskTest {
     private val locks = NoteLocks()
@@ -127,7 +123,6 @@ class EditorOnDiskTest {
 
     @Test
     fun `a property edited in the form rewrites only its line, the windows note otherwise byte for byte`() {
-        // The frontmatter is patched, never encoded again as a whole.
         val note = vault.resolve(NOTE).apply { writeText(WINDOWS_NOTE) }
 
         val viewModel = editor()
@@ -235,7 +230,6 @@ class EditorOnDiskTest {
         Files.delete(outside)
     }
 
-    /** The real attachment adapters on the temporary vault; the system's picker and clipboard are fakes. */
     private fun attachmentTools(scanner: OkioNoteScanner, dispatchers: JvmAppDispatchers): AttachmentTools {
         val attachmentStore = OkioAttachmentStore(FileSystem.SYSTEM, dispatchers)
 
@@ -335,7 +329,7 @@ class EditorOnDiskTest {
         while (!condition()) {
             check(System.currentTimeMillis() < deadline) { "Timed out waiting for the editor" }
 
-            // Edits the ViewModel makes reach its own text observer once the snapshot is applied, as a frame does.
+            // The ViewModel's edits reach its own text observer only once the snapshot is applied, as a frame does.
             runBlocking(main) { Snapshot.sendApplyNotifications() }
             Thread.sleep(POLL_MILLIS)
         }

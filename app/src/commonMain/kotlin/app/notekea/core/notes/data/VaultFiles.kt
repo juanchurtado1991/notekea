@@ -7,10 +7,6 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
-/**
- * [path] on disk with each part matched to the vault's names by [nameKeyOf], so Notekea's lowercase folders find
- * existing ones. A part the vault lacks is kept as given.
- */
 internal fun FileSystem.inVault(vaultPath: String, path: RelativePath): Path {
     val root = vaultPath.toPath()
     if (path.isRoot) return root
@@ -25,10 +21,7 @@ internal fun FileSystem.inVault(vaultPath: String, path: RelativePath): Path {
         }
 }
 
-/**
- * [path] with the names the vault lists: a disk that tells no case apart says a folder exists under any, so each is
- * looked for by listing.
- */
+/** A case-insensitive disk says a folder exists under any case, so names are found by listing. */
 internal fun FileSystem.placeInVault(vaultPath: String, path: RelativePath): RelativePath = path
     .value
     .split(RelativePath.SEPARATOR)
@@ -38,7 +31,6 @@ internal fun FileSystem.placeInVault(vaultPath: String, path: RelativePath): Rel
         place.child(if (name in listed) name else listed.firstOrNull { nameKeyOf(it) == nameKeyOf(name) } ?: name)
     }
 
-/** [path] as [inVault] finds it, but its own name kept as given: a case-only rename names it anew. */
 internal fun FileSystem.renamedInVault(vaultPath: String, path: RelativePath): Path {
     val parent = path.folder
     return inVault(vaultPath = vaultPath, path = parent) / path.name

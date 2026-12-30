@@ -22,10 +22,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * Pages read with the browser installed here from a real site, whose names lead to this computer by the guard alone:
- * what a page gives, what is refused, and that no browser outlives what it was started for.
- */
 class ChromiumPageFetcherTest {
     private val web = StandInWeb(PAGES)
 
@@ -46,7 +42,6 @@ class ChromiumPageFetcherTest {
         )
     }
 
-    // The web exams of 2026-12-02: a price page streamed by React held its price in a hidden part at its end.
     @Test
     fun `a page React streams is read with the parts its script puts in place`() {
         val page = FetchedPage("http://site.test/streamed", web.read("/streamed"))
@@ -183,7 +178,6 @@ class ChromiumPageFetcherTest {
         val hasEnded = isBrowserGoneAfter { it.destroyForcibly() }
         val left = web.profilesLeft()
 
-        // Windows holds the files of a program that was killed a moment more: a later one deletes them.
         val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(LET_GO_SECONDS)
         while (web.profilesLeft() > 0 && System.nanoTime() < until) {
             web.read("/notes.md")
@@ -193,7 +187,6 @@ class ChromiumPageFetcherTest {
         assertEquals(listOf<Any>(true, 1, 0), listOf(hasEnded, left, web.profilesLeft()))
     }
 
-    // The review of 2026-12-28: nothing closes Koin, so the browser's profile stayed until another page was read.
     @Test
     fun `a Notekea that quits while it reads closes its browser and deletes its profile`() {
         val hasEnded = isBrowserGoneAfter { it.outputWriter().use { told -> told.write("quit\n") } }
@@ -201,12 +194,10 @@ class ChromiumPageFetcherTest {
         assertEquals(true to 0, hasEnded to web.profilesLeft())
     }
 
-    // The second look of 2026-12-28: what each part of a close may take was added up while the person waited to quit.
     @Test
     fun `a browser that neither leaves nor lets its files go holds the exit five seconds at most`() {
         if (RealBrowser.system == OperatingSystem.WINDOWS) return
 
-        // It answers the first order alone, and makes a folder nothing can be deleted from.
         val script = "#!/bin/sh\nheld=\"${'$'}{1#--user-data-dir=}/held\"\nmkdir \"${'$'}held\"\n" +
             "touch \"${'$'}held/x\"\nchmod 500 \"${'$'}held\"\n" +
             "printf '{\"id\":1,\"result\":{}}\\000' >&4\nexec sleep 60\n"
@@ -231,7 +222,6 @@ class ChromiumPageFetcherTest {
         assertEquals(true, took in 2_000..6_000, "$took ms")
     }
 
-    // Whether the browser of another Notekea, once it runs, is gone after that one was ended by [end].
     private fun isBrowserGoneAfter(end: (Process) -> Unit): Boolean {
         RealBrowser.orSkip()
         val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()
@@ -269,7 +259,6 @@ class ChromiumPageFetcherTest {
         )
     }
 
-    // The review of 2026-12-28: one that said nothing held every other page until the person cancelled.
     @Test
     fun `a browser that starts and says nothing, and one that does not start, are given up with nothing left`() {
         val programs = mutableListOf(web.profiles.resolveSibling("no-such-browser"))
@@ -305,7 +294,6 @@ class ChromiumPageFetcherTest {
         const val LET_GO_SECONDS = 60L
         const val NEVER = 60_000L
 
-        // Tries each address, and says how many it tried once every one has ended.
         fun trying(vararg tries: String) =
             """
             <p id="said">Reading</p><script>

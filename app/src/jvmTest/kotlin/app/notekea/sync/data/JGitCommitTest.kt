@@ -19,10 +19,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
-/**
- * On real repositories: a repository inside the vault must not be committed as a gitlink, a change that leaves nothing
- * to commit must make no empty commit, and a lock left by a killed sync must not block it for good.
- */
 class JGitCommitTest {
     private val vault = Files.createTempDirectory("notekea-commit").toFile()
     private val git = JGitRepository(JvmAppDispatchers(), Clock.System, NoteLocks())
@@ -98,7 +94,6 @@ class JGitCommitTest {
         started()
         val before = head()
 
-        // A new file over the host's limit is left out: the status was not clean, and nothing is left to commit.
         RandomAccessFile(File(vault, "Film.mp4"), "rw").use {
             it.setLength(FileLimits.MAX_SYNCED_BYTES + 1)
         }
@@ -106,8 +101,6 @@ class JGitCommitTest {
         assertEquals(Outcome.Success(Unit) to before, commit() to head())
     }
 
-    // The code review of 2026-11-22: only new files were measured, so a synced one that grew
-    // past the limit was committed.
     @Test
     fun `a file already committed that grows past the limit leaves the repository and stays in the vault`() =
         runBlocking {
@@ -136,8 +129,6 @@ class JGitCommitTest {
             )
         }
 
-    // The dialog that tells the person (the code review of 2026-11-22) names what a commit left out. They wait with
-    // the repository, so the app closing, or the commit failing afterwards, does not lose them (2026-11-23).
     @Test
     fun `the files left out for their size wait with the repository until the person read them`() = runBlocking {
         started()
@@ -157,7 +148,6 @@ class JGitCommitTest {
         assertEquals(listOf(listOf(RelativePath("Film.mp4")), emptyList()), listOf(waiting, git.leftOut(vault.path)))
     }
 
-    // Only ever added to the exclude file, what was left out once was never synced again.
     @Test
     fun `a file compressed below the limit and a folder no longer a repository are synced again`() = runBlocking {
         val exclude = File(vault, ".git/info/exclude")
@@ -166,7 +156,6 @@ class JGitCommitTest {
 
         started()
 
-        // The person's own line stays, though its file is small.
         exclude.appendText("/Mine.md\n")
         write("Mine.md", "Only here.\n")
         write("Code/README.md", "# Code\n")

@@ -11,10 +11,6 @@ import app.notekea.vault.domain.VaultError
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * Open folder… from an open vault on a folder Notekea cannot read shows its error over the open vault, not on the
- * welcome screen behind it.
- */
 class WelcomeOpenErrorScreenTest {
     @Test
     fun `a folder that cannot be read from the open vault shows its error over it`() {

@@ -11,7 +11,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Save as note asks for a note of the answer word for word, its citations leading to their notes. */
 class SavedAnswerTest {
     private val answered = ChatEntry(
         1,
@@ -57,7 +56,6 @@ class SavedAnswerTest {
         )
     }
 
-    // The review of #249: an answer holding the task's own leads was cut at them.
     @Test
     fun `an answer with no sources, or one holding the words of a longer task, is kept as written`() {
         val marked = "Uno.\n\nGoing on with it: dos.\n\nAsked back: tres."
@@ -66,7 +64,6 @@ class SavedAnswerTest {
         assertEquals(marked, SavedAnswer.requestOf(REQUEST, entry, emptyList()).given)
     }
 
-    // The review of #249: a question back is no answer to keep, nor a web page's answer or a reply of no note.
     @Test
     fun `only a finished answer from the notes may be saved`() {
         val page = ReadPage("https://example.org", "Dune")
@@ -83,7 +80,6 @@ class SavedAnswerTest {
         )
     }
 
-    // Practice web 11 (2026-12-15): "save that to a new note in ideas with the link" after a web answer saved nothing.
     @Test
     fun `a typed message may ask to keep an answer from the web, never a question back`() {
         val page = ReadPage("https://example.org", "Dune")
@@ -92,7 +88,6 @@ class SavedAnswerTest {
             listOf(true, false, false),
             listOf(
                 answered.copy(pages = listOf(page), sources = emptyList()),
-                // The first batch's web 3: "guárdala" kept a recipe "no encontrada".
                 answered.copy(outcome = TurnOutcome.NOT_FOUND),
                 answered.copy(askedBack = "Which note?")
             ).map { SavedAnswer.isKeepable(it) }

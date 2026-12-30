@@ -24,13 +24,10 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a note written again changes is known once it is written: only then is it asked which entry was meant. */
 class RewrittenEntriesTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
 
-    // How the turn on [request], its thing said by [words], ends when the note is written again as [text]; after the
-    // person was asked which entry, and clicked the one [chosen].
     private suspend fun endOf(request: String, words: String, text: String, chosen: String? = null): AgentStep {
         store.texts[UMZUG] = BODY
         val calls = ArrayDeque(listOf("""{"tool":"rewrite_note","note":"Haus/Umzug","text":"$request"}"""))
@@ -89,8 +86,6 @@ class RewrittenEntriesTest {
         )
     }
 
-    // The review of 2026-12-27: what a rewrite added to one of three went to the card unasked, and after a click the
-    // finished text was thrown away to ask again.
     @Test
     fun `words added to an entry are asked about, and once one is chosen the card shows whatever changes`() = runTest {
         val request = "vermerk im Umzug, dass die Aufgabe bestätigt ist"

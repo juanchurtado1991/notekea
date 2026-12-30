@@ -11,10 +11,6 @@ import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.settings.presentation.SettingsDialog
 import app.notekea.settings.presentation.SettingsSection
 
-/**
- * Settings over the window while [dialogs] says so, at the section asked for; [aiModelSection] and [syncSection] are its
- * AI model and Sync sections.
- */
 @Composable
 fun WindowDialogsHost(
     platformConventions: PlatformConventions,
@@ -23,7 +19,6 @@ fun WindowDialogsHost(
     syncSection: @Composable (Modifier, SettingsSpotlight?) -> Unit,
     vaultPath: String?
 ) {
-    // Mod+, opens Settings from anywhere, the welcome screen too (5.2).
     WindowShortcut(platformConventions.settingsShortcut) {
         dialogs.show(WindowDialog.SETTINGS)
     }

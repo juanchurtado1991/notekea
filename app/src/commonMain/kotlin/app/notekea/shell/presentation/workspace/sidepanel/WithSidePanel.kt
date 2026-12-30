@@ -14,10 +14,6 @@ import kotlin.math.roundToInt
 
 private const val EDITOR_MIN_WIDTH_DP = 480
 
-/**
- * [content] with the side panel on its right, never leaving the notes narrower than [EDITOR_MIN_WIDTH_DP]; when even
- * its narrowest width does not fit, it floats over them.
- */
 @Composable
 fun WithSidePanel(
     preferences: SidePanelPreferences,

@@ -5,7 +5,6 @@ import app.notekea.core.download.domain.InstallSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** A download the test moves on ([show], [finish]); cancelled or finished, it has no session, as the real one. */
 class FakeBrowserInstaller(initial: BrowserState = BrowserState(BYTES)) : BrowserInstaller {
     private val current = MutableStateFlow(initial)
 

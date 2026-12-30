@@ -3,8 +3,6 @@ package app.notekea.tree.presentation.tags
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.presentation.effectsOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test

@@ -19,8 +19,6 @@ class PageAddressTest {
         )
     }
 
-    // The code review of 2026-12-20 (S7): a section's links cut "/index" before the last slash, so "/a/index/"
-    // and "/a/" were two pages, while the updates took them for one.
     @Test
     fun `a section lists a page once, with or without its index and last slash`() {
         val links = SectionLinks.within(

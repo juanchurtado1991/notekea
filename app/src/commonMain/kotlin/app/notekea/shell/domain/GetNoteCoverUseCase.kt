@@ -8,10 +8,6 @@ import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.editor.domain.EmbedFinder
 
-/**
- * The picture a note's card shows in a folder's grid: the first image the note embeds that is a vault file, or null
- * when it embeds none or cannot be read.
- */
 class GetNoteCoverUseCase(
     private val noteContentStore: NoteContentStore,
     private val vaultSettingsReader: VaultSettingsReader

@@ -27,10 +27,7 @@ private const val DIMMED_ALPHA = 0.5f
 private const val BADGE_DP = 22
 private const val ICON_DP = 16
 
-/**
- * Once chosen, [state] marks it right (green, check) or wrong (red, cross) and the others dim. Only an
- * [ChoiceState.IDLE] row takes clicks.
- */
+/** Only an idle row takes clicks. */
 @Composable
 fun NotekeaChoiceRow(
     letter: String,

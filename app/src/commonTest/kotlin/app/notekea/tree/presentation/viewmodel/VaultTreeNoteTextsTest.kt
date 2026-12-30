@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The open vault's note texts follow its tree: a deleted note's goes, and a closed vault leaves none. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTreeNoteTextsTest : VaultTreeViewModelTestBase() {
     private val notes = listOf(entry(WELCOME), entry(ROADMAP))

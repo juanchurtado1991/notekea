@@ -11,7 +11,6 @@ import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.index.VectorIndex
 
-/** The index of the pages a turn read, over fakes unless told: found by their words, scored by [engine]. */
 internal fun pagePassagesOf(
     engine: LlmEngine = FakeLlmEngine(),
     embedder: TextEmbedder = FakeTextEmbedder(),

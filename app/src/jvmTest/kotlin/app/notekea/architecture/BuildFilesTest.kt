@@ -4,7 +4,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a module's build file leaves to the `notekea.jvm` convention plugin, so no two modules can drift apart. */
 class BuildFilesTest {
     @Test
     fun `module build files leave the shared setup to the convention plugin`() {

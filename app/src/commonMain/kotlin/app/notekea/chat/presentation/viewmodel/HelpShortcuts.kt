@@ -5,10 +5,6 @@ import app.notekea.core.platform.domain.graphShortcut
 import app.notekea.core.platform.domain.settingsShortcut
 import app.notekea.core.presentation.platform.label
 
-/**
- * The shortcuts the guide names as `{name}` (the [PlatformConventions] property without "Shortcut"), written as this
- * system writes them: ⌘N on macOS, Ctrl+N elsewhere.
- */
 internal object HelpShortcuts {
     fun of(conventions: PlatformConventions): Map<String, String> = with(conventions) {
         mapOf(

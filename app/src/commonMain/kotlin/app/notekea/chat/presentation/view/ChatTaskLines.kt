@@ -31,7 +31,6 @@ import app.notekea.resources.chat_goal_steps_shown
 
 private const val MARK_DP = 12
 
-/** The line a turn's steps fold under: a button that opens and closes them, saying to a screen reader which it is. */
 @Composable
 internal fun TaskHeader(text: String, isDone: Boolean, isOpen: Boolean, onToggle: () -> Unit) {
     val said = if (isOpen) Res.string.chat_goal_steps_shown else Res.string.chat_goal_steps_hidden
@@ -75,7 +74,6 @@ internal fun TaskHeader(text: String, isDone: Boolean, isOpen: Boolean, onToggle
     }
 }
 
-/** A step of the turn, ticked or turning, [times] made in a row said after it, never cut with a long name. */
 @Composable
 internal fun TaskLine(text: String, times: Int = 1, isDone: Boolean = true) {
     val colors = MaterialTheme.colorScheme

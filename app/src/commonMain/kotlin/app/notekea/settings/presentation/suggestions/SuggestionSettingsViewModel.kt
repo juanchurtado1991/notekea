@@ -5,10 +5,6 @@ import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
 
-/**
- * Settings → Suggestions: each kind on or off, the tips shown or hidden, and Show the tips again, which forgets the
- * tips learnt.
- */
 class SuggestionSettingsViewModel(
     private val store: SuggestionPreferencesStore
 ) : BaseViewModel<SuggestionPreferences, SuggestionSettingsIntent, Nothing>(SuggestionPreferences()) {

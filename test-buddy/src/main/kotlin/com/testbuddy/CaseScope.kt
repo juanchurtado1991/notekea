@@ -37,11 +37,6 @@ import java.nio.file.Path
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
-/**
- * What a case's body can do, in a person's words: click what shows a text, type, press a shortcut, and expect texts and
- * files. Every expectation waits up to [waitMillis] and fails with a [CaseFailure] a tester can read. [ui] is Compose
- * UI Test itself. Each verb tells [onStep] what it does; a host's own verbs can name a step with [step].
- */
 @TestBuddyDsl
 public class CaseScope internal constructor(
     public val ui: ComposeUiTest,
@@ -50,14 +45,12 @@ public class CaseScope internal constructor(
     public val waitMillis: Long,
     private val onStep: (String) -> Unit = {}
 ) {
-    /** Says what the case does now, in a person's words, as the verbs do. */
     public fun step(description: String) {
         onStep(description)
     }
 
     private val files = CaseFiles(folders, { holdsInTime(condition = it) })
 
-    /** Clicks the first element that shows [text] (or contains it, with [substring]), once it shows. */
     public fun click(text: String, substring: Boolean = false) {
         step("Click “$text”")
 
@@ -69,17 +62,13 @@ public class CaseScope internal constructor(
         }
     }
 
-    /** Right-clicks the first element that shows [text], once it shows, to open its context menu. */
     public fun rightClick(text: String) {
         step("Right-click “$text”")
         awaitText(text, false)
         firstShown(matcher = hasText(text)).rightClickWhenStill()
     }
 
-    /**
-     * Clicks the words [words] inside a longer text, where they are drawn: a link in a paragraph, a word in a note.
-     * The first shown text that draws them is used: a text field can say more text than it draws.
-     */
+    /** The first shown text that draws them is used: a text field can say more text than it draws. */
     public fun clickWords(words: String) {
         step("Click “$words”")
 
@@ -90,7 +79,6 @@ public class CaseScope internal constructor(
 
         val drawn = drawing(words, true)
 
-        // A lazy list has not made a row far below the window: a person scrolls until they see the words.
         val isOutOfSight = ui.onAllNodes(drawn).fetchSemanticsNodes().isEmpty()
 
         if (isOutOfSight) scrollLists(drawn, true)
@@ -99,13 +87,12 @@ public class CaseScope internal constructor(
             layoutOf(node = it.fetchSemanticsNode()) != null
         } ?: throw CaseFailure("\"$words\" is not in a text that can be clicked")
 
-        // A person scrolls to what they click; a text in a scrolling view may be below the window.
         runCatching { node.performScrollTo() }
 
         val layout = layoutOf(node.fetchSemanticsNode())
             ?: throw CaseFailure("\"$words\" is not in a text that can be clicked")
 
-        // The middle of the first word: words that wrap onto two lines have a line's end between them, not the link.
+        // Click the first word: words wrapping onto two lines have a line's end at their middle, not the link.
         val firstWord = words.substringBefore(' ')
 
         val start = layout.layoutInput.text.indexOf(words)
@@ -115,10 +102,6 @@ public class CaseScope internal constructor(
         node.performMouseInput { click(box.center) }
     }
 
-    /**
-     * A node that draws [text] (or a text containing it, with [substring]): a text field can say more text than it
-     * draws, and what it does not draw cannot be seen nor clicked.
-     */
     private fun drawing(text: String, substring: Boolean): SemanticsMatcher = hasText(
         text = text,
         substring = substring
@@ -141,11 +124,7 @@ public class CaseScope internal constructor(
         return layouts.firstOrNull()
     }
 
-    /**
-     * Scrolls the first lazy list of [lists] that can reach a row matching [target] until that row is made; with
-     * [isBackedOff], a little back, as a person stops with words in view, not at the top edge where a sticky header
-     * covers them.
-     */
+    /** [isBackedOff] scrolls back a little, so a sticky header does not cover the row. */
     private fun scrollLists(
         target: SemanticsMatcher,
         isBackedOff: Boolean = false,
@@ -168,7 +147,6 @@ public class CaseScope internal constructor(
         ui.waitForIdle()
     }
 
-    /** Clicks the first icon button labeled [label] for screen readers (its content description), once it shows. */
     public fun clickIcon(label: String) {
         step("Click the $label button")
         val icon = hasContentDescription(label)
@@ -176,10 +154,7 @@ public class CaseScope internal constructor(
         firstShown(icon).clickWhenStill()
     }
 
-    /**
-     * Types [text] where the keyboard is: the focused text field, the dialog's when one is open over a window whose
-     * own field keeps its focus, as the keyboard then goes to the dialog.
-     */
+    /** With a dialog open, the keyboard goes to its field even if the window's own field keeps focus. */
     public fun type(text: String) {
         step("Type “$text”")
         val field = isFocused() and hasSetTextAction()
@@ -199,7 +174,6 @@ public class CaseScope internal constructor(
         ui.onNode(field).performTextClearance()
     }
 
-    /** Presses [shortcut] with this system's keys (`Mod` is Cmd on macOS, Ctrl elsewhere). */
     public fun press(shortcut: Shortcut) {
         step("Press ${shortcut.describe(system)}")
 
@@ -210,17 +184,11 @@ public class CaseScope internal constructor(
         }
     }
 
-    /** Presses [key] alone: Enter, Escape, an arrow. */
     public fun press(key: Key) {
         step("Press ${keyName(key)}")
         keyboardTarget().performKeyInput { pressKey(key) }
     }
 
-    /**
-     * Scrolls the list that holds [text] (or a text containing it, with [substring]) until it is in view, also when a
-     * lazy list has not made its row yet. [list] names the one that holds it: without it every list of the window is
-     * gone through, and on a slow machine the long ones take the time the right one needed.
-     */
     public fun scrollTo(
         text: String,
         substring: Boolean = false,
@@ -234,8 +202,8 @@ public class CaseScope internal constructor(
 
         fun isMade() = ui.onAllNodes(target).fetchSemanticsNodes().isNotEmpty()
 
-        // The list may still be loading what it holds. Looked for again after the lists: going through a long one can
-        // take a slow machine all the time there is, and what loaded meanwhile was missed.
+        // The list may still be loading, so look again after scrolling: a long one can take a slow machine all the
+        // time.
         waitFor("expected a list holding \"$text\", none had it") {
             val isFound =
                 isMade() ||
@@ -253,13 +221,11 @@ public class CaseScope internal constructor(
         }
     }
 
-    /** Waits until something shows [text] (or contains it, with [substring]). */
     public fun expectText(text: String, substring: Boolean = false) {
         step("Expect “$text”")
         awaitText(text, substring)
     }
 
-    /** Waits until [text] shows, without naming a step: what a verb does before acting on the text. */
     private fun awaitText(text: String, substring: Boolean) {
         expect(hasText(text, substring), "expected to see \"$text\", it did not appear")
     }
@@ -274,10 +240,7 @@ public class CaseScope internal constructor(
         if (!holds) throw CaseFailure("expected \"$text\" to go away, it stayed")
     }
 
-    /**
-     * Watches for [settleMillis] that [text] never shows, for what would come late. [expectNoText] waits for a text
-     * to leave and is done the moment it is gone, so a text that is yet to appear passes it.
-     */
+    /** [expectNoText] passes a text that has not appeared yet; this watches that it never does. */
     public fun expectTextStaysAway(
         text: String,
         substring: Boolean = false,
@@ -297,19 +260,13 @@ public class CaseScope internal constructor(
         it.isShown()
     }
 
-    /** The file at [path] in the case's data folder (`"Personal Notes/Welcome.md"`), to read or change. */
     public fun file(path: String): Path = files.resolve(path)
 
-    /** Waits until the file at [path] exists and, when given, has exactly [content] or contains [containing]. */
     public fun expectFile(path: String, content: String? = null, containing: String? = null) {
         step("Expect the file “$path”")
         files.expectFile(path, content, containing)
     }
 
-    /**
-     * Watches for [settleMillis] that the file at [path] keeps exactly [content], for what must not be saved, as a
-     * save comes a moment after the action.
-     */
     public fun expectFileStays(
         path: String,
         content: String,
@@ -325,12 +282,10 @@ public class CaseScope internal constructor(
         if (changed) throw CaseFailure("expected \"$path\" to stay as it was, it changed")
     }
 
-    /** Lets the app run for [millis], for what no text tells has ended, as a scroll coming back to its place. */
     public fun settle(millis: Long = DEFAULT_SETTLE_MILLIS) {
         holdsInTime(millis) { false }
     }
 
-    /** Waits until no file is at [path]. */
     public fun expectNoFile(path: String) {
         step("Expect no file “$path”")
         files.expectNoFile(path)
@@ -340,7 +295,6 @@ public class CaseScope internal constructor(
         waitFor(failure) { ui.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    /** Waits up to [timeoutMillis] for [condition], failing the case with [failure] when it never holds. */
     public fun waitFor(
         failure: String,
         timeoutMillis: Long = waitMillis,
@@ -353,19 +307,14 @@ public class CaseScope internal constructor(
         }
     }
 
-    // The first element matching [matcher] that is on screen: a panel being hidden (the editor while Preview takes its
-    // place) can still hold the same text, and a person only clicks what they see.
+    // Only shown elements: a panel being hidden can still hold the same text.
 
-    /**
-     * Clicks this element once it has stopped moving. What opened just now may not take a click yet, and a panel still
-     * filling in can move it between the press and the release, which leaves a press with no click.
-     */
+    /** A panel still filling in can move an element between press and release, which leaves a press with no click. */
     public fun SemanticsNodeInteraction.clickWhenStill() {
         awaitStill()
         performClick()
     }
 
-    /** Right-clicks this element once it has stopped moving, as [clickWhenStill] clicks it. */
     public fun SemanticsNodeInteraction.rightClickWhenStill() {
         awaitStill()
         performMouseInput { rightClick() }
@@ -399,8 +348,7 @@ public class CaseScope internal constructor(
         false
     }
 
-    // Where the keyboard is once the app has settled: a click can still be moving the focus (a folder opened takes
-    // it), and a key sent to the field it leaves is lost.
+    // A click can still be moving the focus, and a key sent to the field it leaves is lost.
     private fun keyboardTarget(): SemanticsNodeInteraction {
         ui.waitForIdle()
         val focused = ui.onAllNodes(isFocused())
@@ -410,10 +358,8 @@ public class CaseScope internal constructor(
     }
 
     private companion object {
-        // Long enough for what a click sets off in the background to reach the screen.
         const val DEFAULT_SETTLE_MILLIS = 2_000L
 
-        // How much of its height a list scrolls back after bringing a row to its top.
         const val SCROLL_BACK_SHARE = 0.3f
         val STILL_TIME = 150.milliseconds
     }

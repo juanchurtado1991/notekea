@@ -18,7 +18,6 @@ private const val EDITED_TASK = "Record a short demo video"
 private const val FLAT_TASK = "Find a flat near the river"
 private const val LAUNCH_FILE = "$SAMPLE/Projects/Notekea launch.md"
 
-/** The vault task cases: the Tasks tab. */
 fun SuiteBuilder.vaultTaskCases() {
     tasksTab()
     groupsAndLimits()
@@ -33,7 +32,6 @@ private fun SuiteBuilder.tasksTab() {
         openSample()
         clickIcon(TASKS)
         expectText("By note")
-        // The notes are cards in a lazy list: the one further down is made once the list is scrolled to it.
         scrollToTask("Record a demo video")
         expectText("Record a demo video")
     }
@@ -46,7 +44,7 @@ private fun SuiteBuilder.groupsAndLimits() {
         clickIcon(TASKS)
         click("By date")
 
-        // Write the announcement is dated 2026-10-30, so it stays overdue; Book the flights moves with today.
+        // Write the announcement has a fixed date and stays overdue; Book the flights moves with today.
         expectOrderOnScreen(listOf("Overdue", "Write the announcement 2026-10-30", "No date"))
 
         expectNoText("A done task")
@@ -65,7 +63,6 @@ private fun SuiteBuilder.checkingATask() {
     automated("2.11-03", "A task checked or unchecked in the tab is written to its note") {
         openSample()
         clickIcon(TASKS)
-        // Only its folder, so its card is on screen whatever the vault holds above it.
         click("Folder")
         clickLast("Projects")
         clickIcon("Task: $DEMO_TASK")
@@ -85,11 +82,9 @@ private fun SuiteBuilder.changedOutside() {
         clickIcon(TASKS)
         scrollToTask(DEMO_TASK)
 
-        // Another editor saves the note: the tab follows the vault's files without a click.
         val launch = file(LAUNCH_FILE)
         Files.writeString(launch, Files.readString(launch).replace(DEMO_TASK, EDITED_TASK))
 
-        // The vault's watcher tells the tab a moment after the file is written.
         scrollToTask(EDITED_TASK)
         expectNoText(DEMO_TASK)
     }
@@ -126,7 +121,7 @@ private fun SuiteBuilder.cardsLook() {
     }
 }
 
-// The tab's list alone: going through the tree's too takes a slow machine the whole wait.
+// Only the tab's list: scrolling the tree's too takes a slow machine the whole wait.
 private fun CaseScope.scrollToTask(text: String) {
     scrollTo(text, list = hasTestTag(TestTags.TASKS))
 }

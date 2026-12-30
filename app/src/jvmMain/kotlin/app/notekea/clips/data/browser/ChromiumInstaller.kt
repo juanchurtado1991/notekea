@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 import java.nio.file.Path
 import kotlin.time.Clock
 
-/** [BrowserInstaller] of Google's [build], used only where [installed] finds no browser of the system. */
 class ChromiumInstaller internal constructor(
     private val installed: InstalledBrowsers,
     private val build: ChromiumBuild,
@@ -36,15 +35,13 @@ class ChromiumInstaller internal constructor(
         check()
     }
 
-    // Read as it is written: a browser just installed is never shown as neither there nor under way.
+    // Read as written, so a browser just installed never shows as neither present nor under way.
     private fun showSession() = current.update { it.copy(installation = job.session.value) }
 
-    /** The browser pages are read with now; null when there is none. */
     internal fun browser(): BrowserProgram? = installed.first()
         ?: archives.installed(build.archived)?.let { BrowserProgram(SHELL, it, true) }
 
-    // Where AppArmor keeps a program no package installed from closing its pages in a sandbox (Ubuntu does), a browser
-    // that is only downloaded does not start.
+    // Where AppArmor restricts sandboxes (Ubuntu), a downloaded browser not installed by a package does not start.
     private fun isDownloadable(): Boolean = sandboxSwitch.toFile().run { !isFile || readText().trim() != RESTRICTED }
 
     override fun check() {
@@ -77,7 +74,6 @@ class ChromiumInstaller internal constructor(
         }
     }
 
-    /** Stops a download, keeping its bytes; the installer is not used after it. */
     fun close() {
         job.close()
         scope.cancel()

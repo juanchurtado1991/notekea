@@ -2,10 +2,6 @@ package app.notekea.core.notes.domain.templates
 
 import app.notekea.core.domain.time.MomentFormat
 
-/**
- * As Obsidian's Templates plugin keeps them: Moment.js [dateFormat] and [timeFormat] for `{{date}}` and `{{time}}`. A
- * vault without the file uses [DEFAULT].
- */
 data class TemplateSettings(
     val folder: String,
     val dateFormat: String,

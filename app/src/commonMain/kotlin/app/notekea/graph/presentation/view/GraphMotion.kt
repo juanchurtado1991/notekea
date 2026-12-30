@@ -5,10 +5,6 @@ import androidx.compose.ui.geometry.Offset
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.graph.presentation.model.GraphDot
 
-/**
- * One move of the map to [dots]: notes that stay slide, new ones come out of the center or of the note moving there,
- * and [leaving] ones fade. A move that starts mid-way starts from where notes are then.
- */
 internal class GraphMotion private constructor(
     private val dots: List<GraphDot>,
     private val starts: Map<RelativePath, Offset>,
@@ -17,7 +13,6 @@ internal class GraphMotion private constructor(
 ) {
     val progress = Animatable(if (origin == null) 1f else 0f)
 
-    /** How much of the [leaving] notes still shows. */
     val fade: Float
         get() = 1f - progress.value
 
@@ -28,7 +23,6 @@ internal class GraphMotion private constructor(
     }
 
     companion object {
-        /** The move after [previous]; the first of all arrives at once. */
         fun after(
             dots: List<GraphDot>,
             previous: GraphMotion?,

@@ -11,12 +11,7 @@ import app.notekea.chat.domain.tools.app.TimeOfDay
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.core.domain.time.CalendarDate
 
-/**
- * The hour a request gives a task, whose due day keeps none: asked once in the task's text, and told on the card when
- * it is not there.
- */
 internal object UnkeptHour {
-    /** What [tool] is told, once, of a task [step] whose text leaves the request's hour out; null otherwise. */
     fun heldOf(tool: String, step: PlannedStep, context: ToolContext): String? {
         if (step.kind != ActionKind.ADD_TASK) return null
 
@@ -30,10 +25,6 @@ internal object UnkeptHour {
             "the hour written at the end of its text."
     }
 
-    /**
-     * What is told of the words of the request that say when, [time], asked on [today]: an hour in them that no task of
-     * [steps] with a day writes; null when there is none.
-     */
     fun toldOf(time: String, steps: List<ActionStep>, today: CalendarDate?): ActionProblem? {
         val dated = steps.filter { it.kind == ActionKind.ADD_TASK && it.due != null }
         val isLeftOut = isLeftOut(time, dated.mapNotNull { it.due }, dated.map { it.text.orEmpty() }, today)
@@ -47,8 +38,6 @@ internal object UnkeptHour {
         return dues.isNotEmpty() && askedIn(time, days, today).any { asked -> written.none { asked.isKeptBy(it) } }
     }
 
-    // The numbers beside a day that is read, "mañana a las 9"; where none is, in a language not read here, only what
-    // is written as a clock does, as "8 de maio, 9 de maio" are two days.
     private fun askedIn(time: String, days: List<CalendarDate>, today: CalendarDate?): List<TimeOfDay> {
         val rest = DatePhrases.restOf(time, days, today)
         val isRead = DatePhrases.of(time, today) != null

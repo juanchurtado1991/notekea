@@ -6,11 +6,6 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableRow
 
-/**
- * A note's text with text added at its end, in the note's own line endings: after a blank line, after one line break
- * when a list item follows a list or a row a table, never inside an open code block; under its headings as
- * [UnderHeadings] says.
- */
 internal object AppendedText {
     fun of(before: String, added: String): String = UnderHeadings.placed(
         before,
@@ -18,9 +13,8 @@ internal object AppendedText {
         ::atEnd
     )
 
-    // [added] after [before]'s last line.
     private fun atEnd(before: String, added: String): String {
-        // A line feed alone in a CRLF note left its tasks unable to be ticked.
+        // Line ends must match the note's: a lone LF in a CRLF note stops its tasks being ticked.
         val end = LineEnds.of(before)
 
         val text = LineEnds.withEnds(added.trim(), end)
@@ -33,10 +27,9 @@ internal object AppendedText {
 
         val fence = openFenceOf(kept)
 
-        // A list item under a list joins it; any other text after one would continue its last item.
         val isListed = LineMarks.of(last).isListItem && LineMarks.of(text).isListItem
 
-        // A row after a table's last row joins it: after a blank line it would start a new table.
+        // A row joins the table: after a blank line it would start a new one.
         val isRow = isRow(last) && isRow(text.lines().first())
 
         val gap = when {
@@ -48,13 +41,11 @@ internal object AppendedText {
         return kept + gap + text + end
     }
 
-    // A table's row, also in a quote.
     private fun isRow(line: String): Boolean {
         val quoted = line.substring(LineMarks.of(line).blockStart)
         return TableRow.cellsOf(line = quoted) != null
     }
 
-    // The fence that opened a code block still open at the text's end, to close it with; null when none is.
     private fun openFenceOf(text: String): String? {
         val fences = FenceTracker()
         var opened: String? = null

@@ -9,15 +9,10 @@ import app.notekea.core.notes.domain.createFilled
 import app.notekea.core.notes.domain.createUnderFreeName
 import app.notekea.core.notes.domain.fillCreated
 
-/**
- * Writes a clip to `Web sources/` under the first free name, numbered as every new note is ("Overview 1"); returns the
- * note to open, or null when the disk refused it.
- */
 class WebClipWriter(
     private val noteFileOperations: NoteFileOperations,
     private val noteContentStore: NoteContentStore
 ) {
-    /** The page alone, as one note. */
     suspend fun page(vaultPath: String, clip: WebClip, today: String): RelativePath? {
         noteFileOperations.createFolder(vaultPath, WebClipNote.FOLDER)
 
@@ -28,7 +23,6 @@ class WebClipWriter(
         return path.takeIf { written is Outcome.Success }
     }
 
-    /** The page as the index of its folder of pages, both under a name no note or folder has yet. */
     suspend fun section(
         vaultPath: String,
         done: SectionStep.Done,
@@ -67,7 +61,6 @@ class WebClipWriter(
         return index.takeIf { isWritten }
     }
 
-    // A section's index takes a name its folder of pages does not have either, in lowercase as it is made.
     private suspend fun createdUnder(
         vaultPath: String,
         name: String,

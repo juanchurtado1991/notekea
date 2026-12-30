@@ -23,10 +23,6 @@ private const val BLINKS = 3
 private const val BLINK_HALF_MILLIS = 400
 private const val FILL_ALPHA = 0.16f
 
-/**
- * Scrolls a part of a screen into view and outlines it, blinking three times (steady under reduced motion); each new
- * [shownAt] repeats it, null hides it.
- */
 @Composable
 fun NotekeaSpotlight(
     shownAt: Int?,
@@ -64,7 +60,6 @@ fun NotekeaSpotlight(
                 val amount = glow.value
                 if (amount <= 0f) return@drawWithContent
 
-                // Around the setting, a little outside it, so its own border stays visible.
                 val outside = NotekeaDimensions.SpacingXs.toPx()
                 val corner = CornerRadius(NotekeaDimensions.ControlRadius.toPx())
 

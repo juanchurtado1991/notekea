@@ -4,12 +4,8 @@ import net.ladenthin.llama.parameters.ModelParameters
 import java.nio.file.Files
 import java.nio.file.Path
 
-/** What every java-llama.cpp model of the app loads with: the chat model, the reranker and the embedding model. */
 object LlamaParameters {
-    /**
-     * The model at [modelPath], logging errors only so the notes' words stay out of the logs; with no GPU device unless
-     * [isOnGpu], as llama.cpp otherwise keeps one in use with no layer on it, which costs gigabytes of memory.
-     */
+    /** No GPU device unless on GPU: llama.cpp otherwise keeps one in use with no layers, costing gigabytes. */
     fun of(modelPath: String, isOnGpu: Boolean): ModelParameters {
         val parameters = ModelParameters()
             .setModel(modelPath)
@@ -18,7 +14,6 @@ object LlamaParameters {
         return if (isOnGpu) parameters else parameters.setDevices(NO_DEVICES)
     }
 
-    /** The native library goes to [nativeFolder], made if needed, not `/tmp`: called before a model loads. */
     fun extractTo(nativeFolder: String) {
         System.setProperty(NATIVE_FOLDER_PROPERTY, Files.createDirectories(Path.of(nativeFolder)).toString())
     }

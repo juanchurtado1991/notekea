@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A card becomes a multiple choice question only when the model gives three good wrong answers. */
 class MakeChoicesUseCaseTest {
     private val engine = FakeLlmEngine()
 
@@ -40,7 +39,6 @@ class MakeChoicesUseCaseTest {
         assertEquals(listOf<Any?>(null, null, null, null, 0), replies + failed + noModel + engine.generated.size)
     }
 
-    // "más de 7 años" among three long phrases gave itself away (dogfood 2026-12-08).
     @Test
     fun `wrong answers shaped unlike the right one are asked for again, and kept only when alike`() = runTest {
         val years = card.copy(question = "Years of web experience", answer = "más de 7 años")

@@ -4,10 +4,6 @@ import app.notekea.query.data.GhostQueryJsonReader
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What the model may hand back that is not the notes or the query asked for: cut off at the token limit or on Stop,
- * plain text. Each is read as no reply, never as a crash.
- */
 class GhostTextNotesReaderTest {
     private val reader = GhostTextNotesReader()
     private val queries = GhostQueryJsonReader()

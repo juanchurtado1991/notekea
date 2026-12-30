@@ -3,7 +3,6 @@ package app.notekea.cards.domain
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** A note's properties (servings, time, season) are worth cards, unlike Obsidian's own such as tags. */
 class WorthPropertiesTest {
     @Test
     fun `a property that says a lasting fact of the note's thing is worth a card like a line`() {

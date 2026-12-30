@@ -7,7 +7,6 @@ import app.notekea.charts.domain.ChartNodeKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the chart editor holds while it shows: what a second click writes in, and how the chart first fits. */
 class ChartEditingTest {
     private val chart = Chart(
         listOf(
@@ -32,13 +31,11 @@ class ChartEditingTest {
         return editing.writing
     }
 
-    // The charts review: a file's box was written in, and its words turned it into the path's text.
     @Test
     fun `a second click writes in a text box, not in a file's`() {
         assertEquals(listOf("t", null), listOf(secondClickOn("t"), secondClickOn("f")))
     }
 
-    // The charts review: a wide chart fitted below the least zoom, which the wheel could not get back to.
     @Test
     fun `a chart too wide to fit is shown at the least scale`() {
         val wide = chart.copy(chart.nodes + chart.nodes.first().copy("w", x = 20_000))
@@ -49,7 +46,6 @@ class ChartEditingTest {
         assertEquals(0.25f, editing.view?.scale)
     }
 
-    // A render at density 1.6: the boxes drew at their pixel size, too small for their words.
     @Test
     fun `a chart that fits is shown at its own size in dp, whatever the screen's density`() {
         val editing = ChartEditing({ chart })

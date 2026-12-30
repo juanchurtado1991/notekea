@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A turn's question to the person: answers to choose from in place of a guess. */
 class WorkToolsTest {
     private val context = ToolContext(
         VAULT,

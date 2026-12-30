@@ -15,9 +15,7 @@ private const val WORDMARK_HEAD = "Note"
 private const val WORDMARK_SIZE_SP = 40
 private const val WORDMARK_TAIL = "kea"
 
-/**
- * The "Notekea" logotype; its tangerine half is a brand mark, exempt from WCAG text contrast and never used for text.
- */
+/** The tangerine half is a brand mark, exempt from WCAG text contrast; never use it for text. */
 @Composable
 fun NotekeaWordmark(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme

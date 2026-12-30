@@ -25,7 +25,6 @@ private const val SEGMENT_GAP_DP = 2
 private const val SEGMENT_ICON_DP = 14
 private const val SEGMENT_VERTICAL_PADDING_DP = 4
 
-/** A few exclusive choices side by side on a track; the [selectedIndex] one is bold on the brand's wash. */
 @Composable
 fun NotekeaSegmentedControl(
     segments: List<NotekeaSegment>,

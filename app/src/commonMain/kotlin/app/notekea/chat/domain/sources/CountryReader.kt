@@ -7,7 +7,6 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.platform.countryNameOf
 
-/** Reads which country a text names, by itself or by a place of it, in any language. */
 internal class CountryReader(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     suspend fun of(text: String): CountryReading {
         val fields = ModelQuestion.fieldsOf(

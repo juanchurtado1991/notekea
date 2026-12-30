@@ -9,10 +9,7 @@ import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalPlatformConventions
 
-/**
- * [buttons] are written from cancel to primary; where the platform's order is [DialogButtonOrder.PRIMARY_THEN_CANCEL]
- * (Windows) they show reversed.
- */
+/** [buttons] are written from cancel to primary. */
 @Composable
 fun NotekeaDialogButtons(buttons: List<@Composable () -> Unit>, modifier: Modifier = Modifier) {
     val shown = when (LocalPlatformConventions.current.dialogButtonOrder) {

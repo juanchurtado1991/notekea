@@ -6,7 +6,6 @@ import app.notekea.core.web.domain.WebResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Whether a page's site is trusted. */
 class SourceTrustTest {
     private fun line(text: String) = MemoryLine(
         MemorySection.SOURCES,
@@ -43,7 +42,6 @@ class SourceTrustTest {
         )
     }
 
-    // Any site a line of the memory named was trusted, unless the line said "not trusted" or "never" as expected.
     @Test
     fun `a site a line names in other words is only mentioned, though the vault's sources hold it`() {
         val said = SourceTrust(
@@ -61,8 +59,6 @@ class SourceTrustTest {
         )
     }
 
-    // The bug hunt of 2026-11-17 (E10): the host was cut only at `/` and `:`, so a query or a user before the host
-    // made a page on evil.com pass as fao.org.
     @Test
     fun `a trusted suffix in an address's query, fragment or user is not its site`() {
         val domains = listOf(

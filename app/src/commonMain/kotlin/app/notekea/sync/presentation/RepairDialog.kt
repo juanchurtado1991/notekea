@@ -28,10 +28,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val DIALOG_WIDTH_DP = 520
 private const val MAX_NAMES = 6
 
-/**
- * The two ways to put right a vault left mid-merge ([onChoose]); keeping the changes made here is suggested, since it
- * loses nothing. [changedHere] names the files going back to the repository would replace.
- */
 @Composable
 fun RepairDialog(
     changedHere: List<RelativePath>,
@@ -69,7 +65,6 @@ fun RepairDialog(
     }
 }
 
-// What going back to the repository replaces, by name: the first few, then how many more.
 @Composable
 private fun ChangedHere(changedHere: List<RelativePath>) {
     if (changedHere.isEmpty()) return

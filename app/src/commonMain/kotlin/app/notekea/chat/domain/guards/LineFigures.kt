@@ -6,15 +6,8 @@ import app.notekea.core.domain.figures.FigureReader
 import app.notekea.core.domain.figures.WorkedFigures
 import kotlin.math.abs
 
-/**
- * The sums and differences of two figures written on one line: 180 left of a row that says 300 planned and 120 spent
- * is what the line says, though no tool gave it.
- */
 internal object LineFigures {
-    /**
-     * Every sum and difference of two figures of one line of [found], a note read; none of a sum the app did, whose
-     * line "210 * 5 = 1050" would give 840, a wrong total.
-     */
+    /** Lines of the app's own sums are skipped: "210 * 5 = 1050" would back 840, a wrong total. */
     fun workedOut(found: Found): List<Double> {
         if (!found.isOf(ReadTool.NAME)) return emptyList()
 

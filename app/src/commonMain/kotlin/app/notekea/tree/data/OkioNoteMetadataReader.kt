@@ -21,11 +21,7 @@ import okio.Path.Companion.toPath
 import okio.buffer
 import okio.use
 
-/**
- * [NoteMetadataReader] on Okio: reads the frontmatter, then the text line by line for its tags ([TextTagFinder]) and
- * tasks ([NoteTaskCollector]), up to [MAX_TEXT_CHARACTERS]. Frontmatter is a `---` first line closed by `---`, as
- * `NoteDocument` reads it; unclosed or longer than [MAX_FRONTMATTER_CHARACTERS], it is none, as in Obsidian.
- */
+/** Unclosed or oversized frontmatter counts as none, as in Obsidian. */
 class OkioNoteMetadataReader(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers
@@ -41,8 +37,6 @@ class OkioNoteMetadataReader(
                 .use { source ->
                     val firstLine = lineOf(source)?.let { it.copy(text = it.text.removePrefix(BYTE_ORDER_MARK)) }
 
-                    // What the frontmatter's search read: when it is never closed these are the note's text, and
-                    // its tags and tasks are kept.
                     val readAhead = mutableListOf<TextLine>()
 
                     val yaml = firstLine?.takeIf { FrontmatterBlocks.isDelimiter(it.text) }?.let {
@@ -74,22 +68,20 @@ class OkioNoteMetadataReader(
         }
     }
 
-    /** The typed properties of [header], or none when it cannot be read as properties. */
     private fun propertiesOf(header: String): List<NoteProperty> {
         return (
             frontmatterReader.read(header = header) as? FrontmatterContent.Properties
         )?.properties.orEmpty()
     }
 
-    /** The frontmatter after its opening `---`, or null when it is not closed in time. */
     private fun frontmatterOf(source: BufferedSource, lines: MutableList<TextLine>): String? {
         var length = 0
 
         while (length <= MAX_FRONTMATTER_CHARACTERS) {
             val line = lineOf(source) ?: return null
 
-            // The same rule as NoteDocument's: a `...` closing read here alone listed tasks that could not be
-            // toggled, as their offsets were counted from another body.
+            // Same delimiter rule as NoteDocument, or task offsets would be counted from a different body and could not
+            // be toggled.
             if (FrontmatterBlocks.isDelimiter(line.text)) {
                 return lines.joinToString(StringPatterns.NEW_LINE) { it.text }
             }
@@ -101,10 +93,7 @@ class OkioNoteMetadataReader(
         return null
     }
 
-    /**
-     * The next line of [source], at most [MAX_LINE_BYTES] of it: a file that is one line of hundreds of megabytes
-     * is never read whole into memory to find its tags. The rest of such a line is skipped.
-     */
+    /** Capped so a huge one-line file is never read whole into memory; the rest of the line is skipped. */
     private fun lineOf(source: BufferedSource): TextLine? {
         val end = source.indexOf(NEW_LINE, 0, MAX_LINE_BYTES)
         if (end != -1L) return endedLineOf(source.readUtf8(end + 1))
@@ -148,7 +137,6 @@ class OkioNoteMetadataReader(
         }.onEach { read += it.text.length + 1 }
     }
 
-    /** A line's [text] and the line [end] it is written with. */
     private data class TextLine(val text: String, val end: String)
 
     companion object {

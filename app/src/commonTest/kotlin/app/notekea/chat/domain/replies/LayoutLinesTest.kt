@@ -4,10 +4,6 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Layout lines that move a note where it already is, or say a line twice, are left out; the folder is told after a
- * colon and the reason after it ("Reading list: Move to Books (with the others)").
- */
 class LayoutLinesTest {
     private val notes = listOf(
         entry("Books/Reading list.md"),

@@ -43,7 +43,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A page the request asks to keep as a note is clipped, not rewritten in the model's own lines. */
 class KeptPageTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -71,7 +70,6 @@ class KeptPageTest {
         )
     )
 
-    // The frame of a turn whose model picked the Bins note as the one the task means.
     private val picked = TaskFrame(
         listOf(FrameTarget(bins)),
         FrameCount.ONE,
@@ -79,8 +77,6 @@ class KeptPageTest {
         reason = FrameReason.PICK
     )
 
-    // A web turn on [task], where the model clips the page and proposes: the tools its first call was offered, and
-    // the moves made. With [frame], the vault holds the Bins note and the turn is framed so.
     private suspend fun run(task: String, frame: TaskFrame? = null): Pair<String, List<String>> {
         store.texts[bins] = "# Bins\n\nBin 2 holds 18,000 bushels."
         val before = engine.generated.size
@@ -141,7 +137,7 @@ class KeptPageTest {
             null
         ).toList()
 
-        // This run's first call: the engine keeps every call of the test.
+        // The engine keeps every call of the test, so this finds this run's first call.
         val first = engine
             .generated
             .drop(n = before)
@@ -169,8 +165,6 @@ class KeptPageTest {
         assertEquals(listOf(true, listOf("fetch", "clip"), listOf(PAGE)), listOf("append" in offered, moves, fetched))
     }
 
-    // The web's runs of 2026-12-03: in 14 of 27 such requests the E2B's frame picked a note about the page's subject,
-    // the loop read it with the page, and the model appended the page to it.
     @Test
     fun `a note the frame only picked is no note of the request, and one its words name is`() = runTest {
         val (kept, keptMoves) = run("Guarda en una nota la página $PAGE", picked)
@@ -183,7 +177,6 @@ class KeptPageTest {
         )
     }
 
-    // Its page read by nothing, the turn could end with neither the clip nor what the page says.
     @Test
     fun `a page whose clip is not made is read by the loop`() {
         val task = "Save $PAGE as a note in my Grain folder."

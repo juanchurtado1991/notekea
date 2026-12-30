@@ -2,7 +2,6 @@ package app.notekea.editor.domain
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** Drafts in memory, those of every vault together; none can be written while the disk [isFull]. */
 class FakeUnsavedDraftStore : UnsavedDraftStore {
     val drafts = mutableMapOf<RelativePath, UnsavedDraft>()
     var isFull = false

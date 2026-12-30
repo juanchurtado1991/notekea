@@ -27,10 +27,6 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private const val BANNER_MAX_WIDTH_DP = 640
 
-/**
- * [content], the whole window, whose links open with the system's apps; one that cannot be opened is said over it, and
- * one for an app Notekea does not know is asked about first.
- */
 @Composable
 fun LinkOpening(viewModel: LinkOpeningViewModel = koinViewModel(), content: @Composable () -> Unit) {
     val state by viewModel.state.collectAsState()
@@ -44,7 +40,7 @@ fun LinkOpening(viewModel: LinkOpeningViewModel = koinViewModel(), content: @Com
     state.problem?.let { LinkProblemBanner(it) { viewModel.onIntent(LinkOpeningIntent.OnProblemDismiss) } }
 }
 
-// The address whole, as a link's words may say another one.
+// The whole address, as a link's words may say another one.
 @Composable
 private fun LinkQuestion(address: String, onIntent: (LinkOpeningIntent) -> Unit) = NotekeaConfirmDialog(
     stringResource(Res.string.link_question_title),
@@ -56,7 +52,7 @@ private fun LinkQuestion(address: String, onIntent: (LinkOpeningIntent) -> Unit)
     isCancelDefault = true
 )
 
-// A popup, so it is over a dialog whose link it is about; it takes no keyboard from what is being written.
+// A popup, to sit over a dialog, that takes no keyboard from what is being written.
 @Composable
 private fun LinkProblemBanner(problem: LinkProblem, onDismiss: () -> Unit) {
     val message = when (problem) {

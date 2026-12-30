@@ -3,10 +3,7 @@ package app.notekea.core.presentation.designsystem.theme.palette
 import androidx.compose.ui.graphics.Color
 import app.notekea.core.appearance.domain.ColorTheme
 
-/**
- * The light and dark colors of every theme, and the error roles they share; every text, link and button reaches WCAG
- * AA. Text on Harbor's orange accent and dark-theme blue is dark because white there misses it.
- */
+/** Text on Harbor's orange accent and dark-theme blue is dark because white misses WCAG AA there. */
 internal object ThemeColorSets {
     val ErrorDark = Color(0xFFFD9891)
     val ErrorLight = Color(0xFFAE2E24)

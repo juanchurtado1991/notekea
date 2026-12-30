@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A task the person writes is added whatever words it holds ("property" is not read as another change). */
 class AddedTaskTextTest {
     private suspend fun said(task: String, text: String, asked: AskedChange): String {
         val context = ToolContext(

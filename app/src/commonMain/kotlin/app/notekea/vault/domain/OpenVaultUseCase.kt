@@ -3,10 +3,6 @@ package app.notekea.vault.domain
 import app.notekea.core.domain.Outcome
 import kotlin.time.Clock
 
-/**
- * Opens the folder at a path as a vault: checks it can be read and moves it to the top of the
- * recent vaults, keeping at most [MAX_RECENT_VAULTS] so the list stays short enough to scan at a glance.
- */
 class OpenVaultUseCase(
     private val vaultFileSystem: VaultFileSystem,
     private val recentVaultsStore: RecentVaultsStore,

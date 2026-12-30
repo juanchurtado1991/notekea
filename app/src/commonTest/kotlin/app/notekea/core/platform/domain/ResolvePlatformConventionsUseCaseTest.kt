@@ -123,7 +123,6 @@ class ResolvePlatformConventionsUseCaseTest {
         )
     }
 
-    /** The conventions of an operating system: what differs is given, every other shortcut uses [primary]. */
     private fun expectedConventions(
         operatingSystem: OperatingSystem,
         primary: ShortcutModifier,

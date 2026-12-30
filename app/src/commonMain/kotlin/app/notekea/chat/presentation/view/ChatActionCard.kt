@@ -59,16 +59,10 @@ import app.notekea.resources.chat_action_will
 
 private const val ARROW = " → "
 
-// What a step's text left out or made up, the first ones: a long list would push the card's buttons out of sight.
 private const val WARNED_SHOWN = 12
 
-// A change left out of Do it stays on the card, faded.
 private const val LEFT_OUT_ALPHA = 0.45f
 
-/**
- * The card of an action turn: one line per step with every note it touches and the start of the text it writes, with Do
- * it and Cancel; once done, the same lines under "Done:", with Undo where any of it can be taken back.
- */
 @Composable
 internal fun ChatActionCard(
     entryId: Long,
@@ -100,7 +94,6 @@ internal fun ChatActionCard(
 
         val isProposed = action.status == ActionStatus.PROPOSED
 
-        // Each of several changes can be left out before Do it.
         val isChoosing = isProposed && action.steps.size > 1
 
         action.current.forEachIndexed { index, step ->
@@ -210,10 +203,6 @@ private fun CardFooter(
     }
 }
 
-/**
- * One step: its icon and verb, what it acts on, and the start of what it writes; with [checked], a box that leaves
- * it out of Do it ([onToggle]), shown faded and struck through while unchecked.
- */
 @Composable
 private fun StepLine(
     step: ActionStep,
@@ -284,7 +273,6 @@ private fun StepLine(
             )
         }
 
-        // What a note written again no longer holds, said before Do it: nothing leaves it unseen.
         val isMade = step.kind == ActionKind.NOTES_FROM_TEXT
         val leftOut = if (isMade) Res.string.chat_action_left_out else Res.string.chat_action_dropped
 
@@ -308,7 +296,6 @@ private fun StepLine(
 
 private fun warned(items: List<String>): String = items.joinToString(limit = WARNED_SHOWN)
 
-/** What a step acts on: notes and folders by path ([RelativePath.bare]), as two may share a name, pages by address. */
 @Composable
 private fun targetOf(step: ActionStep): String {
     val sources = step.notes.map { it.bare() } + step.pages.map { it.address }
@@ -379,7 +366,6 @@ private fun targetOf(step: ActionStep): String {
             "${placeOf(notes, step)}\n${step.text}"
         }
 
-        // The note and both lines show in the box under it.
         ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> {
             ""
         }

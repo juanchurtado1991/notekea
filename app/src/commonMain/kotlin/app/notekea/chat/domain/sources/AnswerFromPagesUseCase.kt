@@ -12,10 +12,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
-/**
- * Answers a question from pages just clipped for it, from their text alone since the index has not read them yet: as
- * much of each as the prompt holds, one cut said to be ([AnswerStep.Cut]). A failing model ends [AnswerStep.Failed].
- */
 class AnswerFromPagesUseCase(private val llmEngine: LlmEngine) {
     operator fun invoke(question: String, pages: List<ClippedPage>): Flow<AnswerStep> = flow {
         val room = roomIn(FoundAnswerPrompt.answer(question, pages.map { shown(it, LongText.CUT) }))
@@ -36,14 +32,12 @@ class AnswerFromPagesUseCase(private val llmEngine: LlmEngine) {
 
     private fun shown(page: ClippedPage, text: String): String = "Note ${page.path.nameWithoutExtension}:\n$text"
 
-    // The tokens left for the pages' text beside [prompt], which has all but it.
     private suspend fun roomIn(prompt: List<ChatMessage>): Int {
         val fixed = prompt.sumOf { llmEngine.countTokens(it.text) }
         return (ModelProfile.of(llmEngine).loopTokens - ANSWER_TOKENS - MARGIN_TOKENS - fixed).coerceAtLeast(0)
     }
 
     private companion object {
-        // The chat template's own tokens around the messages.
         const val MARGIN_TOKENS = 64
         const val ANSWER_TOKENS = 800
     }

@@ -5,22 +5,15 @@ import org.eclipse.jgit.storage.file.FileBasedConfig
 import org.eclipse.jgit.util.FS
 import org.eclipse.jgit.util.SystemReader
 
-/**
- * What a sync needs of the computer's Git settings, the person's and the system's: who they are, how a remote is
- * reached, which files are never shared and how a file is shared (Git LFS or an encrypting filter, whose hook uploads
- * what the filter took out). The rest is meant for their own Git, and JGit fails on what it does not know (a conflict
- * style, a signature) or lets it stop a sync (`merge.ff`), so JGit never sees it.
- */
+/** JGit fails on settings it does not know or lets them stop a sync, so it only sees what a sync needs. */
 internal class JGitSettings private constructor(computer: SystemReader) : SystemReader.Delegate(computer) {
     override fun openUserConfig(parent: Config?, fs: FS): FileBasedConfig =
         NeededConfig(listOf(super.openUserConfig(null, fs)), fs, parent)
 
-    // JGit's own file, where it keeps what it measured of the disk, is read with the system's: JGit also writes it, so
-    // it is opened as it is.
+    // JGit's own file is opened as it is, since JGit also writes it.
     override fun openSystemConfig(parent: Config?, fs: FS): FileBasedConfig =
         NeededConfig(listOfNotNull(parent as? FileBasedConfig, super.openSystemConfig(null, fs)), fs)
 
-    /** What is needed of [sources], the last one winning, over [base]. Only read. */
     private class NeededConfig(
         private val sources: List<FileBasedConfig>,
         fs: FS,
@@ -44,7 +37,7 @@ internal class JGitSettings private constructor(computer: SystemReader) : System
         override fun save() = Unit
 
         private fun copy(source: Config, section: String, subsection: String?, isNeeded: (String) -> Boolean) {
-            // Inherited ones too: ~/.config/git/config is what JGit's ~/.gitconfig inherits from.
+            // Inherited too: ~/.config/git/config is inherited by JGit's ~/.gitconfig.
             source.getNames(section, subsection, true).filter(isNeeded).forEach { name ->
                 setStringList(section, subsection, name, source.getStringList(section, subsection, name).toList())
             }
@@ -55,10 +48,8 @@ internal class JGitSettings private constructor(computer: SystemReader) : System
         private const val CORE = "core"
         private val NEEDED_OF_CORE = setOf("excludesfile", "attributesfile", "hookspath")
 
-        // "filesystem" is JGit's own: how fine the disk's times are.
         private val NEEDED_SECTIONS = listOf("user", "http", "url", "filter", "filesystem")
 
-        /** Has JGit, whose settings are one for the whole process, read the computer's this way from now on. */
         fun use() {
             val current = SystemReader.getInstance()
             if (current !is JGitSettings) SystemReader.setInstance(JGitSettings(current))

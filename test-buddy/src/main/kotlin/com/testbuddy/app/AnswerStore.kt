@@ -7,7 +7,6 @@ private const val PASSED = "passed"
 private const val FAILED = "failed"
 private const val NOT_RUN = "not-run"
 
-/** Keeps a tester's manual answers in [file], one per line, so they can close the app and go on later. */
 internal fun answerStore(file: Path): LineStore<ManualAnswer> = LineStore(file, ::answerFields, ::parseAnswer) {
     it.id
 }

@@ -10,9 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A follow-up carries on the earlier change, not the value it chose notes by. */
 class FollowedValueTest {
-    // How many changes the proposal holds after Sapiens is rated 5 for [task], the last answer having set [set].
     private suspend fun rated(task: TurnTask, set: List<String> = emptyList()): Int {
         val context = ToolContext(
             VAULT,
@@ -27,7 +25,7 @@ class FollowedValueTest {
             mapOf("notes" to "Books/Sapiens", "property" to "rating", "value" to "5")
         )
 
-        // Called again, as the E4B did: a property the task does not write is held only once.
+        // Called twice: a property the task does not write is held only once.
         repeat(2) { ChangeTools.setProperty.run(call, context) }
 
         return context.work.changes.count { it.kind == ActionKind.SET_PROPERTY }

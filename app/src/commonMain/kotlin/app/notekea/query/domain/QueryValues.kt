@@ -3,20 +3,16 @@ package app.notekea.query.domain
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
-/** A property's value as queries read it: as words to match, and ordered against another value of its type. */
 internal class QueryValues {
-    // YAML writes "nothing" as `null` or `~` too, and the frontmatter reads those as text: they would pass "is"
-    // and sort among the values.
+    // YAML also writes nothing as `null` or `~`, which the frontmatter reads as text.
     fun isEmpty(value: PropertyValue?): Boolean = value == null || value.texts.all { isNothing(it) }
 
-    /** Whether [value] reads as a day: a date, or text that starts with one (`2026-01-05T10:00`). */
     fun isDate(value: PropertyValue): Boolean = when (value) {
         is PropertyValue.Date -> true
         is PropertyValue.Text -> dateOf(text = value.text) != null
         else -> false
     }
 
-    /** How [value] compares with [other], written by a person; null when they are not numbers or dates. */
     fun compare(value: PropertyValue, other: String): Int? = when (value) {
         is PropertyValue.Number -> {
             other.toDoubleOrNull()?.let { value.text.toDoubleOrNull()?.compareTo(it) }
@@ -26,7 +22,6 @@ internal class QueryValues {
             dateOf(other)?.let { value.date.compareTo(it) }
         }
 
-        // A date with a time is read as text, so its day is what "before", "after" and "is" compare.
         is PropertyValue.Text -> {
             dateOf(value.text)?.let { day ->
                 dateOf(other)?.let { day.compareTo(it) }
@@ -43,7 +38,6 @@ internal class QueryValues {
         return trimmed.isEmpty() || trimmed.lowercase() in NOTHING
     }
 
-    /** The day [text] names, alone or followed by its time (`T10:00`, ` 10:00`); null when it names none. */
     private fun dateOf(text: String): CalendarDate? {
         val trimmed = text.trim()
         val day = if (TIMED.matches(trimmed)) trimmed.take(ISO_DATE_LENGTH) else trimmed

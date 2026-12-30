@@ -3,7 +3,6 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A line a page backs cites it; a line none backs, a heading or a linked line do not. */
 class PageCitedTest {
     @Test
     fun `a line whose words are close together on a page cites it, scattered words, properties and code do not`() {
@@ -69,8 +68,6 @@ class PageCitedTest {
         )
     }
 
-    // The third review of 2026-12-20: any line opened by "#" was taken for a heading ("#1 …" too), and only a wiki
-    // link made a line linked already; a heading and a tag line are marks, a note's Markdown link is a link.
     @Test
     fun `a line opened by a number sign is a claim, a tag line and a line with a note's link are not`() {
         val page = ReadPage(
@@ -92,7 +89,6 @@ class PageCitedTest {
         )
     }
 
-    // Suite3 web 5 (batch 17w, 2026-12-13): "Pinch… encourage" of a page's "Pinching… encourages" was left uncited.
     @Test
     fun `a line cites the page that writes its words in another form, a short one sharing two does not`() {
         val page = ReadPage(
@@ -115,7 +111,6 @@ class PageCitedTest {
         )
     }
 
-    // Held-out web 5 again (2026-12-15): seventeen plants in a table, and the sites written bare at the end.
     private val kardes = ReadPage(
         "https://kardes.org/pimiento",
         "Las cebollas alejan gusanos, pulgones y babosas. Las caléndulas repelen insectos y nematodos dañinos."
@@ -156,9 +151,6 @@ class PageCitedTest {
         )
     }
 
-    // The ninth review of 2026-12-20: a line was read for a page's name by trimming brackets, stars and quotes, so
-    // italic, struck or highlighted words, and a link's label, were looked for with their marks. The tenth: a title
-    // in brackets alone, no link but CommonMark's text, was read with its brackets since the ninth.
     @Test
     fun `a line names a page's title as its words read, without links or emphasis marks`() {
         val book = ReadPage(
@@ -187,8 +179,6 @@ class PageCitedTest {
         )
     }
 
-    // Titles were looked for letter by letter, so "Learning C#" was in "Learning curves": a title is a run of whole
-    // words, a word with its combining marks and the sign a name ends with, and no emoji, keycap or bracket is a word.
     @Test
     fun `a title keeps its own sign and marks, other marks around it left out`() {
         val page = ReadPage(
@@ -264,8 +254,6 @@ class PageCitedTest {
         )
     }
 
-    // The eighteenth review of 2026-12-20: the sixteenth review's `.` before U+FE0F took a title's last letter with
-    // it, so "Deep Work" ended "Deep Wor" and a page about "Deep Worry" was cited; a selector takes no letter now.
     @Test
     fun `a selector after a title's last letter takes no letter with it`() {
         val page = ReadPage("https://books.example.org", "Deep Worry, and 三体 IV in stores.")

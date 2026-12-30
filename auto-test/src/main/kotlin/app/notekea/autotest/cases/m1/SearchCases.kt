@@ -16,7 +16,6 @@ import com.testbuddy.SuiteBuilder
 private const val FIND_NOTE = "Find a note by name or alias"
 private const val SEARCH_TEXT = "Search the text of your notes"
 
-/** The cases that search inside the notes and drive the palette. */
 fun SuiteBuilder.searchCases() {
     contentSearch()
     tagSearch()
@@ -74,7 +73,6 @@ private fun SuiteBuilder.tagLink() {
         openPersonalNotes()
         openNote("2026-10-21", "#travel")
 
-        // In the cursor's block the words are the editor's text, not a link.
         cursorToNoteStart()
         expectText("#travel", true)
         clickWords("#travel")

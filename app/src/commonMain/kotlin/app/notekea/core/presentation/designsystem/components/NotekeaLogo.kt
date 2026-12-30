@@ -12,7 +12,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaBrand
 
 private const val DEFAULT_SIZE_DP = 64
 
-/** Drawn in the color theme's colors; decorative, so screen readers skip it. */
 @Composable
 fun NotekeaLogo(modifier: Modifier = Modifier, size: Dp = DEFAULT_SIZE_DP.dp) {
     val colors = MaterialTheme.colorScheme

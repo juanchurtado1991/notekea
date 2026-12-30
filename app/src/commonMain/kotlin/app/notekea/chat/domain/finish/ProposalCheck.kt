@@ -12,12 +12,7 @@ import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.domain.Outcome
 import app.notekea.core.web.domain.PageProblem
 
-/**
- * A proposal as the card shows it: the changes checked against the vault ([CheckPlanUseCase]) and their text written
- * out ([ComposeNotesUseCase]), the writing [report]ed as it goes; or why it cannot be shown.
- */
 class ProposalCheck(private val checkPlan: CheckPlanUseCase, private val composeNotes: ComposeNotesUseCase) {
-    /** How the turn ends on [proposal]'s steps: proposed, finished when the notes hold nothing for them, or stopped. */
     suspend fun stepOf(
         proposal: AgentProposal,
         unreadable: List<String>,
@@ -25,13 +20,10 @@ class ProposalCheck(private val checkPlan: CheckPlanUseCase, private val compose
         vault: ProposalVault,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
-        // A page is clipped only from an address the task itself writes: a note or a page read on the way cannot
-        // have the agent fetch an address of its own, with what it read in it.
-        // The pages the person asks for, never one a file attached names.
+        // A page is clipped only from an address the task itself writes, so a read note cannot exfiltrate through a
+        // fetch.
         val shaped = UrlsNamed.shaped(proposal.steps, WebAsked.pagesOf(task).joinToString("\n"))
 
-        // The notes it read to write from held no text: it says so, and writes no note from what it knows. A request
-        // that gives the note its text has what to write.
         val isWrittenBlind =
             unreadable.isNotEmpty() &&
                 task.given == null &&
@@ -54,15 +46,12 @@ class ProposalCheck(private val checkPlan: CheckPlanUseCase, private val compose
             is Outcome.Failure -> return AgentStep.Stopped(plan.error)
         }
 
-        // A folder's cards are made note by note, each note's on its own card line.
-        // The same note's cards asked twice (a note and then its folder) are made once.
         val checked = planned
             .flatMap { oneNoteEach(it) }
             .distinctBy { step ->
                 if (step.kind == ActionKind.MAKE_CARDS) step.notes else step
             }
 
-        // A folder's cards of a folder with no note: nothing to propose.
         if (checked.isEmpty()) return AgentStep.Stopped(ActionProblem.NoCards)
 
         return writtenOf(
@@ -74,8 +63,6 @@ class ProposalCheck(private val checkPlan: CheckPlanUseCase, private val compose
         )
     }
 
-    // The changes [checked] written out for the card. A change that could not be written is left out and said; the
-    // others are still proposed. Nothing written stops the turn.
     private suspend fun writtenOf(
         checked: List<ActionStep>,
         task: TurnTask,
@@ -85,15 +72,12 @@ class ProposalCheck(private val checkPlan: CheckPlanUseCase, private val compose
     ): AgentStep {
         if (checked.any { it.kind.isComposed }) report(AgentStep.Writing())
 
-        // Cards asked of several notes ("study cards of WordPress"): a note that backs none is left out, and the turn
-        // stops only when none backs any.
         val isOfSeveral = checked.count { it.kind == ActionKind.MAKE_CARDS } > 1
 
         val composed = mutableListOf<ActionStep>()
         val failures = mutableListOf<ActionProblem>()
 
         checked.forEach { step ->
-            // A change of a note only a change left out would have made is left out with it.
             val isOrphan = OrphanSteps.isOrphan(
                 step,
                 vault.notes,
@@ -125,8 +109,6 @@ class ProposalCheck(private val checkPlan: CheckPlanUseCase, private val compose
 
             val isLeftOut = isOfSeveral && failure == ActionProblem.NoCards
 
-            // A question to the person (which pages to clip, a browser to read them) or the model failing ends the
-            // turn, whatever was written.
             val isTurnEnd =
                 failure is ActionProblem.SectionAsked ||
                     failure is ActionProblem.Failed ||
@@ -140,8 +122,6 @@ class ProposalCheck(private val checkPlan: CheckPlanUseCase, private val compose
             }
         }
 
-        // A note about what the notes do not hold ends as an answer that found nothing, with the web offered when the
-        // turn has not read it yet.
         val isNotInNotes = composed.isEmpty() && failures.firstOrNull() == ActionProblem.NotInNotes
 
         if (isNotInNotes) {

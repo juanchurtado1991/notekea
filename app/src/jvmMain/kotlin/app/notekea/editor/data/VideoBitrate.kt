@@ -1,9 +1,5 @@
 package app.notekea.editor.data
 
-/**
- * The bit rates that fit a video of [seconds] in [maxBytes] (a little under, for the container), audio first, and
- * the height to scale it to when that rate is too low for its full size.
- */
 internal data class VideoBitrate(
     val videoKbps: Long,
     val audioKbps: Long,

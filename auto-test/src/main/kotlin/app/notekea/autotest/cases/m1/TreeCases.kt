@@ -17,7 +17,6 @@ import com.testbuddy.SuiteBuilder
 
 private const val RECIPES = "Recipes"
 
-/** The cases that browse the tree: opening, the keyboard, sorting and making notes. */
 fun SuiteBuilder.treeCases() {
     treeOpensTabs()
     treeKeyboard()
@@ -31,7 +30,6 @@ private fun SuiteBuilder.treeOpensTabs() {
     automated("1.4-01", "Clicking the tree opens notes and folders in tabs") {
         openPersonalNotes()
 
-        // The names also show in tabs, the note's folder and its foot (Related, 2.4): the clicks go to the tree.
         clickInTree("Projects")
         clickInTree("Garden")
         clickInTree("Tomato plan")
@@ -58,7 +56,6 @@ private fun SuiteBuilder.treeKeyboard() {
         expectText("Planted the last tomato seedlings", true)
         press(Key.DirectionLeft)
         press(Key.DirectionLeft)
-        // Related (2.4) may show the day as a card: only the tree must let it go.
         expectNotInTree("2026-10-21")
     }
 }
@@ -105,8 +102,7 @@ private fun SuiteBuilder.renameInTheTree() {
         // Travel is opened first: the renames below reorder the tree while it lays out.
         clickInTree("Travel")
         expectText("Lisbon trip")
-        // A folder keeps the keyboard in the tree when clicked (a note gives it to the editor), so F2 (Enter on
-        // macOS) reaches the tree.
+        // A clicked folder keeps the keyboard in the tree (a note gives it to the editor), so rename reaches it.
         clickInTree("Ideas")
         pressRename()
         type("Ideas and plans")
@@ -145,7 +141,7 @@ private fun SuiteBuilder.renameUpdatesLinks() {
     }
 }
 
-// Enter opens on Windows and Linux; on macOS it renames, as in Finder, and Cmd+Down opens.
+// Enter opens on Windows and Linux; on macOS it renames and Cmd+Down opens.
 private fun CaseScope.pressOpen() {
     if (system == HostSystem.MACOS) {
         press(Mod + Key.DirectionDown)

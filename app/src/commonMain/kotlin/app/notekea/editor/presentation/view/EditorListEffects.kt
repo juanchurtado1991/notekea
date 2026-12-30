@@ -26,10 +26,6 @@ private const val CURSOR_MARGIN_DP = 48
 private const val HEADING_MARGIN_DP = 8
 private const val MATCH_SCROLL_MARGIN_DP = 96
 
-/**
- * Where the list is scrolled: a note shown again returns to [memory] unless a place was just selected; the text field
- * is laid out even out of view to take the keyboard; the list follows the cursor to a block out of view.
- */
 @Composable
 internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: ScrollMemory?) {
     val path = state.notePath
@@ -45,7 +41,7 @@ internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: Scr
 
         page.showCursor(margin)
 
-        // A place just selected is the one shown, and the place remembered must not pull the list back.
+        // A just-selected place wins: the remembered one must not pull the list back.
         if (!state.isRevealing) {
             val place = memory?.of(path) ?: ScrollMemory.Place()
             list.scrollToItem(place.item, place.offset)
@@ -63,7 +59,6 @@ internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: Scr
     }
 }
 
-/** Keeps the page still when the cursor moves to another block, whose key change would otherwise make it jump. */
 @Composable
 internal fun FollowWindow(page: EditorPageState) {
     val items = page.items
@@ -89,10 +84,6 @@ internal fun FollowWindow(page: EditorPageState) {
     }
 }
 
-/**
- * Tracks the outline's current heading in [tracker]: the last one at or above the top of the view, or the first while
- * its block is in view. A heading the outline asks for scrolls to the top and stays current while the view stays.
- */
 @Composable
 internal fun FollowOutline(state: EditorState, page: EditorPageState, tracker: OutlineTracker) {
     val margin = with(LocalDensity.current) { HEADING_MARGIN_DP.dp.toPx() }
@@ -123,7 +114,6 @@ internal fun FollowOutline(state: EditorState, page: EditorPageState, tracker: O
     }
 }
 
-/** Scrolls the current match of [find] a little below the top of the editor whenever it changes. */
 @Composable
 internal fun FollowMatch(page: EditorPageState, find: FindState?) {
     val margin = with(LocalDensity.current) { MATCH_SCROLL_MARGIN_DP.dp.toPx() }
@@ -141,10 +131,6 @@ private fun EditorPageState.place(): ScrollMemory.Place = ScrollMemory.Place(
     listState.firstVisibleItemScrollOffset
 )
 
-/**
- * The note's items in view below [top] pixels; the text field, kept composed out of view, counts as visible, so each
- * item's place decides.
- */
 private fun EditorPageState.seen(top: Float = 0f): List<LazyListItemInfo> {
     val info = listState.layoutInfo
     val blocks = LEADING_ITEMS until LEADING_ITEMS + items.count
@@ -156,13 +142,12 @@ private fun EditorPageState.seen(top: Float = 0f): List<LazyListItemInfo> {
     }
 }
 
-/** Scrolls so the character at [offset] of the note is [top] pixels below the top of the list. */
 private suspend fun EditorPageState.show(offset: Int, top: Float, isAnimated: Boolean = false) {
     val item = items.itemOf(items.blocks.at(offset))
     val index = LEADING_ITEMS + item
     val padding = listState.layoutInfo.beforeContentPadding
 
-    // The text field out of view has no layout to tell where its lines are: it is brought in first.
+    // The field out of view has no layout for its lines, so it is brought into view first.
     val isFieldOutOfView = items.isWindow(item) && currentLayout() == null
 
     if (isFieldOutOfView) {
@@ -180,12 +165,8 @@ private suspend fun EditorPageState.show(offset: Int, top: Float, isAnimated: Bo
     }
 }
 
-/**
- * Brings the text field into view: its first line at the bottom when it is just below the view, else the cursor's line
- * near the top.
- */
+/** A list cannot be scrolled while it measures, and callers follow state written then, so wait a frame. */
 private suspend fun EditorPageState.showCursor(margin: Float) {
-    // What calls this follows state the list writes while it measures, and a list cannot be scrolled then.
     withFrameNanos {}
 
     val window = items.window
@@ -204,10 +185,6 @@ private suspend fun EditorPageState.showCursor(margin: Float) {
     }
 }
 
-/**
- * The index of the heading of [outline] whose section is at [line]: the last one at or above it, else the first once in
- * view, else [OutlineTracker.NONE]. A drawn block counts whole.
- */
 private fun EditorPageState.headingAt(outline: List<OutlineHeading>, line: Float): Int {
     val padding = listState.layoutInfo.beforeContentPadding
     val seen = seen()

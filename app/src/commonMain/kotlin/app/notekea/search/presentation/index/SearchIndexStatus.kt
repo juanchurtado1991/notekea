@@ -17,10 +17,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val PERCENT = 100
 
-/**
- * The search index in the status bar: "Indexing · 28 %" with a ring while running, "1,204 notes ready to search" after,
- * "Search unavailable" when the model failed, nothing before the first scan. A click opens its details.
- */
 @Composable
 fun SearchIndexStatus(state: SearchIndexState, onIntent: (SearchIndexIntent) -> Unit) {
     val tooltip = stringResource(Res.string.search_index_tooltip)

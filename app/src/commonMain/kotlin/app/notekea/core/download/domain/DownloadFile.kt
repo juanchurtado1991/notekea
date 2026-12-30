@@ -1,9 +1,6 @@
 package app.notekea.core.download.domain
 
-/**
- * One file to download: [url] points at an exact commit of its repository, so its bytes never change, and [sha256]
- * (lowercase hex) checks them once downloaded. [sizeBytes] is the whole file.
- */
+/** [url] must point at an exact commit so its bytes never change; sha256 is lowercase hex. */
 data class DownloadFile(
     val fileName: String,
     val url: String,

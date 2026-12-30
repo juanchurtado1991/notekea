@@ -15,12 +15,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlin.coroutines.cancellation.CancellationException
 
-/**
- * Brings a vault's search index up to date with its [notes] as [PlanIndexUseCase] decides: a note is embedded only when
- * its text changed ([ContentHash]), and put again with the vectors it has when only the reading of its words did; then
- * marked done, so a stopped run resumes. A model or index failure stops the run;
- * an unexpected failure on one note only skips it.
- */
 class IndexVaultUseCase(
     private val planIndex: PlanIndexUseCase,
     private val chunkNote: ChunkNoteUseCase,
@@ -29,10 +23,9 @@ class IndexVaultUseCase(
     private val vectorIndex: VectorIndex,
     private val indexStateStore: IndexStateStore
 ) {
-    /** The index version: a change of model, of chunking or of how words are read indexes every note again. */
+    /** Changing model, chunking or how words are read indexes every note again. */
     val version: String get() = "$embeddingVersion$WORDS$WORDS_VERSION"
 
-    // What a note's vectors come from, beside its text.
     private val embeddingVersion: String get() = "${textEmbedder.modelId}/chunks-$CHUNKING_VERSION"
 
     operator fun invoke(vaultPath: String, notes: Collection<NoteFile>): Flow<IndexProgress> = flow {
@@ -50,7 +43,6 @@ class IndexVaultUseCase(
 
         val indexed = held.filter { it.skipReason == null }.associateBy { it.file.path }
 
-        // Counted over the whole vault: a run that resumes shows how far the index is, not a new count from zero.
         var progress = IndexProgress(
             plan.read.size + plan.unchanged,
             plan.unchanged,
@@ -75,7 +67,6 @@ class IndexVaultUseCase(
         emit(progress.copy(isFinished = true))
     }
 
-    /** [indexNote], where an unexpected failure on one note skips it instead of ending the run. */
     private suspend fun indexGuarded(
         vaultPath: String,
         file: NoteFile,
@@ -88,7 +79,6 @@ class IndexVaultUseCase(
         NoteStep.Skipped(SkipReason.FAILED, exception)
     }
 
-    /** What indexing [file] did: indexed it again, found its text as indexed ([held]), skipped it, or failed. */
     private suspend fun indexNote(vaultPath: String, file: NoteFile, held: IndexedNote?): NoteStep {
         if ((file.size ?: 0) > MAX_NOTE_BYTES) {
             return leftOut(
@@ -120,7 +110,6 @@ class IndexVaultUseCase(
         return if (isTooLong) leftOut(vaultPath, file, hash, SkipReason.TOO_LONG) else step
     }
 
-    /** Takes [file] out of the index and remembers why until the file changes. */
     private suspend fun leftOut(
         vaultPath: String,
         file: NoteFile,
@@ -144,11 +133,9 @@ class IndexVaultUseCase(
         return NoteStep.Skipped(reason)
     }
 
-    /** [file], whose [text] is the one indexed, with the vectors it has: only its words are read again. */
     private suspend fun putAgain(vaultPath: String, file: NoteFile, text: String): NoteStep {
         val vectors = vectorIndex.vectorsOf(vaultPath, file.path).valueOrNull().orEmpty()
 
-        // A chunk too long for the model has none, and stays out as before.
         val kept = chunkNote(file.path, text).filter { it.index in vectors }
         if (kept.isEmpty()) return embedAndPut(vaultPath, file, text)
         return put(vaultPath, file, kept, kept.map { vectors.getValue(it.index) })
@@ -206,17 +193,14 @@ class IndexVaultUseCase(
     }
 
     companion object {
-        /** A note larger than this is left out: an export or a log, not a note to search. */
         const val MAX_NOTE_BYTES = 5L * 1024 * 1024
 
-        // The hash of a note left out without reading it.
         private const val NO_HASH = ""
 
         // Raise it when ChunkNoteUseCase cuts notes differently, so every note is chunked again.
         private const val CHUNKING_VERSION = 2
 
-        // Raise it when the index reads words differently, so no note keeps the ones it held. A note found by the old
-        // ones is found by them until it is put again.
+        // Raise it when the index reads words differently, so no note keeps the old ones.
         private const val WORDS = "/words-"
         private const val WORDS_VERSION = 2
     }

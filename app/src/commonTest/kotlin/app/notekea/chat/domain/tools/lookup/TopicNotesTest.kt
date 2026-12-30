@@ -19,11 +19,9 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The notes on the topic of one read: which they are, and what the read gives of them. */
 class TopicNotesTest {
     private val store = FakeNoteContentStore()
 
-    // Whether a note tagged as the design review is, holding [text], gives the review's lines too.
     private suspend fun isRelated(text: String): Boolean {
         store.texts[RelativePath(READ)] = text
         store.texts[RelativePath(REVIEW)] = "Marta: the sidebar keeps bookmarks above the folders."
@@ -51,7 +49,6 @@ class TopicNotesTest {
         assertEquals(listOf(false, true, true), found)
     }
 
-    // "Read Work/Budget too, it is about the same topic", of a task about the home budget.
     @Test
     fun `a namesake of the note meant is never said to be of its topic`() = runTest {
         val home = RelativePath("Home/Budget.md")
@@ -79,7 +76,6 @@ class TopicNotesTest {
         assertEquals(listOf(emptySet(), setOf(work)), related)
     }
 
-    // "Papá is not allergic to anything", said from his own note, while the care plan with the same tag says he is.
     @Test
     fun `a note of the topic is given by its lines that write the task's words, with their heading, once`() = runTest {
         val notes = listOf("People/Dad.md", "Care/Plan.md", "People/Doctor.md")
@@ -110,7 +106,6 @@ class TopicNotesTest {
         )
     }
 
-    // "The vendor is Quartz counters", said from the one line of the call that was given: its vendor is a property.
     @Test
     fun `a note of the topic is given by its properties too, but for its tags`() = runTest {
         val notes = listOf("Projects/Kitchen.md", "Meetings/Call.md", "Meetings/Budget.md")

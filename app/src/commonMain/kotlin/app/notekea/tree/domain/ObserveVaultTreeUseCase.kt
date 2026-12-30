@@ -23,11 +23,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * The notes, other files and folders of a vault, kept up to date while collected. What the cache remembers is shown at
- * once; then the vault is scanned, reading only notes whose size or date changed. The watcher starts before the first
- * scan; its changes are applied in batches gathered for [BATCH_WINDOW]. A failed scan ends the flow.
- */
+/** The watcher starts before the first scan so no change is missed; a failed scan ends the flow. */
 class ObserveVaultTreeUseCase(
     private val noteScanner: NoteScanner,
     private val noteMetadataReader: NoteMetadataReader,
@@ -93,8 +89,7 @@ class ObserveVaultTreeUseCase(
     private suspend fun entryOf(vaultPath: String, file: NoteFile): NoteEntry {
         val metadata = noteMetadataReader.read(vaultPath, file.path)
 
-        // A note that could not be read is kept without its size, so it is never trusted as unchanged and is read
-        // again.
+        // An unreadable note is kept without its size, so it is never trusted as unchanged and is read again.
         return if (metadata != null) {
             NoteEntry(file, metadata)
         } else {
@@ -106,8 +101,7 @@ class ObserveVaultTreeUseCase(
         it == VaultChange.Overflow || (it is VaultChange.Created && it.isFolder)
     }
 
-    // "Note.md" renamed "note.md" comes as a delete and a create; where the disk tells no case apart, nor how an accent
-    // is written, the old name still answers, and would stay in the tree beside the new one.
+    // A case-only or accent-only rename comes as delete plus create; on insensitive disks the old name still answers.
     private fun isOldName(path: RelativePath, batch: List<VaultChange>): Boolean {
         val isDeleted = batch.any {
             it is VaultChange.Deleted && it.path == path
@@ -142,7 +136,7 @@ class ObserveVaultTreeUseCase(
     ): List<NoteEntry> = coroutineScope {
         val permits = Semaphore(MAX_PARALLEL_READS)
 
-        // Only a changed note starts a coroutine to read it: a rescan of a vault that changed little stays cheap.
+        // Only a changed note starts a coroutine, so rescanning a barely changed vault stays cheap.
         files
             .map { file ->
                 val known = previous.notes[file.path]?.takeIf {
@@ -156,7 +150,6 @@ class ObserveVaultTreeUseCase(
             }.awaitAll()
     }
 
-    /** Stores in the cache only what changed since [saved], the tree the cache already holds. */
     private suspend fun saveChanges(vaultPath: String, saved: VaultTree, current: VaultTree) {
         val upserted = current.notes.values.filter {
             saved.notes[it.file.path] != it
@@ -173,7 +166,6 @@ class ObserveVaultTreeUseCase(
         }
     }
 
-    /** The first change, plus every change that arrives within [BATCH_WINDOW] after it. */
     private suspend fun receiveBatch(changes: Channel<VaultChange>): List<VaultChange> {
         val first = changes.receive()
         delay(BATCH_WINDOW)

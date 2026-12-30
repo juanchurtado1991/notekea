@@ -2,7 +2,6 @@ package app.notekea.core.domain.markdown
 
 import app.notekea.core.domain.forEachLine
 
-/** Where a text's code stands: fenced blocks (one left open runs to the end) and inline code. */
 object MarkdownCode {
     fun rangesOf(text: String): List<IntRange> {
         val ranges = mutableListOf<IntRange>()
@@ -21,10 +20,6 @@ object MarkdownCode {
         return ranges
     }
 
-    /**
-     * Which lines of [text] are code: those of a fenced block, and those four spaces past where the text of their list
-     * item, or the line, starts, unless they go on a paragraph.
-     */
     fun linesOf(text: String): Set<Int> {
         val fences = FenceTracker()
         var isInParagraph = false
@@ -43,25 +38,21 @@ object MarkdownCode {
             }.mapTo(HashSet()) { it.index }
     }
 
-    // A tab goes on to the next place a multiple of four is at.
     private fun indentOf(line: String): Int = line
         .takeWhile { it.isWhitespace() }
         .fold(0) { width, char -> if (char == '\t') width + CODE_INDENT - width % CODE_INDENT else width + 1 }
 
     private const val CODE_INDENT = 4
 
-    /** The inline code of one [line], by its place in it. */
     fun inlineRangesOf(line: String): List<IntRange> = MarkdownPatterns.INLINE_CODE
         .findAll(input = line)
         .map { it.range }
         .toList()
 
-    /** Whether one of [ranges] holds the whole of [range]. */
     fun isWithin(range: IntRange, ranges: List<IntRange>): Boolean = ranges.any {
         it.first <= range.first && range.last <= it.last
     }
 
-    /** The lines of [text] in no fenced block, as written. */
     fun linesOutsideFences(text: String): List<String> {
         val fences = FenceTracker()
         return text.lines().filterNot { fences.read(it) }

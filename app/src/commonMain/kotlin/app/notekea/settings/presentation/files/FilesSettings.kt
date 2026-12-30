@@ -26,10 +26,6 @@ import app.notekea.resources.settings_section_files
 import app.notekea.resources.settings_templates_folder
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Settings → Files: where the open vault's attachments, daily notes and templates go, and the daily note's date format,
- * as Obsidian's vault settings say; without a vault it says to open one.
- */
 @Composable
 internal fun FilesSettings(
     state: FilesSettingsState,
@@ -37,7 +33,7 @@ internal fun FilesSettings(
     spotlight: SettingsSpotlight?,
     modifier: Modifier = Modifier
 ) {
-    // Read again each time the page shows: Obsidian may have changed these since, and a save writes them whole.
+    // Obsidian may have changed these since, and a save writes them whole, so read again.
     LaunchedEffect(Unit) { onIntent(FilesSettingsIntent.OnShown) }
 
     NotekeaSettingsPage(stringResource(Res.string.settings_section_files), modifier) {
@@ -93,7 +89,6 @@ internal fun FilesSettings(
     }
 }
 
-// A folder chosen among the vault's own, the vault's top folder first: nothing to type, nothing to misspell.
 @Composable
 private fun FolderChoice(
     label: String,
@@ -114,7 +109,6 @@ private fun FolderChoice(
     )
 }
 
-// The daily note's name as today is written in each format ("13-11-2026"), not as the format's letters.
 @Composable
 private fun FormatChoice(state: FilesSettingsState, shownAt: Int?, onChoose: (String) -> Unit) {
     val label = stringResource(Res.string.settings_daily_notes_format)

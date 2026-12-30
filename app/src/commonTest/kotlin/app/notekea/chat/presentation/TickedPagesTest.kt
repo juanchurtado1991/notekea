@@ -30,10 +30,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The pages a person ticked among the sources found: when none can be read the app itself says so and why, and offers
- * the ones left (the second look of 2026-12-28: "I couldn't find this in your notes" was said).
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TickedPagesTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -48,7 +44,6 @@ class TickedPagesTest : ViewModelTestBase() {
         AnswerTool()
     )
 
-    // The chat once it found the three sources.
     private fun TestScope.found(): ChatViewModel {
         val calls = ArrayDeque(listOf("""{"tool":"web_search","query":"San-Marzano Aussaat"}"""))
 
@@ -133,7 +128,6 @@ class TickedPagesTest : ViewModelTestBase() {
         )
     }
 
-    // With no browser no other page would be read; once there is one the same pages are read, and the rest kept.
     @Test
     fun `with no browser the others are not offered, and are once it is there and the page refuses`() =
         runTest(testDispatcher) {

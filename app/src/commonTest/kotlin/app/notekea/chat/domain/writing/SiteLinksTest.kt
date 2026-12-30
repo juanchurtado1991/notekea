@@ -3,7 +3,6 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The sites of a note from the web are links, not bare names at its end. */
 class SiteLinksTest {
     private val pepper = ReadPage("https://www.kardes.org/pimiento", "El pimiento.")
     private val basil = ReadPage("https://kardes.org/albahaca", "La albahaca.")

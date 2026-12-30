@@ -6,10 +6,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
 import app.notekea.graph.domain.NoteGraph
 
-/**
- * The notes close in meaning to one note: the last answer is remembered until [forget], as finding them runs the model.
- * Only [MIN_CLOSENESS] or closer counts.
- */
 internal class GraphRelatedNotes(
     private val vaultPath: String,
     private val findRelatedNotes: FindRelatedNotesUseCase,
@@ -39,7 +35,6 @@ internal class GraphRelatedNotes(
         return close
     }
 
-    /** Those on [graph] that no link joins to [note] yet. */
     suspend fun notLinked(
         note: RelativePath,
         graph: NoteGraph,

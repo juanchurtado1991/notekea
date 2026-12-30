@@ -22,7 +22,6 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Room between a box's edge and its words, a canvas unit a dp: drawn, and while they are written. */
 internal const val WORDS_PADDING = 10f
 private const val ARROW_HEAD = 10f
 private const val ARROW_ANGLE = 0.45f
@@ -32,10 +31,6 @@ private const val CHOSEN_STROKE = 3f
 private const val TINT = 0.22f
 private const val GROUP_TINT = 0.08f
 
-/**
- * A chart drawn through [view]: groups behind, then arrows, then boxes with their words; [chosen] in the accent. The
- * box or arrow [writing] is in has no words drawn: its field shows them.
- */
 internal fun DrawScope.drawChart(
     chart: Chart,
     view: ChartView,
@@ -107,7 +102,6 @@ private fun DrawScope.drawGroup(
     val topLeft = frame.topLeft
     val size = frame.size
 
-    // Its colour, as Obsidian shows it, lighter than its boxes'.
     val tint = CanvasColors.of(node.color)?.copy(alpha = GROUP_TINT)
 
     drawRoundRect(
@@ -179,8 +173,6 @@ private fun DrawScope.drawEdge(
     drawText(label, topLeft = topLeft)
 }
 
-// A box's words, centred and wrapped to its width, cut with an ellipsis when they do not fit its height; their size
-// follows the zoom, a canvas unit a dp.
 private fun DrawScope.drawWords(
     text: String,
     topLeft: Offset,
@@ -213,7 +205,6 @@ private fun DrawScope.drawWords(
     drawText(words, topLeft = Offset(left, top))
 }
 
-// A box's shape: filled with its color's tint, or the sticky note's; words alone have none unless chosen.
 private fun DrawScope.drawOutline(
     node: ChartNode,
     topLeft: Offset,

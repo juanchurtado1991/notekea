@@ -31,7 +31,6 @@ import kotlin.test.Test
 import kotlin.test.assertIs
 import kotlin.time.Clock
 
-/** The country a shop is searched in is a question of the turn, as any the model asks. */
 class CountryAskedTest {
     private val engine = FakeLlmEngine()
     private val json = GhostModelJson()
@@ -54,7 +53,6 @@ class CountryAskedTest {
         WhichNamesake(turnEnd) { _, _ -> emptyMap() }
     )
 
-    // The review of 2026-12-23: the card of the changes came in its place, and the search was lost without a word.
     @Test
     fun `it is asked though the turn added a change`() = runTest {
         engine.reply = { """{"tool":"web_search","query":"buy soil moisture sensor"}""" }

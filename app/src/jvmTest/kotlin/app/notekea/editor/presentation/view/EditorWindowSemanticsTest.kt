@@ -19,8 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The editor's text field shows only the cursor's block, but what it tells a screen reader and the Auto-Test is the
- * whole note: its text, and a selection counted from the note's start.
+ * The text field shows only the cursor's block, but its semantics give screen readers and the Auto-Test the whole note.
  */
 @OptIn(ExperimentalTestApi::class)
 class EditorWindowSemanticsTest {

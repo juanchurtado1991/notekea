@@ -26,11 +26,6 @@ import com.testbuddy.AutomatedCase
 import com.testbuddy.CaseResult
 import kotlinx.coroutines.delay
 
-/**
- * The automatic cases: before a run, what they do and Start; while one runs, "Running tests" with the time, the
- * progress and what is left, the counts, the case it runs NOW with its steps, the RECENT ones and Stop; after it, the
- * counts and the failures, with Run again and the way on to the manual cases.
- */
 @Composable
 internal fun AutomaticTab(
     cases: List<AutomatedCase>,
@@ -225,7 +220,6 @@ private fun ResultRow(title: String, result: CaseResult) {
     }
 }
 
-/** The milliseconds since [startedAt], counting each second. */
 @Composable
 private fun rememberElapsedMillis(startedAt: Long?): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -245,7 +239,6 @@ private fun clock(millis: Long): String {
     return "%02d:%02d".format(seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
 }
 
-/** ` · about 14 minutes left`, from the time the cases so far took; nothing until a case is done. */
 private fun timeLeft(done: Int, total: Int, elapsed: Long, texts: TesterTexts): String {
     if (done == 0 || done >= total) return ""
 

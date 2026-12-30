@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the model is asked: only when asked, the lines the linked note speaks of, once each, never the small one. */
 class ModelLooksTest {
     private val engine = FakeLlmEngine()
     private val kinds = setOf(SuggestionKind.CONTRADICTIONS)
@@ -56,7 +55,6 @@ class ModelLooksTest {
         assertEquals(listOf<Any>(ModelLook.FAILED, true), listOf(failed, looks.of(look, kinds).hasQuestions))
     }
 
-    // The words were split without folding accents: a line without them was not taken for the same thing.
     @Test
     fun `a line is on the same thing whatever its accents`() {
         val texts = mapOf(

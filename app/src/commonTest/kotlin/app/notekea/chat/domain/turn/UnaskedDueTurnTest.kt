@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The card of a task whose day the request does not name, once its note is read. */
 class UnaskedDueTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -38,8 +37,6 @@ class UnaskedDueTurnTest {
         )
     )
 
-    // The due day on the card, and what it says was left out, with the note writing [text], the model making [changes]
-    // and reading the [task] as [read].
     private suspend fun cardOf(
         text: String,
         changes: List<String> = listOf(ADD),
@@ -72,7 +69,6 @@ class UnaskedDueTurnTest {
         return listOf(card.steps.single().due, card.leftOut)
     }
 
-    // The turn on [task] after [earlier], whose model gives the task the due [day] and tells of it, called twice.
     private suspend fun turnOf(task: String, day: String, earlier: List<ChatExchange>): AgentStep.Proposed {
         store.texts[trip] = "Levar botas."
         val add = """{"tool":"add_task","note":"Viagem","text":"reservar o barco","due":"$day"}"""
@@ -99,8 +95,6 @@ class UnaskedDueTurnTest {
             .last() as AgentStep.Proposed
     }
 
-    // The measurement of 2026-12-27, new25 5: the day made up in the first turn went into the note in the second, as
-    // the answer of the first said it; today, and any other.
     @Test
     fun `a day the chat made up is in no card, though its answer before said it`() = runTest {
         val days = listOf(TODAY, DAY).map { day ->
@@ -156,7 +150,6 @@ class UnaskedDueTurnTest {
         )
     }
 
-    // The review of 2026-12-27: with a change left out, the day left out was said to nobody.
     @Test
     fun `a day left out is told beside a change left out`() = runTest {
         val link = """{"tool":"link","note":"Viagem","target":"Viagem"}"""
@@ -172,7 +165,6 @@ class UnaskedDueTurnTest {
         )
     }
 
-    // The review of 2026-12-27: the two days of one request, copied as one, were both dropped.
     @Test
     fun `the day of each task is on the card when the request gives two`() = runTest {
         val task = "adiciona à viagem: reservar o barco até 8 de maio, ligar à Ana em 9 de maio"
@@ -181,12 +173,10 @@ class UnaskedDueTurnTest {
         assertEquals(listOf(DAY, emptyList<ActionProblem>()), cardOf("Levar botas.", task = task, read = read))
     }
 
-    // The suite of 2026-12-27: "mandame un recordatorio mañana a las 9" was a task for tomorrow, and the 9 was gone.
     @Test
     fun `an hour the task does not keep is told, one its text writes or a day alone is not`() = runTest {
         suspend fun toldOf(time: String, text: String = "reservar o barco") = cardOf(
             "Levar botas.",
-            // Told once to write the hour in the text, and called again as it was.
             List(2) { taskOf(text) },
             "adiciona à viagem: $text $time",
             ReadingReply.of(AskedChange.ADD_TASK, time = time)

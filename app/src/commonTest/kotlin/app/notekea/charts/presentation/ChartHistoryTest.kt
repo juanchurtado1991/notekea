@@ -7,7 +7,6 @@ import app.notekea.charts.domain.ChartShape
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Undo and Redo of a chart's editor: a drag's moves are one step, and a new change clears what Redo had. */
 class ChartHistoryTest {
     private val history = ChartHistory()
     private var chart = Chart.EMPTY
@@ -32,7 +31,6 @@ class ChartHistoryTest {
         assertEquals(listOf("0", "${moved.nodes.single().x}"), places)
     }
 
-    // The charts review: a drag of several boxes sends their moves as one change a frame.
     @Test
     fun `boxes moved together move each, and undo at once`() {
         make(ChartEdit.Add(ChartShape.BOX, 100, 35))

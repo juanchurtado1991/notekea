@@ -19,13 +19,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Only the model's own failure tells the chat the model failed; a failure after a turn leaves the turn as it ended. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatTurnFailureTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
     private val history = FakeChatHistoryStore()
 
-    // The vault's web sources cannot be listed: the work after a turn not found fails.
     private val sites = object : SourceSites {
         override suspend fun sitesOf(vaultPath: String): List<String> = error(UNREADABLE)
 
@@ -60,7 +58,6 @@ class ChatTurnFailureTest : ViewModelTestBase() {
             assertEquals(TurnOutcome.NOT_FOUND to ModelReadiness.READY, state.entries.single().outcome to state.model)
         }
 
-    // The review of 2026-12-19 (P6): the failure skipped the history's write, which held the turn as answering.
     @Test
     fun `a failure of the work after a turn still keeps the turn in the history as it ended`() =
         runTest(testDispatcher) {

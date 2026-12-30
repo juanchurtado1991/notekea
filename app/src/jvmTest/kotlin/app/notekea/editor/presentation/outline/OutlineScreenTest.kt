@@ -39,10 +39,6 @@ import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The outline at the page's right edge: its dashes open the headings' card on hover, on a click or on the shortcut's
- * request; a click or Enter goes to a heading and Esc gives the keyboard back; a note without headings has none.
- */
 @OptIn(ExperimentalTestApi::class)
 class OutlineScreenTest {
     private val intents = mutableListOf<EditorIntent>()
@@ -85,7 +81,6 @@ class OutlineScreenTest {
         onNodeWithContentDescription(OUTLINE).performClick()
         onAllNodes(inOutline("Steps")).onFirst().performClick()
 
-        // The card stays while the pointer is on it, as hovering shows it.
         onRoot().performMouseInput { moveTo(Offset(10f, 10f)) }
 
         assertEquals(listOf<EditorIntent>(EditorIntent.OnHeadingClick(3)), headingIntents())

@@ -10,7 +10,6 @@ import kotlin.test.assertNull
 class GhostQueryJsonReaderTest {
     private val reader = GhostQueryJsonReader()
 
-    // Leaving out a filter it cannot read would run a wider query than the one asked for.
     @Test
     fun `a filter with an unknown condition fails the query`() {
         val json = """{"filters":[{"property":"rating","condition":"more than","value":"3"},""" +

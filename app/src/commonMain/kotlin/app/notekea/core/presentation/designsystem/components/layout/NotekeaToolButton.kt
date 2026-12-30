@@ -23,7 +23,6 @@ import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBe
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/** A toolbar button with its [icon] and [text]; [tint] marks the one that writes. */
 @Composable
 fun NotekeaToolButton(
     icon: ImageVector,
@@ -55,7 +54,6 @@ fun NotekeaToolButton(
     }
 }
 
-/** A [NotekeaToolButton] that opens [sections] below itself. */
 @Composable
 fun NotekeaToolMenu(icon: ImageVector, text: String, sections: List<List<NotekeaMenuItem>>) {
     NotekeaMenuBelow(sections, NotekeaDimensions.CompactControlSize) { open ->

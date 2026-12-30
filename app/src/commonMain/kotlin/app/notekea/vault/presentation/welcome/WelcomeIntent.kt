@@ -9,7 +9,6 @@ sealed interface WelcomeIntent {
 
     data object OnImportClick : Import
 
-    /** Cancel on the import panel: an import under way stops, else the panel closes. */
     data object OnImportCancel : Import
 
     data object OnImportConfirm : Import
@@ -34,7 +33,6 @@ sealed interface WelcomeIntent {
 
     data object OnOpenFolderClick : WelcomeIntent
 
-    /** Try the sample vault: a copy of the one Notekea ships, made in Documents and opened. */
     data object OnSampleVaultClick : WelcomeIntent
 
     data class OnRecentVaultClick(val path: String) : WelcomeIntent

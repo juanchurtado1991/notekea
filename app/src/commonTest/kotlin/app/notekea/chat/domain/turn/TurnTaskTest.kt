@@ -5,10 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/**
- * A task is typed, and written for the model in one place: its text is the measured one, letter by letter, so a change
- * of it is a change to measure.
- */
 class TurnTaskTest {
     private val note = TurnTask("guárdalas en una nota nueva")
 
@@ -68,7 +64,6 @@ class TurnTaskTest {
         )
     }
 
-    // "creame una nota a partir de esto:" with a list under it writes a note, in an empty vault too.
     @Test
     fun `the lines under a request's first one are the note's text, a colon on one line names none`() {
         val tasks = listOf(
@@ -99,7 +94,6 @@ class TurnTaskTest {
         assertNull(note.answered("¿Dónde?", "en Recipes").earlier)
     }
 
-    // The review of 2026-12-28: the sources ticked under a question answered back were read for the answer alone.
     @Test
     fun `the ticked pages are of all that was said, each message apart, and the note's text is none of them`() {
         val asked = TurnTask("wat eten kikkers").answered("Notities of web?", "web", listOf("notities", "web"))
@@ -117,7 +111,6 @@ class TurnTaskTest {
         assertEquals(emptyList(), WebAsked.pagesOf(ticked.goingOn("dank je")))
     }
 
-    // The sources ticked are the newest message's: a message after them asks for no page, an answer still does.
     @Test
     fun `the ticked pages are asked for until another message goes on`() {
         val ticked = TurnTask("qué es Ghost", pages = listOf("https://ghost.dev/"))

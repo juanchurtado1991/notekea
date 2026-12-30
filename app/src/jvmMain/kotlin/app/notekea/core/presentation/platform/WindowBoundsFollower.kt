@@ -17,10 +17,6 @@ import kotlin.math.roundToInt
 
 private const val SAVE_DELAY_MILLIS = 500L
 
-/**
- * The window can not go below [WindowSizes.MINIMUM], and where it is left is kept once it stays still for a moment, so
- * dragging its edge does not write the settings file on every step.
- */
 @Composable
 fun FrameWindowScope.FollowWindowBounds(state: WindowState, viewModel: WindowBoundsViewModel = koinViewModel()) {
     LaunchedEffect(window) {
@@ -43,7 +39,6 @@ fun FrameWindowScope.FollowWindowBounds(state: WindowState, viewModel: WindowBou
     }
 }
 
-/** What the window's state says happened; nothing in full screen, which never outlives a run. */
 fun windowBoundsIntent(
     placement: WindowPlacement,
     size: DpSize,

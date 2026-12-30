@@ -14,7 +14,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** Which failures of a vault's `.obsidian` files fall back to Notekea's defaults, and which are bugs. */
 class ObsidianVaultSettingsReaderTest {
     private val testDispatcher = StandardTestDispatcher()
     private val disk = FakeFileSystem()

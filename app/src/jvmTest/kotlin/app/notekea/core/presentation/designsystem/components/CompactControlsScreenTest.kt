@@ -20,10 +20,6 @@ import app.notekea.core.presentation.nodes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Buttons are macOS push buttons (24 dp) and one-line text fields a control tall, not Material's 40 and 56 dp, however
- * long their placeholder.
- */
 class CompactControlsScreenTest {
     @Test
     fun `every button style is a push button tall and a one line text field a control`() {
@@ -50,7 +46,6 @@ class CompactControlsScreenTest {
                             FIELD
                         )
 
-                        // The developer's smoke of 2026-12-14: a long placeholder in a narrow field wrapped.
                         NotekeaTextField(
                             "",
                             {},

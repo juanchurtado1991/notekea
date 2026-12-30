@@ -8,11 +8,6 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import app.notekea.charts.domain.ChartEdit
 
-/**
- * The chart editor's keys, while no words are being written: Delete or Backspace takes out what is chosen, Escape
- * lets it go; Ctrl (Cmd on macOS) with Z undoes, with Shift+Z or Y redoes, D duplicates, C copies, X cuts, V
- * pastes, A chooses all.
- */
 internal class ChartKeys(private val editing: ChartEditing, private val actions: ChartEditorActions) {
     fun pressed(event: KeyEvent): Boolean {
         if (editing.writing != null) return false

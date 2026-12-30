@@ -6,7 +6,6 @@ import com.ghost.serialization.Ghost
 import com.ghost.serialization.types.RawJson
 import com.ghost.serialization.types.RawJsonKind
 
-/** [ModelJson] over Ghost. What the model writes before the object's `{` or after its `}` is left out. */
 class GhostModelJson : ModelJson {
     override fun fields(json: String): Map<String, String>? {
         val from = json.indexOf('{')
@@ -22,7 +21,6 @@ class GhostModelJson : ModelJson {
 
     override fun quoted(text: String): String = Ghost.serialize(text)
 
-    // A list is kept one item a line, as the loop reads it; anything else as the text it is or was written as.
     private fun textOf(value: RawJson): String = when (value.kind()) {
         RawJsonKind.ARRAY -> {
             Ghost
@@ -30,7 +28,7 @@ class GhostModelJson : ModelJson {
                 .joinToString("\n") { textOf(it) }
         }
 
-        // Not RawJson's own text: with an escape in it, Ghost 1.3.5 reads each byte of a letter like "á" as a letter.
+        // Not RawJson's own text: with an escape, Ghost 1.3.5 reads each byte of a letter like "á" as a letter.
         RawJsonKind.STRING -> {
             Ghost.deserialize<String>(value.bytes)
         }

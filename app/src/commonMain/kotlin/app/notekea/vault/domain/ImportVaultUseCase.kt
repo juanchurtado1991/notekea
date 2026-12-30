@@ -5,11 +5,6 @@ import app.notekea.core.domain.files.ValidateFileNameUseCase
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
-/**
- * A vault brought from a Git repository: a new folder named `name` inside
- * `parentPath`, the repository's notes in it, opened and left syncing. The folder must be new or empty, so nothing of
- * the person's is ever written over; when the repository cannot be brought, what was made is taken away again.
- */
 class ImportVaultUseCase(
     private val vaultFileSystem: VaultFileSystem,
     private val validateFileName: ValidateFileNameUseCase,
@@ -25,14 +20,13 @@ class ImportVaultUseCase(
         val folderName = name.trim()
         val address = remoteUrl.trim()
 
-        // The address first: with none, the folder has no name to follow, and its problem is the address's.
         val isAddress = importer.isAddress(address)
         if (!isAddress) return Outcome.Failure(VaultError.RepositoryBadAddress)
 
         val isNamed = validateFileName(folderName)
         if (!isNamed) return Outcome.Failure(VaultError.InvalidName)
 
-        // A folder the person already had (empty) is emptied again on failure, never removed (code review 2026-12-11).
+        // A folder that already existed is emptied again on failure, never removed.
         val existed = vaultFileSystem.access(
             path = vaultFileSystem.childPath(parentPath, folderName)
         ) != FolderAccess.MISSING
@@ -51,9 +45,7 @@ class ImportVaultUseCase(
                 token?.trim()?.takeIf { it.isNotEmpty() }
             )
         } catch (thrown: Throwable) {
-            // Cancelled or broken half way: what was brought goes too, so the same name can be used again. Any
-            // throwable, not only a cancellation, or a crash in the importer left a half vault (code review
-            // 2026-12-11).
+            // Any throwable, not only cancellation, removes what was brought, or a half vault stays.
             withContext(NonCancellable) {
                 vaultFileSystem.discardImport(folder, existed)
             }
@@ -72,7 +64,6 @@ class ImportVaultUseCase(
     companion object {
         private const val GIT_SUFFIX = ".git"
 
-        /** The folder a repository's vault is suggested to go in: its last name, "notes" of ".../me/notes.git". */
         fun nameOf(remoteUrl: String): String = remoteUrl
             .trim()
             .trimEnd('/')

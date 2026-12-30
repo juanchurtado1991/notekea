@@ -67,10 +67,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val FIELD_WIDTH_DP = 200
 
-/**
- * Settings → Chat memory: the switch, "About you" with its simple fields, and what the chat learnt, a row a line with
- * Forget on hover and right-click; Forget everything… at the bottom, confirmed first.
- */
 @Composable
 internal fun MemorySettings(
     state: MemorySettingsState,
@@ -78,7 +74,6 @@ internal fun MemorySettings(
     spotlight: SettingsSpotlight?,
     modifier: Modifier = Modifier
 ) {
-    // Read again each time the page shows: the chat may have remembered something since.
     LaunchedEffect(Unit) { onIntent(MemorySettingsIntent.OnShown) }
 
     // Registered before the fields', so it runs after them: what they commit is written.
@@ -166,7 +161,6 @@ private fun Switch(
     }
 }
 
-// The simple fields, each a line of the memory the chat reads at every turn.
 @Composable
 private fun About(state: MemorySettingsState, onIntent: (MemorySettingsIntent) -> Unit) {
     val commit = { field: MemoryField, value: String ->
@@ -223,7 +217,6 @@ private fun NewNotesRow(state: MemorySettingsState, onChoose: (String) -> Unit) 
     )
 }
 
-// What the chat learnt, a row a line with where it came from; empty, what it can learn.
 @Composable
 private fun Learnt(state: MemorySettingsState, onIntent: (MemorySettingsIntent) -> Unit) {
     val header = stringResource(Res.string.settings_memory_learnt)

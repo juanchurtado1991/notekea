@@ -1,6 +1,5 @@
 package app.notekea.sync.data
 
-import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.sync.domain.ConflictChoice
@@ -9,16 +8,9 @@ import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.RepositoryState
 import java.io.File
-import java.nio.file.Files
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
-/**
- * On real repositories: a rebase cut short must not list the whole vault as changed, nor "take remote" lose the commits
- * not replayed yet; connecting or settling a conflict mid-merge must not commit its marks.
- */
 class JGitRebaseRepairTest : TwoComputers("notekea-rebase-repair") {
     private fun trashed(): Map<String, String> {
         val trash = File(desktop, ".trash/Sync repair")
@@ -31,11 +23,6 @@ class JGitRebaseRepairTest : TwoComputers("notekea-rebase-repair") {
             }
     }
 
-    /**
-     * Both computers share Plan, Ideas and Shared; each changes Plan its own way and the laptop's reaches the remote.
-     * The desktop also wrote Later in a commit of its own, then was left in the middle of rebasing both on the
-     * laptop's side, stopped at Plan, with Later not replayed yet. Then the person writes on in Ideas.
-     */
     private fun leftHalfWayInARebase() = runBlocking {
         listOf("Plan.md", "Ideas.md", "Shared.md").forEach {
             laptop.write(it, "# $it\n")

@@ -45,10 +45,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.nio.file.Files
 
-/**
- * A tiny app for Test Buddy's own tests: a note read from the case's data, a field to edit it, Mod+S and a button that
- * save it (the button a moment later, as apps save in the background), a counter and a long list.
- */
 @Composable
 internal fun SampleApp(folders: CaseFolders) {
     SampleColumn(folders)
@@ -87,7 +83,7 @@ private fun SampleColumn(folders: CaseFolders) {
     ) {
         BasicTextField(text, { text = it })
 
-        // A hidden twin first, as a panel being replaced keeps its text: clicks must reach the button on screen.
+        // A hidden twin first, as a panel being replaced keeps its text: clicks must reach the visible button.
         Box(Modifier.size(0.dp)) {
             Button({}) { Text("Clicked $clicks times") }
         }
@@ -113,7 +109,6 @@ private fun SampleColumn(folders: CaseFolders) {
     }
 }
 
-/** A button whose text shows a moment after the click, for what can only be caught by watching for a while. */
 @Composable
 private fun LateText() {
     var clicked by remember { mutableStateOf(false) }
@@ -122,8 +117,7 @@ private fun LateText() {
 
     LaunchedEffect(clicked) {
         if (clicked) {
-            // On the real clock, not the test's, which skips a delay as soon as the app is idle. Long enough that a
-            // slow runner's click (Windows CI took over 300 ms) ends before it shows, well under the 2 s watch.
+            // Real clock, since the test's skips delays; longer than a slow runner's click, well under the 2 s watch.
             withContext(Dispatchers.Default) { delay(1_000) }
             shows = true
         }
@@ -134,10 +128,6 @@ private fun LateText() {
     if (shows) Text("Something failed")
 }
 
-/**
- * A list with no text in it whose one screen of scrolling takes [scrollMillis] of the real clock, as a long one does on
- * a slow machine, while "Loaded meanwhile" shows above it.
- */
 @Composable
 internal fun SlowListApp(scrollMillis: Long) {
     var scrolled by remember { mutableStateOf(0f) }
@@ -148,7 +138,6 @@ internal fun SlowListApp(scrollMillis: Long) {
     }
 }
 
-/** A list tagged [LATE_LIST] whose hundred rows load after [loadMillis] of the real clock, above a [SlowList]. */
 @Composable
 internal fun LateListApp(loadMillis: Long, scrollMillis: Long) {
     var rows by remember { mutableStateOf(0) }
@@ -189,7 +178,6 @@ private fun SlowList(
     )
 }
 
-/** A link inside a sentence, for clickWords, and a text with a right-click menu, for rightClick. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun LinkAndMenu() {
@@ -215,7 +203,6 @@ private fun LinkAndMenu() {
     )
 }
 
-/** A text far below the window, in the scrolling column, for clickWords to scroll to. */
 @Composable
 private fun FarText() {
     var clicked by remember { mutableStateOf(false) }

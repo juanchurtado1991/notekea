@@ -10,7 +10,6 @@ import androidx.compose.ui.unit.dp
 private const val RING_DP = 12
 private const val STROKE_DP = 2
 
-/** A ring the size of a status bar icon that fills with [fraction] (0 to 1), or spins while it is null. */
 @Composable
 fun NotekeaStatusRing(fraction: Float?, modifier: Modifier = Modifier) {
     val ring = modifier.size(RING_DP.dp)

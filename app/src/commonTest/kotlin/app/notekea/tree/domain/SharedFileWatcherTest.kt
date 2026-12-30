@@ -15,7 +15,6 @@ import kotlin.test.assertEquals
 class SharedFileWatcherTest {
     private val changes = MutableSharedFlow<VaultChange>()
 
-    // The tree and sync each watched every folder of the vault.
     @Test
     fun `the tree and sync hear a change through one watcher`() = runTest {
         val shared = SharedFileWatcher(

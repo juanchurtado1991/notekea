@@ -5,10 +5,6 @@ import app.notekea.chat.domain.replies.HelpTopic
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/**
- * What the model is given to explain how to use Notekea: the guide's topics about the question, shortcuts already
- * written for the person's system, and the chat so far, so "that is not how" is understood.
- */
 object HelpPrompt {
     private const val INSTRUCTIONS =
         "You are the assistant of Notekea, a notes app that runs on the user's computer. Explain how to do what " +

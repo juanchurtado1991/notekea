@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.appearance.domain.ThemeMode
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
@@ -50,10 +49,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val THEMES_PER_ROW = 3
 
-/**
- * Settings → Appearance: the mode, reduce motion and the color themes as cards, three per row, each with a light and
- * dark sketch; the chosen one outlined and checked. Scrolls when the dialog is too short.
- */
 @Composable
 fun AppearanceSettings(
     state: AppearanceState,

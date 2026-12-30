@@ -3,7 +3,6 @@ package app.notekea.editor.data
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How a video is fitted under 100 MB: its bit rate, its audio and, when that rate is low, a smaller picture. */
 class VideoBitrateTest {
     @Test
     fun `a short video keeps its size, a long one gets less audio and a smaller picture, and FFmpeg fits each system`() {

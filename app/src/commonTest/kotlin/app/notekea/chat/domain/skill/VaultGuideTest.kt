@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a vault tells the chat about itself: its instructions note, and the person's own skills beside the app's. */
 class VaultGuideTest {
     private val store = FakeNoteContentStore()
     private val guide = VaultGuide(NoteTextCache(store))
@@ -94,7 +93,6 @@ class VaultGuideTest {
             )
         }
 
-    // The review of 2026-12-28: past 2,000 characters the instructions were cut, and no one was told.
     @Test
     fun `the instructions and skills a turn is not given whole are named, and are the same in any order`() = runTest {
         val many = (10..23).map { RelativePath("Notekea/Skills/S$it.md") }
@@ -111,8 +109,6 @@ class VaultGuideTest {
         assertEquals(emptyList(), guide.cutIn(VAULT, all.subList(1, 5)))
     }
 
-    // The code review of 2026-12-07: a vault's own study cards lost the tool the app's skill owns, and make_cards was
-    // offered to every writing turn again.
     @Test
     fun `a vault's skill that replaces one of the app's keeps its work and tools`() = runTest {
         val cards = RelativePath("Notekea/Skills/Study cards.md")
@@ -128,7 +124,6 @@ class VaultGuideTest {
         )
     }
 
-    // The tools a chart's turn is not given, and what it may append, were lost with the app's skill.
     @Test
     fun `a vault's skill that replaces one of the app's keeps its limits`() = runTest {
         val chart = RelativePath("Notekea/Skills/Flowchart.md")

@@ -3,24 +3,15 @@ package app.notekea.cards.domain
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/**
- * What the model is given to write the flashcards of one line of a note: the note's name, the headings above the line,
- * the note's language and the line. Lines are chosen in another call ([WorthPrompt]): a small model does one thing
- * well.
- */
 object CardsPrompt {
-    // A line with two facts gets a card for each: a start and an end, an amount and its deadline.
     const val LINE_CARDS = 3
 
-    // A card's subject is written before the question that must name it.
     val SCHEMA = "{\"type\":\"object\",\"properties\":{\"cards\":{\"type\":\"array\",\"minItems\":1," +
         "\"maxItems\":$LINE_CARDS,\"items\":{\"type\":\"object\",\"properties\":{" +
         "\"subject\":{\"type\":\"string\"},\"question\":{\"type\":\"string\"}," +
         "\"answer\":{\"type\":\"string\"}},\"required\":[\"subject\",\"question\",\"answer\"]}}}," +
         "\"required\":[\"cards\"]}"
 
-    // A card is studied alone, without the note's title or folder: its question names its subject and asks one fact,
-    // and its answer says only what its line says.
     private const val INSTRUCTIONS =
         "You write a study flashcard from one line of a note. The card is studied alone, later, without the " +
             "note. Write in \"subject\" who or what the line is about, in a few words, from the note's name or " +
@@ -33,7 +24,6 @@ object CardsPrompt {
             "year\"). A line with two facts (a date and a place, an amount and its deadline, a start and an " +
             "end) gets a card for each, $LINE_CARDS at most."
 
-    /** [title] is the note's folders and title; [line] one of its lines, with the headings it is under. */
     fun messages(title: String, line: StudiedLine, language: String): List<ChatMessage> {
         val under = line.headings.joinToString(" › ")
         val place = if (under.isEmpty()) "" else ", under \"$under\""

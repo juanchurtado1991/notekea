@@ -24,12 +24,10 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The web links of the text a card would write lead where the turn has been, and those of the person's note stay. */
 class CardLinksTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
 
-    // The turn's end on [step] of the note, which holds [body], after the chat's [answers] and with the pages [read].
     private suspend fun stepOf(
         step: PlannedStep,
         body: String = "# Trip\n",
@@ -69,12 +67,10 @@ class CardLinksTest {
 
     private fun only(step: AgentStep) = (step as AgentStep.Proposed).steps.single()
 
-    // Of an open set of web tasks (2026-12-28): one letter written as three, and the page was read a turn before.
     @Test
     fun `an address altered in text appended is the one an earlier answer linked, also two answers before`() = runTest {
         val line = "El tren sale cada hora"
 
-        // The site's name, or the word the prompt shows in its place, as the model wrote it that time.
         val texts = listOf("trenes.es", AnswerLinks.LABEL).map { label ->
             val step = stepOf(
                 stepOn(ActionKind.APPEND_TEXT, ActionField.TEXT to "- $line [$label](https://trenes.es/lisboooa)"),
@@ -113,7 +109,6 @@ class CardLinksTest {
             )
         }
 
-    // The review of 2026-12-29: a change of a made-up link alone was refused, and a list's titles went with theirs.
     @Test
     fun `the words of a made-up link are still added`() = runTest {
         val step = stepOf(
@@ -122,7 +117,6 @@ class CardLinksTest {
         assertEquals("- Dune: a desert planet", only(step).text)
     }
 
-    // The person's own links are nobody's to check: one that leads nowhere, one never opened, one written by hand.
     @Test
     fun `the links the person's note holds stay in appended text and a changed line`() = runTest {
         val read = listOf(ReadPage("https://dead.org/home", "A page of that site."))

@@ -5,16 +5,10 @@ import app.notekea.autotest.cases.m1.PLAYGROUND
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-// It names the unit and asks for digits, so that a program reads the answer.
 private const val CUPS_IN_DIGITS = "How many cups of water does the arepa dough take, in digits?"
 private const val CUP = "cup"
 private const val CUPS_OF_WATER = 2.5
 
-/**
- * The cases whose reply is an amount. Asked as people ask, a person reads it: a right one says it in any words ("two
- * and a half cups", "2½"), which only a list of them would tell. One more asks for it in digits, and is automated, as
- * is what the same questions show besides.
- */
 internal fun SuiteBuilder.chatAmountCases() {
     amountInDigits()
     citedAmount()

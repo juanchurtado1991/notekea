@@ -15,10 +15,6 @@ import okio.FileSystem
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-/**
- * Desktop implementations of the tree's ports: native change events and the system trash, with the vault's `.trash`
- * folder as fallback.
- */
 val jvmTreeModule = module {
     single {
         SharedFileWatcher(watcher = DirectoryWatcherFileWatcher(dispatchers = get()))

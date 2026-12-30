@@ -76,7 +76,6 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
             )
         }
 
-    // The editor that has the new note open would take its template for another app's change.
     @Test
     fun `a note filled from its template is told to the editors`() = runTest(testDispatcher) {
         contents.texts[path(MEETING_TEMPLATE)] = "# {{title}}\n"
@@ -146,7 +145,6 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         assertEquals(false to "Begin with [[Start here]].", whileUpdating to contents.texts[path(ROADMAP)])
     }
 
-    // The code review of 2026-11-13: a tree read a moment before a rename put the old name back in the tree.
     @Test
     fun `a tree read before a rename does not bring the old name back`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
@@ -155,7 +153,6 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
         advanceUntilIdle()
 
-        // The scan still lists the old name: it began before the rename reached the disk.
         watcher.emit(VaultChange.Overflow)
         advanceUntilIdle()
 
@@ -171,7 +168,6 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
             viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md")))
 
-            // The scan still lists the old name: it began before the rename reached the disk.
             watcher.emit(VaultChange.Overflow)
             advanceUntilIdle()
 
@@ -180,7 +176,6 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
             assertEquals(listOf(true, false), listOf(path("Start here.md") in names, path(WELCOME) in names))
         }
 
-    // Auto-Test 1.4-04 on a Mac (2026-12-29): the row left with its name field, which took the name as typed so far.
     @Test
     fun `a new note or folder being named stays in the tree when a tree read before it arrives`() =
         runTest(testDispatcher) {
@@ -193,7 +188,6 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
                 viewModel.onIntent(create)
                 advanceUntilIdle()
 
-                // Another note changed on disk, told before the entry just made is.
                 watcher.emit(VaultChange.Modified(path(WELCOME)))
                 advanceUntilIdle()
 
@@ -336,7 +330,6 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         assertEquals("Begin with [[Start here]].", contents.texts[path("$PROJECTS/Plan.md")])
     }
 
-    // The second rename left no trace of the name the first one's update looked for: the links stayed broken.
     @Test
     fun `a note renamed twice while other links are updated keeps the links to its first name`() =
         runTest(testDispatcher) {
@@ -513,7 +506,6 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         assertEquals(TreeNotice.MovedToVaultTrash("Welcome"), viewModel.state.value.notice)
     }
 
-    // The code review of 2026-11-22: a second Enter trashed the entry again, and its failure was shown.
     @Test
     fun `a delete confirmed twice trashes the entry once`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()

@@ -9,15 +9,7 @@ import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * The sum of each column of figures of the last table the turn read as wide as a row added under it: a model held
- * twice may write the same wrong total and never call tally. The app adds; the model writes what it is given.
- */
 internal object TableSums {
-    /**
-     * "sums of the columns of the table read: Planned 7050; Spent 760" for [text]'s row added to [note], from the last
-     * read of that note; a total row already under the table is not summed again. Null with no such table.
-     */
     fun of(text: String, note: String, found: List<Found>): String? {
         val row = text.lines().firstNotNullOfOrNull { TableRow.cellsOf(it) } ?: return null
         val name = RelativePath(note).nameWithoutExtension
@@ -28,7 +20,6 @@ internal object TableSums {
             .firstNotNullOfOrNull { tableIn(it.own, row.size) }
             ?: return null
 
-        // The columns that are figures of one unit in every row, by their place.
         val columns = header
             .indices
             .associateWith { column -> all.mapNotNull { row -> row[column] } }
@@ -36,7 +27,6 @@ internal object TableSums {
 
         if (columns.isEmpty()) return null
 
-        // A last row that is the sum of those above is the table's total, already there.
         val isTotal = all.size > 1 && columns.values.all { figures ->
             FigureValues.isSame(figures.dropLast(1).sumOf { it.value }, figures.last().value)
         }
@@ -48,7 +38,6 @@ internal object TableSums {
         }
     }
 
-    // The last table of [text] with [width] cells a line: its header, and the figure each cell of its rows is, if one.
     private fun tableIn(text: String, width: Int): Pair<List<String>, List<List<Figure?>>>? {
         val tables = mutableListOf<List<List<String>>>()
         var current = mutableListOf<List<String>>()

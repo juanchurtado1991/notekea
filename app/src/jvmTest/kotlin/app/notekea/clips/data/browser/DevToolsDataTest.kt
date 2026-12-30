@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** What the browser and the app tell each other, whole in any language. */
 class DevToolsDataTest {
     @Test
     fun `a text with accents and escapes is read as it is, by member and inside another`() {
@@ -40,7 +39,6 @@ class DevToolsDataTest {
         )
     }
 
-    // A page of 10 MB given back to the browser was copied once more by each object around it, until none was left.
     @Test
     fun `a whole page is written with no copy of it for each object it is in`() {
         val page = "Straße ".repeat(200_000)

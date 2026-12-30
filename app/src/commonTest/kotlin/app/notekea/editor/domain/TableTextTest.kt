@@ -27,7 +27,6 @@ class TableTextTest {
         assertEquals(OFFSET to OFFSET + text.length - 1, table.start to table.end)
     }
 
-    // The code review of 2026-11-22: a row after a Windows line break had its cells one character early.
     @Test
     fun `the cells of a table with Windows line breaks are where its texts are`() {
         val text = "| Name | Qty |\r\n| :-- | --: |\r\n| Corn flour | 2 |\r\n| Salt | 1 |\r\n"

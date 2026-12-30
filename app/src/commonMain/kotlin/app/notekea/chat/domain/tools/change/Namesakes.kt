@@ -16,26 +16,15 @@ import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * The one rule of which of several notes of one name a request means (Home/Budget 2026, Work/Budget 2026): what the
- * person said or chose proves it, however many notes the request is of, and never that the model picked it, nor that
- * its call names them all.
- */
 internal object Namesakes {
-    /** A note called [name], one of the [group] that share it, that is none of those [meant]: empty, nothing says. */
     class Doubt(val name: String, val group: List<RelativePath>, val meant: List<RelativePath>)
 
-    /** The notes [call] changes, or links to, as it names them. */
     fun namedBy(call: ToolCall): List<String> {
         val target = if (call.name == ChangeTools.link.name) call.text(ActionField.TARGET.written) else ""
         return (call.list(ActionField.NOTES.written) + call.text(ActionField.NOTE.written) + target)
             .filter { it.isNotEmpty() }
     }
 
-    /**
-     * The doubt about [name], one of those [named] together; null when no other note has it, or it is one the request
-     * means. A bare name is told its whole path instead, when one is meant.
-     */
     fun doubtOf(name: String, named: Collection<String>, context: ToolContext): Doubt? {
         val path = context.noteNamed(name)
         val group = groupOf(path?.nameWithoutExtension ?: name, context)
@@ -48,7 +37,6 @@ internal object Namesakes {
         return if (isSettled) null else Doubt(RelativePath(name).nameWithoutExtension, group, meant)
     }
 
-    /** Those of [group], notes of one name, the request means; [named] are the notes a call names together. */
     fun meantOf(
         group: List<RelativePath>,
         context: ToolContext,
@@ -57,7 +45,6 @@ internal object Namesakes {
         val frame = context.frame
         val candidates = candidatesOf(group, context)
 
-        // What they answered when asked which, before all that the request says: "the work one".
         val answer = answersOf(group, context).lastOrNull()
         val picked = answer?.chosen?.note?.takeIf { it in group }
         if (picked != null) return listOf(picked)
@@ -65,7 +52,6 @@ internal object Namesakes {
         val typed = answer?.takeIf { it.isTyped }?.answer.orEmpty()
         val answered = FrameGroups.namedApart(typed, candidates).map { it.path }
 
-        // Two named where one is meant are not told apart by their names: "the home one, not the work one".
         if (answered.isNotEmpty()) {
             return answered.takeIf { it.size == 1 || frame?.isSeveral == true }.orEmpty()
         }
@@ -76,7 +62,6 @@ internal object Namesakes {
         val together = named.mapNotNull { context.noteNamed(it) }
         val told = FrameGroups.namedApart(context.task.text, candidates).map { it.path }
 
-        // A line chosen or found is of the note it is in: it says nothing of a line in another.
         fun isOf(note: RelativePath, isLine: Boolean) =
             !isLine || together.isEmpty() || note in together
 
@@ -96,7 +81,6 @@ internal object Namesakes {
             .ifEmpty { listOfNotNull(group.singleOrNull { isTalkedOf(it, context) }) }
     }
 
-    /** The question of which of the notes of [doubt] is meant. */
     fun frameOf(doubt: Doubt, context: ToolContext): TaskFrame {
         val offered = FrameOffer.of(doubt.group, context.today?.iso) { it.bare() }
 
@@ -109,7 +93,6 @@ internal object Namesakes {
         )
     }
 
-    /** The notes of the vault that share the bare [name]; none when only one has it. */
     fun groupOf(name: String, context: ToolContext): List<RelativePath> {
         val paths = context.sharing(name)
         return context.notes
@@ -121,16 +104,12 @@ internal object Namesakes {
         made.kind in ActionKind.ONE_NEW_FILE && nameKeyOf(made[ActionField.TITLE].orEmpty()) == nameKeyOf(name)
     }
 
-    /** Whether the person was asked twice which of [group] and typed their answer both times: never asked again. */
     fun isAskedEnough(group: List<RelativePath>, context: ToolContext): Boolean =
         answersOf(group, context).count { it.isTyped } >= MOST_TYPED
 
-    // What the person answered when asked which of [group].
     private fun answersOf(group: List<RelativePath>, context: ToolContext): List<TaskPart.Answered> =
         context.task.answersOn(group.map { Chosen(it) })
 
-    // Whether a request of every note of a kind may mean all of [group]: not when it names them beside that kind, as
-    // "link every recipe to Budget" does.
     private fun isOfEvery(group: List<FrameCandidates.Candidate>, context: ToolContext): Boolean {
         val frame = context.frame?.takeIf { it.isEvery } ?: return false
         val isNamed = FrameGroups.writingAnyOf(context.task.own, group).isNotEmpty()
@@ -138,14 +117,12 @@ internal object Namesakes {
         return !isNamed || isOfKind
     }
 
-    // A name of the memory the request says leads to [note], and to none of its namesakes.
     private fun isKept(note: RelativePath, group: List<RelativePath>, context: ToolContext): Boolean =
         context.remembered.flatMap { it.names }.any { name ->
             val led = group.filter { MemoryLines.isLinkTo(name.note, it.value) }
             led.singleOrNull() == note && MemoryLines.says(context.task.text, name.said)
         }
 
-    // The note open, or one the last answer or the card still waiting is of.
     private fun isTalkedOf(note: RelativePath, context: ToolContext): Boolean =
         note == context.openNote ||
             note.bare() in context.lastNotes ||
@@ -162,6 +139,5 @@ internal object Namesakes {
                 FrameCandidates.Candidate(note.file.path, "", emptyList(), title = called.joinToString(" "))
             }
 
-    // The question and once more, as its buttons may have gone unseen.
     private const val MOST_TYPED = 2
 }

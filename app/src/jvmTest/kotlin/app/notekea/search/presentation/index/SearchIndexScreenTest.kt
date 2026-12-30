@@ -23,10 +23,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
-/**
- * The search index's status, details and notice, rendered headless: what each state says,
- * and what a click on the status, Rebuild index and Dismiss send.
- */
 class SearchIndexScreenTest {
     private val clock = SceneClock(5)
 
@@ -87,7 +83,6 @@ class SearchIndexScreenTest {
         assertEquals(SearchIndexIntent.OnRebuildClick, intents.last())
     }
 
-    /** The status with its details opening and closing as the ViewModel does on its intents. */
     @Composable
     private fun DetailsHost(start: SearchIndexState, intents: MutableList<SearchIndexIntent>) {
         var state by remember { mutableStateOf(start) }

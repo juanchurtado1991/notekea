@@ -6,7 +6,6 @@ import app.notekea.charts.domain.ChartShape.ROUNDED
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A flowchart the chat describes, laid out by the code: rows by the arrows, shapes by the words. */
 class ChartLayoutTest {
     private val chart = ChartLayout.of(
         listOf(ORDER, PAID, SEND, REMIND),

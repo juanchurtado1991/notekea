@@ -8,10 +8,6 @@ import org.koin.dsl.module
 import org.koin.dsl.onClose
 import java.nio.file.Path
 
-/**
- * The bundled embedding model, its native library in the app data's `natives` folder, closed with Koin so its timer and
- * memory do not outlive it.
- */
 val embeddingModule = module {
     single {
         val resources = System.getProperty(RESOURCES_PROPERTY).orEmpty()

@@ -14,11 +14,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * Quick switcher for the vault at [vaultPath]: names and aliases are found at once; content waits for a short pause,
- * showing the exact words first and reordering when the hybrid search answers. Every new search cancels the previous
- * one.
- */
 class QuickSwitcherViewModel(
     private val vaultPath: String,
     private val searchNotes: SearchNotesUseCase,
@@ -96,7 +91,7 @@ class QuickSwitcherViewModel(
         reduce { QuickSwitcherState(isIndexReady = it.isIndexReady) }
     }
 
-    // Text typed at once and Enter right after (a fast typist, a paste) wait for the search of that text.
+    // Enter right after typing or pasting waits for the search of that text.
     private fun confirm() {
         confirmJob?.cancel()
 
@@ -139,7 +134,6 @@ class QuickSwitcherViewModel(
     }
 
     private fun switchMode() {
-        // Linking picks a note by name: there is no content search to switch to.
         if (state.value.purpose == QuickSwitcherPurpose.LINK) return
 
         val next = if (state.value.mode == QuickSwitcherMode.NOTES) {
@@ -158,7 +152,6 @@ class QuickSwitcherViewModel(
         if (state.value.isOpen) search(false)
     }
 
-    /** Runs the search for the current text and mode, replacing any search still running. */
     private fun search(debounce: Boolean) {
         searchJob?.cancel()
 
@@ -185,10 +178,6 @@ class QuickSwitcherViewModel(
         }
     }
 
-    /**
-     * The exact words at once, then the same results by meaning and keywords, keeping the row selected. A question
-     * answered already keeps its rows until the whole new answer is there.
-     */
     private suspend fun searchContent(
         notes: Collection<NoteEntry>,
         query: String,
@@ -214,7 +203,6 @@ class QuickSwitcherViewModel(
     }
 
     companion object {
-        /** Content search waits for this pause in typing, so it does not run on every keystroke. */
         private val CONTENT_DEBOUNCE = 150.milliseconds
         private const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error in the quick switcher"
     }

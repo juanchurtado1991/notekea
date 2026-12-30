@@ -17,7 +17,6 @@ import app.notekea.shell.presentation.workspace.WorkspaceTools
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 
-/** The workspace on fakes, its panes kept in [workspaces]. */
 fun workspaceViewModel(
     dispatcher: CoroutineDispatcher,
     workspaces: FakeWorkspaceStore,
@@ -35,7 +34,6 @@ fun workspaceViewModel(
     )
 )
 
-/** A tree with [notes] and nothing else. */
 fun treeOf(notes: List<RelativePath>): VaultTree = notes.fold(VaultTree.EMPTY) { tree, path ->
     tree.withNote(NoteEntry(file(path.value), NoteMetadata.NONE))
 }

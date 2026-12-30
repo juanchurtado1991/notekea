@@ -6,11 +6,6 @@ import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkKind
 
-/**
- * The lines a note writes about another it links that hold a number (an amount, a date, a count), each with the
- * linked note's lines on the same thing: those that share [LEAST_SHARED] of its words and hold a number too. Only a
- * line the other note speaks of is a fact two notes may tell differently, for the model to compare ([FactCheck]).
- */
 class FactLines(private val linkFinder: LinkFinder) {
     fun of(look: VaultLook): List<FactLine> {
         return look.written.flatMap { note ->
@@ -46,7 +41,6 @@ class FactLines(private val linkFinder: LinkFinder) {
         }
     }
 
-    // The other note's lines that share words with the line and hold a number: what it says of the same thing.
     private fun excerptOf(text: String, words: Set<String>): String = text
         .lines()
         .filter { DIGIT.containsMatchIn(it) }

@@ -12,7 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A file beside the real prompt of a turn: what the turn finds still has room in it. */
 class ShownFileTest {
     private val engine = FakeLlmEngine()
     private val asked = TurnTask("Compare it with my notes")

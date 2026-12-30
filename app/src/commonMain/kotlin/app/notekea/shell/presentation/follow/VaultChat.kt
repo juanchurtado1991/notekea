@@ -29,26 +29,17 @@ import app.notekea.tree.presentation.model.VaultTreeState
 import kotlinx.coroutines.CompletableDeferred
 import org.koin.compose.koinInject
 
-/** The side panel's chat; its question field takes the keyboard from [inputFocus] (`Mod+L`). */
 @Composable
 internal fun VaultChatPanel(chat: ChatViewModel, inputFocus: FocusRequester) {
     val state by chat.state.collectAsState()
     ChatPanel(state, chat::onIntent, inputFocus)
 }
 
-/**
- * Asks the [chat] a request as a new task and shows the chat; one it cannot ask now (no model, an answer under way) is
- * not asked, and the chat shows why.
- */
 internal fun chatAsker(chat: ChatViewModel, workspace: WorkspaceViewModel): (String) -> Unit = { request ->
     workspace.onIntent(WorkspaceIntent.OnChatFocusRequest)
     chat.onIntent(ChatIntent.OnRequest(request))
 }
 
-/**
- * The chat follows the vault: the [tree]'s notes, the index's runs and the active pane's note, for its scopes; a source
- * opens its note at the passage, and "Choose a model" opens Settings at AI model.
- */
 @Composable
 internal fun FollowChat(
     chat: ChatViewModel,
@@ -79,7 +70,7 @@ internal fun FollowChat(
     val models = koinInject<ActiveModelStore>()
     val installer = koinInject<ModelInstaller>()
 
-    // A model downloaded while the chat shows is used at once: the chat said there was none until shown again.
+    // A model downloaded while the chat shows would otherwise be missing until the chat is shown again.
     LaunchedEffect(chat, models, installer) {
         modelChangesOf(models = models, installer = installer).collect {
             chat.onIntent(ChatIntent.OnModelChange)
@@ -92,8 +83,7 @@ internal fun FollowChat(
 
     val activePath = tabs.workspace.activePath
 
-    // The note of the tab in front, and none when it is a PDF, a view or nothing at all: the editor still holds
-    // the last note it showed, which is not what is in front.
+    // The editor still holds its last note when a PDF, view or nothing is in front.
     val activeNote = editorState.notePath?.takeIf { it == activePath }
 
     LaunchedEffect(chat, activeNote) {
@@ -134,7 +124,6 @@ internal fun FollowChat(
     }
 }
 
-/** What the [chat] is changing in the vault ends before the window or the vault closes, as the tree's links do. */
 @Composable
 internal fun FollowChatChanges(chat: ChatViewModel) = BeforeWindowClose {
     val ended = CompletableDeferred<Unit>()
@@ -142,10 +131,6 @@ internal fun FollowChatChanges(chat: ChatViewModel) = BeforeWindowClose {
     ended.await()
 }
 
-/**
- * The status bar's AI entries: the chat model's installation while running (a click opens Settings → AI model) and the
- * search index's status.
- */
 @Composable
 internal fun AiStatusOf(searchIndex: SearchIndexViewModel, modelDownload: ModelDownloadViewModel) {
     val indexState by searchIndex.state.collectAsState()

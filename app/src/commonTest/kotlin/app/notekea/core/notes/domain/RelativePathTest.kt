@@ -64,7 +64,6 @@ class RelativePathTest {
         )
     }
 
-    // The code review of 2026-11-13: a note the chat was asked to create at "../../x" was written outside the vault.
     @Test
     fun `a path that climbs, starts at the disk's root or names a drive is not inside the vault`() {
         val paths =
@@ -73,7 +72,6 @@ class RelativePathTest {
         assertEquals(listOf(true, true, false, false, false, false, false), paths.map { RelativePath(it).isInside })
     }
 
-    // The charts review: a chart Obsidian or a sync wrote as `.CANVAS` opened as a plain file.
     @Test
     fun `a chart is told by its extension in any case`() {
         val paths = listOf("Flow.canvas", "Flows/Plan.CANVAS", "canvas.md", "Flow.canvas.md")
@@ -97,7 +95,7 @@ class RelativePathTest {
         assertEquals(listOf(true, true, true, false, false, false), paths.map { RelativePath(it).isHidden })
     }
 
-    // "Méxic" with its accent apart is a letter longer than the folder's name as it is typed.
+    // With its accent apart, "Méxic" is a letter longer than the folder's name as typed.
     @Test
     fun `a path is inside a folder of the same name, however either is written, and is read from it on`() {
         val folder = RelativePath("trips/m\u00E9xico")

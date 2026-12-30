@@ -19,7 +19,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Notekea's own folder is the chat's: a turn never reads nor changes it as a note. */
 class OwnFolderTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

@@ -31,7 +31,6 @@ import app.notekea.query.presentation.model.QueryView
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Kanban tab, its board, its query and table, and the query blocks on screen. */
 @OptIn(ExperimentalTestApi::class)
 class QueryContentTest {
     private fun ComposeUiTest.showRules(state: QueryState, intents: MutableList<QueryIntent>) = setContent {
@@ -212,7 +211,6 @@ class QueryContentTest {
     fun `while a description becomes rules, a moving bar says so`() = runComposeUiTest {
         showRules(QueryPreviewData.state.copy(isDescribing = true), mutableListOf())
 
-        // Not the Stop button, which says the same.
         val filling = hasContentDescription(value = "Filling the rules…") and !hasClickAction()
         onNode(filling).assertExists()
     }

@@ -3,15 +3,9 @@ package app.notekea.editor.presentation.markdown
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.StringPatterns
 
-/**
- * What keys do to the hidden marks. The cursor stands after a line's marks, and before a format's opening or closing
- * mark, where typing goes on in the format. A deletion takes a format's marks with the last of its text, never one
- * alone.
- */
 internal class MarkEditing(private val shown: ShownText) {
     private val window = shown.window
 
-    /** Where a [selection] made with keys or the mouse is left; in the field, hidden marks are one place. */
     fun settled(selection: TextRange): TextRange {
         val isOnePlace = shown.toShown(offset = selection.min) == shown.toShown(selection.max)
 
@@ -20,7 +14,6 @@ internal class MarkEditing(private val shown: ShownText) {
         return TextRange(afterLineMark(selection.start), afterLineMark(selection.end))
     }
 
-    /** The edit for [text] typed at [offset]; null when it goes where it was typed. */
     fun insertion(offset: Int, text: String): MarkEdit? {
         val mark = shown.lineMarkAt(offset)
 
@@ -29,7 +22,6 @@ internal class MarkEditing(private val shown: ShownText) {
                 text == StringPatterns.NEW_LINE &&
                 charAt(offset = mark.end)?.isWhitespace() == false
 
-        // Enter before a heading's text leaves a line above it: the marks go down with the text.
         if (mark != null && isAboveHeading) {
             return MarkEdit(mark.start, inserted = text, cursorAfter = mark.end)
         }
@@ -44,10 +36,7 @@ internal class MarkEditing(private val shown: ShownText) {
 
         val place = when {
             tag != null -> tag.end
-
-            // Typing in a file's name would lose the file.
             file != null -> file.end
-
             else -> afterOpening(afterLineMark(offset))
         }
 
@@ -63,10 +52,6 @@ internal class MarkEditing(private val shown: ShownText) {
         }
     }
 
-    /**
-     * The edit for the text from [start] to [end] replaced by [text]. A key's own deletion (not [isSelection]) also
-     * names the marks beside the character, which stay.
-     */
     fun replacement(start: Int, end: Int, text: String, isSelection: Boolean): MarkEdit {
         val chosen = if (isSelection) start until end else withoutHiddenEnds(start, end)
         val range = withWholeFiles(chosen)
@@ -105,7 +90,6 @@ internal class MarkEditing(private val shown: ShownText) {
         )
     }
 
-    /** [range] extended to whole files: part of a name would be another file. */
     private fun withWholeFiles(range: IntRange): IntRange {
         val files = shown.elements.filter { file ->
             file.isFile && (file.contentStart until file.contentEnd).any { it in range }
@@ -123,7 +107,6 @@ internal class MarkEditing(private val shown: ShownText) {
         return start..last
     }
 
-    /** Whether the marks of [element] go with the text in [range]: when none of its own text is left. */
     private fun isGone(element: MarkdownElement, range: IntRange, text: String): Boolean {
         if (element.isUnseen) return isAllAround(element, range)
 
@@ -142,13 +125,11 @@ internal class MarkEditing(private val shown: ShownText) {
         }
     }
 
-    /** A hidden tag goes only with the text at both its sides, or with the whole text. */
     private fun isAllAround(element: MarkdownElement, range: IntRange): Boolean {
         val isAll = range.first <= window.min && range.last >= window.max - 1
         return isAll || (element.start - 1 in range && element.end in range)
     }
 
-    /** Whether the marks opening a line go: when the line is selected whole, or joins the end of another. */
     private fun isGone(
         mark: LineMark,
         range: IntRange,
@@ -174,7 +155,6 @@ internal class MarkEditing(private val shown: ShownText) {
         return isPast || isOnOther
     }
 
-    /** Two parts of one format that a deletion brings together become one: `**a**` and `**b**` are `**ab**`. */
     private fun join(gone: BooleanArray) {
         shown
             .elements
@@ -227,7 +207,6 @@ internal class MarkEditing(private val shown: ShownText) {
         return if (seen.isEmpty()) start until end else seen.first()..seen.last()
     }
 
-    /** The cursor's place among the hidden marks that start at [offset]. */
     private fun cursorAt(offset: Int): Int {
         shown.lineMarkAt(offset)?.let {
             return it.end
@@ -255,7 +234,6 @@ internal class MarkEditing(private val shown: ShownText) {
             offset in it.start until it.end
         }?.end ?: offset
 
-    /** [offset], or the near side of a mark it is in the middle of. */
     private fun afterOpening(offset: Int): Int {
         val element = shown.elements.firstOrNull {
             offset in it.start + 1 until it.contentStart || offset in it.contentEnd + 1 until it.end
@@ -264,7 +242,6 @@ internal class MarkEditing(private val shown: ShownText) {
         return if (offset < element.contentStart) element.contentStart else element.end
     }
 
-    /** After the marks that now open the line at [offset], where all the text up to them went. */
     private fun afterKeptMark(offset: Int, gone: BooleanArray): Int {
         val mark = shown.lineMarks.firstOrNull { it.start >= offset } ?: return offset
 

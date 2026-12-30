@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note written over itself is sent to rewrite_note. */
 class WrittenOverItselfTest {
     @Test
     fun `a note over its source goes to rewrite_note, another title or folder not`() = runTest {
@@ -103,7 +102,6 @@ class WrittenOverItselfTest {
         assertEquals(true, "call append with it and the words as they will read there" in reply.forModel)
     }
 
-    // Told how to write in the other note, the model added the new note's headings to it, which nobody asked.
     @Test
     fun `a new note named as another one is told to take another title, never how to write in that one`() = runTest {
         val context = ToolContext(
@@ -122,7 +120,6 @@ class WrittenOverItselfTest {
         )
     }
 
-    // Added the second time, the card failed at Do it, as a new note cannot take the place of one there.
     @Test
     fun `a note where its own source is stays refused when written again, its source named with its folder or not`() =
         runTest {

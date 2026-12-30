@@ -19,10 +19,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import kotlinx.coroutines.flow.first
 
-/**
- * The agent in the chat for [ChatViewModel]: every request goes through the one loop, each move listed on its entry,
- * ending in the usual card or what it found.
- */
 internal class ChatAgent(
     private val vaultPath: String,
     private val context: ChatContext,
@@ -35,13 +31,8 @@ internal class ChatAgent(
 ) {
     private val rememberedReply = RememberedReply(replyLines)
 
-    // What was last told of the person's notes for the chat, said again only when it changes.
     private var toldCut = emptyList<String>()
 
-    /**
-     * Works on [request] with the loop; returns the chat's own reply the loop hands back (talk, help, the overview),
-     * or null. The turn speaks the language of the person's message, whatever the task is worded in.
-     */
     suspend fun takeOver(request: AgentRequest): ChatReply? {
         val id = request.entry.id
         val task = request.task
@@ -52,8 +43,6 @@ internal class ChatAgent(
         toldCut = cut
         host.update(id) { it.copy(step = ChatStep.WORKING, guideCut = if (isCutTold) emptyList() else cut) }
 
-        // The model is told the names of the notes it may look in, and the folders, tags and properties of the vault:
-        // the person's, never Notekea's own folder, which "make_cards" would otherwise take as a folder of notes.
         val own = TurnSetup.ownOf(notes)
         val preferences = preferencesStore.observe().first()
 
@@ -76,8 +65,6 @@ internal class ChatAgent(
                 done = request.done
             )
 
-        // With the memory turned off (Settings → Chat memory), a question back offers no Remember, and the turn does
-        // not see the memory's note.
         val isRemembering = preferences.chatMemory
 
         val steps = runTurn(
@@ -101,7 +88,6 @@ internal class ChatAgent(
                 replies += replyOf(step, task.text, scope)
             }
 
-            // A failing model ends the turn as a failing answer does: on the question and on the chat.
             if (step is AgentStep.Failed) {
                 val failed = AnswerStep.Failed(ChatError.Model(step.error))
                 return@collect host.follow(id, failed)
@@ -127,20 +113,16 @@ internal class ChatAgent(
         return replies.firstOrNull()
     }
 
-    // What the person asks the chat to remember is kept at once, its card done with its Undo: a card to confirm would
-    // leave it unkept. Any other change waits for Do it, as does a line with what may be an account's number.
+    // Memory lines are kept without a card, except one that may hold an account number.
     private fun isKeptAtOnce(card: AgentStep.Proposed): Boolean = card.steps.all {
         it.kind == ActionKind.REMEMBER && !AccountNumbers.mayBeIn(it.text.orEmpty())
     }
 
-    // [notes] as a turn sees them: without the memory's note when the memory is turned off.
     private fun seenOf(notes: Collection<NoteEntry>, isRemembering: Boolean): Collection<NoteEntry> {
         if (isRemembering) return notes
         return notes.filterNot { MemoryNote.isMemory(it.file.path) }
     }
 
-    // With the memory off, a question back offers no Remember. A line kept at once is answered by the code, as the
-    // model's reply would still ask to confirm.
     private suspend fun shownOf(
         step: AgentStep,
         isRemembering: Boolean,
@@ -159,7 +141,6 @@ internal class ChatAgent(
         }
     }
 
-    // Talk asked of one note is about it ("what do you think of it?").
     private fun replyOf(
         step: AgentStep.Replied,
         task: String,

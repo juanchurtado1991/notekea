@@ -10,7 +10,6 @@ import kotlin.test.assertEquals
 class CountryQuestionTest {
     private val question = CountryQuestion(FakeReplyLines())
 
-    // The review of 2026-12-23: "Jordan", typed for whom a gift is, set the country of the search.
     @Test
     fun `only what is answered to it is the country, in whichever language it was asked`() = runTest {
         val task = TurnTask("search online where I can buy a watch")

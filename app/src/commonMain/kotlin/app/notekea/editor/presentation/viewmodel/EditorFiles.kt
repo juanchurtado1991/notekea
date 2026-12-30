@@ -22,11 +22,6 @@ import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import kotlinx.coroutines.withContext
 
-/**
- * The files of the open note: its embeds, read once typing pauses; pasted, dropped or picked files attached at the
- * selection (big videos compressed first); opening and locating files. When another note opens during a slow step, its
- * edit is dropped.
- */
 internal class EditorFiles(
     private val host: EditorHost,
     private val vaultPath: String,
@@ -67,13 +62,8 @@ internal class EditorFiles(
 
     fun onChart(intent: EditorIntent.ChartPicking) = charts.onIntent(intent)
 
-    /** Lists the vault's files again when another note opens: one may have been added outside Notekea. */
     fun forgetFiles() = attachments.forgetFiles()
 
-    /**
-     * Reads the files [body] embeds, then the pictures of its PDFs and videos, each made once; shown only if the same
-     * note is still open.
-     */
     suspend fun read(body: String) {
         val note = host.state.value.notePath ?: return
         val views = attachments.viewsOf(note, body)
@@ -90,7 +80,6 @@ internal class EditorFiles(
         }
     }
 
-    /** Mod+V: a copied image is attached and embedded; copied text replaces the selection it was pasted on. */
     private fun paste() {
         val note = host.state.value.notePath ?: return
         if (!host.state.value.isEditable) return
@@ -101,7 +90,6 @@ internal class EditorFiles(
             if (!host.state.value.isOpen(note)) return@launchAt
 
             when {
-                // An image the clipboard cannot give is explained, instead of pasting nothing or other text.
                 image is Outcome.Failure -> {
                     host.reduce { it.copy(actionError = image.error) }
                     return@launchAt
@@ -122,7 +110,6 @@ internal class EditorFiles(
 
             if (!host.state.value.isOpen(note)) return@launchAt
 
-            // A YouTube video's address pasted alone becomes its card, then gets its title.
             val address = text?.trim()?.takeIf {
                 YouTubeLinks.idOf(url = it) != null
             }
@@ -132,21 +119,19 @@ internal class EditorFiles(
                 return@launchAt
             }
 
-            // The text being edited only has `\n` breaks, as [app.notekea.core.notes.domain.NoteDocument] says.
             text
                 ?.replace(WINDOWS_NEW_LINE, NEW_LINE)
                 ?.let { insertPasted(it, place) }
         }
     }
 
-    /** Puts [pasted] at [place]; in a table's cell, by the cell's rules as typing would. */
     private fun insertPasted(pasted: String, place: KeptPlace) {
         val now = textEdits.current(place)
         val isUntouched = now.isTextAsAsked
         val target = textEdits.outsideCard(now.selection)
         val start = target.min
 
-        // An edit made here skips the field's own rules, so a cell's are applied here, where the field has cells.
+        // An edit made here skips the field's input rules, so the table cell's rules are applied by hand.
         val table = TableText
             .at(host.buffer.text.toString(), start)
             .takeUnless { host.state.value.isSourceMode }
@@ -172,7 +157,6 @@ internal class EditorFiles(
         }
     }
 
-    /** The system's picker takes the keyboard, so the selection is kept for a cancel to put back. */
     private fun pick() {
         val note = host.state.value.notePath ?: return
         if (!host.state.value.isEditable) return
@@ -195,10 +179,6 @@ internal class EditorFiles(
         }
     }
 
-    /**
-     * Attaches every source to [note] and writes their embeds, one per line, at [place]; images get a width. If
-     * another note opened meanwhile, the files stay attached but no embed is written.
-     */
     private suspend fun attachAndEmbed(note: RelativePath, sources: List<AttachmentSource>, place: KeptPlace) {
         val embeds = mutableListOf<String>()
 
@@ -225,7 +205,6 @@ internal class EditorFiles(
         if (isEmbedded) textEdits.embed(embeds.joinToString(NEW_LINE), place)
     }
 
-    // A document Notekea reads and a video open in a tab of their own; any other file with its app.
     private fun open(path: RelativePath) {
         val isShownHere = FilesShownHere.holds(path)
         if (isShownHere) return host.emit(EditorEffect.OpenFile(path))
@@ -239,7 +218,6 @@ internal class EditorFiles(
         }
     }
 
-    /** The chosen file, copied into the vault when outside it, takes the missing embed's place. */
     private fun locate(embed: Embed) {
         val note = host.state.value.notePath ?: return
 
@@ -265,7 +243,6 @@ internal class EditorFiles(
 
                 is Outcome.Success -> {
                     if (host.state.value.isOpen(note)) {
-                        // The text the missing file is written in says where it is when the note was opened again.
                         val now = textEdits.kept(place)?.selection ?: range
                         val isInCell = isInTable(host.buffer.text.toString(), now.min)
 

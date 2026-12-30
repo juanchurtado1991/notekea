@@ -47,10 +47,6 @@ import app.notekea.tree.presentation.view.EntryMenuArea
 import app.notekea.tree.presentation.view.VaultTreeContent
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The vault's sidebar beside the editor's tabs and panes, with the active pane's side panel on the right, the status
- * bar under all of it ([searchIndex]) and a [banner] (a sync conflict) over it.
- */
 @Composable
 internal fun VaultWorkspace(
     state: VaultTreeState,
@@ -79,7 +75,6 @@ internal fun VaultWorkspace(
     }
 }
 
-/** The status bar for the active pane's tab, and for its note's editor when it shows one. */
 @Composable
 private fun ActiveStatusBar(
     state: VaultTreeState,
@@ -106,7 +101,6 @@ private fun ActiveStatusBar(
     )
 }
 
-/** The rail, the sidebar, the tabs and panes and the side panel; the rail's About and Settings open over the window. */
 @Composable
 private fun WorkspaceBody(
     state: VaultTreeState,
@@ -170,7 +164,6 @@ private fun PaneArea(state: VaultTreeState, context: PaneContext, onFindNote: ()
     ) { pane, path, kind -> PaneContent(pane, path, kind, context) }
 }
 
-/** The notes the panes' editors hold with unsaved changes, for their tabs' dots. */
 @Composable
 private fun unsavedPathsOf(editors: List<EditorViewModel>): Set<RelativePath> {
     val paths = editors
@@ -179,11 +172,10 @@ private fun unsavedPathsOf(editors: List<EditorViewModel>): Set<RelativePath> {
             editorState.notePath.takeIf { editorState.saveStatus == SaveStatus.UNSAVED }
         }.toSet()
 
-    // The same set while its paths stay the same, so the tabs skip recomposing on every keystroke.
+    // The same set while its paths are unchanged, so tabs do not recompose on every keystroke.
     return remember(paths) { paths }
 }
 
-/** What an editor without tabs offers: find a note, a new note, today's note and a search in the notes. */
 @Composable
 private fun startActionsOf(viewModels: WorkspaceViewModels, onFindNote: () -> Unit): WorkspaceStartActions {
     val untitledNote = stringResource(Res.string.tree_untitled_note)
@@ -201,7 +193,6 @@ private fun startActionsOf(viewModels: WorkspaceViewModels, onFindNote: () -> Un
     )
 }
 
-/** What a pane's active tab shows, by what [path] is. */
 @Composable
 private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: PaneContext) {
     val state = context.state
@@ -298,7 +289,6 @@ private fun MissingTab() {
     }
 }
 
-/** A folder's grid: a card opens its folder, note or file in a tab, and shows its picture while in view. */
 @Composable
 private fun FolderTab(folder: RelativePath, context: PaneContext) {
     val tree = context.state.tree
@@ -322,11 +312,6 @@ private fun FolderTab(folder: RelativePath, context: PaneContext) {
     )
 }
 
-/**
- * The note of a pane's tab in that pane's editor, following the tree: a rename or a closed note is told to the tree and
- * tabs, a link opens in a tab, a clicked `#tag` is searched, and the toolbar's note link and tag open their pickers.
- * Its shortcuts work while its pane is active.
- */
 @Composable
 private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
     val state = context.state
@@ -352,14 +337,12 @@ private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
     )
 }
 
-// How many suggestions the vault has: read where the rail's badge is drawn.
 @Composable
 private fun suggestionCountOf(viewModels: WorkspaceViewModels): () -> Int {
     val state = viewModels.suggestions.state.collectAsState()
     return { state.value.suggestions.size }
 }
 
-// How many study cards are due today: read where the rail's badge is drawn.
 @Composable
 private fun dueCardsOf(viewModels: WorkspaceViewModels): () -> Int {
     val state = viewModels.study.state.collectAsState()

@@ -6,13 +6,9 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.time.CalendarDate
 
-/**
- * One short line added to a note ending in a list is written as its next item, with the page it is from linked in it.
- */
 internal object ListedLine {
     private const val WEB = "http"
 
-    // Words, bold or not, a link or a quoted title: never a heading, a table's row, a picture, a tag nor a callout.
     private const val QUOTES = "\"“«¿¡"
 
     private val ENDED = Regex("(${CalendarDate.ISO_PATTERN}|\\^[\\w-]+)$")
@@ -20,17 +16,13 @@ internal object ListedLine {
     private const val ITEMS = 2
     private const val MOST = 160
 
-    /** [text] as it goes at the end of [body]: an item when [body] ends in a list of them, else as it is. */
     fun of(text: String, body: String): String = boxedOf(text, body) ?: itemOf(text, body)
 
-    // Bullets under a list of links with boxes take its open box, as books added under "- [ ] [[Dune]]" are no plain
-    // bullets. Null when [text] or [body] is anything else.
     private fun boxedOf(text: String, body: String): String? {
         val lines = text.trim().lines()
 
         val last = endOf(body)
 
-        // A sentence is a remark, never one more thing of the list: "- Ana recommended it." is no task.
         val isBullets = lines.all {
             val marks = outerItemOf(it)
 
@@ -57,20 +49,17 @@ internal object ListedLine {
         }
     }
 
-    // The last lines of [body] that say something: the end of its list, when they are items.
     private fun endOf(body: String): List<String> = body
         .lines()
         .filter { it.isNotBlank() }
         .takeLast(ITEMS)
 
-    // [line] as an item at its start, of the list a note ends in, with words of its own; null for any other line.
     private fun outerItemOf(line: String): LineMarks? = LineMarks.of(line = line).takeIf {
         it.isListItem &&
             it.blockStart == 0 &&
             it.text.isNotBlank()
     }
 
-    // An address of the web as a link of its own: "[Hotel Baixa](https://…)".
     private fun isWebLink(line: String): Boolean {
         val link = MarkdownPatterns.MARKDOWN_LINK.matchEntire(line) ?: return false
 
@@ -104,11 +93,10 @@ internal object ListedLine {
             return text
         }
 
-        // A sentence that ends as none of the list's items does is a paragraph of its own.
         val isSentence = line.endsWith('.') && !last.last().trimEnd().endsWith('.')
         if (isSentence && !isItem) return text
 
-        // After a task's date or a block's id the link would cut it off.
+        // A link after a task's date or a block id would cut it off.
         if (link != null && ENDED.containsMatchIn(line)) return text
 
         val marks = if (isItem) "" else marksAfter(last.last())
@@ -116,8 +104,6 @@ internal object ListedLine {
         return marks + line + cited
     }
 
-    // The marks of the item after [item]: the next number, and an open box only in a list of links ("- [x] [[Dune]]"):
-    // "the hotel is Hotel Baixa" under two tasks is no task of its own.
     private fun marksAfter(item: String): String {
         val marks = LineMarks.of(item)
         val isLinked = marks.text.startsWith("[")
@@ -137,7 +123,7 @@ internal object ListedLine {
         return item.substring(startIndex = 0, endIndex = start) + next + gap + box
     }
 
-    // The number after [number], counted on its digits: one of ten digits or more is no Int.
+    // Counted on its digits: a number of ten or more digits is no Int.
     private fun nextOf(number: String): String {
         val digits = number.toCharArray()
         val nines = digits.takeLastWhile { it == '9' }.size

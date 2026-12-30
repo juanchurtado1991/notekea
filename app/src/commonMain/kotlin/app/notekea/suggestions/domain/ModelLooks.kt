@@ -10,10 +10,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 
-/**
- * What the model says of the vault: the folder a root note belongs in and lines that tell a linked note's facts
- * differently; asked only when the person asks ([ask]).
- */
 class ModelLooks(
     private val factLines: FactLines,
     private val factCheck: FactCheck,
@@ -23,10 +19,6 @@ class ModelLooks(
     // Read and pruned while the model is asked, on other threads.
     private val answers = MutableStateFlow(Answers())
 
-    /**
-     * What the model already said of [look]'s notes, as they are now, and whether it has more to be asked; what it was
-     * asked of before is let go.
-     */
     fun of(look: VaultLook, kinds: Set<SuggestionKind>): Said {
         val questions = questionsOf(look, kinds)
         val (checked, chosen) = answers.updateAndGet { it.onlyOf(questions) }
@@ -50,10 +42,6 @@ class ModelLooks(
         return Said(facts + folders, hasQuestions)
     }
 
-    /**
-     * Asks the model what it was not asked of [look], one question at a time, [onAnswer] after each; what it cannot
-     * answer is not kept, so it is asked again next time.
-     */
     suspend fun ask(
         look: VaultLook,
         kinds: Set<SuggestionKind>,
@@ -131,12 +119,10 @@ class ModelLooks(
         )
     }
 
-    // The vault's folders, each by its notes' names, as the model is shown them.
     private fun foldersOf(look: VaultLook): Map<RelativePath, List<String>> = look
         .byFolder
         .mapValues { (_, notes) -> notes.map { it.file.path.nameWithoutExtension } }
 
-    // The notes at the root but the daily notes, kept there by their date's name, with when they changed.
     private fun rootNotesOf(look: VaultLook) = look
         .written
         .filter {
@@ -159,12 +145,10 @@ class ModelLooks(
         fact.place
     )
 
-    // A line is asked again when it or the other note's lines on it change.
     private fun keyOf(fact: FactLine): String = "${fact.source.value}|${fact.target.value}|${fact.line}|${fact.excerpt}"
 
     data class Said(val suggestions: List<Suggestion>, val hasQuestions: Boolean)
 
-    // What the model said, by question: whether two lines tell a fact differently, and a note's folder.
     private data class Answers(
         val checked: Map<String, Boolean> = emptyMap(),
         val chosen: Map<String, RelativePath?> = emptyMap()

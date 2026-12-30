@@ -8,7 +8,6 @@ import org.jetbrains.skia.Color
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A dialog's X is drawn in the muted gray of every icon button, never red, in both themes. */
 class NotekeaCloseButtonTest {
     private fun hasRed(isDark: Boolean): Boolean {
         val scene = ImageComposeScene(

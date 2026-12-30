@@ -35,10 +35,6 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.web.domain.WebSearchProvider
 
-/**
- * The loop's toolsets as the app builds them: what each kind of work is given, every set ending in a way to ask the
- * person and a way to end.
- */
 class LoopTools(
     private val llmEngine: LlmEngine,
     private val passageSearch: PassageSearch,
@@ -71,8 +67,6 @@ class LoopTools(
 
         val looking = listOf(search, read, find, tasks, list)
 
-        // "Tag every note that links to Budget 2026", "the recipes the menu uses": a change to the notes a note's
-        // links name, so organizing and writing have the links too.
         val linking = looking + links
         val shows = ShowTools.of({ actionRunner.setTheme(it) })
         val changes = ChangeTools
@@ -87,10 +81,8 @@ class LoopTools(
                     changes.notesFromText,
                     changes.append,
                     changes.rewriteNote,
-                    // A note written often comes with a task for it; the router may also send "add a task" here.
                     changes.addTask,
                     DateTool(),
-                    // A total or a figure written into a note is worked out by the app, never made up.
                     CalculateTool(),
                     changes.makeCards,
                     changes.makeChart,
@@ -100,7 +92,6 @@ class LoopTools(
                     answer
                 ),
                 WorkKind.ORGANIZE to linking + organizing(ask, listOf(propose, answer)),
-                // Shown at once, after looking up the note or the heading the request means.
                 WorkKind.APP to looking + shows + listOf(HandTool.help, ask, answer),
                 WorkKind.WEB to listOf(
                     WebSearchTool(webSearch),
@@ -108,10 +99,7 @@ class LoopTools(
                     search,
                     read,
                     changes.clip,
-                    // Research asked as a note: the pages written into a new one, citing each, never appended to a
-                    // note of the model's own choosing.
                     changes.writeNote,
-                    // "Look up … and add it to my trip note": what the pages say, appended with their links.
                     changes.append,
                     ask,
                     propose,
@@ -121,9 +109,6 @@ class LoopTools(
         )
     }
 
-    // Figures worked out by the app: from the lines the model names, checked against the notes (`tally`), an
-    // expression, days between dates, and a figure a note writes many times (`docs/agent-loop.md`, "Figures and
-    // topics").
     private fun figures(): List<ChatTool> = listOf(
         TallyTool(noteTextCache),
         CalculateTool(),
@@ -131,8 +116,6 @@ class LoopTools(
         CountTool(noteTextCache)
     )
 
-    // Organizing, with a note to write as it is often asked with the tasks or tags it is about, a note's own text put
-    // in order, and an answer: without them, "ordena mejor mi receta" or a question routed here wrote a new note.
     private fun organizing(ask: AskUserTool, ends: List<ChatTool>): List<ChatTool> = listOf(
         DateTool(),
         ChangeTools.writeNote,

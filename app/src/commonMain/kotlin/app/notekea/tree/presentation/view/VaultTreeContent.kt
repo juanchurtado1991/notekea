@@ -35,10 +35,6 @@ private const val PREVIEW_HEIGHT_DP = 480
 private const val PREVIEW_NARROW_WIDTH_DP = 640
 private const val PREVIEW_WIDTH_DP = 900
 
-/**
- * Stateless vault workspace: the tool rail, the resizable, hideable sidebar and [content] beside it; in a narrow window
- * the sidebar floats over the content.
- */
 @Composable
 fun VaultTreeContent(
     state: VaultTreeState,
@@ -62,7 +58,6 @@ fun VaultTreeContent(
             val railWidth = NotekeaDimensions.ToolRailWidth
 
             Row {
-                // On macOS the window's buttons sit in the sidebar's color, over the rail and the tree (1A).
                 Column {
                     NotekeaTitleBarBand(Modifier.width(NotekeaDimensions.ToolRailWidth))
 
@@ -89,13 +84,11 @@ fun VaultTreeContent(
                         }
                     },
                     {
-                        // Without the tree beside them, the tabs leave the window buttons their room.
                         CompositionLocalProvider(
                             LocalTitleBarSpace provides titleBar?.withLeading(
                                 if (isTreeShown) 0.dp else titleBar.leading - railWidth
                             )
                         ) {
-                            // Blank while the vault loads.
                             Box(Modifier.fillMaxSize()) { if (!state.isLoading) content() }
                         }
                     },

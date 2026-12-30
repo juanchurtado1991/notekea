@@ -3,7 +3,6 @@ package app.notekea.smokerun
 import androidx.compose.ui.test.ExperimentalTestApi
 import kotlin.test.Test
 
-/** The index memory run of the Ghost Serializer vault, in a JVM of its own in `smokeRun`. */
 @OptIn(ExperimentalTestApi::class)
 class GhostSerializerIndexRunTest {
     @Test

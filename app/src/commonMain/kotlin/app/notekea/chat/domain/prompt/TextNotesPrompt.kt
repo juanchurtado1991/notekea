@@ -3,10 +3,6 @@ package app.notekea.chat.domain.prompt
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/**
- * Prompt to turn a pasted text into notes, one part at a time and a note per topic; the reply is JSON shaped by
- * [SCHEMA].
- */
 object TextNotesPrompt {
     const val MAX_NOTES_PER_PART = 6
 

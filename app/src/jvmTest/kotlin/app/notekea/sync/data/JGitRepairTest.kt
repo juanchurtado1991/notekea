@@ -1,6 +1,5 @@
 package app.notekea.sync.data
 
-import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.sync.domain.RepairChoice
 import kotlinx.coroutines.runBlocking
@@ -10,21 +9,10 @@ import java.io.File
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
-/**
- * A vault left in the middle of a merge or a rebase (the app killed half way), on real repositories: nothing is
- * repaired by itself, and either repair keeps what the person wrote.
- */
 class JGitRepairTest : TwoComputers("notekea-repair") {
-    /**
-     * Both computers have Plan and Ideas; each changes Plan its own way, the laptop's reaches the remote, and the
-     * desktop is left as a crash leaves it: in the middle of bringing the laptop's side, Plan full of Git's marks.
-     * Then the person writes on in Ideas, not knowing.
-     */
     private fun leftHalfWay(isRebase: Boolean) = runBlocking {
         laptop.write("Plan.md", "# Plan\n\nThe first draft.\n")
 
@@ -112,7 +100,6 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
             )
         }
 
-    // Code review, 2026-11-15: a clashing note the person wrote in after the crash went back to the last commit.
     @Test
     fun `keeping mine copies a clashing note, as the person left it, to the vault's trash`() = runBlocking {
         leftHalfWay(false)

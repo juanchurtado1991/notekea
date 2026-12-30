@@ -5,11 +5,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.yield
 import kotlin.math.sqrt
 
-/**
- * [TextEmbedder] without a model: a text's vector counts its words, each adding to one of [DIMENSIONS] places (its
- * hash), scaled to length 1, so texts sharing words are close. It suspends between texts, for [millisPerText] if set.
- * [embedded] lists every text embedded; [failure] makes every call fail; a text over [maxTokens] words is refused.
- */
 class FakeTextEmbedder(
     override val modelId: String = "fake-model",
     override val maxTokens: Int = MAX_WORDS

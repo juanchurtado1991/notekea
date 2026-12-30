@@ -8,12 +8,7 @@ import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.AnswerCited
 
-/** The answer to a question asked beside a change, which stands whatever becomes of the change. */
 internal class AnswerBeside(private val endAnswer: EndAnswer) {
-    /**
-     * The [answer] the model gave, cleaned as any other is: one with a figure no tool gave, beside one a tool did, is
-     * written again from what was found, and stands as it was when nothing is written.
-     */
     suspend fun of(
         state: TurnState,
         answer: String,
@@ -35,10 +30,6 @@ internal class AnswerBeside(private val endAnswer: EndAnswer) {
         return AnswerCited.inAnswer(text, state.turn.web.pagesRead, state.links)
     }
 
-    /**
-     * [end] with the answer [beside] it, and the figures nothing backs: the answer's, and those of the lines a card
-     * adds, held as the answer was.
-     */
     fun on(end: AgentStep, beside: String, state: TurnState): AgentStep {
         val figures = AnswerFigures.madeUpIn(beside, state).distinct()
 

@@ -8,10 +8,6 @@ import app.notekea.tasks.presentation.TasksEffect
 import app.notekea.tasks.presentation.TasksIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 
-/**
- * What the Tasks tab follows while the vault is open: its notes and whether the tab shows, as it runs only then. A
- * chosen task opens its note with the task selected; a note a task wrote reaches its editor.
- */
 @Composable
 internal fun FollowTasks(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     FollowTool(

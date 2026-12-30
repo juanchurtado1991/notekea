@@ -21,7 +21,6 @@ private const val LINK_QUESTION = "Open this link in another app?"
 private const val OPEN_READ_MODE =
     "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre la nota Editor › Read mode."
 
-/** The editor cases that show a note: how it looks, finding in it, Source and its links. */
 fun SuiteBuilder.editorViewCases() {
     editLook()
     findInNote()
@@ -75,7 +74,6 @@ private fun SuiteBuilder.sourceAndBack() {
     automated("1.5-10", "Source shows the note as written, and its button draws it again") {
         openPlaygroundNote(READ_MODE, RAW_BOLD)
 
-        // A task drawn in a block the cursor is not in is a text of its own; as written it is part of the note's.
         expectText(DRAWN_TASK)
         press(Mod + Key.E)
         expectNoText(DRAWN_TASK)

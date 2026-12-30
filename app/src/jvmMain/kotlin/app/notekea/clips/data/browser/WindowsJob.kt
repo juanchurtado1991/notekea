@@ -21,7 +21,6 @@ internal class WindowsJob : AutoCloseable {
         WindowsKernel.ask("SetInformationJobObject", handle, EXTENDED_LIMITS, limits, LIMITS_BYTES.toInt())
     }
 
-    /** Puts the process [pid] in the job, with those it starts from now on. */
     fun take(pid: Long) {
         val process = WindowsKernel.handle("OpenProcess", SET_QUOTA or TERMINATE, false, pid.toInt())
             ?: throw IOException("The browser ended before its job took it")
@@ -36,7 +35,6 @@ internal class WindowsJob : AutoCloseable {
     override fun close() = WindowsKernel.close(handle)
 
     private companion object {
-        // JOBOBJECT_EXTENDED_LIMIT_INFORMATION on 64 bits: its size, and where its LimitFlags are.
         const val LIMITS_BYTES = 144L
         const val FLAGS_OFFSET = 16L
         const val EXTENDED_LIMITS = 9

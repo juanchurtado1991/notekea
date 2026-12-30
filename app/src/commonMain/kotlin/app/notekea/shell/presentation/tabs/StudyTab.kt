@@ -8,10 +8,6 @@ import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeState
 
-/**
- * What the Study tab follows while the vault is open: its notes, and whether the tab shows, to read the cards again
- * then. A card scheduled in a note reaches the editor that has it open.
- */
 @Composable
 internal fun FollowStudy(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     FollowTool(

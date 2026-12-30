@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The vault's text for the index and the chat: notes as stored, documents as read out of them, never written. */
 class DocumentAwareContentStoreTest {
     private val notes = FakeNoteContentStore()
 

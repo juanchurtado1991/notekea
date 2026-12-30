@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.context
 
-/** A [StepMemory] for tests: the parts holding most of the need's words come first, by plain word match. */
 class FakeStepMemory : StepMemory {
     val kept = mutableMapOf<String, MutableMap<StepChunk, String>>()
 

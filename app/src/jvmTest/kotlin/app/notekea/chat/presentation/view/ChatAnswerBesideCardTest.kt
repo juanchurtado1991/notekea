@@ -15,7 +15,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** An answer to a question asked beside a change is shown over what became of it; a line on the change is not. */
 @OptIn(ExperimentalTestApi::class)
 class ChatAnswerBesideCardTest {
     private val changes = listOf(ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Books/Dune.md")), tag = "später"))

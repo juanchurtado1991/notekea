@@ -2,7 +2,6 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.Outcome
 
-/** Creates a note named after `baseName`, numbered when it is taken, with the default properties ([defaults]). */
 class CreateNoteUseCase(
     private val noteFileOperations: NoteFileOperations,
     private val noteContentStore: NoteContentStore,
@@ -21,7 +20,6 @@ class CreateNoteUseCase(
     ) { path ->
         val created = noteFileOperations.createFile(vaultPath, path)
 
-        // Written after the file exists: a note without them is still a note, so a failure here is not the creation's.
         val header = if (created is Outcome.Success) defaults.header() else ""
 
         if (header.isNotEmpty()) {

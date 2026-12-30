@@ -15,10 +15,7 @@ import app.notekea.core.notes.domain.NoteSections
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.OutlineFinder
 
-/**
- * Rewrites a note's own text as asked (`rewrite_note`), kept in [ActionStep.line] so Do it sees whether the note
- * changed since; what the note holds must survive ([RewriteKept]), else [ActionProblem.NotKept].
- */
+/** The old text is kept in [ActionStep.line] so Do it sees whether the note changed since. */
 internal class NoteRewriter(private val llmEngine: LlmEngine, private val noteTextCache: NoteTextCache) {
     private val sections = NoteSections(OutlineFinder())
 
@@ -50,20 +47,15 @@ internal class NoteRewriter(private val llmEngine: LlmEngine, private val noteTe
                     place
                 )
 
-                // A part left out or cut short by the reply's limit is text lost, which no figure may show: of a note
-                // in parts, one written in under half its length is refused.
                 val isWhole = place == null || rewritten.length * SHORTEST_SHARE >= part.trim().length
 
                 if (!isWhole) throw ComposeProblem(ActionProblem.NotKept)
                 rewritten
             }.joinToString(PARAGRAPH)
 
-        // The lines that were only links or tags are put back: a table of the note kept its text, not its "[[Dune]]".
+        // Lines that were only links or tags are put back, as the model drops them.
         val written = RewriteKept.restored(RewriteKept.boxed(drafted, body), body)
 
-        // No figure added, each link, picture, block id, tag and task as it was. A figure left out is shown on the
-        // card, as the person may have asked for it: "sin los números de página" takes "13" out of "Page 2 of 13".
-        // A rewrite whose only change was its boxes, put back as they were, changes nothing: said, never shown as done.
         val isUndone = written.trim() == body.trim() && drafted.trim() != body.trim()
 
         val isKept =
@@ -84,8 +76,6 @@ internal class NoteRewriter(private val llmEngine: LlmEngine, private val noteTe
         )
     }
 
-    // The note in parts the context holds, each written again apart, as a long contract is too long whole. Its
-    // sections in order, as many in a part as fit.
     private suspend fun partsOf(body: String): List<String> {
         val tokens = llmEngine.countTokens(body)
         val room = ModelProfile.of(llmEngine = llmEngine).loopTokens / ROOM_SHARE
@@ -100,8 +90,6 @@ internal class NoteRewriter(private val llmEngine: LlmEngine, private val noteTe
         )
     }
 
-    // A part's text written again, and once more when it left sentences out, named this time. Left out again, they may
-    // be what was asked ("make it shorter"): the card says so ([GoneLines]) and the person decides.
     private suspend fun keptOf(text: String, what: String, place: Pair<Int, Int>?): String {
         val first = rewrittenOf(text, what, place)
 
@@ -109,8 +97,6 @@ internal class NoteRewriter(private val llmEngine: LlmEngine, private val noteTe
         return if (lost.isEmpty()) first else rewrittenOf(text, what, place, lost)
     }
 
-    // A part's text written again; [place] is its number and the parts' count when the note has several. A part that
-    // is a code block keeps its fence.
     private suspend fun rewrittenOf(
         text: String,
         what: String,
@@ -128,15 +114,12 @@ internal class NoteRewriter(private val llmEngine: LlmEngine, private val noteTe
     }
 
     private companion object {
-        // Formatting adds marks and headings: room for twice the note and a little more.
         const val GROWTH = 2
         const val MORE_TOKENS = 200
 
-        // The note, twice that written, and the instructions fit in the context.
         const val ROOM_SHARE = 4
         const val PARAGRAPH = "\n\n"
 
-        // A part written in less than half its length lost some of it.
         const val SHORTEST_SHARE = 2
     }
 }

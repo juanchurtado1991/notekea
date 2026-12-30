@@ -25,10 +25,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * The bundled multilingual model through java-llama.cpp: unit vectors of its size, closeness in meaning across Spanish
- * and English, a text over its context refused, a missing file named, and the model let go when it is idle.
- */
 class LlamaTextEmbedderRealModelTest {
     private val modelPath = System.getProperty(MODEL_PROPERTY)
     private val natives = Files.createTempDirectory("notekea-natives").toString()
@@ -70,7 +66,6 @@ class LlamaTextEmbedderRealModelTest {
         )
     }
 
-    // Quitting while indexing cancels the call: it stops as cancelled and logs nothing, as the model has not failed.
     @Test
     fun `a cancelled call stops as cancelled, never logged as a failing model`() = runBlocking {
         val embedder = embedder()
@@ -124,8 +119,6 @@ class LlamaTextEmbedderRealModelTest {
         assertEquals(listOf(true, false), listOf(loadedAfterUse, embedder.isLoaded))
     }
 
-    // Audit: the idle timer was started only by a call that returned, so a cancelled one kept the model loaded for
-    // good.
     @Test
     fun `the model is let go after a cancelled call too`() = runBlocking {
         val embedder = embedder(idleMillis = IDLE_MILLIS)
@@ -158,7 +151,6 @@ class LlamaTextEmbedderRealModelTest {
         assertEquals(listOf(true, false), listOf(loadedAfterUse, embedder.isLoaded))
     }
 
-    // 2.9: the model was never freed in java-llama.cpp 4.2.0: every load and let go kept about 275 MB for good.
     @Test
     fun `loading the model again and again keeps no memory`() = runBlocking {
         assumeTrue(Files.exists(STATUS_FILE))
@@ -179,7 +171,6 @@ class LlamaTextEmbedderRealModelTest {
         assertTrue(growth < MAX_GROWTH_MB, "$resident")
     }
 
-    // 2.9: llama.cpp's default log level writes every embedded text to stderr, and with it the words of the notes.
     @Test
     fun `the words of a note stay out of the engine's logs`() = runBlocking {
         val lines = CopyOnWriteArrayList<String>()

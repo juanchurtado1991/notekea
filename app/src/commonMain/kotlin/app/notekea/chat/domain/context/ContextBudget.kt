@@ -4,10 +4,6 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LongText
 import kotlin.math.pow
 
-/**
- * What a turn's prompt may hold of what it found, in model tokens: the oldest dropped first, the newest cut to the room
- * when it alone is over it; one budget per turn.
- */
 class ContextBudget(
     private val llmEngine: LlmEngine,
     private val tokens: Int,
@@ -20,11 +16,7 @@ class ContextBudget(
     private val counted = mutableMapOf<String, Int>()
     private val stored = mutableSetOf<Int>()
 
-    /**
-     * The [entries] that fit beside the fixed part (the instructions and the task) and the reply, oldest first, with
-     * a line in place of the ones dropped. [droppedBefore] is what the turn's last fit dropped: it stays dropped, so
-     * the prompt's start does not change at every move.
-     */
+    /** [droppedBefore] stays dropped, so the prompt's start does not change at every move. */
     suspend fun fit(entries: List<String>, droppedBefore: Int = 0): FittedContext {
         val room = tokens - countOf(fixed) - replyTokens - MARGIN_TOKENS
         val sizes = entries.map { countOf(it) }
@@ -32,7 +24,7 @@ class ContextBudget(
         val before = droppedBefore.coerceAtMost(most)
         val isOver = sizes.drop(n = before).sum() > room
 
-        // Down to a share of the room, not to its edge: the next entries then fit without dropping again.
+        // Drop down to a share of the room, not its edge, so the next entries fit without dropping again.
         val dropped = if (!isOver) {
             before
         } else {
@@ -60,8 +52,7 @@ class ContextBudget(
         return FittedContext(listOfNotNull(line, recalled) + kept, dropped)
     }
 
-    // The newest entry alone over the room would overflow the call, which then reads as an unreadable one: it is cut
-    // to the room, its start kept, rather than sent whole.
+    // A newest entry over the room would overflow the call, which reads as an unreadable reply, so it is cut.
     private suspend fun keptOf(entries: List<String>, room: Int): List<String> {
         val newest = entries.singleOrNull() ?: return entries
         val size = countOf(newest)
@@ -80,15 +71,10 @@ class ContextBudget(
         return listOf(cut)
     }
 
-    /** Forgets what the turn kept aside: called once, when the turn ends. */
     suspend fun forget() {
         memory?.forget(space)
     }
 
-    /**
-     * What the model asks back with recall: the parts of the [hidden] results (dropped) about [about],
-     * [RECALL_TOKENS] at most; null when nothing is hidden.
-     */
     suspend fun recalled(about: String, entries: List<String>, hidden: Set<Int>): String? {
         if (hidden.isEmpty()) return null
 
@@ -102,8 +88,6 @@ class ContextBudget(
         return "recall \"$about\", from the earlier results:\n$parts"
     }
 
-    // The parts of the dropped results the task needs, as many as the [free] room holds, in their steps' order: a
-    // page read early is not lost to the notes read after it (`docs/agent-loop.md`, "A memory of the turn's steps").
     private suspend fun recalledOf(
         entries: List<String>,
         dropped: Int,
@@ -183,14 +167,11 @@ class ContextBudget(
             "(Kept aside from those earlier results, the parts this task needs, in their steps' order:)\n"
         private const val KEPT_SHARE = 0.75
 
-        /** Said where the newest entry was cut to fit what can be read. */
         const val CUT = LongText.CUT
 
-        // Each try cuts a tenth more, as tokens are not spread evenly over a text.
         private const val CUT_STEP = 0.9
         private const val MOST_CUTS = 20
 
-        /** Said in place of what was dropped, so the model knows something was there and does not look again blind. */
         fun droppedLine(count: Int, canRecall: Boolean = false): String =
             "(The $count earliest results are no longer shown, to keep within what can be read. " +
                 if (canRecall) {

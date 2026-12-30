@@ -5,11 +5,6 @@ import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.TableAlignment
 import app.notekea.core.domain.markdown.TableRow
 
-/**
- * A block that is one table and nothing else, so it can be edited by cells: [rows] has the header first (the delimiter
- * row only gives the [alignments]). [afterStart] is where text can be written under it, if the block has a second blank
- * line.
- */
 class TableText private constructor(
     val start: Int,
     val end: Int,
@@ -21,7 +16,6 @@ class TableText private constructor(
         .getOrNull(row)
         ?.getOrNull(index = column)
 
-    /** The cell [offset] is in; for an offset in a pipe, the delimiter row or under the table, the nearest one. */
     fun cellAt(offset: Int): TableCell = rows
         .flatten()
         .minBy { maxOf(it.start - offset, offset - it.end, 0) }
@@ -29,7 +23,6 @@ class TableText private constructor(
     companion object {
         private const val PADDING = ' '
 
-        /** The table [cursor]'s block of [text] is; null when it is anything else, code with a pipe included. */
         fun at(
             text: String,
             cursor: Int,
@@ -40,15 +33,11 @@ class TableText private constructor(
             return of(text.substring(start, blocks.textEnd(block..block)), start)
         }
 
-        /**
-         * The table that [text], a block [offset] into the note, is; null unless every line is a row between pipes with
-         * the header's cell count. An alias pipe in a link (`[[a|b]]`) does not split a cell.
-         */
         fun of(text: CharSequence, offset: Int = 0): TableText? {
             if (!TableRow.opensRow(text)) return null
 
             val content = text.trimEnd()
-            // Cut at new lines only: cut at `\r` too, a row after `\r\n` would start one early.
+            // Cut at new lines only: cutting at `\r` too would start a row early after `\r\n`.
             val lines = content.split(NEW_LINE_CHAR)
 
             val isNoTable = lines.size < 2 || MarkdownBlocks.mayHoldWikiEmbed(content)
@@ -88,14 +77,12 @@ class TableText private constructor(
         private fun CharSequence.endsWithBlank(end: Int): Boolean =
             this[end - 1] == NEW_LINE_CHAR && this[end - 2] == NEW_LINE_CHAR
 
-        /** What is between the pipes of [line], which starts [lineStart] into the text; null if it is not a row. */
         private fun rawCells(line: String, lineStart: Int): List<IntRange>? = TableRow
             .cellRanges(line)
             ?.map {
                 (lineStart + it.first)..(lineStart + it.last)
             }
 
-        /** The cell of the [raw] text between two pipes, trimmed of the spaces around it. */
         private fun cellOf(text: CharSequence, raw: IntRange, offset: Int): TableCell {
             val rawEnd = raw.last + 1
             val hasPadding = rawEnd > raw.first && text[rawEnd - 1] == PADDING

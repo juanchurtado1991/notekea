@@ -40,10 +40,6 @@ private const val OTHER_MAX_LINES = 2
 private const val TAG_MARK = "#"
 private val NUMBER = Regex("-?\\d+(\\.\\d+)?")
 
-/**
- * Edits a property's value in place by its type; a value the form cannot edit shows as written. Each change goes to
- * [change] at once.
- */
 @Composable
 fun PropertyValueEditor(
     property: NoteProperty,
@@ -111,7 +107,6 @@ private fun DateEditor(
     )
 }
 
-/** Chips, each with its ✕, and a field that adds what is typed (tags without their `#`). */
 @Composable
 private fun ItemsEditor(
     property: NoteProperty,
@@ -147,7 +142,7 @@ private fun ItemsEditor(
             }
         }
 
-        // A new field after each change, so what was typed does not stay once it is added.
+        // A new field after each change, so typed text does not stay once added.
         key(items) {
             Box(Modifier.width(fieldWidth)) {
                 NotekeaPropertyField(

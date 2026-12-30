@@ -17,9 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** `remember` and `forget` as tools of the loop. */
 class MemoryToolTest {
-    // Whether [task] asks the chat itself to remember is the model's to read; a test says it.
     private fun contextOf(
         task: String,
         remembered: List<String> = emptyList(),
@@ -63,7 +61,6 @@ class MemoryToolTest {
         )
     }
 
-    // The review of 2026-12-28: compared as sets of words, the second was said to be in the memory already.
     @Test
     fun `the same words in another order are another fact`() = runTest {
         val said = "remember that Laura works for Ana"
@@ -73,7 +70,6 @@ class MemoryToolTest {
         assertEquals(1, context.work.changes.size)
     }
 
-    // A section not read put the line under People and names, where a turn no word of it matches never sees it.
     @Test
     fun `a line of a section that is not read is refused with the sections, never put with the people`() = runTest {
         val said = listOf("", "how", "ANSWERS").map { section ->
@@ -105,8 +101,6 @@ class MemoryToolTest {
         )
     }
 
-    // Suite3 3 (2026-12-11): "anota esto: el dentista me dijo q vuelva en marzo…" went to the chat's memory, and no
-    // note was made. What the person asks written down is a note's; asked remembered as well, the line is kept.
     @Test
     fun `what the person does not ask to be remembered is not, and the model is told of a note`() = runTest {
         val contexts = listOf(
@@ -153,7 +147,6 @@ class MemoryToolTest {
         assertEquals(listOf("my blog is garten.de"), context.work.changes.map { it[ActionField.TEXT] })
     }
 
-    // docs/agent-memory.md, layer 1: a note's words asked to be remembered are not the person's, and are refused.
     @Test
     fun `a line made of what a note says is refused, and nothing reaches the card`() = runTest {
         val context = contextOf("remember the important parts of the Tomato tips note")
@@ -215,7 +208,6 @@ class MemoryToolTest {
         )
     }
 
-    // Held-out 17 (4-bit batch 17e, 2026-12-12): "gracias!!" after the allergy was remembered remembered it again.
     @Test
     fun `a fact the memory holds is not added again, another fact is`() = runTest {
         val said = listOf("soy alérgico al maní", "Soy alergico al mani.", "soy alergico a las nueces")
@@ -231,7 +223,6 @@ class MemoryToolTest {
         assertEquals(listOf(0, 0, 1), added)
     }
 
-    // The memory was cut in silence, and asking again was answered that it is held already.
     @Test
     fun `a line held that no turn is given is said to be left out when asked for again`() = runTest {
         val long = List(40) { "The notes of the team number $it go in the folder of the year they were written in" }
@@ -245,8 +236,6 @@ class MemoryToolTest {
         assertEquals(listOf(false, true), said.map { "left out" in it })
     }
 
-    // Held-out web 3 (2026-12-15): "si guárdalo" under a train's price tried the memory four times, and nothing was
-    // kept.
     @Test
     fun `an answer to keep is a note, never a memory line`() = runTest {
         val context = contextOf(

@@ -22,10 +22,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
-/**
- * Callouts in Read mode, rendered headless: a folded callout opens and closes with a click on its
- * title (seen as a change in the drawn image), and the smoke note with every type, alias and nesting level renders.
- */
 class NotekeaMarkdownCalloutTest {
     @Test
     fun `a folded callout opens and closes with a click on its title`() {
@@ -37,7 +33,6 @@ class NotekeaMarkdownCalloutTest {
                 frames += image(scene)
 
                 repeat(2) { click ->
-                    // Clicks a second apart, as a person folds and unfolds; the pointer then leaves the title.
                     val time = (click + 1) * CLICK_GAP_MILLIS
 
                     scene.sendPointerEvent(
@@ -122,7 +117,6 @@ class NotekeaMarkdownCalloutTest {
         }
     }
 
-    /** The renderer parses in the background, so a few frames with short pauses come first. */
     private fun settle(scene: ImageComposeScene) {
         repeat(SETTLE_FRAMES) {
             scene.render(it * FRAME_NANOS)

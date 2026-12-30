@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** A chart as the chat writes it: steps and arrows a line each, list marks left out. */
 class ChartScriptTest {
     @Test
     fun `steps and arrows with their labels make the chart, list marks aside`() {
@@ -23,7 +22,6 @@ class ChartScriptTest {
         assertNull(ChartScript.chartOf(" \n- \n"))
     }
 
-    // Suite3 14 (2026-12-15): the recipes' mind map was drawn as a chain, its steps named "-> Arepas".
     @Test
     fun `arrows with nothing before them leave the step written above`() {
         val chart = ChartScript.chartOf("Recipes\n\n-> Arepas\n-> Pancakes")
@@ -54,7 +52,6 @@ class ChartScriptTest {
         )
     }
 
-    // The Mac's probe of the charts PR: the E4B's last call listed the steps alone, and the chart had no arrow.
     @Test
     fun `steps with no arrow follow each other in their order`() {
         val chart = ChartScript.chartOf("Llega el pedido\nRevisar el pago\nEnviar")
@@ -63,7 +60,6 @@ class ChartScriptTest {
         assertEquals(listOf("n1>n2", "n2>n3"), arrows)
     }
 
-    // The charts review: a chain on one line, the longer arrows, and a colon in a step's own words.
     @Test
     fun `a chain of arrows on one line joins each step to the next, the label on the last`() {
         val chart = ChartScript.chartOf("Pedido --> Pago 10:30 → Enviar: listo")
@@ -76,8 +72,6 @@ class ChartScriptTest {
         )
     }
 
-    // The E4B's charts with arrows (the arrows-first description): an answer before its step inside a chain, and a
-    // question that pointed at itself.
     @Test
     fun `an answer before its step inside a chain labels the arrow to it, and a step never points at itself`() {
         val chart = ChartScript.chartOf("Llega -> ¿Pagó? -> Pagó: Preparar -> Enviar\n¿Pagó? -> ¿Pagó? -> Recordar: no")
@@ -93,7 +87,6 @@ class ChartScriptTest {
         assertEquals(listOf("Llega>¿Pagó?", "¿Pagó?>Preparar Pagó", "Preparar>Enviar", "¿Pagó?>Recordar no"), arrows)
     }
 
-    // The E4B's hiring chart of the chart probe: the answer after the question, and chains split by ';'.
     @Test
     fun `an answer after its question labels the arrow from it, and chains split by a semicolon`() {
         val chart = ChartScript.chartOf("Publicar -> ¿Sirve?: Sí -> Oferta; ¿Sirve?: No -> Publicar")
@@ -109,8 +102,6 @@ class ChartScriptTest {
         assertEquals(listOf("Publicar>¿Sirve?", "¿Sirve?>Oferta Sí", "¿Sirve?>Publicar No"), arrows)
     }
 
-    // The round's review: a step's own colon kept, the shorter side the answer after a question, a self-loop line
-    // left out whole, and a step's own semicolon kept.
     @Test
     fun `a colon after a question is an answer, a step's own colon and semicolon stay, a loop alone is no box`() {
         val chart = ChartScript.chartOf(

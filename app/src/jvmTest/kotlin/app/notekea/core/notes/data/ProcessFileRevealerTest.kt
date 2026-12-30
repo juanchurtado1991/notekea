@@ -4,7 +4,6 @@ import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.platform.data.runCommand
 import app.notekea.core.platform.domain.OperatingSystem
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
@@ -118,7 +117,7 @@ class ProcessFileRevealerTest {
 
     @Test
     fun `linux opens the folder when no file manager answers`() = runBlocking {
-        // As the real dbus-send: it learns that nobody answers only when told to wait for the reply.
+        // Like the real dbus-send: it learns that nobody answers only when told to wait for the reply.
         val noFileManager = { command: List<String> ->
             commands += command
             if (command.first() == "dbus-send" && "--print-reply" in command) 1 else 0

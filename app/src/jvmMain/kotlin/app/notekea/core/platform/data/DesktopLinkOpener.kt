@@ -12,10 +12,6 @@ import java.io.IOException
 import java.net.URI
 import java.net.URISyntaxException
 
-/**
- * [LinkOpener] with [browse], the system's own opener by default, off the UI thread, as it may wait for the app. What
- * leads to this computer's files or programs is never handed to it.
- */
 class DesktopLinkOpener(
     private val dispatchers: AppDispatchers,
     private val browse: (URI) -> Unit = ::browseWithSystem
@@ -29,7 +25,6 @@ class DesktopLinkOpener(
         return withContext(dispatchers.io) {
             try {
                 val uri = URI(written)
-                // With no scheme, a system's opener takes it for a file's path.
                 if (uri.scheme == null) failed() else Outcome.Success(browse(uri))
             } catch (_: URISyntaxException) {
                 failed()
@@ -43,7 +38,6 @@ class DesktopLinkOpener(
         }
     }
 
-    // The address is the person's: the log says only that one failed.
     private fun failed(): Outcome<Unit, LinkProblem> {
         logger.w { FAILED_MESSAGE }
         return Outcome.Failure(LinkProblem.FAILED)

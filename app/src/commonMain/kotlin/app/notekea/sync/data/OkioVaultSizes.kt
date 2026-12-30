@@ -7,7 +7,6 @@ import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 
-/** Every file under the vault added up, its `.git` folder left out, links not followed. */
 class OkioVaultSizes(private val fileSystem: FileSystem, private val dispatchers: AppDispatchers) : VaultSizes {
     override suspend fun bytesOf(vaultPath: String): Long = withContext(dispatchers.io) {
         sizeOf(vaultPath.toPath())

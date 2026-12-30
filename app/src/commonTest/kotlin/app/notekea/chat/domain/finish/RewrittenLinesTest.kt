@@ -8,7 +8,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A change of a line goes with a rewrite of its note only when the rewrite still writes the line. */
 class RewrittenLinesTest {
     private val trip = RelativePath("Trip.md")
     private val body = "The train leaves at nine.\n\n- [ ] Buy the tickets"

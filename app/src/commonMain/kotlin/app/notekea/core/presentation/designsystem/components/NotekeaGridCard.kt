@@ -39,10 +39,6 @@ private const val ICON_SIZE_DP = 32
 private const val SCRIM_ALPHA = 0.7f
 private const val SCRIM_START = 0.45f
 
-/**
- * With an [image] the picture fills the card, cropped, under a shade that keeps the label readable; without one it
- * shows [icon].
- */
 @Composable
 fun NotekeaGridCard(
     label: String,

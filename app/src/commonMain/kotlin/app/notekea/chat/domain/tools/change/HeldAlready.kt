@@ -10,9 +10,7 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.TextFolder
 
-/** What a note already holds as written, a property, a tag or an open task: no change, and a card nobody asked for. */
 internal object HeldAlready {
-    /** What the model is told of [step] when each of its notes holds it, unless one [before] it changes them. */
     fun unneeded(step: ActionStep, before: List<ActionStep>, context: ToolContext): String? {
         val notes = context.notes.filter {
             it.file.path in step.notes
@@ -30,11 +28,7 @@ internal object HeldAlready {
         return "$names has $what already: nothing to change there. Go on with the rest of the task, or say it is so."
     }
 
-    /**
-     * What the model is told, once, of a task [step] adds whose very text the note has still to do: whatever its date
-     * when the request adds nothing, and with no day of its own when it does ("set the call for Friday"). Not of one
-     * marked done [before] it.
-     */
+    /** Told once of an added task whose text is already open in the note. */
     fun taskOf(step: ActionStep, before: List<ActionStep>, context: ToolContext): Refusal? {
         if (step.kind != ActionKind.ADD_TASK) return null
 

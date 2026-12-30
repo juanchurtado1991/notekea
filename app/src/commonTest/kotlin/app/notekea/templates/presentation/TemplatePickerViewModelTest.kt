@@ -13,7 +13,6 @@ import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.presentation.effectsOf
 import app.notekea.templates.domain.CreateTemplatesFolderUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -140,7 +139,7 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
     private fun TestScope.send(intent: TemplatePickerIntent) {
         viewModel.onIntent(intent)
         advanceUntilIdle()
-        // The effects' collector runs in the background scope, which waiting until idle does not wait for.
+        // The effects' collector runs in the background scope, which advanceUntilIdle does not wait for.
         runCurrent()
     }
 

@@ -4,12 +4,11 @@ import app.notekea.core.appearance.domain.UiZoomLevels
 import app.notekea.core.appearance.domain.UiZoomStore
 import app.notekea.core.presentation.BaseViewModel
 
-/** The window's zoom, kept between runs; a failure to read or keep it only logs. */
 class UiZoomViewModel(
     private val uiZoomStore: UiZoomStore
 ) : BaseViewModel<Float, UiZoomIntent, Nothing>(UiZoomLevels.DEFAULT) {
 
-    // A zoom chosen before the kept one came back stays: the load never puts the old one over it.
+    // A zoom chosen before the kept one loaded stays: the load never overwrites it.
     private var isChanged = false
 
     init {

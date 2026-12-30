@@ -3,7 +3,6 @@ package app.notekea.editor.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Code, queries, links and video titles read without their marks and written back. */
 class PieceTextTest {
     @Test
     fun `each piece is read without its marks and written back as it was`() {

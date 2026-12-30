@@ -1,9 +1,6 @@
 package app.notekea.core.presentation
 
-/**
- * Tags for text the Auto-Test must find in one place only, as the same note names show in several. Invisible to people
- * and screen readers.
- */
+/** Tags for text the Auto-Test must find in one place, as the same note names show in several. */
 object TestTags {
     const val BOOKMARKS = "bookmarks"
     const val CARD_ANSWER = "card-answer"

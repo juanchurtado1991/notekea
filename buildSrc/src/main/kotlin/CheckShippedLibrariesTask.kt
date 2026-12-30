@@ -4,10 +4,7 @@ import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.TaskAction
 
-/**
- * Fails when a test-only library is on the classpath Notekea ships: kotlinx-coroutines-test, which the video player's
- * library lists among its runtime dependencies, would replace Swing's main dispatcher in the uber jar.
- */
+/** The video player's library lists kotlinx-coroutines-test at runtime, which would replace Swing's main dispatcher. */
 abstract class CheckShippedLibrariesTask : DefaultTask() {
     @get:InputFiles
     abstract val classpath: ConfigurableFileCollection

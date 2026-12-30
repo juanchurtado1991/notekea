@@ -1,6 +1,5 @@
 package app.notekea.core.domain.markdown
 
-/** Reads an Obsidian callout's first line: `[!type]`, optionally `-` or `+` (folded or open), then a title. */
 class CalloutParser {
     fun header(line: String): CalloutHeader? {
         val match = HEADER.matchEntire(line.trim()) ?: return null

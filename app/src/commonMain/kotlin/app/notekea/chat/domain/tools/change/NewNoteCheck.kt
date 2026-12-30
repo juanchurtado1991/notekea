@@ -9,12 +9,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.core.notes.domain.RelativePath
 
-/** Whether a new note is new: what it stands against ([NewNoteClash]), each told in one place. */
 internal object NewNoteCheck {
-    /**
-     * What [tool] says instead of adding [step], found in the vault as [checked]: the first clash still to tell; null
-     * for a note that is new or any other change. [earlier] is the change it puts right.
-     */
     suspend fun heldOf(
         step: PlannedStep,
         checked: ActionStep,
@@ -42,8 +37,6 @@ internal object NewNoteCheck {
         NewNoteTarget.of(step, context)?.let { NewNoteClash.OfTarget(it) }
     )
 
-    // An empty note of the title of one written, or a second one for the text the task gives, which is one note's and
-    // not a note of each of its lines.
     private fun repeatedOf(step: PlannedStep, context: ToolContext): NewNoteClash? {
         if (step.kind != ActionKind.CREATE_NOTE) return null
 
@@ -63,9 +56,6 @@ internal object NewNoteCheck {
         }
     }
 
-    // The note where the new one goes: Do it would fail. Or, elsewhere, the one its name stands for: its own source,
-    // with no folder named for another, or the last answer's ("agenda: …" after a meeting note makes no second one).
-    // Other notes of one name in two folders are two, and a template is never the note its name stands for.
     private fun takenOf(step: PlannedStep, checked: ActionStep, context: ToolContext): NewNoteClash? {
         val place = NotePlace.of(NoteFileName.pathIn(checked.title, checked.newNoteFolder))
 
@@ -85,7 +75,6 @@ internal object NewNoteCheck {
             }?.let { if (it in checked.notes) NewNoteClash.OverSource(it) else NewNoteClash.Taken(it) }
     }
 
-    // A frame of several or every means several notes; with no frame, nothing is held.
     private fun secondOf(context: ToolContext): NewNoteClash? = context
         .work
         .changes
@@ -94,8 +83,6 @@ internal object NewNoteCheck {
         ?.takeIf { context.frame?.isSeveral == false }
         ?.let { NewNoteClash.Second(it) }
 
-    // "si, guárdalo" under pages on flights titled Trip to Lisbon would make a second one, and [[Trip to Lisbon]] mean
-    // either.
     private fun namesakeOf(step: PlannedStep, context: ToolContext): NewNoteClash? {
         val name = NotePlace.of(step).name
 
@@ -107,7 +94,6 @@ internal object NewNoteCheck {
         return if (isNamesake) NewNoteClash.Namesake else null
     }
 
-    // What can never be is told each time; what the model may have meant, once.
     private suspend fun toldOf(
         clash: NewNoteClash,
         step: PlannedStep,
@@ -123,14 +109,13 @@ internal object NewNoteCheck {
                 "propose; for notes by topic, notes_from_text."
         }
 
-        // Never how to write in it: a new meeting note named as another one had its headings appended to that one.
         is NewNoteClash.Taken -> {
             "$tool: not added. A note \"${clash.note.bare()}\" is already there. To change it, use " +
                 "${ChangeTools.append.name}, ${ChangeTools.addTask.name} or ${ChangeTools.setProperty.name} on it; " +
                 "for a new note, call $tool with another title."
         }
 
-        // The words as they will read: "add a tip to pinch off…" is not appended as "Add a note to pinch off…".
+        // The words are shown as they will read: "add a tip to pinch off…" is not "Add a note to pinch off…".
         is NewNoteClash.OverSource -> {
             "$tool: not added. \"${clash.note.bare()}\" is already there, and a new note cannot take its name. To " +
                 "add text to that note, call ${ChangeTools.append.name} with it and the words as they will read " +
@@ -146,7 +131,6 @@ internal object NewNoteCheck {
             said.takeIf { context.work.told.add(Told.SECOND_NOTE) }
         }
 
-        // Never told it could add to it: "si, guárdalo" under flight prices would go in Projects/Trip to Lisbon.
         NewNoteClash.Namesake -> {
             val said = "$tool: not added. \"${step[ActionField.TITLE]}\" is the name of a note already there, which " +
                 "the task does not ask to change; give the new note a name of its own."
@@ -159,8 +143,6 @@ internal object NewNoteCheck {
         }
     }
 
-    // Once the note has its lines, a new one is added only when the person's words ask for it: the books added to the
-    // reading list get no notes of their own, however the turn was routed.
     private suspend fun targetTold(
         target: RelativePath,
         step: PlannedStep,

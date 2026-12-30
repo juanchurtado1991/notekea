@@ -6,9 +6,7 @@ import org.xml.sax.helpers.AttributesImpl
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Tika's XHTML as Markdown: a long document is read only up to the limit, its pages within what was read. */
 class MarkdownContentHandlerTest {
-    // Code review of 2026-11-11: a long document was held whole, then cut, leaving pages past the text's end.
     @Test
     fun `a long document stops at the limit, and its pages end within the text`() {
         val handler = MarkdownContentHandler(DocumentFormat.PDF, LIMIT)

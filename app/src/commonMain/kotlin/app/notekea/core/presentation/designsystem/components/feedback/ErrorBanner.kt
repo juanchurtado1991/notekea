@@ -23,10 +23,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val STACKED_BELOW_DP = 360
 
-/**
- * Inline error that keeps the content around it visible; narrower than [STACKED_BELOW_DP], its buttons move below the
- * message.
- */
 @Composable
 fun ErrorBanner(
     message: String,

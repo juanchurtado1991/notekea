@@ -48,10 +48,6 @@ import org.jetbrains.compose.resources.stringResource
 private val SKELETON_WIDTHS = listOf(0.7f, 0.55f, 0.8f, 0.6f)
 private const val WARNING_ALPHA = 0.18f
 
-/**
- * A card in the middle of the Study tab: its deck and place in the sitting
- * over a progress bar, its question, then its options, or its answer on request when it has none.
- */
 @Composable
 internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyIntent) -> Unit) {
     val shown = state.shown
@@ -161,8 +157,6 @@ private fun Header(deck: String, position: Int, sitting: Int, isOutdated: Boolea
     }
 }
 
-// The note's sentence the card was made from, under its answer, a word
-// when the note no longer writes it, and what a hard card offers ([below]).
 @Composable
 private fun Source(sentence: String, isOutdated: Boolean, below: @Composable () -> Unit) {
     Column(

@@ -18,7 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Linked and Unlinked follow the open note and the vault's notes; Link turns an unlinked mention into a link. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class NoteMentionsViewModelTest : ViewModelTestBase() {
     private val contents = FakeNoteContentStore()
@@ -131,7 +130,6 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
         return viewModel
     }
 
-    /** [changed] has a later date, as after the file changed. */
     private fun notes(changed: RelativePath? = null): Map<RelativePath, NoteEntry> = listOf(
         AREPAS,
         WELCOME,

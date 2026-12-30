@@ -18,7 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A change added goes on the card, never dropped by an answer. */
 class DroppedChangesTest {
     private val engine = FakeLlmEngine()
 

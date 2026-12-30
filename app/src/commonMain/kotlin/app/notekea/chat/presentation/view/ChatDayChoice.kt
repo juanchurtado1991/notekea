@@ -10,7 +10,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chat_day_new
 
-/** Which note is today's, for a change that writes in it: one of [notes], or a new one (null). */
 @Composable
 internal fun ChatDayChoice(notes: List<RelativePath>, onChoose: (RelativePath?) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {

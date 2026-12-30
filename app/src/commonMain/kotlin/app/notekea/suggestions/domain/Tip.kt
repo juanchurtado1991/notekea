@@ -1,9 +1,5 @@
 package app.notekea.suggestions.domain
 
-/**
- * A tip is learnt, and never shown again, once the person does one of the steps of [learntBy] (named as in
- * `IntentTrail`); [tryIt] is what its Try it opens, if anything.
- */
 enum class Tip(
     val level: TipLevel,
     val learntBy: Set<String>,
@@ -107,7 +103,6 @@ enum class Tip(
                 }
             }.groupBy({ it.first }, { it.second })
 
-        /** The tips a [step] of the trail teaches. */
         fun learntBy(step: String): List<Tip> = BY_STEP[step].orEmpty()
     }
 }

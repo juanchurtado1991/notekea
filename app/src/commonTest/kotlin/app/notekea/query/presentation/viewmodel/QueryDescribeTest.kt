@@ -22,7 +22,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** "Describe what you want" in the Query tab: the model's query, checked against the vault. */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class QueryDescribeTest : QueryViewModelTestBase() {
     @Test
@@ -63,7 +62,6 @@ internal class QueryDescribeTest : QueryViewModelTestBase() {
             assertEquals("price", failure?.property)
         }
 
-    // A tag no note has filled the rules, and the query showed nothing without saying why.
     @Test
     fun `a tag no note has asks which was meant, and one with tags under it is known`() = runTest(testDispatcher) {
         engine.reply = { repliedWith("has tag", "", "sience") }
@@ -110,8 +108,6 @@ internal class QueryDescribeTest : QueryViewModelTestBase() {
             )
         }
 
-    // A review found: Fill stayed on "Filling the rules…" after any failure but the model's, Stop did
-    // nothing, no model read "Try other words", and a wrong folder was told as a property, with "Did you mean ?".
     @Test
     fun `no model says where to get one, and any other failure ends the filling`() = runTest(testDispatcher) {
         show()
@@ -131,8 +127,6 @@ internal class QueryDescribeTest : QueryViewModelTestBase() {
         )
     }
 
-    // Regression (the developer, 2026-12-18): the field took a description with a model that could not answer, and
-    // not enough memory read "could not be turned into rules".
     @Test
     fun `while the model cannot answer nothing is described, and Choose a model opens its settings`() =
         runTest(testDispatcher) {

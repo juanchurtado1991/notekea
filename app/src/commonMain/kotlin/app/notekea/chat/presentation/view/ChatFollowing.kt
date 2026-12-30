@@ -16,21 +16,14 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
 
-// Further than any chat is long: the list stops at its end.
 private const val TO_THE_END = 1_000_000f
 
-/**
- * Keeps the newest of [entries] in view in [list] while it is written: at each change the list goes to its end, unless
- * the person scrolled up to read, and again once they are back at the end or ask something new.
- */
 @Composable
 internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
     val shown by rememberUpdatedState(entries)
-    // Read by the effects alone, never by what is drawn.
     val follows = remember { mutableStateOf(true) }
     val isMoving = remember { mutableStateOf(false) }
 
-    // Where the person's own scroll ends says whether they left the end; the text growing under them is no scroll.
     LaunchedEffect(list) {
         snapshotFlow { list.isScrollInProgress }.drop(count = 1).collect { isScrolling ->
             val isTheirs = !isScrolling && !isMoving.value
@@ -38,11 +31,10 @@ internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
         }
     }
 
-    // One change after another, each scroll ended before the next: none is cut halfway, short of the end.
+    // One scroll at a time, so none is cut short of the end.
     LaunchedEffect(list) {
         var size = 0
 
-        // Also what the list measures: Markdown is laid out a moment after its text changes.
         snapshotFlow {
             val measured = list.layoutInfo.visibleItemsInfo.sumOf { it.size }
             Triple(shown.size, shown.lastOrNull(), measured)
@@ -50,7 +42,7 @@ internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
             if (count != size) follows.value = true
             size = count
 
-            // Ours ended before this change: a scroll under way is the person's, which says where they read.
+            // A scroll under way here is the person's, since ours ended before this change.
             val isFollowed =
                 follows.value &&
                     count > 0 &&
@@ -62,7 +54,6 @@ internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
             try {
                 toTheEnd(list, count - 1)
             } catch (interrupted: CancellationException) {
-                // The person's scroll cut this one short: the following waits for the next change.
                 currentCoroutineContext().ensureActive()
             } finally {
                 isMoving.value = false
@@ -72,7 +63,6 @@ internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
 }
 
 private suspend fun toTheEnd(list: LazyListState, last: Int) {
-    // The new text is measured by the next frame; then to the very end of it.
     withFrameNanos { }
     val info = list.layoutInfo
     val isInView = info.visibleItemsInfo.any { it.index == last }

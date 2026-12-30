@@ -85,10 +85,6 @@ import app.notekea.resources.chat_shown_theme
 
 private const val CELL_SEPARATOR = " · "
 
-/**
- * What the chat did for a request that is not a question: the notes or tasks it found, a line per thing it showed, the
- * card of what it will write, or why it could not.
- */
 @Composable
 internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
@@ -102,13 +98,10 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
             ChatActionCard(entryId, action, onIntent)
         }
 
-        // The question is over once nothing waits for it: another message took the card's place, it was cancelled, or
-        // its changes to today's note were left out.
         val unclearDay = action.unclearDay
         val said = action.problem.takeUnless { it is ActionProblem.DayUnclear && unclearDay == null }
 
         (action.leftOut + listOfNotNull(said)).forEach { problem ->
-            // Under changes still proposed or done, it says what was left out of them.
             val reason = problemText(problem)
             val isLeftOut = action.steps.isNotEmpty() && !isApart(problem)
 
@@ -133,7 +126,6 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
     }
 }
 
-/** A table of notes (by their properties) or tasks, its count first, each row its note and its cells. */
 @Composable
 private fun FoundTable(found: FoundNotes, onRowClick: (FoundRow) -> Unit) {
     val isTasks = found.isTasks
@@ -384,7 +376,6 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
     }
 }
 
-// Whether [problem] is no change left out: said as it is.
 private fun isApart(problem: ActionProblem): Boolean = when (problem) {
     ActionProblem.LinkToItself,
     ActionProblem.EndedEarly,

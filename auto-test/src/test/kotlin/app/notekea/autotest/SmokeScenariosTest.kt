@@ -7,10 +7,6 @@ import kotlin.io.path.readBytes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The Kotlin scenarios build what `smoke-data/smoke.sh` builds, byte for byte and with the same dates. The script needs
- * bash, so the check runs on macOS and Linux.
- */
 class SmokeScenariosTest {
     private val smokeData = File("../smoke-data").canonicalFile.toPath()
     private val isWindows = System.getProperty("os.name").startsWith("Windows")
@@ -80,7 +76,6 @@ class SmokeScenariosTest {
         return smokeData.resolve(scratchName)
     }
 
-    // Every file under [root] by its path, with its bytes and, for the dated recipes, its date to the second.
     private fun tree(root: Path): Map<String, String> = Files.walk(root).use { paths ->
         paths
             .filter {

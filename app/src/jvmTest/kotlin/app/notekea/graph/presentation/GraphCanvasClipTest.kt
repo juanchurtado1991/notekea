@@ -25,7 +25,6 @@ import app.notekea.graph.presentation.view.GraphCanvas
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The graph stays in its area: zoomed in and dragged, it never paints over the tabs. */
 @OptIn(ExperimentalTestApi::class)
 class GraphCanvasClipTest {
     @Test
@@ -57,7 +56,6 @@ class GraphCanvasClipTest {
         onNodeWithTag(testTag = MAP).performMouseInput {
             repeat(SCROLLS) { scroll(-1f) }
 
-            // Then dragged up past its top edge, as a note far up is looked at.
             moveTo(center)
             press()
 
@@ -77,7 +75,6 @@ class GraphCanvasClipTest {
         )
     }
 
-    // The colors of every pixel of the band above the graph, in order.
     private fun ComposeUiTest.above(): List<Int> {
         val pixels = onRoot().captureToImage().toPixelMap()
         val band = with(density) { ABOVE_DP.dp.toPx() }.toInt()

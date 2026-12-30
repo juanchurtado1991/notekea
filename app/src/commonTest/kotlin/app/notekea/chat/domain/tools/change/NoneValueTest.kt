@@ -22,13 +22,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A property's value in words is one the task, a note or what was read writes; any other is asked for. */
 class NoneValueTest {
     private val started = NoteMetadata.NONE.copy(
         properties = listOf(NoteProperty("priority", PropertyValue.Text("urgent")))
     )
 
-    // What of a task leaves the value to the chat is the model's to read; a test says it.
     private fun contextOf(
         task: String,
         memory: List<MemoryLine> = emptyList(),
@@ -101,7 +99,6 @@ class NoneValueTest {
         )
     }
 
-    // "my sister" is Rosa by the memory, and the value was refused each time it was given.
     @Test
     fun `a value the memory says is taken, and no other`() = runTest {
         val memory = listOf(MemoryLine(MemorySection.PEOPLE, "Mi hermana es Rosa", null))
@@ -144,7 +141,6 @@ class NoneValueTest {
         )
     }
 
-    // "Give Dune the genre that suits it best" was refused each time, and again once answered "you choose".
     @Test
     fun `a value the person leaves to the chat is taken, and one no reply says is left is asked for`() = runTest {
         val left = contextOf("ponle a Home la priority que mejor le vaya", left = "la priority que mejor le vaya")
@@ -156,7 +152,6 @@ class NoneValueTest {
         )
     }
 
-    // The question is asked of the answers too, so "you choose" is read once the chat asked for the value.
     @Test
     fun `what the person answered when asked for the value is read as well`() = runTest {
         val asked = mutableListOf<String>()
@@ -174,7 +169,6 @@ class NoneValueTest {
         assertEquals(listOf("set a priority on Home\nelige tú"), asked)
     }
 
-    // The review of 2026-12-27: a value made up in the chat's own question proved itself.
     @Test
     fun `a value only the chat's question says is taken once the person says yes to it`() = runTest {
         val task = TurnTask("ponle una priority a Home")

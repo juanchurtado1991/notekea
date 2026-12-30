@@ -20,7 +20,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The passages a search finds, reranked, over fakes of the index, the embedding model and the reranker. */
 class PassageSearchTest {
     private val store = FakeNoteContentStore()
     private val index = FakeVectorIndex()
@@ -94,8 +93,6 @@ class PassageSearchTest {
 
     private suspend fun excerpts(query: String): List<AnswerSource> = (passages(query = query) as Outcome.Success).value
 
-    // The developer's doubt of 2026-11-14: a citation of a clipped page could be of the summary a model wrote about
-    // it, which may be wrong, and read as the page's own words.
     @Test
     fun `a clipped page is cited from its own text, never from the notes a model wrote about it`() = runTest {
         val clip = RelativePath("Web sources/Outage.md")

@@ -15,10 +15,7 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
-/**
- * [Trash] in the vault's own `.trash` folder, the same place Obsidian uses, so it works on every system and the vault
- * tree already hides it. Entries keep their name; when it is in use, a number is added (`Arepas 2.md`).
- */
+/** The vault's .trash folder is the one Obsidian uses. */
 class VaultFolderTrash(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers,

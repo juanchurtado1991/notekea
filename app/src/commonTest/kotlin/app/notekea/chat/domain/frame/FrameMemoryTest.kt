@@ -5,10 +5,6 @@ import app.notekea.core.memory.domain.MemorySection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The note of a set that the person's memory says the task's words mean is settled by the code ("Laura" is [[Laura
- * Méndez]] in the memory).
- */
 class FrameMemoryTest {
     private fun line(text: String) = MemoryLine(
         MemorySection.PEOPLE,
@@ -66,7 +62,6 @@ class FrameMemoryTest {
         )
     }
 
-    // The code review of 2026-11-30: "Jose" never settled the José of the memory.
     @Test
     fun `the memory's words are matched with their accents folded`() {
         assertEquals(

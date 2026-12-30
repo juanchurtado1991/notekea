@@ -18,7 +18,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The notice's buttons: Copy confirms itself, Report opens the app's form and Close closes; no form, no Report. */
 class CrashNoticeContentTest {
     private val config = CrashConfig(
         "Sample",
@@ -52,8 +51,6 @@ class CrashNoticeContentTest {
         assertEquals(listOf("copy", "report https://example.com/issues/new", "close"), events)
     }
 
-    // On macOS at 200% and on Windows the notice's window is shorter than its text: the text scrolls and the buttons
-    // stay inside it.
     @Test
     fun `in a short window the buttons stay inside it`() = runComposeUiTest {
         setContent {

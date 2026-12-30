@@ -8,10 +8,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
 
-/**
- * [NotekeaScrollArea]'s layout. Its intrinsic size is the content's, so a parent can ask its height without measuring
- * the scrollbar against an endless height.
- */
+/** Its intrinsic size is the content's, so asking its height never measures the scrollbar against infinite height. */
 internal object ScrollAreaMeasurePolicy : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val content = measurables.first().measure(constraints.copy(0, minHeight = 0))

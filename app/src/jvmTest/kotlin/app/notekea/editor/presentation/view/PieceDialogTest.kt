@@ -24,7 +24,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The dialog of a code block, a query, a link or a video's title. */
 @OptIn(ExperimentalTestApi::class)
 class PieceDialogTest {
     private val saved = mutableListOf<PieceContent>()
@@ -108,7 +107,6 @@ class PieceDialogTest {
         assertEquals(listOf<PieceContent>(PieceContent.Link("a site", "https://example.com", false)), saved)
     }
 
-    // The redundancy review of 2026-12-21: the buttons were laid out by hand, Cancel first on Windows too.
     @Test
     fun `Windows shows Save before Cancel`() = runComposeUiTest {
         show(PieceContent.Code("kotlin", "val a = 1"), buttonOrder = DialogButtonOrder.PRIMARY_THEN_CANCEL)

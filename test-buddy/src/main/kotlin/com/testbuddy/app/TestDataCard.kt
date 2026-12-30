@@ -8,11 +8,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import java.nio.file.Path
 
-/**
- * What a manual case works on, as an instruction: each folder of test data it needs ([folders]), freshly copied into
- * [dataFolder] for this case, where it is on the disk (selectable), and how to open it in the app: the suite's own
- * words ([openDataHint]) or the manager's.
- */
 @Composable
 internal fun TestDataCard(
     appName: String,

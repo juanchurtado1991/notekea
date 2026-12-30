@@ -23,11 +23,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 
-/**
- * The Study tab's cards due today, new ones last, each answer scheduled in its note ([AnswerCardUseCase]); read only
- * while it shows. With a chat model a card is multiple choice ([MakeChoicesUseCase]), the next made ahead, and a hard
- * one can be written anew ([RewriteCardUseCase]).
- */
 class StudyViewModel(
     private val vaultPath: String,
     private val readDeck: ReadDeckUseCase,
@@ -41,15 +36,13 @@ class StudyViewModel(
     private var notes: Collection<NoteEntry> = emptyList()
     private var loading: Job? = null
 
-    // One answer written at a time: two cards of a note answered quickly would each rewrite the note's old text.
+    // One write at a time: two quick answers on one note would each rewrite its old text.
     private val writing = Mutex()
 
-    // Each card's choices, made once by its question and answer: a card read again keeps them.
     private val made = mutableMapOf<Pair<String, String>, Deferred<CardChoices?>>()
 
     override fun handleIntent(intent: StudyIntent) {
         when (intent) {
-            // Read whether the tab shows or not: the rail says how many cards are due.
             is StudyIntent.OnNotesChange -> {
                 notes = intent.notes
                 load()
@@ -100,15 +93,13 @@ class StudyViewModel(
         }
     }
 
-    // One reading at a time: an older one, ended last, would put back the cards due before.
     private fun load() {
         loading?.cancel()
 
         loading = launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val today = CalendarDate.today(localCalendar, clock)
 
-            // After an answer being written, never beside it: read a moment before, the deck still has the card
-            // as due and it comes back to be answered again.
+            // Read after pending writes, or the answered card is read as still due and comes back.
             val cards = writing.withLock { readDeck(vaultPath, notes) }
 
             val allDue = cards
@@ -119,14 +110,12 @@ class StudyViewModel(
             val decks = StudyDecks.of(allDue, cards)
 
             reduce {
-                // A deck whose cards are all gone gives way to all of them.
                 val deck = it.deck?.takeIf { chosen ->
                     decks.any { d -> d.folder == chosen }
                 }
 
                 val due = StudyDecks.inDeck(allDue, deck)
 
-                // The card on screen stays as it is (its answer, its choice) when only another card changed.
                 val current = it.current?.let(::keyOf)
                 val isSame = current != null && due.firstOrNull()?.let(::keyOf) == current
 
@@ -149,7 +138,6 @@ class StudyViewModel(
         }
     }
 
-    // The current card's choices, made now if they are not yet, and the next card's made meanwhile.
     private fun askCurrent() {
         val card = state.value.current ?: return
         val shown = state.value.shown
@@ -167,7 +155,7 @@ class StudyViewModel(
                 null
             }
 
-            // Choices that could not be made (the model was not ready) are asked again next time, not kept as none.
+            // Failed choices are not cached, so they are asked again next time.
             if (choices == null) made.remove(keyOf(card))
 
             reduceShown(card) {
@@ -245,20 +233,17 @@ class StudyViewModel(
         }
     }
 
-    // Runs [change], which writes a card. A reading begun before it is begun again behind it: ended after, it would
-    // bring back the card as it was.
+    // A read begun before a write is restarted, or it would bring back the old card.
     private fun write(change: suspend () -> Unit) {
         launchLogged(FAILED_MESSAGE, Severity.Warn) { change() }
         if (loading?.isActive == true) load()
     }
 
-    // Said, and the cards read again: the one not written comes back, unless its note no longer has it.
     private fun notWritten() {
         reduce { it.copy(hasFailed = true) }
         load()
     }
 
-    // The hard card shown written anew; what comes back is kept only while that card still shows.
     private fun rewrite() {
         val card = state.value.current ?: return
         val shown = state.value.shown
@@ -277,7 +262,6 @@ class StudyViewModel(
         }
     }
 
-    // The new wording written over the card in its note, and asked at once as the new card it now is.
     private fun useRewrite() {
         val card = state.value.current ?: return
         val with = state.value.shown.rewrite ?: return
@@ -303,14 +287,12 @@ class StudyViewModel(
 
     private fun reduceShown(change: (ShownCard) -> ShownCard) = reduce { it.copy(shown = change(it.shown)) }
 
-    // What comes late for [card] is dropped once another card is on screen.
     private fun reduceShown(card: StudyCard, change: (ShownCard) -> ShownCard) = reduce {
         if (isCurrent(it, card)) it.copy(shown = change(it.shown)) else it
     }
 
     private fun isCurrent(state: StudyState, card: StudyCard) = state.current?.let(::keyOf) == keyOf(card)
 
-    // A card is the same card while its question and answer are, whatever its schedule says.
     private fun keyOf(card: StudyCard): Pair<String, String> = card.question to card.answer
 
     private companion object {

@@ -1,6 +1,5 @@
 package app.notekea.shell.presentation.follow
 
-/** A panel a chat step may name; the files and the bookmarks are both in the sidebar. */
 internal enum class ShownPanel {
     FILES,
     BOOKMARKS,

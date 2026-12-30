@@ -4,7 +4,6 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
-/** The fields of [ModelQuestion.jsonOf]'s reply; null when the model failed or wrote no object [modelJson] reads. */
 internal suspend fun ModelQuestion.fieldsOf(
     llmEngine: LlmEngine,
     modelJson: ModelJson,

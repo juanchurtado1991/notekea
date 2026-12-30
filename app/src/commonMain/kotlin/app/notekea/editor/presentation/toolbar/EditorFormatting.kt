@@ -29,7 +29,6 @@ import app.notekea.resources.format_heading_small
 import app.notekea.resources.format_italic
 import org.jetbrains.compose.resources.stringResource
 
-/** The formatting buttons in groups; the groups [fit] leaves out open from the top of More. */
 @Composable
 internal fun FormattingGroups(
     fit: ToolbarFit,
@@ -103,7 +102,6 @@ private fun ToolButtons(
     }
 }
 
-/** [shortcut] written the way this system writes it. */
 internal fun PlatformConventions.shortcutLabel(shortcut: Shortcut): String = shortcut.label(operatingSystem)
 
 @Composable

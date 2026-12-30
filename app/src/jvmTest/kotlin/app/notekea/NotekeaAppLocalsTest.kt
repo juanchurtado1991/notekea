@@ -30,7 +30,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
-/** What every window reads comes from one place, which the Auto-Test's cases share with the app. */
 class NotekeaAppLocalsTest {
     private val appearance = Appearance(ColorTheme.FOREST)
     private val environment = AppEnvironment(

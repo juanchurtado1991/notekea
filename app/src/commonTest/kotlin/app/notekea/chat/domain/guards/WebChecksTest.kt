@@ -41,10 +41,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The web's checks: a vault note searched for online, pages the request writes read and written from, and the web's
- * tools given to a note written from the web.
- */
 class WebChecksTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -98,7 +94,6 @@ class WebChecksTest {
 
     private val runTurn = loopTurn(engine, cache, toolsets)
 
-    // The model makes [first] until it is told [told]; then [then]; then it answers.
     private fun script(first: String, told: String, then: String) {
         engine.reply = { messages ->
             val asked = messages.first().text
@@ -169,12 +164,10 @@ class WebChecksTest {
         assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Finished, searched))
     }
 
-    // Suite3 web s6 (2026-12-12): "look up online" was held for the book's note, and the turn ended unsearched.
     @Test
     fun `a search naming a note goes out when the person asked for the web`() = runTest {
         store.texts[RelativePath("Books/Deep Work.md")] = "# Deep Work\n\nFocused hours are rare."
 
-        // Held, the model answers as the 2026-12-12 run did; searched, it answers from the page.
         script(
             """{"tool":"web_search","query":"4 rules in Deep Work"}""",
             "Not searched",
@@ -196,7 +189,6 @@ class WebChecksTest {
         assertEquals(listOf("4 rules in Deep Work"), searched)
     }
 
-    // The web's third run: the 4B read its weekly review, then searched "weekly review template" and appended it.
     @Test
     fun `the person's own note searched for is refused even once it is read`() = runTest {
         store.texts[RelativePath("Personal/Weekly review.md")] = "# Weekly review\n\nDone: 4."
@@ -222,7 +214,6 @@ class WebChecksTest {
         assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Finished, searched))
     }
 
-    // The review of 2026-12-23: a small question left unread let the search go out.
     @Test
     fun `a search naming a note is not sent when what it looks for, or whose it is, could not be read`() = runTest {
         val search = ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to "Laura Castro"))
@@ -250,7 +241,6 @@ class WebChecksTest {
         )
     }
 
-    // A query leaves the computer: only the prompt asked the model to keep the rest of the memory out of it.
     @Test
     fun `a step that may search the web is not given what the memory says of anything else`() = runTest {
         store.texts[VaultGuide.MEMORY] =
@@ -302,7 +292,6 @@ class WebChecksTest {
         else -> """{"place":"","country":""}"""
     }
 
-    // The web's third run: "buy soil moisture sensor" with no country known brought shops in the United States.
     @Test
     fun `a search for where to buy with no country known asks which, again when none is answered`() = runTest {
         val buy = """{"tool":"web_search","query":"buy soil moisture sensor"}"""
@@ -324,13 +313,10 @@ class WebChecksTest {
         suspend fun end(task: TurnTask): AgentStep =
             runTurn(task, VAULT, emptyList(), ActionContext("2026-11-16"), null).toList().last()
 
-        // Asked of the web in words: a bare "where can I buy" is answered from the notes, the web offered
-        // (the developer, 2026-12-07; held since 2026-12-12 by the words that ask, which must name the web).
         val task = TurnTask("search online where I can buy a soil moisture sensor")
         val asked = end(task) as AgentStep.Asked
         val before = searched.toList()
 
-        // "by the sea" was searched for anywhere without a word; its button says anywhere.
         val isAskedAgain = listOf(asked.options.single(), "am Meer", "Jordan", "Österreich.").map { answer ->
             end(task.answered(asked.question, answer, asked.options)) is AgentStep.Asked
         }
@@ -374,7 +360,6 @@ class WebChecksTest {
         assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Finished, searched))
     }
 
-    // The web's runs of 2026-12-03: the note is "Hernan Cabrera"; the search wrote "Hernán Cabrera" and was sent.
     @Test
     fun `a person's note is the person's, whatever accents the search writes the name with`() = runTest {
         store.texts[RelativePath("People/Hernan Cabrera.md")] = "# Hernan Cabrera\n\nLuthier."
@@ -398,7 +383,6 @@ class WebChecksTest {
         assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Finished, searched))
     }
 
-    // "Make detailed notes of <address>" was written from the vault's statistics notes alone.
     @Test
     fun `a note of a page the task writes is written from the page, though the model names only a note`() = runTest {
         store.texts[RelativePath("People/Laura Castro.md")] = "# Laura Castro"
@@ -418,7 +402,6 @@ class WebChecksTest {
 
         val task = TurnTask("make detailed notes of $PAGE")
 
-        // A message after it that writes no page asks for a note of its own.
         val pages = listOf(task, task.goingOn("now a note about Laura Castro")).map {
             run(it, listOf("People/Laura Castro.md"))
                 .filterIsInstance<AgentStep.Proposed>()
@@ -429,8 +412,6 @@ class WebChecksTest {
         assertEquals(listOf(listOf(listOf(ReadPage(PAGE, ""))), listOf(emptyList<ReadPage>())), pages)
     }
 
-    // The E2B's web exams of 2026-12-02: 28 of its failed tasks read no page, the note or the answer written from the
-    // search's lines. Told to read the page, it wrote again; the loop reads it, before the model's first call.
     @Test
     fun `the request's page is read by the loop before the model's first call`() = runTest {
         engine.reply = { messages ->
@@ -458,7 +439,6 @@ class WebChecksTest {
         assertEquals(listOf(true, listOf(PAGE), true), listOf(steps.last() is AgentStep.Finished, fetched, isShown))
     }
 
-    // The E2B ended nine web turns with no search at all: what to do first is not the model's to choose.
     @Test
     fun `the web's work with no page to read is first offered the search alone`() = runTest {
         script(

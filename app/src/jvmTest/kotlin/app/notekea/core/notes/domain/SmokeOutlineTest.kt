@@ -4,10 +4,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The outline smoke cases on the smoke note as the editor opens it (its body, without the frontmatter), so the smoke
- * guide never promises headings, indentation or leftovers the note does not give.
- */
 class SmokeOutlineTest {
     private val body = NoteDocument.fromText(File(SMOKE_NOTE).readText()).body
     private val finder = OutlineFinder()

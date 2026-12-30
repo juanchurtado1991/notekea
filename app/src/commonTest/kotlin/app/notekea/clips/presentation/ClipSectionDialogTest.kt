@@ -44,9 +44,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-/**
- * "Clip a web page" on a docs page asks whether to clip the page alone or its linked pages too, and writes the notes.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClipSectionDialogTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine().apply {
@@ -55,7 +52,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val files = FakeNoteFileOperations()
 
-    // The search for a section fails while this is on, as without a network.
     private var isOffline = false
 
     private val pages = mapOf(
@@ -64,7 +60,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         "https://x.com/docs/integrations/datadog" to ""
     )
 
-    // Each page is asked for through here, for a test to act while one is on its way.
     private var onFetch: suspend (String) -> Unit = {}
 
     private val clip = ClipWebPageUseCase(
@@ -179,8 +174,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             )
         }
 
-    // The code review of 2026-12-20 (S7): a clip numbered its name from 2 ("Introduction 2"), every other new note
-    // from 1, and a section checked its title's name before the site's name was cut from it.
     @Test
     fun `every note written says which article it keeps, so an update tells the person's words from it`() =
         runTest(testDispatcher) {
@@ -214,7 +207,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             )
         }
 
-    // The code review of 2026-11-22: a note the vault refused closed the dialog as if it had been written.
     @Test
     fun `a note the vault refuses is said in the dialog, which stays open, and no empty note is left`() =
         runTest(testDispatcher) {
@@ -238,8 +230,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             )
         }
 
-    // The code review of 2026-12-11: a deeper clip whose search failed left its depth to the next ordinary section,
-    // whose updates then followed links three levels down.
     @Test
     fun `a section clipped after a deeper clip failed keeps one level`() = runTest(testDispatcher) {
         val viewModel = asked()
@@ -256,7 +246,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         assertEquals(false, "levels:" in index)
     }
 
-    // The code review of 2026-11-22: a section with a page the vault refused was opened on notes left empty.
     @Test
     fun `a section with a note the vault refuses is said in the dialog instead of opened`() = runTest(testDispatcher) {
         val viewModel = asked()
@@ -277,7 +266,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         )
     }
 
-    // The code review of 2026-11-22: an update that threw left its dialog on "Looking at the notes…" for good.
     @Test
     fun `an update that breaks is shown as failed in its dialog`() = runTest(testDispatcher) {
         val viewModel = viewModel()
@@ -294,7 +282,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         assertEquals(ClipUpdateState(isShown = true, hasFailed = true), state)
     }
 
-    // The code review of 2026-11-22: the update named the notes it rewrote only, so unsaved edits undid it.
     @Test
     fun `an update tells the editors each note it rewrote`() = runTest(testDispatcher) {
         val note = RelativePath("web sources/Axiom.md")
@@ -314,7 +301,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         assertEquals(listOf<ClipEffect>(ClipEffect.Rewritten(note)), effects)
     }
 
-    // One source updated by hand put off every other's automatic update.
     @Test
     fun `only an update of every source counts as the vault's`() = runTest(testDispatcher) {
         val note = RelativePath("web sources/Axiom.md")
@@ -344,7 +330,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         assertEquals(listOf(VAULT), updateLog.days.keys.toList())
     }
 
-    // Only an update that ended told them: one stopped midway left its rewritten notes to be undone by unsaved edits.
     @Test
     fun `an update stopped midway tells the editors the notes it had rewritten`() = runTest(testDispatcher) {
         val note = RelativePath("web sources/Axiom.md")
@@ -370,7 +355,6 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         assertEquals(listOf<ClipEffect>(ClipEffect.Rewritten(note)), effects)
     }
 
-    // The address was read again at each step: edited meanwhile, the clip was of another page.
     @Test
     fun `pages are read on the default dispatcher, never the window's`() = runTest(testDispatcher) {
         val isOff = mutableListOf<Boolean>()

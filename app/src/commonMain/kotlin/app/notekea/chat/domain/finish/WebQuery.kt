@@ -8,17 +8,10 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * What the web offered under a request the notes lack would be searched for, said on the offer: "crea una nota
- * sobre ranas" searches "ranas", "investiga sobre X" searches "X", and a question its own
- * words. The model says it; only words of the request are taken, so a query it makes up is never shown.
- */
 class WebQuery(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
-    /** The query a request in the words [said] asks the web for, in them; null when the model's is not made of them. */
     suspend fun of(said: String): String? {
         val reply = "{\n  \"$QUERY\": \"${said.take(MOST_CHARS)}\"\n}"
 
-        // A model that failed has no query, as one whose query is not made of the request's words.
         val fields = ModelQuestion.fieldsOf(
             llmEngine,
             modelJson,

@@ -15,7 +15,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.time.Instant
 
-/** What the search index holds of each note, in the app's database, per vault. */
 class SqlDelightIndexStateStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val driver = JdbcSqliteDriver(url = JdbcSqliteDriver.IN_MEMORY).also {

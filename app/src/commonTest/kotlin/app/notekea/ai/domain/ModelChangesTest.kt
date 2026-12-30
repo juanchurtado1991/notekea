@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat looks at its model again when another is put in use, or an installation ends: never at the start. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ModelChangesTest {
     @Test

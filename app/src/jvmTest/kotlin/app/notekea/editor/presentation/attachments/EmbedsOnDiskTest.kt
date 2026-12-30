@@ -12,10 +12,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Embedded notes on real files: a temporary vault whose notes embed each other in a chain, around
- * in a circle, by a block and towards a note that is not there, read by the real adapters.
- */
 @OptIn(ExperimentalPathApi::class)
 class EmbedsOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()

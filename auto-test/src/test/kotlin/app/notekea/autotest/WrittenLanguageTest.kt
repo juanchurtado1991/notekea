@@ -4,7 +4,6 @@ import app.notekea.autotest.cases.m3.WrittenLanguage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How a chat case tells the language of a reply, whose words it cannot know. */
 class WrittenLanguageTest {
     @Test
     fun `a reply is in the language of most of its clauses`() {
@@ -17,7 +16,6 @@ class WrittenLanguageTest {
         assertEquals(replies.map { "Spanish" }, replies.map { WrittenLanguage.of(it) })
     }
 
-    // The chat takes "in Spanish" for a request of that language: an English reply that said it passed for Spanish.
     @Test
     fun `an English reply that names Spanish is not in Spanish, and one of a few figures tells nothing`() {
         val replies = listOf(

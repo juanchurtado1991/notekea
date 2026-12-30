@@ -4,11 +4,9 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.editor.domain.CarriedEdit
 import app.notekea.editor.presentation.viewmodel.EditorHost
 
-/** Find in note: the query's matches in the text, the current one selected. */
 internal class EditorFind(private val host: EditorHost) {
     private val noteSearch = NoteSearch()
 
-    // The text the matches in the state were found in, to follow the current one through the next edit.
     private var searchedBody = ""
 
     fun search(query: String) {
@@ -21,7 +19,6 @@ internal class EditorFind(private val host: EditorHost) {
         selectCurrentMatch()
     }
 
-    /** Finds [query] again; after an edit the current match stays the same one when it still exists. */
     fun updateMatches(query: String, body: String, keepCurrent: Boolean) {
         val matches = noteSearch.matches(body, query)
         val before = searchedBody
@@ -61,7 +58,6 @@ internal class EditorFind(private val host: EditorHost) {
         host.reduce { it.copy(find = null) }
     }
 
-    /** The match that was current before the edit, found by its place after it, which moves with the edit. */
     private fun currentAfterEdit(
         find: FindState,
         before: String,
@@ -69,13 +65,12 @@ internal class EditorFind(private val host: EditorHost) {
         matches: List<IntRange>
     ): Int? {
         val match = find.current?.let { find.matches.getOrNull(it) } ?: return null
-        // Kept by its index, the current match would become an earlier one when text is typed above it.
+        // Kept by index, the current match would become an earlier one when text is typed above it.
         val start = CarriedEdit.offsetAfter(match.first, before, after)
         val next = matches.indexOfFirst { it.first >= start }
         return if (next >= 0) next else matches.lastIndex
     }
 
-    /** Selects the current match in the text, so closing the bar leaves the cursor on it. */
     private fun selectCurrentMatch() {
         val find = host.state.value.find ?: return
 

@@ -3,11 +3,6 @@ package app.notekea.editor.data
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 
-/**
- * Picks a video's poster (a video always shows a picture, and never a black one when it has another): its frame at 0 s,
- * or the first later one of [TIMES] that is not dark; when every frame is dark, the first. [frameAt] gives the frame at
- * a second as a PNG, null past the video's end.
- */
 internal class VideoPoster(private val frameAt: suspend (seconds: Int) -> ByteArray?) {
     suspend fun pick(): ByteArray? {
         var first: ByteArray? = null
@@ -22,10 +17,8 @@ internal class VideoPoster(private val frameAt: suspend (seconds: Int) -> ByteAr
     }
 
     companion object {
-        /** The seconds looked at, in order: a video that fades in from black shows something by then. */
         val TIMES = listOf(0, 1, 3, 6, 12, 30)
 
-        // Of 255: under it a frame is black to the eye (a fade's first frames, a recording's dark start).
         private const val DARK = 24
         private const val STEPS = 24
         private const val RED_SHIFT = 16
@@ -36,7 +29,6 @@ internal class VideoPoster(private val frameAt: suspend (seconds: Int) -> ByteAr
         private const val BLUE_WEIGHT = 114
         private const val WEIGHTS = 1000
 
-        /** Whether the picture [png] is black to the eye: its brightness, sampled over a grid, is under [DARK]. */
         fun isDark(png: ByteArray): Boolean {
             val image = ImageIO.read(ByteArrayInputStream(png)) ?: return true
             var sum = 0L

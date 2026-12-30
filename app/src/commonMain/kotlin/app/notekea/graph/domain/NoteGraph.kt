@@ -2,9 +2,7 @@ package app.notekea.graph.domain
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** The notes of a vault and how they connect; tags and attachments are never part of it. */
 data class NoteGraph(val nodes: List<GraphNode>, val edges: List<GraphEdge>) {
-    /** How many links away from [center] each note is, up to [depth]; [center] itself at 0. */
     fun depthsFrom(center: RelativePath, depth: Int): Map<RelativePath, Int> {
         val neighbors = neighbors()
         val depths = mutableMapOf(center to 0)
@@ -27,7 +25,6 @@ data class NoteGraph(val nodes: List<GraphNode>, val edges: List<GraphEdge>) {
         }
     )
 
-    /** Without the notes of [folders], top-level names as [GraphNode.folder] gives them. */
     fun withoutFolders(folders: Set<String>): NoteGraph = if (folders.isEmpty()) {
         this
     } else {
@@ -45,7 +42,6 @@ data class NoteGraph(val nodes: List<GraphNode>, val edges: List<GraphEdge>) {
         return only(nodes.mapTo(destination = HashSet()) { it.path } intersect joined)
     }
 
-    /** This graph with [related] each joined to [center]; a pair already linked stays a link. */
     fun withRelated(center: RelativePath, related: List<RelativePath>): NoteGraph {
         val known = edges.mapTo(HashSet()) {
             it.first to it.second
@@ -60,7 +56,6 @@ data class NoteGraph(val nodes: List<GraphNode>, val edges: List<GraphEdge>) {
         return copy(edges = edges + added)
     }
 
-    /** This graph with [one] and [other] linked, as it will be once the vault is read again. */
     fun withLink(one: RelativePath, other: RelativePath): NoteGraph = copy(
         shifted(one, other, 1),
         edges + GraphEdge.between(one, other)

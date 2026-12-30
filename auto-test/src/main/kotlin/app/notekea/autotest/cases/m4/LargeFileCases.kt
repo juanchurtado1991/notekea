@@ -8,12 +8,9 @@ import kotlin.time.Duration.Companion.minutes
 
 private const val FILM = "Film.mp4"
 
-// Past the 100 MB no Git host takes, written as a sparse file: it takes no room on the disk.
+// Over the 100 MB Git hosts take; a sparse file, so it takes no room on the disk.
 private const val FILM_BYTES = 101L * 1024 * 1024
 
-/**
- * A file over 100 MB in a vault that syncs is left out of the repository, stays in the vault, and a dialog names it.
- */
 internal fun SuiteBuilder.largeFileCases() {
     automated(
         "4.2-08",
@@ -28,7 +25,7 @@ internal fun SuiteBuilder.largeFileCases() {
             it.setLength(FILM_BYTES)
         }
 
-        // The commit comes ten seconds after this edit: the note reaching the repository says it was made.
+        // The commit comes ten seconds after this edit, so the note reaching the repository shows it was made.
         Files.writeString(file("$PLAYGROUND/Next.md"), "# Next\n\nWritten beside the film.\n")
 
         expectInRemote(remote, "Next.md") { it != null }

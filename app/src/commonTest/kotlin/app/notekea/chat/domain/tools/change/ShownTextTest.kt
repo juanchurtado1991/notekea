@@ -3,7 +3,6 @@ package app.notekea.chat.domain.tools.change
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A text is cut at a word and said whole. */
 class ShownTextTest {
     @Test
     fun `a long text is cut at a word and said to be kept whole, a short one is as it is`() {

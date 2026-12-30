@@ -34,11 +34,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/**
- * The list item of the cursor's blocks: the text field ([EditorWindow]) with their pictures and query tables. Under a
- * block's text the block is drawn (with Find's [marks]) above the field; a table is drawn with its bar and the field
- * over the edited cell; a card is drawn selected with its field unseen.
- */
 @Composable
 internal fun EditorWindowItem(
     page: EditorPageState,
@@ -107,7 +102,6 @@ internal fun EditorWindowItem(
                         )
                     }
 
-                    // Source is the note as written: no pictures nor query tables under it.
                     !isSource -> {
                         WindowEmbeds(page, attachments, onIntent)
                     }
@@ -130,10 +124,6 @@ private fun cellFrame(): Modifier = Modifier
     .border(width = NotekeaDimensions.BorderWidth, color = MaterialTheme.colorScheme.primary)
     .padding(NotekeaDimensions.TableCellPadding)
 
-/**
- * Places the text field (first child) and what is drawn with it (second): over the edited [cell] at [place], under the
- * drawn block, or over its pictures. A card's field ([isCard]) takes no room and is not seen.
- */
 private fun windowPolicy(
     isBlockDrawn: Boolean,
     isCard: Boolean,
@@ -169,7 +159,7 @@ private fun windowPolicy(
         max(rest.height, fieldTop + field.height)
     }
 
-    // Until the table says where the cell is, the field is not shown: it would cover the table.
+    // Until the table reports the cell's place, the field stays unseen or it would cover the table.
     val isUnseen = isCard || (cell != null && rect == null)
     val fieldAlpha = if (isUnseen) 0f else 1f
 
@@ -184,10 +174,6 @@ private fun windowPolicy(
     }
 }
 
-/**
- * The cursor's block drawn as it reads while the cursor is under it; what follows [underStart] is the field's. A click
- * puts the cursor back in its text.
- */
 @Composable
 private fun WindowBlock(
     page: EditorPageState,
@@ -210,7 +196,6 @@ private fun WindowBlock(
     )
 }
 
-/** The table whose [cell] is being edited: its cells take the cursor, the edited one reports its [place]. */
 @Composable
 private fun WindowTable(
     page: EditorPageState,
@@ -224,7 +209,6 @@ private fun WindowTable(
 
     val text = page.items.textOf(page.buffer.text, block)
 
-    // Under the cell's field every blank line that ends the block keeps its height.
     val blankLines = text.count { it == NEW_LINE_CHAR } - text.trimEnd().count {
         it == NEW_LINE_CHAR
     }
@@ -260,10 +244,6 @@ private fun WindowTable(
     Spacer(Modifier.height(lineHeight * blankLines))
 }
 
-/**
- * Keeps the cursor in its cell's text: an arrow, an undo or a click on the table's edge can leave it in the pipes or
- * spaces.
- */
 @Composable
 private fun KeepInCell(page: EditorPageState) {
     LaunchedEffect(page) {
@@ -275,7 +255,6 @@ private fun KeepInCell(page: EditorPageState) {
     }
 }
 
-/** A click, an arrow or an undo that leaves the cursor in a card selects the whole card. */
 @Composable
 private fun KeepCardSelected(page: EditorPageState) {
     LaunchedEffect(page) {
@@ -287,7 +266,6 @@ private fun KeepCardSelected(page: EditorPageState) {
     }
 }
 
-/** A line the cursor left is written, so coming back does not take its card apart again. */
 @Composable
 private fun ForgetTypedLine(page: EditorPageState) {
     LaunchedEffect(page) {

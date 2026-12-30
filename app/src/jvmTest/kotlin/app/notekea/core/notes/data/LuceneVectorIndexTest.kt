@@ -23,10 +23,6 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The search index on real files, with vectors made by hand: found by meaning and by words (accents
- * and a language's word endings aside), replaced, removed and cleared, kept on disk, one per vault.
- */
 class LuceneVectorIndexTest {
     private val testDispatcher = StandardTestDispatcher()
     private val root = Files.createTempDirectory("notekea-index")
@@ -60,7 +56,6 @@ class LuceneVectorIndexTest {
         assertEquals(listOf(listOf(SONG, AREPAS), listOf(SONG, AREPAS)), listOf(byMeaning, byWords))
     }
 
-    // Every note was read as a Spanish one: "Haus" did not find "Häuser", nor "книга" "книги".
     @Test
     fun `a word is found in another of its forms in the language of its note, whatever the question's`() = runTest(
         testDispatcher
@@ -84,8 +79,6 @@ class LuceneVectorIndexTest {
         assertEquals(listOf(listOf(house), listOf(books), listOf(SONG), listOf(AREPAS), emptyList()), found)
     }
 
-    // The review of the word lists: each language had a field, and so its own weight for a word. "arepas", in all three
-    // Spanish notes, was worth nothing there, and a passing mention in one of the many English notes came first.
     @Test
     fun `the notes about a word come before one that mentions it, however few are in their language`() = runTest(
         testDispatcher
@@ -110,8 +103,6 @@ class LuceneVectorIndexTest {
         assertEquals(spanish.toSet() to listOf(mention), found.take(3).toSet() to found.drop(3))
     }
 
-    // The second review of the word lists: English makes "gener" of "general" and Spanish of "género", and Spanish
-    // makes "not" of "notes".
     @Test
     fun `a word is never found by what another language makes of a different one`() = runTest(testDispatcher) {
         val index = index()
@@ -131,8 +122,6 @@ class LuceneVectorIndexTest {
         assertEquals(listOf(listOf(house), listOf(novel), emptyList()), found)
     }
 
-    // The review of the word lists: Persian parts a word at the mark that joins it, and only its first half was looked
-    // for, so "کتاب" ("book") passed for "کتاب‌خانه" ("library").
     @Test
     fun `a word its language parts into several is found by all of them, never by one`() = runTest(testDispatcher) {
         val index = index()
@@ -153,7 +142,6 @@ class LuceneVectorIndexTest {
         assertEquals(listOf(setOf(library), setOf(library, book), setOf(SONG)), found)
     }
 
-    // The review of the word lists: the notes of an index made before were found by no word until all were put again.
     @Test
     fun `a note put before the languages is found by its words, and gives its vectors to be put again`() = runTest(
         testDispatcher
@@ -184,7 +172,6 @@ class LuceneVectorIndexTest {
         )
     }
 
-    // A chunk as the index held it when all were read as Spanish.
     private fun earlier(place: Int, vector: FloatArray) = Document().apply {
         add(StringField("note", AREPAS.value, Field.Store.YES))
         add(StoredField("chunk", place))
@@ -255,7 +242,6 @@ class LuceneVectorIndexTest {
             )
         }
 
-    // Audit: a question of over 1,024 different words threw out of the search instead of answering.
     @Test
     fun `a very long question is answered from its first words`() = runTest(testDispatcher) {
         val index = index()
@@ -280,7 +266,6 @@ class LuceneVectorIndexTest {
         assertEquals(listOf(SONG), (found as Outcome.Success).value.map { it.note })
     }
 
-    // Audit: opening the index was outside the guard, so a folder that could not be read threw out of the search.
     @Test
     fun `an index folder that cannot be read is told, not thrown`() = runTest(testDispatcher) {
         val index = index()

@@ -11,15 +11,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * A pasted text turned into linked notes (`notes_from_text`): the model writes them part by part, and the code writes
- * the index note that links them.
- */
 internal class TextNotesComposer(private val llmEngine: LlmEngine, private val notesReader: TextNotesReader) {
-    /**
-     * The notes [step] makes of the text [request] pastes, under the index named after its folder, linked as the
-     * [vault]'s files are.
-     */
     suspend fun of(step: ActionStep, request: String, vault: Collection<RelativePath>): List<NoteDraft> {
         val noFolder = ActionProblem.Missing(step.kind, ActionField.FOLDER)
         val folder = step.folder ?: throw ComposeProblem(noFolder)
@@ -43,7 +35,6 @@ internal class TextNotesComposer(private val llmEngine: LlmEngine, private val n
 
         if (made.isEmpty()) throw ComposeProblem(noText)
 
-        // Two parts on one topic may give their notes one title: one note then holds both texts.
         val titled = made
             .map { (title, text) -> NoteFileName.of(title = title) to text }
             .groupBy { nameKeyOf(it.first) }
@@ -52,7 +43,6 @@ internal class TextNotesComposer(private val llmEngine: LlmEngine, private val n
                 same.first().first to same.joinToString(StringPatterns.BLANK_LINE) { it.second }
             }
 
-        // The index is the folder's note: a part titled as the folder is its own text, not a second note in its place.
         val (own, notes) = titled.partition {
             nameKeyOf(it.first) == nameKeyOf(folder.name)
         }
@@ -71,7 +61,6 @@ internal class TextNotesComposer(private val llmEngine: LlmEngine, private val n
             }
     }
 
-    // The notes of [part]; null when the reply is not a list of notes, as one cut at its limit.
     private suspend fun notesOf(
         part: String,
         request: String,
@@ -87,8 +76,6 @@ internal class TextNotesComposer(private val llmEngine: LlmEngine, private val n
         return notesReader.readNotes(json)?.ifEmpty { null }
     }
 
-    // The notes of a [part] whose reply could not be read, asked again of its halves, shorter to write; null when one
-    // still cannot be: without it the notes would not hold the whole text.
     private suspend fun halvesOf(
         part: String,
         request: String,

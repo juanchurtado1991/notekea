@@ -21,10 +21,6 @@ import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyl
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-/**
- * Placeholder for an embedded file that cannot be found, with a button to choose it, which then takes the embed's
- * place; none without [onLocate].
- */
 @Composable
 fun NotekeaMissingFile(
     title: String,
@@ -72,7 +68,6 @@ fun NotekeaMissingFile(
                 NotekeaButton(
                     locateLabel,
                     onLocate,
-                    // The note's menu for the file is at the card's corner, beside the button.
                     Modifier.padding(end = NotekeaDimensions.CompactControlSize),
                     NotekeaButtonStyle.SECONDARY
                 )

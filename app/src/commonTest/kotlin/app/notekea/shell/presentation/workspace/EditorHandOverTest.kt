@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note whose tab moves to the other pane: two editors over one disk, the source still saving. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorHandOverTest : EditorViewModelTestBase() {
     @Test

@@ -29,7 +29,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Chat memory's typed fields: what was typed and not entered is saved however the page goes away. */
 @OptIn(ExperimentalTestApi::class)
 class MemorySettingsScreenTest {
     private val committed = mutableListOf<MemorySettingsIntent>()

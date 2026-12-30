@@ -25,13 +25,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val DIALOG_WIDTH_DP = 480
 
-// Past this the list scrolls: a folder of films left out at once kept OK out of the window.
+// Past this the list scrolls, or many files would push OK out of the window.
 private const val LIST_MAX_HEIGHT_DP = 240
 
-/**
- * Names the files a sync left out for being over 100 MB, which no Git host takes; it shows again only when another file
- * is left out.
- */
 @Composable
 fun LargeFilesDialog(files: List<RelativePath>, onDismiss: () -> Unit) {
     NotekeaFormDialog(

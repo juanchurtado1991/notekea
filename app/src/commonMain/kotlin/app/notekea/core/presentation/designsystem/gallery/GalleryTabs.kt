@@ -114,7 +114,6 @@ internal fun DocumentTabsSection() {
     )
 }
 
-/** The palette inside a card instead of over the window; Enter and Esc do nothing here. */
 @Composable
 internal fun PaletteSection() {
     var query by remember { mutableStateOf("") }

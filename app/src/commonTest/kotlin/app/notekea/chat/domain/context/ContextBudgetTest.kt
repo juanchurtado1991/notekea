@@ -8,10 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What a turn's prompt holds, counted in tokens; the fake model counts four characters a token, so 400 characters are
- * 100 tokens.
- */
+/** The fake model counts four characters a token, so 400 characters are 100 tokens. */
 class ContextBudgetTest {
     private val engine = FakeLlmEngine()
     private val entries = (1..10).map { "$it".padEnd(400, 'x') }
@@ -44,7 +41,6 @@ class ContextBudgetTest {
             )
         }
 
-    // The bug hunt of 2026-11-17 (E4): the newest alone over the room was sent whole, and the call overflowed.
     @Test
     fun `the newest alone over the room is cut to it, its start kept`() = runTest {
         val fitted = budget(tokens = 250).fit(entries).entries

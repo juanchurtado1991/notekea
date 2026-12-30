@@ -14,10 +14,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/**
- * A second conflict of a note must not overwrite the copy the first one kept, "keep both" must work when "Note
- * (mine).md" is there, and an address written with its token must not show it in an error.
- */
 class SyncSafetyTest {
     @Test
     fun `a name already taken gives the next free one beside it, a free one itself`() {
@@ -41,7 +37,6 @@ class SyncSafetyTest {
         assertEquals(SyncError.Failed("https://github.com/me/notes.git: not found"), error)
     }
 
-    // Bug hunt, 2026-11-17: a conflict copy whose move failed stayed where it was, and the next was written over it.
     @Test
     fun `a move aside that cannot happen throws and leaves the file where it was`() {
         val folder = Files.createTempDirectory("notekea-move").toFile()
@@ -55,7 +50,6 @@ class SyncSafetyTest {
         assertEquals(true to "The first conflict.", isThrown to copy.readText())
     }
 
-    // Bug hunt, 2026-11-17: a "401" in the address made any error a refused token, and the token was deleted.
     @Test
     fun `a transport error is a refused token by what Git says, never by the numbers in the address`() {
         val errors = listOf(
@@ -74,7 +68,6 @@ class SyncSafetyTest {
         )
     }
 
-    // A file over the host's limit, once committed, had every push refused for good.
     @Test
     fun `a new file over the limit is left out of the repository, and the rest is still seen`() {
         val folder = Files.createTempDirectory("notekea-large").toFile()
@@ -99,8 +92,6 @@ class SyncSafetyTest {
         assertEquals(listOf("Big [1].mp4") to setOf("Note.md"), untracked)
     }
 
-    // The review of 2026-11-23: a host that took a file that large takes it again; leaving it out deleted it from
-    // the repository and from every other device.
     @Test
     fun `a file the remote already holds over the limit stays in the repository when it changes`() {
         val folder = Files.createTempDirectory("notekea-held").toFile()
@@ -134,8 +125,6 @@ class SyncSafetyTest {
         assertEquals(emptyList(), left)
     }
 
-    // The code review of 2026-11-22: a note beside its conflict copy in `.trash` was a conflict
-    // for good.
     @Test
     fun `a note and its conflict copy in a hidden folder are not a conflict to settle`() {
         val folder = Files.createTempDirectory("notekea-hidden").toFile()

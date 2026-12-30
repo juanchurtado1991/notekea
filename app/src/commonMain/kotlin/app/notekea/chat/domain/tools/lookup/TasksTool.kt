@@ -14,7 +14,6 @@ import app.notekea.chat.domain.tools.app.DatePhrases
 import app.notekea.chat.domain.tools.app.YearlessDay
 import app.notekea.core.domain.time.CalendarDate
 
-/** The vault's open tasks with when each is due and the day it writes; only those due between two days, if given. */
 class TasksTool(actionRunner: ActionRunner) : ChatTool {
     private val foundRows = FoundRows(actionRunner)
 
@@ -33,9 +32,6 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
         .joinToString(" to ")
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        // A range only when the request names a day or a period: "q tareas tengo pendientes?" gets none, even when
-        // the model gives one, or every task with no date is left out.
-        // Of the newest message alone: "y las demás?" after "what's due next week?" names no week of its own.
         val isRanged = context.reading?.time != ""
 
         val written = listOf(call.text(FROM), call.text(TO)).map { day ->
@@ -44,7 +40,6 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
         val days = daysOf(written.first(), written.last(), context.today)
 
-        // A day that is not read ("next Friday") is said, not left out without a word with every task coming back.
         val unread = written.filterIndexed { at, day ->
             day.isNotEmpty() && days[at] == null
         }
@@ -55,12 +50,9 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
         val (asked, to) = days
 
-        // From today is from now on: a late task is still open, so it is kept too, or "tengo algo pendiente con
-        // fecha?" asked from today keeps none and the late ones are answered as none.
+        // A range from today drops the start, so late tasks, still open, are kept.
         val from = asked?.takeIf { it != context.today }
 
-        // "What tasks do I have pending?" asked with a year from today would hide the late ones and those with no date:
-        // a range that keeps none says so, then lists all.
         val range = written.filter { it.isNotEmpty() }.joinToString(" to ")
 
         return foundRows.of(
@@ -78,8 +70,6 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
         )
     }
 
-    // Which the range left out, told apart: "16 left out, dated outside it or with no date" sends a model looking for
-    // dated tasks when all 16 have no date.
     private fun leftOutOf(rows: List<FoundRow>): String {
         val undated = rows.count { it.date == null }
 
@@ -89,8 +79,6 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             "with no from or to lists every one.)"
     }
 
-    // The days as the date tool reads them: written whole, or a phrase counted from today ("tomorrow"). From the week
-    // of a day is from its Monday, and to it is to its Sunday.
     private fun daysOf(from: String, to: String, today: CalendarDate?): List<CalendarDate?> {
         if (today == null) return listOf(from, to).map { DatePhrases.whole(it, null) }
 
@@ -111,7 +99,6 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
     companion object {
         const val NAME = "tasks"
 
-        // What the listing's heading says it was asked: `tasks "open"`, which an answer citing it is cleaned of.
         private const val OPEN = "open"
         private const val FROM = "from"
         private const val TO = "to"

@@ -10,11 +10,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 
-/**
- * The crash notice, in a dialog window of its own once a window has failed ([CrashBuddy.crash]); put it next to the
- * app's windows inside `application { }`. [theme] wraps it in the app's look (its MaterialTheme, light or dark);
- * closing it closes the failed window ([CrashBuddy.close]).
- */
 @Composable
 public fun CrashNotice(
     crashBuddy: CrashBuddy,

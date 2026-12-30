@@ -2,10 +2,6 @@ package app.notekea.editor.presentation.markdown
 
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
-/**
- * The marks that open a line, its first [length] characters: a heading's `# `, a quote's `> `, a callout's type after
- * it (`[!tip]` with brackets) and a list item's `- `, `1. ` or `- [ ] `.
- */
 internal data class LineOpening(
     val length: Int,
     val quoteLength: Int = 0,
@@ -14,7 +10,6 @@ internal data class LineOpening(
 ) {
     val isQuote: Boolean get() = quoteLength > 0
 
-    /** Its place in a text where the line starts [offset] characters in. */
     fun mark(offset: Int): LineMark = LineMark(
         offset,
         offset + quoteLength,
@@ -23,7 +18,6 @@ internal data class LineOpening(
         callout
     )
 
-    /** The line's styles from its opening: a heading's size, a callout's title, its muted marks. */
     fun spans(line: String, offset: Int): List<HighlightSpan> {
         if (headingLevel != null) {
             return listOf(
@@ -58,10 +52,6 @@ internal data class LineOpening(
     }
 
     companion object {
-        /**
-         * How [line] opens; null when it opens with no mark. In code only a quote's marks count, and a callout's type
-         * only on its quote's first line ([isInQuote] false).
-         */
         fun of(line: String, isCode: Boolean, isInQuote: Boolean): LineOpening? {
             val quote = MarkdownSyntax.QUOTE_MARKS
                 .find(line)

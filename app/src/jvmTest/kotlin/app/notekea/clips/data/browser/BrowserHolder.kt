@@ -12,7 +12,6 @@ import org.koin.dsl.module
 import java.nio.file.Path
 import kotlin.system.exitProcess
 
-/** Another Notekea, whose browser is reading: it quits at the first line it is told, unless it is killed before. */
 internal object BrowserHolder {
     const val READY = "ready"
 
@@ -24,7 +23,6 @@ internal object BrowserHolder {
 
         CoroutineScope(Dispatchers.IO).launch {
             fetcher.kept {
-                // No such site: the browser is started all the same, and stays.
                 fetcher.fetch("http://gone.invalid/")
                 println(READY)
                 awaitCancellation()

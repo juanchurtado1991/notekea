@@ -2,25 +2,18 @@ package app.notekea.core.domain.time
 
 import app.notekea.core.domain.StringPatterns
 
-/**
- * The days a name may be in [pattern], for a name no language reads for certain: the numbers are the day's, whatever
- * marks or spaces stand between them, and so is every month or weekday that [languages] know. One they do not know may
- * be any, so a name without the month's number may be a day of several months.
- */
 class PossibleDays(pattern: String, languages: List<CalendarNames> = emptyList()) {
     private val english = MomentFormat()
     private val tokens = MomentFormat.tokensOf(pattern)
     private val fields = tokens.filterNot { it.isLiteral }.map { it.text }
     private val shape = Regex(shapeOf(tokens))
 
-    // Of each field, the months or weekdays every name stands for, from 0.
     private val known = fields.distinct().associateWith { field ->
         languages
             .flatMap { MomentFormat.namesOf(field, it).withIndex() }
             .groupBy({ MomentFormat.keyOf(it.value) }, { it.index })
     }
 
-    /** None when [name] has no year or no day where the pattern puts them, or the pattern asks for none. */
     fun of(name: String): List<CalendarDate> {
         val values = shape
             .matchEntire(MomentFormat.keyOf(name))
@@ -34,7 +27,6 @@ class PossibleDays(pattern: String, languages: List<CalendarNames> = emptyList()
         }
     }
 
-    // Every month's, when the numbers do not say which.
     private fun daysWith(numbers: Map<String, String>): List<CalendarDate> {
         val year = numbers[MomentFormat.YEAR]?.toInt()
             ?: numbers[MomentFormat.SHORT_YEAR]?.let { MomentFormat.CENTURY_START + it.toInt() }
@@ -76,7 +68,6 @@ class PossibleDays(pattern: String, languages: List<CalendarNames> = emptyList()
             mayStandFor(day.dayOfWeek - 1, field, text)
         }
 
-        // Which week a day is of depends on the language, which is not known here.
         in MomentFormat.WEEKS -> {
             true
         }
@@ -98,7 +89,6 @@ class PossibleDays(pattern: String, languages: List<CalendarNames> = emptyList()
         val MARK = Regex(MARKS)
         val MONTHS = (1..12).toList()
 
-        // Marks together are one piece: ", " may be a lone space, or the other way round.
         fun shapeOf(tokens: List<MomentFormat.Token>): String {
             val pieces = tokens.flatMap { token ->
                 if (token.isLiteral) literalPiecesOf(token.text) else listOf(fieldPieceOf(token.text))
@@ -114,7 +104,6 @@ class PossibleDays(pattern: String, languages: List<CalendarNames> = emptyList()
             .map { it.toString() }
             .map { if (MARK.matches(it)) MARKS else Regex.escape(it) }
 
-        // A month and a day count without their nought too.
         fun fieldPieceOf(field: String): String = when (field) {
             MomentFormat.DAY_ORDINAL -> MomentFormat.ANY_ORDINAL
             MomentFormat.MONTH_PADDED, MomentFormat.DAY_PADDED -> MomentFormat.numberPatternOf(MomentFormat.DAY)

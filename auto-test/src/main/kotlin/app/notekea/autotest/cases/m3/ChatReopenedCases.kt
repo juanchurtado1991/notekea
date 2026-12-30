@@ -4,10 +4,6 @@ import app.notekea.autotest.cases.m1.PLAYGROUND
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-/**
- * The chat kept as a conversation: opened again, it shows what it looked up and how a proposal ended, and knows it when
- * asked. By hand: it needs the model and the app closed in the middle.
- */
 internal fun SuiteBuilder.chatReopenedCases() {
     manual("3.3-15", ManualReason.COSTLY) {
         prepare(PLAYGROUND)

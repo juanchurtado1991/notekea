@@ -4,9 +4,7 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-/** Copies of the [vault]'s files in its trash, which the sync leaves out, while or after the vault goes back. */
 internal class VaultAside(private val vault: File) {
-    /** [name] in the vault's trash, numbered when an earlier one is there: never one written over. */
     fun freeFolder(name: String): File = generateSequence(seed = 1) {
         it + 1
     }.map { number ->
@@ -16,10 +14,7 @@ internal class VaultAside(private val vault: File) {
         !it.exists()
     }
 
-    /**
-     * The files at [paths] copied, as they are now, to [folder]. A path already there with other content is kept too,
-     * beside it: the hand-merged note and the version committed here are both the person's.
-     */
+    /** A path already there with other content is kept beside it, never overwritten. */
     fun keep(paths: Collection<String>, folder: File) {
         paths
             .filter { File(vault, it).isFile }
@@ -30,7 +25,6 @@ internal class VaultAside(private val vault: File) {
         keepBeside(File(vault, path), File(folder, path))
     }
 
-    /** [file] copied to [wanted], or beside it when another is there; nothing when one of them holds the same. */
     fun keepBeside(file: File, wanted: File) {
         val place = FreeFile.names(wanted).first { !it.exists() || isSame(it, file) }
         if (!place.exists()) copy(file, place)
@@ -45,7 +39,6 @@ internal class VaultAside(private val vault: File) {
     }
 
     private companion object {
-        // The vault's trash as the tree keeps it (`.git/info/exclude`).
         const val TRASH = ".trash"
     }
 }

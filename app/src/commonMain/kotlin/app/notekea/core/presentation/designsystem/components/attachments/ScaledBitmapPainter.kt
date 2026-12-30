@@ -8,10 +8,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 
-/**
- * Draws [bitmap] at [size], which Markdown renderers read as the image's own size to place it inline
- * (`![[photo.png|80]]`).
- */
 class ScaledBitmapPainter(private val bitmap: ImageBitmap, private val size: Size) : Painter() {
     override val intrinsicSize: Size get() = size
 
@@ -24,7 +20,7 @@ class ScaledBitmapPainter(private val bitmap: ImageBitmap, private val size: Siz
         )
     }
 
-    // Equal for the same image at the same size, so a recomposition that builds it again redraws nothing.
+    // Equal for the same image and size, so a recomposition that rebuilds it redraws nothing.
     override fun equals(other: Any?): Boolean =
         other is ScaledBitmapPainter &&
             other.bitmap == bitmap &&

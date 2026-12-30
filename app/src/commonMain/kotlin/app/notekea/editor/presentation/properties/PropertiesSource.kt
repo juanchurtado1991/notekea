@@ -23,10 +23,6 @@ import app.notekea.resources.Res
 import app.notekea.resources.properties_invalid
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The YAML as written, edited as text: typed, it replaces the frontmatter once typing pauses; left, at once. Unreadable
- * YAML says where it fails until the fix is saved.
- */
 @Composable
 internal fun PropertiesSource(
     state: EditorState,
@@ -57,10 +53,7 @@ internal fun PropertiesSource(
     }
 }
 
-/**
- * The source view's YAML field: each change goes to [onEdit]. While focused it keeps what was typed even if the saved
- * [source] comes back written slightly differently.
- */
+/** While focused it keeps what was typed even if the saved [source] comes back written slightly differently. */
 @Composable
 private fun PropertiesSourceField(
     source: String,

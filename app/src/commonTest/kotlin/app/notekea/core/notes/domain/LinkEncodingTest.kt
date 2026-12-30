@@ -6,7 +6,6 @@ import app.notekea.core.notes.domain.links.spacesEncoded
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note named like "C# (draft)" keeps its Markdown links, and a name Windows reserves for a device is refused. */
 class LinkEncodingTest {
     @Test
     fun `what would break a link's target is encoded, and reads back as the name it was`() {

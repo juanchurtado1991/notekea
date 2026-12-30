@@ -29,10 +29,6 @@ import app.notekea.core.presentation.texts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A menu works from the keyboard: Shift+F10 and the Menu key open it on what has the keyboard, a tab or a row among
- * them; Right goes into a submenu, its rows take Enter, and Left comes back.
- */
 class ContextMenuKeysScreenTest {
     private val clock = SceneClock(6)
 

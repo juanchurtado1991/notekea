@@ -9,11 +9,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.zip.GZIPOutputStream
 
-/** A real site on this computer: [pages] by their path, any other a 404. Every path asked is in [asked]. */
 class StandInSite(private val pages: Map<String, Page>) : AutoCloseable {
     val asked = CopyOnWriteArrayList<String>()
 
-    /** The names of the headers of each request, in lower case. */
     val headers = CopyOnWriteArrayList<Set<String>>()
 
     private val threads = Executors.newVirtualThreadPerTaskExecutor()
@@ -46,7 +44,6 @@ class StandInSite(private val pages: Map<String, Page>) : AutoCloseable {
         exchange.responseBody.write(body)
     }
 
-    // With no length said, until whoever reads it leaves.
     private fun endlessly(page: Page, exchange: HttpExchange) {
         val isPacked = page.headers["Content-Encoding"] == "gzip"
         exchange.sendResponseHeaders(page.status, 0)
@@ -66,11 +63,9 @@ class StandInSite(private val pages: Map<String, Page>) : AutoCloseable {
         val status: Int = 200,
         val location: String? = null,
         val waitMillis: Long = 0,
-        // How many more bytes it says it has than it sends, as a connection that is cut does.
         val missingBytes: Long = 0,
         val charset: Charset = Charsets.UTF_8,
         val headers: Map<String, String> = emptyMap(),
-        // Its body is sent again and again.
         val isEndless: Boolean = false
     )
 

@@ -24,11 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 
-/**
- * What the crash notice says: the app must close, its work is saved first, where the report is, and the actions: Copy
- * details, Report on GitHub when the app has a form, and Close, the primary one, placed as the platform orders dialog
- * buttons ([CrashConfig.isCloseLast]). The text scrolls when it does not fit; the buttons are always shown.
- */
 @Composable
 internal fun CrashNoticeContent(
     crash: CrashReport,
@@ -43,7 +38,6 @@ internal fun CrashNoticeContent(
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.padding(24.dp), Arrangement.spacedBy(12.dp)) {
-            // The text scrolls and the buttons stay under it, so a large text size never pushes them out of the window.
             Column(
                 Modifier
                     .weight(weight = 1f)
@@ -88,7 +82,6 @@ internal fun CrashNoticeContent(
     }
 }
 
-/** Where the report was saved, selectable, or that it could not be (it can still be copied). */
 @Composable
 private fun ReportLocation(texts: CrashTexts, path: String?) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant

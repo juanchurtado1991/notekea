@@ -16,7 +16,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A tool that gives the model only the first of a list says how many it leaves out. */
 class CutListsSaidTest {
     private val store = FakeNoteContentStore()
     private val cache = NoteTextCache(store)

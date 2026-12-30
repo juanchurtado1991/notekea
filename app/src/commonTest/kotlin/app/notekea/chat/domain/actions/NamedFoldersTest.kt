@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The one rule of which folder a name means, whatever tool asks. */
 class NamedFoldersTest {
     private val folders = listOf("Web", "Archive/Web", "Projects/Mobile", "Work/Projects/Mobile", "Work/Notes", "work")
         .map { RelativePath(it) }
@@ -40,7 +39,6 @@ class NamedFoldersTest {
         assertEquals(listOf(1, 1, 2), listOf("Web", "web", "WEB").map { NamedFolders.of(it, twins).size })
     }
 
-    // The review of 2026-12-29: a move to "Diseno" made that folder beside Diseño, and then found none.
     @Test
     fun `a folder is named without its accents, unless another is written so`() {
         val accented = RelativePath("Work/Diseño")

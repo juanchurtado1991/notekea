@@ -11,11 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import javax.swing.SwingUtilities
 
-/**
- * What happens when the app fails. An error in a window is kept as a report ([CrashReports]) and published in [crash],
- * which [CrashNotice] shows in a window of its own; closing it ([close]) closes the failed window the usual way, so the
- * app saves the person's work. If the notice fails too, [fallback] says the same with Swing.
- */
+/** Closing the crash notice closes the failed window the usual way, so the app saves the person's work. */
 public class CrashBuddy(
     public val config: CrashConfig,
     private val onError: (Throwable) -> Unit = {},
@@ -31,17 +27,14 @@ public class CrashBuddy(
     private val hasFallenBack = AtomicBoolean(false)
     private val isNoticeShown = AtomicBoolean(false)
 
-    /** The crash to tell the person about, once a window has failed. */
     public val crash: StateFlow<CrashReport?> = mutableCrash.asStateFlow()
 
-    /** Keeps an error of any thread as a report. */
     public fun installThreadHandler() {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             keep(error, thread.name)
         }
     }
 
-    /** For `LocalWindowExceptionHandlerFactory`: each window's error goes to [onWindowCrash]. */
     @OptIn(ExperimentalComposeUiApi::class)
     public fun windowExceptionHandlers(): WindowExceptionHandlerFactory = WindowExceptionHandlerFactory { window ->
         WindowExceptionHandler { error ->
@@ -53,7 +46,6 @@ public class CrashBuddy(
         }
     }
 
-    /** Keeps the first error of [window] and publishes it; see the class for what later errors do. */
     public fun onWindowCrash(
         error: Throwable,
         threadName: String,
@@ -66,7 +58,7 @@ public class CrashBuddy(
             return
         }
 
-        // The Swing notice is only for when the app's own could not show: one on screen is all the person needs.
+        // The Swing notice is only for when the app's own could not show: one on screen is enough.
         val isHandled =
             failedWindow.get() === window ||
                 isNoticeShown.get() ||
@@ -82,12 +74,10 @@ public class CrashBuddy(
         }
     }
 
-    /** The notice is on screen: a later error of another window is kept in the log, not shown again. */
     public fun onNoticeShown() {
         isNoticeShown.set(true)
     }
 
-    /** The person closed the notice: the failed window closes the usual way, once. */
     public fun close() {
         closeFailedWindow.getAndSet(null)?.invoke()
     }
@@ -98,7 +88,6 @@ public class CrashBuddy(
         return try {
             record(error, threadName)
         } catch (failure: Exception) {
-            // Keeping the report failed too: the person can still copy what is known.
             onError(failure)
 
             CrashReport(error.stackTraceToString(), null)

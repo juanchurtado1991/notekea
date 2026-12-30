@@ -4,7 +4,6 @@ import app.notekea.chat.domain.tools.ToolCall
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The loop's replies as the model writes them under a schema, and the texts a schema names. */
 class GhostModelJsonTest {
     private val json = GhostModelJson()
 

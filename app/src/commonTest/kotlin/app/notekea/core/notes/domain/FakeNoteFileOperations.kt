@@ -2,11 +2,6 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.Outcome
 
-/**
- * Files and folders as a set of paths. [failure] makes every change fail; [takenOnCreate] simulates names taken by
- * another app between the check and the creation; [onMove] lets what a test holds about the files follow a move. Every
- * call goes through [gate], as the disk takes its time.
- */
 class FakeNoteFileOperations : NoteFileOperations {
     val existing = mutableSetOf<RelativePath>()
     val moves = mutableListOf<Pair<RelativePath, RelativePath>>()
@@ -15,7 +10,6 @@ class FakeNoteFileOperations : NoteFileOperations {
     val gate = Gate()
     var onMove: (RelativePath, RelativePath) -> Unit = { _, _ -> }
 
-    /** Holds a move alone, while the other calls go on. */
     var beforeMove: suspend () -> Unit = {}
 
     override suspend fun createFile(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> = create(path)

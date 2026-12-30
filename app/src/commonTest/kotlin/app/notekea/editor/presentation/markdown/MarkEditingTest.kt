@@ -4,7 +4,7 @@ import androidx.compose.ui.text.TextRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What typing and deleting do beside the marks the field hides; `|` is the cursor, `[` and `]` the selection. */
+/** `|` is the cursor, `[` and `]` the selection. */
 class MarkEditingTest {
     @Test
     fun `a deletion inside a format keeps its marks, and the last of its text takes both`() {
@@ -112,7 +112,7 @@ class MarkEditingTest {
         )
     )
 
-    /** The text after deleting what is between `[` and `]`, a selection, or `<` and `>`, what a key named. */
+    /** Deletes the selection between `[` and `]`, or what a key named between `<` and `>`. */
     private fun delete(marked: String, typed: String = ""): String {
         val isSelection = '<' !in marked
         val (text, start, end) = unmark(marked, isSelection)

@@ -4,10 +4,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What a frame says the turn must do: one thing meant and several fitting is open, one fitting is settled, several
- * meant is never asked; only the task's own words become a memory line.
- */
 class TaskFrameTest {
     private val home = RelativePath("Home/Budget.md")
     private val work = RelativePath("Work/Budget.md")
@@ -105,7 +101,6 @@ class TaskFrameTest {
         )
     }
 
-    // The only task still to do was taken as the one said, by a name alike.
     @Test
     fun `the one task still to do is not settled by a name it writes only alike, in any language`() {
         fun entryOf(thing: String, request: String, open: String): FrameEntry? {
@@ -125,7 +120,6 @@ class TaskFrameTest {
         )
     }
 
-    // The code review of 2026-12-01: several meant with none of those shown picked told the loop "each of: .".
     @Test
     fun `several meant with none picked is told as several notes to find`() {
         assertEquals(

@@ -27,7 +27,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A turn that ends on what it has, its answer held, writes the answer with its last draft as the conclusion. */
 class DraftedConclusionTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -59,8 +58,6 @@ class DraftedConclusionTest {
         assertEquals(false, isShown)
     }
 
-    // Read the trip, answer (held: the launch is the note meant, unread), answer blank, then nothing readable; the
-    // answer's writer replies [written].
     private suspend fun turnOf(written: String): List<AgentStep> {
         store.texts[launch] = "- [ ] Write the announcement 2026-10-30"
         store.texts[trip] = "- [ ] Book the flights 2026-11-20"

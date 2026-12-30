@@ -30,11 +30,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Bugs of the loop's code, each driven through a turn: questions the loop itself asked for held back, a folder the task
- * names ignored, an end naming every note a task about one could mean, a refused change ending a turn that answered,
- * and a refused call offered again at once.
- */
 class BugHuntTurnTest {
     private val engine = FakeLlmEngine()
 
@@ -42,7 +37,6 @@ class BugHuntTurnTest {
 
     private val searched = mutableListOf<String>()
 
-    // The frame a test gives its turn, as the frame's model would say it; none when a test gives none.
     private val frames = mutableListOf<TaskFrame>()
 
     private val webSearch = WebSearchTool { query, _ ->
@@ -76,7 +70,6 @@ class BugHuntTurnTest {
         shown.map { RelativePath(it) }
     )
 
-    // The model makes [calls] in turn, then answers; every answer written is [WRITTEN].
     private suspend fun run(
         task: String,
         paths: List<String>,
@@ -111,7 +104,6 @@ class BugHuntTurnTest {
             "\"tool\"" in it
         }
 
-    // L4: "2 notes are named Goals 2027 … ask_user with them as the options", then the question held as unread.
     @Test
     fun `the question the loop asked for, the paths of one shared name, is asked`() = runTest {
         val steps = run(
@@ -126,7 +118,6 @@ class BugHuntTurnTest {
         assertEquals(true, steps.last() is AgentStep.Asked)
     }
 
-    // L5: "the work budget" with Home/Budget 2026 and Work/Budget 2026 was told to ask which.
     @Test
     fun `a shared name the frame says which of is told to be called again with that path`() = runTest {
         val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md")
@@ -150,7 +141,6 @@ class BugHuntTurnTest {
         )
     }
 
-    // L12: a change tool's "ask_user when the task does not say", then the question held as needless.
     @Test
     fun `a question a refused change told the model to ask is not held back`() = runTest {
         val steps = run(
@@ -173,7 +163,6 @@ class BugHuntTurnTest {
         )
     }
 
-    // L14: a web turn's refused append, then the right answer, ended as "No change was added".
     @Test
     fun `an answer after a refused change is kept as the conclusion, the answer told nothing changed`() = runTest {
         val append = """{"tool":"append","note":"Recipes/Nowhere","text":"Corn flour."}"""
@@ -200,7 +189,6 @@ class BugHuntTurnTest {
         )
     }
 
-    // E3: at temperature 0 the 4B made one refused call four times running.
     @Test
     fun `a refused change's tool is not offered until another call is made`() = runTest {
         run(
@@ -222,7 +210,6 @@ class BugHuntTurnTest {
         )
     }
 
-    // L6: `\b` is ASCII on the JVM, so a note whose title starts with "Á" was never seen in a search.
     @Test
     fun `a person's details searched by a title that starts with an accent are refused`() = runTest {
         run(

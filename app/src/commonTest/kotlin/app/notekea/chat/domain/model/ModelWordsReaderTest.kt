@@ -6,7 +6,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The words of a message are the person's, in any language, and are asked once a turn. */
 class ModelWordsReaderTest {
     private val engine = FakeLlmEngine()
 

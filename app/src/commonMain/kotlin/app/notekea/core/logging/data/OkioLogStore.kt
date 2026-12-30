@@ -8,7 +8,6 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
-/** Older files are `notekea.1.log`, `notekea.2.log`…, the higher the older. */
 class OkioLogStore(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers,

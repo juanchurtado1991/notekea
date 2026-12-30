@@ -19,14 +19,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** Settings → Chat memory reads and writes `Notekea/Memory.md`. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MemorySettingsViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val files = FakeNoteFileOperations()
     private val preferences = FakeAppPreferencesStore()
 
-    // The trash as the vault tree's: the note leaves its place, every time it is there to move.
     private val trashed = mutableListOf<RelativePath>()
     private val trash = NoteTrash { _, path ->
         val isThere = store.texts.remove(path) != null
@@ -125,8 +123,6 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
             )
         }
 
-    // The code review of 2026-12-11: Forget everything moved the note to `.trash/Memory <date>.md` by hand, which
-    // failed in a vault without a `.trash` folder; it now goes through the trash, as a deleted note, every time.
     @Test
     fun `Forget everything twice in a day trashes the note both times`() = runTest(testDispatcher) {
         val viewModel = viewModelOf()
@@ -148,7 +144,6 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // A field was written over what the chat learnt between the note's reading and its writing.
     @Test
     fun `a memory note changed as a field is about to be written keeps the change, and it is said`() =
         runTest(testDispatcher) {
@@ -168,7 +163,6 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
             )
         }
 
-    // A note that could not be read was taken for a missing one, and a field replaced all of it.
     @Test
     fun `a memory note that cannot be read is left as it is, and said`() = runTest(testDispatcher) {
         store.texts[MemoryNote.PATH] = note
@@ -182,7 +176,6 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
         assertEquals(true, viewModel.state.value.hasFailed)
     }
 
-    // Both edits read and wrote the whole note at once, so one was lost.
     @Test
     fun `a learnt line forgotten while a field is saved keeps both changes`() = runTest(testDispatcher) {
         store.texts[MemoryNote.PATH] = note
@@ -220,7 +213,6 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
         assertEquals(true, "- I live in Colombia <!--" in store.texts.getValue(MemoryNote.PATH))
     }
 
-    // The developer's rule of 2026-12-07: the chat reads the pages it finds unless Settings says to ask first.
     @Test
     fun `asking before web pages are read is off, and turned on it is saved and shown`() = runTest(testDispatcher) {
         val viewModel = viewModelOf()
@@ -240,7 +232,6 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // The review of 2026-12-07: with a vault open the switch showed off whatever was saved (case 5.2-09).
     @Test
     fun `asking before web pages are read is shown as saved, with a vault open`() = runTest(testDispatcher) {
         preferences.update { it.copy(asksBeforePages = true) }

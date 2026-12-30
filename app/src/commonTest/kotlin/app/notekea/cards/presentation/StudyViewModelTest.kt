@@ -31,14 +31,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/** The Study tab: the cards due, one at a time, each answer written in its note, as multiple choice. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class StudyViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val note = RelativePath("Capitals.md")
     private val engine = FakeLlmEngine()
 
-    // Code review of 2026-11-11: two answers in a row each rewrote the note's old text, and the first was lost.
     @Test
     fun `two answers in a row are both scheduled, with no model`() = runTest(testDispatcher) {
         engine.readiness = Outcome.Failure(LlmError.NoModel)
@@ -61,7 +59,6 @@ class StudyViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // The deck read before the second answer was written brought its card back, to be scheduled twice.
     @Test
     fun `a card answered while the deck is read again does not come back`() = runTest(testDispatcher) {
         engine.readiness = Outcome.Failure(LlmError.NoModel)
@@ -71,7 +68,6 @@ class StudyViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(StudyIntent.OnAnswer(CardAnswer.GOOD))
         advanceUntilIdle()
 
-        // The text is read, and the answer comes before the reading ends.
         var isAnswered = false
 
         store.onRead = {
@@ -88,7 +84,6 @@ class StudyViewModelTest : ViewModelTestBase() {
         assertEquals(null to 2, viewModel.state.value.current to viewModel.state.value.reviewed)
     }
 
-    // The card left the sitting as reviewed though its note was never written, and nothing said so.
     @Test
     fun `an answer the note refuses brings its card back, not reviewed, and is said until the next`() =
         runTest(testDispatcher) {
@@ -113,7 +108,6 @@ class StudyViewModelTest : ViewModelTestBase() {
             )
         }
 
-    // "Use the new one" did nothing at all when the note could not be written.
     @Test
     fun `a new wording the note refuses is said, and stays to be tried again`() = runTest(testDispatcher) {
         engine.reply = { messages ->
@@ -238,7 +232,6 @@ class StudyViewModelTest : ViewModelTestBase() {
             )
         }
 
-    // Plan step 4, 2026-11-26: a hard card's new wording is proposed, and written only when the user chooses it.
     @Test
     fun `a hard card written anew is replaced in its note only when its new wording is chosen`() =
         runTest(testDispatcher) {
@@ -273,7 +266,6 @@ class StudyViewModelTest : ViewModelTestBase() {
             )
         }
 
-    // The developer's request of 2026-12-14: the cards of the folder asked for, not the whole vault's mixed.
     @Test
     fun `a deck chosen studies only its folder's cards, and All every one of them`() = runTest(testDispatcher) {
         engine.readiness = Outcome.Failure(LlmError.NoModel)

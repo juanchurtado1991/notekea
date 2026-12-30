@@ -11,10 +11,6 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/**
- * The card [NotekeaPopover] and the date field's calendar are in: below the element it opens from, or above when there
- * is no room, kept inside the window. It takes the keyboard while open; a click outside or Esc closes it.
- */
 @Composable
 internal fun NotekeaPopupCard(
     onDismiss: () -> Unit,

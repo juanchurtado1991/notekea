@@ -14,10 +14,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val BAR_HEIGHT_DP = 10
 
-/**
- * Placeholder for a loading row, a tree row's height; static on purpose, so there is no shimmer to disable for reduced
- * motion.
- */
+/** Static on purpose, so there is no shimmer to disable for reduced motion. */
 @Composable
 fun NotekeaSkeletonRow(widthFraction: Float, modifier: Modifier = Modifier, depth: Int = 0) {
     Box(

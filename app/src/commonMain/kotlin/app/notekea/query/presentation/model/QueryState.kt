@@ -8,10 +8,6 @@ import app.notekea.query.domain.QueryCatalog
 import app.notekea.query.domain.QueryResult
 import app.notekea.query.domain.VaultQuery
 
-/**
- * The Kanban tab: [result] as a table and as a [board] grouped by [groupBy] (by default the status, whose columns are
- * [statuses]). [notesVersion] grows with every change to the notes. Describing needs a [model] that can answer.
- */
 data class QueryState(
     val query: VaultQuery = VaultQuery(),
     val result: QueryResult = QueryResult(),

@@ -8,10 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Words that name no note are asked first of the notes the chat is on ("add the tag to that note" after an answer about
- * one).
- */
 class TalkedAboutTest {
     private val engine = FakeLlmEngine()
     private val framer = TaskFramer(engine, GhostModelJson())
@@ -19,7 +15,6 @@ class TalkedAboutTest {
     private val readingList = candidate("Books/Reading list.md")
     private val deepWork = candidate("Books/Deep Work.md", isTalkedAbout = true)
 
-    // The model as the probe saw it: shown every note, the first; shown the talked-about one alone, [alone].
     private val picks = mutableListOf<String>()
 
     private suspend fun frameOf(
@@ -71,7 +66,6 @@ class TalkedAboutTest {
         assertEquals(listOf(deepWork.path), frameOf("N1"))
     }
 
-    // "Now format that note with a table" after a summary of Dune: "note" found the note named "Related notes".
     @Test
     fun `a set found by the word for a note is no name, in any language, unless the request names one`() = runTest {
         val related = candidate("Ideas/Related notes.md")
@@ -119,7 +113,6 @@ class TalkedAboutTest {
         assertEquals(listOf(readingList.path), frameOf("N1", false, named = "esa nota"))
     }
 
-    // The review of 2026-12-26: "what does this note say?" was answered from the notes that write "note".
     @Test
     fun `a question that points at the open note is of it, whatever other notes are named`() = runTest {
         val others = listOf("this note" to "Ideas/Related notes.md", "diese Notiz" to "Ideen/Notiz Garten.md")

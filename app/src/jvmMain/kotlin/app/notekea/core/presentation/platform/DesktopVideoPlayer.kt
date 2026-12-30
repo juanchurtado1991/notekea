@@ -29,18 +29,12 @@ import io.github.kdroidfilter.composemediaplayer.rememberVideoPlayerState
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 
-// The player's position runs from 0 to this, as its slider does.
 private const val SLIDER_END = 1000f
 private const val FULL_VOLUME = 1f
 
-/**
- * The video at [location] played by the system's player (ComposeMediaPlayer: Media Foundation, AVFoundation,
- * GStreamer) from its start, with its volume and full screen (a window over the whole screen, Esc leaves it), let go
- * with its memory when it leaves the screen; [onCannotPlay] when this system cannot play its format.
- */
 @Composable
 fun DesktopVideoPlayer(location: String, onCannotPlay: () -> Unit, modifier: Modifier = Modifier) {
-    // Before the player's state starts GStreamer, whose signal trap would quit Notekea: once, as it is remembered.
+    // Must run before the player state starts GStreamer, whose signal trap would quit Notekea.
     remember { GStreamerSignals.leaveToJvm() }
     val player = rememberVideoPlayerState()
     val error = player.error
@@ -52,9 +46,8 @@ fun DesktopVideoPlayer(location: String, onCannotPlay: () -> Unit, modifier: Mod
     }
 
     NotekeaVideoFrame({ Controls(player) }, modifier) {
-        // Measured only once the video is open: on Linux the player sizes its frames by the ratio it knows at the
-        // surface's first size, 16:9 before the video's own, and then reads that back as the video's (vertical ones
-        // were stretched). Open first, it scales them by the video's own ratio.
+        // Surface only once the video is open: on Linux the player keeps the first ratio it sees, stretching vertical
+        // videos.
         if (player.hasMedia) {
             VideoPlayerSurface(
                 player,
@@ -65,7 +58,6 @@ fun DesktopVideoPlayer(location: String, onCannotPlay: () -> Unit, modifier: Mod
     }
 }
 
-// Over the whole screen the controls sit at the foot of the video, as under it in the tab.
 @Composable
 private fun FullscreenControls(player: VideoPlayerState) {
     if (!player.isFullscreen) return
@@ -75,7 +67,6 @@ private fun FullscreenControls(player: VideoPlayerState) {
 
 @Composable
 private fun Controls(player: VideoPlayerState) {
-    // The volume to come back to when the sound is put on again.
     var heard by remember(player) { mutableFloatStateOf(FULL_VOLUME) }
 
     NotekeaVideoControls(

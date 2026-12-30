@@ -7,11 +7,6 @@ import net.ladenthin.llama.parameters.ModelParameters
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Chunking and the embedding model together: every chunk of every `smoke-data` note fits what the bundled embedding
- * model reads, counted by its own tokenizer, and the estimate the chunks are sized by never counts fewer tokens than
- * it.
- */
 class ChunkTokensRealModelTest {
     private val chunkNote = ChunkNoteUseCase(NoteSections(OutlineFinder()))
 
@@ -36,7 +31,6 @@ class ChunkTokensRealModelTest {
         assertEquals(emptyList(), overs)
     }
 
-    // Audit: without spaces a text is one word and half its characters, while the model reads about one token each.
     @Test
     fun `texts in scripts without spaces are never counted under what the model reads`() {
         val parameters = ModelParameters()

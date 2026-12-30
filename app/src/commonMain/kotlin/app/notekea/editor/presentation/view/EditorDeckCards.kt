@@ -44,10 +44,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val COLUMNS = 2
 
-/**
- * The study cards of a deck's block, two to a row: a click edits one in its dialog; its menu adds another or removes
- * it.
- */
 @Composable
 internal fun EditorDeckCards(
     deck: DeckBlock,
@@ -70,7 +66,6 @@ internal fun EditorDeckCards(
                         )
                     }
 
-                    // A last card alone keeps a card's width.
                     repeat(COLUMNS - row.size) {
                         Spacer(Modifier.weight(1f))
                     }
@@ -114,7 +109,7 @@ private fun DeckCard(
                 edit,
                 card.whole.movedBy(textStart),
                 onIntent,
-                // Kept while it is not seen, as a file's menu is.
+                // Kept while it is not seen, or its open menu would close.
                 Modifier.alpha(if (isHovered) 1f else 0f)
             )
         }

@@ -1,6 +1,5 @@
 package app.notekea.core.preferences.domain
 
-/** [asksBeforePages]: whether the chat asks before reading the pages a search found. */
 data class AppPreferences(
     val language: AppLanguage = AppLanguage.SYSTEM,
     val opensLastVault: Boolean = true,

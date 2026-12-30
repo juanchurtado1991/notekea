@@ -10,7 +10,6 @@ import app.notekea.resources.sync_repair_banner
 import app.notekea.resources.sync_repair_open
 import org.jetbrains.compose.resources.stringResource
 
-/** Over the workspace while the vault is left mid-merge; Repair ([onRepair]) opens the two ways to put it right. */
 @Composable
 fun RepairBanner(isShown: Boolean, onRepair: () -> Unit, modifier: Modifier = Modifier) {
     if (!isShown) return

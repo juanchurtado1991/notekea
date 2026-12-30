@@ -28,7 +28,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Asked of one note, a search finds its passages though more notes elsewhere than it looks at are closer. */
 class ScopedSearchTest {
     private val store = FakeNoteContentStore()
     private val cache = NoteTextCache(store)

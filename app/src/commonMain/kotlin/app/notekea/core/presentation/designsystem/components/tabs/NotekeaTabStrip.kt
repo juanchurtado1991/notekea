@@ -42,10 +42,6 @@ private const val FADE_WIDTH_DP = 40
 private const val SETTLE_MILLIS = 500L
 private const val STRIP_HEIGHT_DP = 34
 
-/**
- * Document tabs above an editor pane: a drag along the row reorders ([onReorder]), one off the row reports where it
- * ends ([onDrop]), and [allTabsLabel] names the button that lists every tab.
- */
 @Composable
 fun NotekeaTabStrip(
     tabs: List<NotekeaTabStripItem>,
@@ -78,7 +74,6 @@ fun NotekeaTabStrip(
             .height(height = STRIP_HEIGHT_DP.dp)
             .background(MaterialTheme.colorScheme.chromeSurface)
     ) {
-        // On macOS the strip is the title row (1A): its empty part moves the window, under the tabs.
         titleBar?.dragArea(Modifier.matchParentSize())
 
         Row(
@@ -171,7 +166,6 @@ private fun ScrollingTabs(
     }
 }
 
-/** The strip's background fading in over the tabs' end, where more tabs are out of view. */
 @Composable
 private fun OverflowFade(modifier: Modifier) {
     val background = MaterialTheme.colorScheme.chromeSurface
@@ -184,7 +178,6 @@ private fun OverflowFade(modifier: Modifier) {
     )
 }
 
-/** The menu of every open tab; picking one selects it. */
 @Composable
 private fun AllTabsButton(
     tabs: List<NotekeaTabStripItem>,
@@ -209,10 +202,6 @@ private fun AllTabsButton(
     )
 }
 
-/**
- * What happens when a dragged tab is let go: off the row it goes to [onDrop] at once; on the row it glides into place,
- * which goes to [onReorder] when new.
- */
 @Composable
 private fun rememberTabRelease(
     targets: TabDropTargets,
@@ -248,10 +237,7 @@ private fun rememberTabRelease(
     }
 }
 
-/**
- * Ends the drag once the tabs take their new order ([keys] changed), or after a timeout, so tabs slid aside go back to
- * their places.
- */
+/** A timeout also ends the drag, so tabs slid aside go back. */
 @Composable
 private fun SettleTabDrag(targets: TabDropTargets, keys: List<Any>) {
     val landing = targets.drag?.landing

@@ -5,10 +5,6 @@ import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The window opens at one size for the welcome screen and the workspace, never beyond the screen's usable area. The
- * screen is given, so the result does not depend on the computer running the test.
- */
 class WindowSizesTest {
     @Test
     fun `the window opens at the workspace size, cut to a small screen, and as it is without a screen`() {

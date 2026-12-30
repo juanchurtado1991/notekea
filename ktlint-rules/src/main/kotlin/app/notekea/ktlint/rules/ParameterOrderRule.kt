@@ -15,12 +15,7 @@ import com.pinterest.ktlint.rule.engine.core.api.ElementType.VALUE_PARAMETER
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.VALUE_PARAMETER_LIST
 import org.jetbrains.kotlin.com.intellij.lang.ASTNode
 
-/**
- * Lint-only rule: parameters of functions and constructors are ordered mandatory, nullable, then with a default
- * value. A trailing function-typed parameter is exempt so trailing-lambda syntax keeps working, and `override` /
- * `actual` declarations are skipped because their signature is dictated by another declaration.
- * No autocorrect: reordering parameters would break positional call sites.
- */
+/** Trailing lambdas and `override`/`actual` are exempt; no autocorrect, as reordering breaks positional calls. */
 class ParameterOrderRule : NotekeaRule(RULE_ID) {
     private val checkedOwners = setOf(
         FUN,

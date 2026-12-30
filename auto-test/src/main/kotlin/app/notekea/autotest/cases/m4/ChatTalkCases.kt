@@ -35,10 +35,6 @@ private val QUESTIONS = listOf(
     "What goes in the tomato soup?"
 )
 
-/**
- * The chat's talk: it replies in the language it is asked in, follows a follow-up, says plainly what Notekea cannot do,
- * and keeps its memory in a ring.
- */
 fun SuiteBuilder.chatTalkCases() {
     spanishAmounts()
     spanishFollowUp()
@@ -78,15 +74,12 @@ private fun SuiteBuilder.spanishFollowUp() {
         ask(REMINDER)
         val chat = copiedChat()
 
-        // What each says, and in which language, is read by a person in 4.7-05: "5 minutos." is too short to tell.
         expectInChat(replyTo(chat, WATER_ES), "] Recipes/Arepas")
         expectInChat(replyTo(chat, REST_FOLLOW_UP), "Outcome: answered")
-        // Said in the reply, or on the card of the task offered in its place, whose words are the app's own.
         expectAnyText("no puede", "no puedo")
     }
 }
 
-// The developer's goal of 2026-11-11: a ring like Claude Code's context, compacted when asked or when full.
 private fun SuiteBuilder.memoryRing() {
     automated(
         "4.7-06",
@@ -108,8 +101,6 @@ private fun SuiteBuilder.memoryRing() {
         ui.onNode(hasContentDescription(MORE)).performClick()
         click(COMPACT)
 
-        // Compacting ends (ringPercent waits for it) and never fills the memory more: a short chat whose summary
-        // would be no shorter stays as it is.
         val compacted = ringPercent()
 
         expect(compacted <= filled.last()) {
@@ -121,7 +112,6 @@ private fun SuiteBuilder.memoryRing() {
     }
 }
 
-/** The ring's share, as it says it to a screen reader ("Chat memory 42 % · …"), once a compaction under way ends. */
 private fun CaseScope.ringPercent(): Int {
     runCatching {
         ui.waitUntil(timeoutMillis = COMPACT_MILLIS) {

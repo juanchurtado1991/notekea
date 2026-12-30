@@ -60,7 +60,6 @@ class NoteDocumentTest {
         assertEquals(texts, texts.map { NoteDocument.fromText(it).body })
     }
 
-    // Bug hunt K2: a fence with trailing spaces was frontmatter for the metadata reader and body here.
     @Test
     fun `fences with trailing spaces hold frontmatter, and a dots line does not close it`() {
         assertEquals(
@@ -121,7 +120,6 @@ class NoteDocumentTest {
         assertEquals(texts, texts.map { NoteDocument.fromText(it).toText() })
     }
 
-    // The code review of 2026-12-11: a CRLF note whose body had no line break got LF lines typed after it.
     @Test
     fun `a body without a line break of its own takes the header's windows line breaks`() {
         val document = NoteDocument.fromText("---\r\ntitle: x\r\n---\r\nHello")

@@ -15,10 +15,6 @@ import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.editor.presentation.outline.OutlineRail
 import app.notekea.editor.presentation.outline.OutlineTracker
 
-/**
- * The note's page with its outline over its right edge, none without headings. [outlineFocus], [footer] and [foot] are
- * the active pane's.
- */
 @Composable
 internal fun EditorPageArea(
     state: EditorState,

@@ -17,7 +17,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Another note opening while a paste, a picker or a copy runs: what they bring never lands in it. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorFilesNoteChangeTest : ViewModelTestBase() {
     private val fixture = EditorViewModels(testDispatcher, StandardTestDispatcher(testDispatcher.scheduler))
@@ -130,7 +129,6 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
         runCurrent()
     }
 
-    /** Lets everything still running end, and the edits reach the ViewModel. */
     companion object {
         private const val OUTSIDE = "/home/ana/Downloads/recipe.pdf"
         private const val SETTLE_MILLIS = 200L

@@ -9,14 +9,8 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * A change tool called for what another one does, read from the task's words: what to call instead, told once, or null
- * when the call fits.
- */
 internal object ChangeMisuse {
-    /** create_note for a note the task says what to hold, in its own [words]: it would be made empty. */
     fun emptyNote(task: TurnTask, step: PlannedStep, words: NewNoteWords): String? {
-        // The text the task gives the note goes in it with create_note ([TurnTask.given]): nothing else to read.
         val isFilled =
             step.kind == ActionKind.CREATE_NOTE &&
                 words.holds.isNotEmpty() &&
@@ -31,14 +25,12 @@ internal object ChangeMisuse {
         }
     }
 
-    /** create_folder with a name the task does not write: the person names it, not the model. */
     fun folderUnnamed(task: TurnTask, step: PlannedStep): Refusal? {
         val name = step[ActionField.FOLDER] ?: return null
         if (isWritten(name, task.words)) return null
         return Refusal("The task does not name the folder. Ask the person for its name with ask_user.")
     }
 
-    /** make_cards with nothing to make them from, or of a folder the task does not name. */
     fun cardsUnasked(task: TurnTask, step: PlannedStep): Refusal? {
         val isNamed =
             step[ActionField.NOTE] != null ||
@@ -52,21 +44,13 @@ internal object ChangeMisuse {
         return folderUnnamed(task, step)
     }
 
-    /**
-     * Whether every word of [value] is one of the person's own [words], accents aside: a name the person
-     * wrote, not made up nor taken from pasted text.
-     */
     fun isWritten(value: String, words: String): Boolean = MemoryLines.says(words, value)
 
-    /**
-     * Whether [task] names [value] as a place, its words written once more than the new note's [title] writes them ("a
-     * new note called Focus" names no folder).
-     */
     fun isPlaceWritten(value: String, task: TurnTask, title: String?): Boolean {
         val written = TextFolder.words(task.words)
         val named = TextFolder.words(title.orEmpty())
 
-        // The title's words, whole and in their order, taken out once: "Art" is not the "art" of "Start".
+        // Removes the title's words whole and in order, once: "Art" is not the "art" of "Start".
         val at = WordRun.startOf(named, written)
         val said = if (at == null) written else written.take(at) + written.drop(at + named.size)
 
@@ -74,7 +58,6 @@ internal object ChangeMisuse {
         return words.isNotEmpty() && said.containsAll(words)
     }
 
-    /** clip of an address that is none of the several the task writes: which of them is not guessed. */
     fun unwrittenClipped(task: TurnTask, step: PlannedStep): Refusal? {
         val url = step[ActionField.URL] ?: return null
         val written = WebAsked.pagesOf(task)

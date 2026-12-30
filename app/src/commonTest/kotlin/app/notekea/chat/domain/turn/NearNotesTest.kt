@@ -17,10 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The notes the last answer worked on are shown to the frame beside the open one, so "that note" can be the one just
- * written.
- */
 class NearNotesTest {
     private val open = RelativePath("Home/Budget.md")
     private val written = RelativePath("Recipes/Arepas de queso.md")

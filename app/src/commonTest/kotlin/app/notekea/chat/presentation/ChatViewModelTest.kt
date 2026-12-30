@@ -162,7 +162,6 @@ class ChatViewModelTest : ViewModelTestBase() {
 
         assertEquals(listOf(BEANS) to "Black beans", entry.sources.map { it.note } to entry.scopeName)
 
-        // The search of the note's turn sees only the open note: no prompt holds the arepas' corn.
         assertFalse(
             engine.generated.any { messages ->
                 messages.any {
@@ -294,8 +293,6 @@ class ChatViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // The loop of a question: routed as one, a search for [query], the [note] it found read, then the [answer],
-    // which is also the one written.
     private fun looked(query: String, note: String, answer: String) {
         val calls = ArrayDeque(
             listOf(

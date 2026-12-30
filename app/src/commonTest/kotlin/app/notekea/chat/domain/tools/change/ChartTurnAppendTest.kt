@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A chart's turn appends only the chart's embed. */
 class ChartTurnAppendTest {
     private suspend fun addedOf(text: String): Int {
         val context = ToolContext(

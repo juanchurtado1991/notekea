@@ -1,12 +1,8 @@
 package app.notekea.core.notes.domain.index
 
-/**
- * Tokens a text is for the embedding model, estimated without its tokenizer: one per two letters, one per digit, sign
- * or spaceless-script character, at least two per word. Never undercounts the bundled model.
- */
+/** Estimate without the tokenizer that never undercounts the bundled model. */
 object TokenEstimate {
     fun of(text: String): Int {
-        // A table of times and figures ("7:30–17") is read a digit or a sign at a time.
         val unspaced = text.count {
             isUnspaced(it) ||
                 it.isDigit() ||
@@ -25,7 +21,6 @@ object TokenEstimate {
 
     private fun isSign(character: Char): Boolean = !character.isLetterOrDigit() && !character.isWhitespace()
 
-    /** Whether [character] is of a script that writes no space between its words. */
     fun isUnspaced(character: Char): Boolean = character.code >= FIRST_UNSPACED && UNSPACED_SCRIPTS.any {
         character.code in it
     }
@@ -36,7 +31,6 @@ object TokenEstimate {
     private const val TOKENS_PER_WORD = 2
     private val WORD = Regex("\\S+")
 
-    // Thai and Lao, Myanmar, Khmer, Japanese kana, Chinese and Japanese ideographs, Hangul, half-width kana.
     private val UNSPACED_SCRIPTS = listOf(
         FIRST_UNSPACED..0x0EFF,
         0x1000..0x109F,

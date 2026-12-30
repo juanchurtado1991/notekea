@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 
-/** Root of the window: the Notekea theme and background around the current screen. */
 @Composable
 fun App(content: @Composable () -> Unit) {
     NotekeaTheme {

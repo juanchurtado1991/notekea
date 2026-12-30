@@ -9,10 +9,6 @@ import okio.Path.Companion.toPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Runs the production scanner and frontmatter reader on the `Personal Notes` smoke vault, so the tree the smoke test
- * shows is the one these adapters build from real files (hidden folders, a `.txt` file, accents, mixed frontmatter).
- */
 class SmokeVaultTreeTest {
     private val testDispatcher = StandardTestDispatcher()
 

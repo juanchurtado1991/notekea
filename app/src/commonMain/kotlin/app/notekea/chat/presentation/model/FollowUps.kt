@@ -5,10 +5,6 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.answer.CitationMarks
 import app.notekea.core.notes.domain.WebSourcesFolder
 
-/**
- * What to ask next after an answer: the headings of the notes it read, uncited ones first as those are what the answer
- * left unsaid; at most [MOST].
- */
 object FollowUps {
     const val MOST = 3
 

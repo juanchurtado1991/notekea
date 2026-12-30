@@ -42,10 +42,6 @@ private const val SNIPPET_LINES = 8
 private const val MAX_CONNECTED = 6
 private const val MAX_SUGGESTED = 5
 
-/**
- * The selected note's card: its name and a few lines, then what it connects to and could link to, with Open always at
- * its foot. A link just made can be undone here.
- */
 @Composable
 fun GraphInspector(
     state: GraphState,
@@ -83,7 +79,6 @@ fun GraphInspector(
     }
 }
 
-/** Where a section header's title starts and its count ends, so the text lines up under them. */
 private val InsetModifier = Modifier.padding(NotekeaDimensions.SpacingM * 2, end = NotekeaDimensions.SpacingS)
 
 @Composable
@@ -132,7 +127,6 @@ private fun Suggested(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
         }
 }
 
-/** A note's name, which selects it, with its actions at the end. */
 @Composable
 private fun NoteRow(
     path: RelativePath,
@@ -157,7 +151,6 @@ private fun NoteRow(
     }
 }
 
-/** A small action at a row's end, the size of the row's text. */
 @Composable
 private fun TextAction(text: String, onClick: () -> Unit) {
     Text(
@@ -171,7 +164,6 @@ private fun TextAction(text: String, onClick: () -> Unit) {
     )
 }
 
-/** The link just made, with Undo, or why the note could not be changed. */
 @Composable
 private fun LinkResult(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     val linked = state.linked

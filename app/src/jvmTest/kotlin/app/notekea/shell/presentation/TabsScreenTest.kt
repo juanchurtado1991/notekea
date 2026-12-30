@@ -26,11 +26,6 @@ import app.notekea.shell.presentation.workspace.WorkspaceState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The editor's tabs on screen: a click selects a tab, its close button and the middle button close
- * it, its menu splits right, a click in a pane gives it the keyboard, and a tab dragged to the other pane, or to the
- * right edge of a single one, moves there.
- */
 class TabsScreenTest {
     private val notes = listOf("Recipes/Arepas.md", "Welcome.md", "Ideas.md").map {
         RelativePath(it)
@@ -201,7 +196,6 @@ class TabsScreenTest {
     private fun drag(scene: ImageComposeScene, from: Offset, to: Offset) {
         scene.drag(from, to, DRAG_STEPS) { clock.settle(scene) }
 
-        // A tab let go on its row glides into its place before it moves there.
         clock.settle(scene)
     }
 

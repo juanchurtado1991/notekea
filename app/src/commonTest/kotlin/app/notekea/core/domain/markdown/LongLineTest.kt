@@ -5,7 +5,6 @@ import app.notekea.core.notes.domain.CardLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A line of a hundred thousand characters, a person's or a page's, is read as a short one is. */
 class LongLineTest {
     @Test
     fun `the marks of a line are read however many it has`() {

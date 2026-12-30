@@ -13,16 +13,11 @@ import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * The question asked in place of a change to one of several notes of one name when nothing the person said means it
- * ([Namesakes]). A line written in one of them alone says which, when no other writes what the request says of it.
- */
 internal class WhichNamesake(
     private val turnEnd: TurnEnd,
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {
     suspend fun askedOf(call: ToolCall, state: TurnState, tool: ChatTool?): AgentStep.Asked? {
-        // Those a new note is written from are not changed.
         val isChange = tool?.effect == ToolEffect.PROPOSES && call.name != ChangeTools.writeNote.name
         if (!isChange) return null
 
@@ -37,7 +32,6 @@ internal class WhichNamesake(
         return turnEnd.question.askedOf(Namesakes.frameOf(doubt, state.turn), state.task, state.context.language)
     }
 
-    // Whether the line [call] changes is of the note it names, and of no other of its name.
     private suspend fun isSettled(call: ToolCall, doubt: Namesakes.Doubt, state: TurnState): Boolean {
         val field = LINES[call.name] ?: return false
         val note = state.turn.noteNamed(call.text(ActionField.NOTE.written)) ?: return false
@@ -49,8 +43,6 @@ internal class WhichNamesake(
         return isSettled
     }
 
-    // Whether a line of another of [texts] writes all that the request says of [line], which the model picked: "the
-    // total" is a line of each.
     private fun isSaidOfAnother(
         line: String,
         note: RelativePath,
@@ -70,7 +62,6 @@ internal class WhichNamesake(
     }
 
     private companion object {
-        // Where each says the line, as the note writes it.
         val LINES = mapOf(
             ChangeTools.changeLine.name to ActionField.LINE,
             ChangeTools.completeTask.name to ActionField.TEXT

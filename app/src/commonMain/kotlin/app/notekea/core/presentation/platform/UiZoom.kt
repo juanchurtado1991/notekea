@@ -7,17 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import app.notekea.core.appearance.domain.UiZoomLevels
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.zoomInShortcut
 import app.notekea.core.platform.domain.zoomOutShortcut
 import app.notekea.core.platform.domain.zoomResetShortcut
 import org.koin.compose.viewmodel.koinViewModel
 
-/**
- * [content], the whole window, drawn at the app's zoom, changed by the platform's zoom shortcuts one [UiZoomLevels]
- * step at a time.
- */
 @Composable
 fun UiZoom(
     platformConventions: PlatformConventions,
@@ -68,5 +63,4 @@ private fun ZoomedContent(
     )
 }
 
-/** The window's zoom; 100 % outside [UiZoom]. */
 val LocalUiZoom = staticCompositionLocalOf { UiZoomState() }

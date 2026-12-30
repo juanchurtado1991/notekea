@@ -22,7 +22,6 @@ val suggestionsModule = module {
     factoryOf(::FactCheck)
     factoryOf(::FolderChoice)
 
-    // A new one for each view model: it keeps what the model said of that vault.
     factoryOf(::ModelLooks)
 
     single<SuggestionMarksStore> {

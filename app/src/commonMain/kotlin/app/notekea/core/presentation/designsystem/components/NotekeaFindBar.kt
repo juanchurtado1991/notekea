@@ -41,10 +41,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val FIELD_WIDTH_DP = 240
 
-/**
- * The field takes focus when the bar appears. Enter goes to the next match, Shift+Enter to the previous one and Esc
- * closes.
- */
 @Composable
 fun NotekeaFindBar(
     query: String,

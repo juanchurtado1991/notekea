@@ -87,7 +87,6 @@ internal fun SuggestionCard(
                 )
             }
 
-            // The words take the room the card has, so the buttons sit at the bottom of every card of a row.
             NotekeaMutedText(words.detail, Modifier.weight(1f))
 
             Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
@@ -197,7 +196,6 @@ private fun wordsOfDuplicate(suggestion: Suggestion.Duplicate) = SuggestionWords
 
 private fun namesOf(targets: List<RelativePath>): String = targets.joinToString(", ") { it.nameWithoutExtension }
 
-// The first task, and how many more.
 @Composable
 private fun tasksOf(suggestion: Suggestion.TasksLeft): String {
     val first = suggestion.tasks.first().text

@@ -24,16 +24,10 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.nodes
 import app.notekea.settings.presentation.SettingsDialog
 import app.notekea.settings.presentation.SettingsSection
-import app.notekea.settings.presentation.help.SettingsHelpViewModel
 import app.notekea.settings.presentation.testSettingsViewModels
-import kotlinx.coroutines.flow.emptyFlow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Settings → Appearance, rendered headless: a theme is chosen with a click and another with the
- * keyboard (its card focused, then Enter), and the mode with its segment; each choice is kept.
- */
 @OptIn(InternalComposeUiApi::class)
 class AppearanceSettingsScreenTest {
     private val clock = SceneClock(5)
@@ -84,7 +78,6 @@ class AppearanceSettingsScreenTest {
         )
     }
 
-    /** Gives the keyboard to the card of the theme [name], as Tab would. */
     private fun focusCard(scene: ImageComposeScene, name: String) {
         val card = scene.nodes().first { node ->
             node.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton &&

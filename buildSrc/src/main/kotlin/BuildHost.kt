@@ -1,4 +1,3 @@
-/** The system the build runs on, as the JVM names it: each installer is built on its own system. */
 internal object BuildHost {
     private const val OS_NAME = "os.name"
     private const val OS_ARCH = "os.arch"

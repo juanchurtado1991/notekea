@@ -9,10 +9,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextRange
 import app.notekea.editor.presentation.view.EditorPageState.Companion.WINDOW_KEY
 
-/**
- * A selection dragged out of the text field goes on over the blocks around it: once the pointer leaves the field, the
- * list takes the drag and selects up to the block under the pointer.
- */
 internal fun Modifier.selectAcrossBlocks(page: EditorPageState): Modifier = pointerInput(page) {
     awaitEachGesture {
         val down = awaitFirstDown(false, PointerEventPass.Initial)
@@ -51,7 +47,6 @@ internal fun Modifier.selectAcrossBlocks(page: EditorPageState): Modifier = poin
     }
 }
 
-/** Where [position], in the list, is from the top of the text field; null while the field is not on the page. */
 private fun EditorPageState.fieldPosition(position: Offset): Offset? {
     val field = fieldPlace?.takeIf { it.isAttached } ?: return null
     val list = listPlace?.takeIf { it.isAttached } ?: return null
@@ -62,7 +57,6 @@ private fun EditorPageState.fieldY(position: Offset): Float? = fieldPosition(pos
 
 private fun EditorPageState.isInField(y: Float): Boolean = y >= 0f && y < (fieldPlace?.size?.height ?: 0)
 
-/** Whether [y], in the list, is on the toolbar, which stays over the text field scrolled under it. */
 private fun EditorPageState.isOnToolbar(y: Float): Boolean {
     val info = listState.layoutInfo
     val inContent = y + info.viewportStartOffset
@@ -70,10 +64,6 @@ private fun EditorPageState.isOnToolbar(y: Float): Boolean {
     return inContent >= toolbar.offset && inContent < toolbar.offset + toolbar.size
 }
 
-/**
- * The character a drag at [position] selects up to: the one under the pointer in the field, else the start (above) or
- * end (below) of the block under it; null while the field's layout is stale.
- */
 private fun EditorPageState.dragTarget(position: Offset): Int? {
     val window = items.window
     val range = items.shown

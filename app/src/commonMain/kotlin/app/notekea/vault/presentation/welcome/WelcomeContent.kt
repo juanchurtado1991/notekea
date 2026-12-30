@@ -53,11 +53,6 @@ private const val HINT_HEIGHT_DP = 20
 private const val PREVIEW_HEIGHT_DP = 640
 private const val TWO_COLUMNS_MIN_WIDTH_DP = 820
 
-/**
- * Stateless welcome flow: only the wordmark while the last vault is restored, the open vault once there is one
- * ([openedVaultContent], provided by the app so this feature does not depend on the notes one), otherwise the welcome
- * screen.
- */
 @Composable
 fun WelcomeContent(
     state: WelcomeState,
@@ -83,14 +78,12 @@ fun WelcomeContent(
                 }
 
                 else -> {
-                    // Under macOS's unified title bar the welcome screen's top moves the window (1A).
                     NotekeaTitleBarBand(Modifier.align(Alignment.TopCenter).fillMaxWidth())
 
                     WelcomeHome(state, onIntent)
                 }
             }
 
-            // A vault that fails to open from the open one (Open folder… and its shortcut) says why over it.
             if (openedVault != null && (state.error != null || state.hasUnexpectedError)) {
                 WelcomeErrorBanner(
                     state.platformConventions,
@@ -107,10 +100,6 @@ fun WelcomeContent(
     }
 }
 
-/**
- * The welcome screen in two columns, stacked in a narrow window: the actions on the start side, the recent vaults or a
- * sample note on the end side.
- */
 @Composable
 private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -166,7 +155,6 @@ private fun WelcomeStartColumn(
     Column(modifier.widthIn(max = COLUMN_MAX_WIDTH_DP.dp), Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
         WelcomeHeader()
 
-        // A panel shows its own error beside its fields.
         val showBanner = state.hasUnexpectedError || (state.error != null && state.panel == null)
 
         if (showBanner) {
@@ -254,12 +242,10 @@ private fun StartActions(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit)
     val conventions = state.platformConventions
     val suggestedName = stringResource(Res.string.welcome_new_vault_default_name)
 
-    // One action a line: the main one as a button, the others as links whose words line up with its edge.
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         NotekeaButton(
             stringResource(Res.string.welcome_open_folder),
             { onIntent(WelcomeIntent.OnOpenFolderClick) },
-            // The screen's one primary action, taller than a dialog's push button.
             Modifier.heightIn(NotekeaDimensions.ControlHeight),
             enabled = !state.isBusy,
             shortcutHint = conventions.openFolderShortcut.label(conventions.operatingSystem)

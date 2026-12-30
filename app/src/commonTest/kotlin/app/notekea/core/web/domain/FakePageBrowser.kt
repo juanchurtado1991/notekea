@@ -1,6 +1,5 @@
 package app.notekea.core.web.domain
 
-/** A browser that is open while something is kept, and counts how often it had to be opened. */
 class FakePageBrowser : PageBrowser {
     private var keepers = 0
     var openings = 0

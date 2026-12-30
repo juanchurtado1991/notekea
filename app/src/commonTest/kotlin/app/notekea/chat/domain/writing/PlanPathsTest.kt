@@ -16,7 +16,6 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Where a plan's later steps find what its earlier ones made or moved, and how it writes a tag and picks a task. */
 class PlanPathsTest {
     private val check = CheckPlanUseCase()
 
@@ -83,8 +82,6 @@ class PlanPathsTest {
         )
     }
 
-    // The review of 2026-12-19 (T7): a rename to "Retro 2026.md" was registered as "Retro 2026.md.md", and one to a
-    // name the writer refuses failed at Do it.
     @Test
     fun `a rename gives the name the writer gives, which a later step finds`() {
         val checked = check(
@@ -109,7 +106,6 @@ class PlanPathsTest {
         )
     }
 
-    // The drop's probe of 2026-12-05: cards of the notes a text was made into named their index, and were refused.
     @Test
     fun `a later step finds the index of notes made from a text by the folder's name`() {
         val paths = pathsOf(
@@ -228,8 +224,6 @@ class PlanPathsTest {
         )
     }
 
-    // The third review of 2026-12-20: a name written as a link with a label ("[[Arepas|mine]]") or with its
-    // extension inside the brackets ("[[Arepas.md]]") was looked for as written, and no note was found.
     @Test
     fun `a name the model writes as a wiki link is the note it links to`() {
         val names = VaultNames(listOf(entry("Recipes/Arepas.md")), null)
@@ -242,7 +236,6 @@ class PlanPathsTest {
         )
     }
 
-    // Dev, 2026-11-24: the Gemma E4B could only write "Payouts v2" as "Payout s v2", and no call found the note.
     @Test
     fun `a name split or joined by the model is the one note of the same letters, and two such notes are none`() {
         val names = VaultNames(

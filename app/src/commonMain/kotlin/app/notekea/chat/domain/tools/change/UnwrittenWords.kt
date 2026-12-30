@@ -7,12 +7,7 @@ import app.notekea.chat.domain.tools.work.Told
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.memory.domain.MemoryLines
 
-/**
- * A tag or property name the task does not write, told once; a property every note of the step already has counts as
- * the notes' own name.
- */
 internal object UnwrittenWords {
-    /** What [tool] is told of [step]'s word the task does not write; null when there is none, or it was told. */
     fun of(tool: String, step: PlannedStep, context: ToolContext): String? {
         val tag = step[ActionField.TAG]
             ?.let { MarkdownSyntax.tagNameOf(it, true) }
@@ -20,8 +15,6 @@ internal object UnwrittenWords {
                 it.lowercase() !in context.task.text.lowercase()
             }
 
-        // A property is a word of its own: "I finished reading Sapiens, mark it" writes no "read", so none is set
-        // beside its finished: false.
         val property = step[ActionField.PROPERTY]?.takeIf {
             !MemoryLines.says(context.task.text, it)
         }
@@ -37,7 +30,6 @@ internal object UnwrittenWords {
             "words as the task writes them; if the task leaves it to you, call $tool again."
     }
 
-    // The properties the step's notes have, as one of them may be what the task means.
     private fun ownOf(step: PlannedStep, context: ToolContext): String {
         val paths = step.notes.mapNotNull { context.noteNamed(it) }.toSet()
 
@@ -55,8 +47,6 @@ internal object UnwrittenWords {
             "call ${step.kind.written} with it."
     }
 
-    // Whether the step's property is one each note it names has, spelt as the note spells it (a "rating" beside a
-    // note's "Rating" would be a second key), each note found as the change will find it.
     private fun isHeld(step: PlannedStep, context: ToolContext): Boolean {
         val property = step[ActionField.PROPERTY] ?: return false
 

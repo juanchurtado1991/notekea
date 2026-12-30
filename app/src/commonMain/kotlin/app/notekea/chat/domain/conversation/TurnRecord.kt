@@ -3,13 +3,7 @@ package app.notekea.chat.domain.conversation
 import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.actions.ActionKind
 
-/**
- * What the chat did in a turn, as the model reads it later: what it looked up, what it proposed and how that ended,
- * and whether a note's text came from the person's notes or from the model alone. Without it a "did you make that
- * up?" would be answered from the vault, citing the made-up note.
- */
 object TurnRecord {
-    /** Starts every record, and tells the model the turn was its own work. */
     const val MARK = "(A record of what I, the assistant, did for this request; not an answer from the notes.)"
 
     private val WRITTEN = setOf(ProposalOutcome.DONE, ProposalOutcome.PROPOSED)
@@ -20,8 +14,7 @@ object TurnRecord {
         val isEmpty = calls.isEmpty() && proposal == null
         if (isEmpty) return null
 
-        // What it looked up alone: a change tried is the proposal's, and an attempt it replaced, read back here,
-        // would come back in the next turn ("Cooked? -> Cook more", dropped from the chart, drawn again).
+        // Only lookups: a replaced attempt read back here would return in the next turn.
         val read = calls
             .filterNot { it.isChange }
             .map { "${it.name} ${it.target}" }
@@ -38,7 +31,7 @@ object TurnRecord {
             ProposalOutcome.UNDONE -> "It was done, then the person undid it."
         }
 
-        // What was never proposed or done wrote nothing: its steps would read as notes that exist.
+        // A change never proposed or done is left out, or its notes would read as existing.
         val isWritten = proposal?.outcome in WRITTEN
 
         val written = proposal?.changes.orEmpty()
@@ -55,7 +48,6 @@ object TurnRecord {
     private fun changeOf(change: ProposedChange): String {
         val name = change.title ?: change.notes.joinToString { it.nameWithoutExtension }
 
-        // A chart's folder, as make_chart takes it: drawn again with its title there, it is that chart changed.
         val place = change
             .notes
             .singleOrNull()

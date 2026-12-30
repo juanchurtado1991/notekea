@@ -24,7 +24,6 @@ import app.notekea.core.notes.domain.links.RewriteProblem
 import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.Trash
 
-/** Writes notes for one plan, each change kept in [journal] to be taken back. */
 internal class NoteWriter(
     private val noteContentStore: NoteContentStore,
     private val noteFileOperations: NoteFileOperations,
@@ -42,7 +41,7 @@ internal class NoteWriter(
 
         val titled = "# ${step.title}\n"
 
-        // Made empty for a template, which brings its own title: "# Meeting with Ana" came twice (the user suite).
+        // A template brings its own title, so the note starts empty or the title comes twice.
         val text = if (step.template != null) "" else draft?.text ?: titled
 
         val made = defaults.on(text)
@@ -61,12 +60,11 @@ internal class NoteWriter(
             step.due?.let { CalendarDate.ofIso(it) }
         )
 
-        // A template not read or not written leaves the note as it was made, which is not the one the card showed: the
-        // plan fails, and the note goes with it. One the person wrote in meanwhile is theirs: it stays as it is.
+        // A note whose template failed is removed, unless the person wrote in it meanwhile.
         val isUnfilled = applied is Outcome.Failure && noteContentStore.read(vaultPath, path) == made
         if (isUnfilled) return Outcome.Failure(ActionProblem.UnknownNote(template.nameWithoutExtension))
 
-        // Undo compares with the text the template made, or a note made from one stayed after Undo (A11).
+        // Undo compares with the template's text, or the note would stay after Undo.
         if (applied is Outcome.Success) {
             noteContentStore
                 .read(vaultPath, path)
@@ -78,8 +76,6 @@ internal class NoteWriter(
 
     suspend fun createDrafts(step: ActionStep): Outcome<Unit, ActionProblem> {
         step.content.forEach { draft ->
-            // A note the chat writes starts with the properties every new note has, as one made by hand; a chart
-            // is no note.
             val isNote = draft.path.isMarkdown
             val text = if (isNote) defaults.on(draft.text) else draft.text
             val created = create(draft.path, text)
@@ -94,8 +90,6 @@ internal class NoteWriter(
         val unmade = ActionProblem.UnknownFolder(folder.value)
         if (!folder.isInside) return Outcome.Failure(unmade)
 
-        // The folders above it too, from the top: a new folder typed "Frogs/Tadpoles" is made with Frogs.
-        // A folder not made fails the step.
         val failed = createMissingFolders(noteFileOperations, vaultPath, folder) { made ->
             journal.undoSteps += { vault -> noteFileOperations.deleteEmptyFolder(vault, made) }
         }
@@ -104,7 +98,6 @@ internal class NoteWriter(
         return if (isMade) Outcome.Success(Unit) else Outcome.Failure(unmade)
     }
 
-    /** Where the note is, its folders named as the vault has them. */
     private suspend fun create(asked: RelativePath, text: String): Outcome<RelativePath, ActionProblem> {
         if (!asked.isInside) return Outcome.Failure(ActionProblem.UnknownFolder(asked.value))
         val path = noteFileOperations.placeOf(vaultPath, asked)
@@ -128,10 +121,6 @@ internal class NoteWriter(
         return Outcome.Success(path)
     }
 
-    /**
-     * Keeps [path], just made with [text], for Undo, which trashes it only while it holds what it was made with: a note
-     * the person changed since is theirs, and stays, not undone.
-     */
     fun recordMade(path: RelativePath, text: String) {
         journal.created += path
         journal.madeTexts[path] = text
@@ -145,7 +134,6 @@ internal class NoteWriter(
         }
     }
 
-    /** Adds [text] to each of [notes] where [placed] puts it: as a paragraph at the end, unless told otherwise. */
     suspend fun append(
         notes: List<RelativePath>,
         text: String,
@@ -169,14 +157,12 @@ internal class NoteWriter(
         return Outcome.Success(Unit)
     }
 
-    /** A step of no kind above: a memory step writes the chat's memory; anything else is shown, not written. */
     suspend fun otherwise(step: ActionStep): Outcome<Unit, ActionProblem> = if (step.kind.isMemory) {
         remembered(step)
     } else {
         Outcome.Success(Unit)
     }
 
-    /** A line put into or taken out of the chat's memory; the note is made when missing. */
     suspend fun remembered(step: ActionStep): Outcome<Unit, ActionProblem> {
         val path = noteFileOperations.placeOf(vaultPath, VaultGuide.MEMORY)
         val line = step.text.orEmpty()
@@ -206,7 +192,6 @@ internal class NoteWriter(
         return rewritten(NoteRewrite(path, before, after))
     }
 
-    // The note's tasks as they are now, not as the plan's index saw them: a task added before is found.
     suspend fun completeTask(step: ActionStep): Outcome<Unit, ActionProblem> {
         val path = step.notes.firstOrNull()
 
@@ -232,8 +217,6 @@ internal class NoteWriter(
         }
     }
 
-    // The card's own line in the note as it is now: one gone or reworded since, or there twice, fails the plan, and no
-    // other is changed in its place (4.2). Undo writes the line back.
     suspend fun changeLine(step: ActionStep): Outcome<Unit, ActionProblem> {
         val unknown = Outcome.Failure(ActionProblem.UnknownLine(step.line.orEmpty()))
         val path = step.notes.firstOrNull() ?: return unknown
@@ -256,10 +239,6 @@ internal class NoteWriter(
         return rewritten(NoteRewrite(path, before, after))
     }
 
-    /**
-     * A note's text written again as the card shows it (`rewrite_note`), its properties as they are on disk now; Undo
-     * writes it back as it was.
-     */
     suspend fun rewriteNote(step: ActionStep): Outcome<Unit, ActionProblem> {
         val path = step.notes.firstOrNull()
         val name = path?.nameWithoutExtension.orEmpty()
@@ -269,7 +248,7 @@ internal class NoteWriter(
         val before = noteContentStore.read(vaultPath, path) ?: return unknown
         val document = NoteDocument.fromText(before)
 
-        // Edited since the card was made, the note would lose what was written meanwhile: nothing is written.
+        // A note edited since the card was made is not written, or those edits would be lost.
         val isChanged = step.line != null && document.body != step.line
         if (isChanged) return Outcome.Failure(ActionProblem.NoteChanged(name))
 
@@ -278,7 +257,6 @@ internal class NoteWriter(
         return rewritten(NoteRewrite(path, before, after))
     }
 
-    /** A chart drawn again, written over its file as the card showed it: never over a change made since. */
     suspend fun redrawChart(step: ActionStep): Outcome<Unit, ActionProblem> {
         val draft = step.content.firstOrNull()
         val before = step.line
@@ -292,8 +270,6 @@ internal class NoteWriter(
         return rewritten(redrawn, name)
     }
 
-    // A note that cannot be read fails the plan, and so does a property not written: the note changed meanwhile, or the
-    // disk refused. A tag the note already had writes nothing.
     suspend fun setProperty(step: ActionStep): Outcome<Unit, ActionProblem> {
         step.notes.forEach { path ->
             val name = path.nameWithoutExtension
@@ -309,16 +285,11 @@ internal class NoteWriter(
         return Outcome.Success(Unit)
     }
 
-    /**
-     * [rewrite] written only while the note is as it was read, and kept for Undo: a note changed meanwhile is left
-     * alone and fails the plan, as does one the disk refused; never reported done.
-     */
     private suspend fun rewritten(
         rewrite: NoteRewrite,
         name: String = rewrite.path.nameWithoutExtension
     ): Outcome<Unit, ActionProblem> = recorded(applyLinkUpdates.writeIfUnchanged(vaultPath, rewrite), name)
 
-    /** A write's result as the plan's: what was written kept for Undo, or why the note [name] was not. */
     private suspend fun recorded(
         written: Outcome<NoteRewrite?, RewriteProblem>,
         name: String
@@ -339,10 +310,6 @@ internal class NoteWriter(
         }
     }
 
-    /**
-     * Keeps a change already written, so Undo writes it back unless the note changed again; one not written back is a
-     * failed Undo step, never counted as done. The window is told both times.
-     */
     private suspend fun record(rewrite: NoteRewrite) {
         journal.changed += rewrite.path
 

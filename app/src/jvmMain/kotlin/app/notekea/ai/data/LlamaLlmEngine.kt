@@ -37,9 +37,6 @@ import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * [LlmEngine] on java-llama.cpp: the models load on the first call and leave after [idleMillis] with no reply running.
- */
 class LlamaLlmEngine(
     private val setupSource: ModelSetupSource,
     private val nativeFolder: String,
@@ -71,7 +68,6 @@ class LlamaLlmEngine(
         }
     }
 
-    // The reply's pieces sent as the model writes them; a JSON reply without the fence the model may put around it.
     private suspend fun ProducerScope<String>.generated(
         models: LoadedLlama,
         messages: List<ChatMessage>,
@@ -96,7 +92,6 @@ class LlamaLlmEngine(
                     ?.takeIf { it.isNotEmpty() }
                     ?.let { send(it) }
             } finally {
-                // A cancelled collector stops the model instead of letting it write to the end.
                 pieces.cancel()
                 reply.close()
             }
@@ -121,8 +116,6 @@ class LlamaLlmEngine(
         (text.length + CHARS_PER_TOKEN - 1) / CHARS_PER_TOKEN
     }
 
-    // What a call takes of the context: its messages as the model counts them, the template's own tokens around
-    // each, and the reply it may write.
     private fun tokensOf(
         models: LoadedLlama,
         messages: List<ChatMessage>,
@@ -133,7 +126,6 @@ class LlamaLlmEngine(
 
     override suspend fun rerank(query: String, texts: List<String>): Outcome<List<Float>, LlmError> = try {
         withModels { models ->
-            // It waits for a slot as a reply does, its tokens in the reranker's own context.
             withRoom(models, 0) {
                 withContext(dispatchers.io) {
                     reranked(models, query, texts)
@@ -160,15 +152,12 @@ class LlamaLlmEngine(
         return Outcome.Success(RerankScores.parse(json, texts.size))
     }
 
-    /** Lets the model go now, waiting a moment for a reply still running ([freed] says whether it left). */
     override fun close() {
         freed(CLOSE_WAIT)
     }
 
     /**
-     * Lets the model go for good, waiting up to [within] for the replies still running to end, and takes no new one.
-     * False when a reply was still using it: the caller must not let the process run the native library's own exit,
-     * which aborts with a model on Metal.
+     * False when a reply still uses the model: the process must then not run the native exit, which aborts with Metal.
      */
     fun freed(within: Duration): Boolean {
         isClosing = true
@@ -176,7 +165,6 @@ class LlamaLlmEngine(
 
         return runBlocking {
             withTimeoutOrNull(within) {
-                // With no reply running it leaves here; else the last reply's end lets it go.
                 mutex.withLock { releaseWhenIdle() }
                 loaded.first { it == null }
                 true
@@ -184,10 +172,6 @@ class LlamaLlmEngine(
         } ?: false
     }
 
-    /**
-     * Runs [block] with the models loaded; fails with [LlmException] when they cannot load, or when the model fails
-     * while it writes.
-     */
     private suspend fun <T> withModels(block: suspend (LoadedLlama) -> T): T {
         val models = mutex.withLock {
             if (isClosing) throw LlmException(LlmError.EngineFailed)
@@ -210,12 +194,11 @@ class LlamaLlmEngine(
         } catch (exception: LlmException) {
             throw exception
         } catch (exception: RuntimeException) {
-            // java-llama.cpp's LlamaException and its kin: the model failed while it wrote.
             logger.e(exception) { ENGINE_FAILED_MESSAGE }
             throw LlmException(LlmError.EngineFailed)
         } finally {
-            // Not cancellable: a reply stopped while another waits for the lock would never give its use back, and
-            // the model would then never leave memory nor change.
+            // Not cancellable: a stopped reply waiting for the lock would never give its use back, keeping the model
+            // loaded.
             withContext(NonCancellable) {
                 mutex.withLock {
                     users--
@@ -225,8 +208,6 @@ class LlamaLlmEngine(
         }
     }
 
-    // [block] once its [tokens] have room in the context beside the calls running; a call longer than the whole
-    // context fails.
     private suspend fun <T> withRoom(models: LoadedLlama, tokens: Int, block: suspend () -> T): T {
         if (!models.room.fits(tokens)) {
             logger.e {
@@ -239,7 +220,6 @@ class LlamaLlmEngine(
         return models.room.withRoom(tokens, block)
     }
 
-    /** The models of the setup in use, loaded now if needed; the ones loaded stay while other replies run. */
     private suspend fun current(): LoadedLlama {
         val setup = when (val found = setupSource.current()) {
             is Outcome.Success -> found.value
@@ -250,8 +230,7 @@ class LlamaLlmEngine(
         if (models != null && (models.setup == setup || users > 1)) return models
         unload()
 
-        // Loaded and kept in one step that a Stop cannot cut: a model loaded for a caller that left would stay in
-        // memory with nobody to close it, and the next message would load a second one.
+        // A Stop must not cut load-and-keep: the model would stay in memory with nobody to close it.
         return withContext(dispatchers.io + NonCancellable) {
             load(setup = setup).also { loaded.value = it }
         }
@@ -275,7 +254,6 @@ class LlamaLlmEngine(
             logger.e(exception) { LOAD_FAILED_MESSAGE }
             throw LlmException(LlmError.EngineFailed)
         } catch (error: LinkageError) {
-            // The native library does not load on this system.
             logger.e(error) { LOAD_FAILED_MESSAGE }
             throw LlmException(LlmError.EngineFailed)
         }
@@ -302,10 +280,8 @@ class LlamaLlmEngine(
     companion object {
         const val IDLE_MILLIS = 5 * 60_000L
 
-        // Closing with Koin (a case of the Auto-Test ending) waits this long for a reply; quitting waits longer.
         private val CLOSE_WAIT = 2.seconds
 
-        // The chat template's tokens around a message, and the estimate of a text's tokens with no model to count.
         private const val MESSAGE_TOKENS = 8
         private const val CHARS_PER_TOKEN = 4
         private const val TOO_LONG_MESSAGE = "A call longer than the model's context, tokens: "

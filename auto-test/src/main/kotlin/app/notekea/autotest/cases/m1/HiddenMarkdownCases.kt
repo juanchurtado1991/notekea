@@ -3,7 +3,6 @@ package app.notekea.autotest.cases.m1
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-/** The cases a person looks at: the note never shows its Markdown, and nothing in it moves. */
 internal fun SuiteBuilder.hiddenMarkdownCases() {
     hiddenMarks()
     cards()

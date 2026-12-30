@@ -19,7 +19,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
-/** Settings → Sync: what address it takes, what connecting keeps, and Stop syncing. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncSettingsViewModelTest : ViewModelTestBase() {
     private val repository = FakeGitRepository()
@@ -159,8 +158,6 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // The developer's request of 2026-11-11: a vault over 1 GB is warned of before GitHub only, never kept on this
-    // computer or synced elsewhere.
     @Test
     fun `a vault over a gigabyte is warned of with a GitHub address only`() = runTest(testDispatcher) {
         vaultBytes = 1_400_000_000L
@@ -173,7 +170,6 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
                 viewModel.state.value.isTooLargeForGitHub
             }
 
-        // Stop syncing keeps the size: it is read once, when the vault opens.
         viewModel.onIntent(SyncSettingsIntent.OnDisconnect)
         runCurrent()
         viewModel.onIntent(SyncSettingsIntent.OnUrlChange(URL_ON_GITHUB))
@@ -190,8 +186,6 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // Code review of 2026-11-11: an address typed but not connected was saved by a change of auto-sync, and the
-    // token was then looked up under it.
     @Test
     fun `a change of auto-sync keeps the address it is connected to, not one only typed`() = runTest(testDispatcher) {
         val viewModel = viewModel()

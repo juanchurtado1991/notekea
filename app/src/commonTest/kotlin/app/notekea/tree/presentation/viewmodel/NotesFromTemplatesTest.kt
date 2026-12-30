@@ -10,13 +10,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Each note made from a template is filled from its own, whatever is made, moved or named before it is. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class NotesFromTemplatesTest : VaultTreeViewModelTestBase() {
     private val first = path("$PROJECTS/Untitled.md")
     private val second = path("$PROJECTS/Untitled 1.md")
 
-    // A tree with a first note made from the template, its name still to type.
     private fun TestScope.withFirst(): VaultTreeViewModel {
         contents.texts[path(MEETING_TEMPLATE)] = "# {{title}}\n"
         listOf(first, second).forEach { contents.texts[it] = "" }

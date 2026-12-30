@@ -8,11 +8,6 @@ import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * The frame of a turn: the notes the task may be about, found by the code, and which of them it means
- * ([TaskFramer]). The notes the person chose, those the memory names for the task's words and those [near] it (the
- * open note, the last answer's) come first, then those the search finds for the task.
- */
 class TurnFrames(
     private val framer: TaskFramer,
     private val passageSearch: PassageSearch,
@@ -35,7 +30,6 @@ class TurnFrames(
         }
     }
 
-    /** What the frame of [task] is built from: the notes the search finds, the memory's and those [near] it. */
     suspend fun inputsOf(
         task: TurnTask,
         vaultPath: String,
@@ -55,7 +49,6 @@ class TurnFrames(
         val chosen = task.choices.mapNotNull { it.chosen?.note }
         val first = chosen + rememberedOf(notes, memory) { MemoryLines.says(task.own, it) } + near
 
-        // A name said with other small words ("my garden budget"): its note is shown, after those the task names.
         val words = FrameWords.of(task.own)
 
         val alike = rememberedOf(notes, memory) { said ->
@@ -73,7 +66,6 @@ class TurnFrames(
         )
     }
 
-    // The notes the memory's lines link, for the names that are said: "my goals" is [[Work/Goals 2027]].
     private fun rememberedOf(
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,

@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The memory against the task's own words; which note the task means is the frame's. */
 class MemoryAgainstTaskTest {
     private val engine = FakeLlmEngine()
 
@@ -35,14 +34,11 @@ class MemoryAgainstTaskTest {
         )
     )
 
-    // The frame, not a word list, says which note "the household budget" means: the memory's line about the other
-    // one is not given, so it cannot pull the turn back to it. When the frame says the remembered one, it is given.
     @Test
     fun `a memory line naming a note the frame says the task does not mean is not given to the loop`() {
         assertEquals(listOf(emptyList(), listOf(budget)), listOf(given(home), given(work)))
     }
 
-    // Every line is given now: a step for each said the turn had used what it only had.
     @Test
     fun `a line is said to be used when its name settled the note, never when it was only given`() {
         fun used(task: String, meant: RelativePath, reason: FrameReason) = TurnSetup.usedOf(
@@ -85,7 +81,6 @@ class MemoryAgainstTaskTest {
             {}
         )
 
-        // The answer's call, the last: the question of whether what was found answers comes first.
         val asked = engine.generated.last().joinToString("\n") { it.text }
 
         assertEquals(true, "- \"my sister\" is [[Rosa Quesada]]" in asked)

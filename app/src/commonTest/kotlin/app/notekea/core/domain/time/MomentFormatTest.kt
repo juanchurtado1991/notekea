@@ -89,7 +89,6 @@ class MomentFormatTest {
         )
     }
 
-    // Obsidian in Arabic, Persian or Kurdish writes the format's "," as "،".
     @Test
     fun `a mark of the format is read as any mark of punctuation, never as the bar between folders`() {
         val date = CalendarDate(2026, 10, 3)
@@ -105,7 +104,6 @@ class MomentFormatTest {
         )
     }
 
-    // The review of the word lists: a day in Arabic, Persian or Hindi was read as no day.
     @Test
     fun `a date is read in the digits of any script, and written in those of the names given`() {
         val christmas = CalendarDate(2026, 12, 25)
@@ -122,7 +120,6 @@ class MomentFormatTest {
         )
     }
 
-    // "gggg-[W]ww", as weekly notes are named, was written "gggg-Www".
     @Test
     fun `the weeks of English start on Sunday, the ISO ones on Monday, and hours count from 1 when asked`() {
         val written = listOf("2026-12-26", "2026-12-27", "2027-01-03", "2028-01-01").map { day ->

@@ -11,7 +11,6 @@ internal class TreeDragState {
 
     var target by mutableStateOf<RelativePath?>(null)
 
-    // Where the pointer is, down the list.
     var y = 0f
 
     fun start(path: RelativePath, at: Float) {

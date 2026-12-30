@@ -14,7 +14,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Today asks before it makes a note beside one that may already be today's. */
 @OptIn(ExperimentalTestApi::class)
 class UnclearTodayDialogTest {
     @Test

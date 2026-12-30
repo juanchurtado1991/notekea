@@ -3,9 +3,6 @@ package app.notekea.editor.presentation.toolbar
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * Which formatting groups fit beside Source and Find; what is left out opens from More, so the toolbar stays one line.
- */
 enum class ToolbarFit(val showsLinks: Boolean, val showsLists: Boolean) {
     ALL(true, true),
     WITHOUT_LISTS(true, false),

@@ -11,10 +11,6 @@ import app.notekea.resources.sync_conflict_banner
 import app.notekea.resources.sync_conflict_review
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Over the workspace while notes changed in two places: their names, and Review, which opens the first of them side
- * by side ([onReview]); once it is settled, the next one shows.
- */
 @Composable
 fun ConflictBanner(
     notes: List<RelativePath>,

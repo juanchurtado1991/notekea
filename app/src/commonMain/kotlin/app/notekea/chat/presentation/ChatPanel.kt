@@ -73,15 +73,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_WIDTH_DP = 320
 
-// The ring's room at the end of the row under the field: the ring in its middle, as far from the model as from the
-// edge.
 private const val RING_SLOT_DP = 36
 private const val PREVIEW_HEIGHT_DP = 560
 
-/**
- * The side panel's Chat: the scope and history menu above the conversation and the question field below it, which
- * [inputFocus] focuses (`Mod+L`). Without a model it offers Settings → AI model.
- */
 @Composable
 fun ChatPanel(
     state: ChatState,
@@ -93,7 +87,6 @@ fun ChatPanel(
 
     val isReady = state.model == ModelReadiness.READY
 
-    // A file dragged onto the chat is taken whole by it (`ChatAttaching`), the panel saying so while it is over it.
     val fileDrop = LocalFileDrop.current(
         FileDropHandlers({ onIntent(ChatIntent.OnFilesDrop(it)) }, { onIntent(ChatIntent.OnDropOver(it)) })
     )
@@ -124,7 +117,6 @@ private fun ChatColumn(
             )
         }
 
-        // A model that failed in a turn leaves the turns shown, so the failed one's Retry can ask again.
         val isShown = isReady || state.model == ModelReadiness.FAILED
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -174,7 +166,6 @@ private fun ChatColumn(
     }
 }
 
-/** The scope picker and the history's menu: a token of an answer leaves them as they are. */
 @Composable
 private fun ChatHeader(
     scope: ChatScope,
@@ -229,7 +220,6 @@ private fun ChatHeader(
     }
 }
 
-/** "Ask: Whole vault ▾": the notes a question is asked of; the open note and its folder when there is one. */
 @Composable
 private fun ScopePicker(
     scope: ChatScope,
@@ -300,7 +290,6 @@ private fun ScopePicker(
     }
 }
 
-/** Why a question waits for the index, and where the person is, shared with the model as chips. */
 @Composable
 private fun ChatContext(
     isIndexReady: Boolean,
@@ -349,10 +338,6 @@ private fun ChatInput(
     )
 }
 
-/**
- * Under the field, at its right: the model ([tier]), then the chat's memory ([usage]), centered in height on the model
- * and in width between the model's end and the field's.
- */
 @Composable
 private fun ChatModelUsage(usage: Float, isCompacting: Boolean, tier: ModelSize?) {
     Row(
@@ -366,7 +351,6 @@ private fun ChatModelUsage(usage: Float, isCompacting: Boolean, tier: ModelSize?
         tier?.let { ChatModelLabel(it) }
 
         Box(Modifier.fillMaxHeight().width(RING_SLOT_DP.dp), Alignment.Center) {
-            // The model's own inner padding to the left: centered on what is seen, not on its box.
             ChatMemoryRing(
                 usage,
                 isCompacting,

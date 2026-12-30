@@ -7,7 +7,6 @@ import app.notekea.resources.chat_web_nothing
 import app.notekea.resources.chat_web_offline
 import org.jetbrains.compose.resources.StringResource
 
-/** What the chat says of a web search that gave nothing. */
 internal val WebSearchProblem.line: StringResource
     get() = when (this) {
         WebSearchProblem.OFFLINE -> Res.string.chat_web_offline

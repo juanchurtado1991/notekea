@@ -10,10 +10,8 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Notekea rewrites the open note while it holds unsaved edits. */
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalFoundationApi::class)
 class EditorRewriteCarryTest : EditorViewModelTestBase() {
-    // The edits were rebased onto the rewritten file as they were, so their save wrote the old link back.
     @Test
     fun `a rewrite of the text the edits were made on is made on them too, and the save keeps both`() =
         runViewModelTest(::viewModel) {
@@ -33,7 +31,6 @@ class EditorRewriteCarryTest : EditorViewModelTestBase() {
             )
         }
 
-    // An undo brought back the text typed over the old file, and its save put the old link in the file again.
     @Test
     fun `an undo after a rewrite carried under the edits never brings the old link back`() =
         runViewModelTest(::viewModel) {

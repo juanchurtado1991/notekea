@@ -7,7 +7,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The system's accent from each system's own tool: macOS's named accents, Windows' registry. */
 class CommandSystemAccentTest {
     @Test
     fun `each system's answer becomes its accent color`() = runTest {

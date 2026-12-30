@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class RerankTextTest {
-    // A token every four characters, as the reranker counts plain words about.
     private fun tokensOf(text: String): Int = (text.length + CHARS_PER_TOKEN - 1) / CHARS_PER_TOKEN
 
     @Test
@@ -14,7 +13,6 @@ class RerankTextTest {
         assertEquals(text, fitted(text))
     }
 
-    // The web exams of 2026-12-01: a page's paragraph of 7,400 tokens was refused, and scored nothing.
     @Test
     fun `a text longer than the context is read by its start, cut to fit`() {
         val text = "corn flour and warm water ".repeat(1_200)

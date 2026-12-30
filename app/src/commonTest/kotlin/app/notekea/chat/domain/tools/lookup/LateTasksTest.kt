@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** From today is from now on, and a late task is still open. */
 class LateTasksTest {
     private val runner = FakeActionRunner()
     private val today = CalendarDate(2026, 12, 12)
@@ -32,9 +31,6 @@ class LateTasksTest {
         assertEquals(listOf(2, 1), listOf(fromToday, fromJanuary))
     }
 
-    // Batch 17 (2026-12-12): "q tareas tengo pendientes?" asked for today listed the two late tasks, and the
-    // answer took them for all 18 open; the rows the range leaves out are counted. Suite3 29 (batch 17g): "dated
-    // outside it or with no date" had the 12B at 4 bits look on for dated tasks when none was left; the two told apart.
     @Test
     fun `the open tasks a range leaves out are counted after those it keeps`() = runTest {
         runner.found = FoundNotes(
@@ -51,8 +47,6 @@ class LateTasksTest {
         assertEquals(true, "(Left out: 1 open task with no date, 1 dated outside it." in said)
     }
 
-    // Suite3 27 (batches 13 to 17o): "q tareas tengo pendientes?" was asked for today or a year, and the 16 tasks
-    // with no date were left out of the answer. A request that names no day nor period lists every open task.
     @Test
     fun `a range is kept only when the request names a day or a period`() = runTest {
         runner.found = FoundNotes(
@@ -104,7 +98,6 @@ class LateTasksTest {
         )
     }
 
-    // The review of 2026-12-28: "week of 2026-12-16" named no day.
     @Test
     fun `the week of a day is its seven days`() = runTest {
         val days = listOf(13, 14, 20, 21).map { CalendarDate(2026, 12, it) }
@@ -118,7 +111,6 @@ class LateTasksTest {
         assertEquals(List(2) { listOf(14, 20) }, kept)
     }
 
-    // The tasks kept from [from] to the end of 2027, none listed when a "no open task" line leads.
     private suspend fun keptOf(from: String): Int {
         val said = saidOf(from, "2027-12-31")
         if (said.startsWith("No open task")) return 0

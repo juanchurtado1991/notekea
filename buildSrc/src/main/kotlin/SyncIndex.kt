@@ -1,6 +1,6 @@
 import org.gradle.api.tasks.Sync
 
-/** Writes an `index.txt` of the files copied beside them, once they are: a jar cannot list a folder. */
+/** A jar cannot list a folder, hence an `index.txt` of the files. */
 fun Sync.writeIndex() {
     doLast {
         val root = destinationDir

@@ -4,19 +4,13 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * What of the memory a turn is given, without a model call: every line while they fit in [MOST_BYTES]. Which of them
- * bear on the task is the model's to read: no measure of their words tells it in every language.
- */
+/** No model call: which lines bear on the task is the model's to judge, as no word measure works in every language. */
 object MemoryLines {
-    // An eighth of the 8,192 tokens of the loop's prompt, about three bytes of any script a token: its reply, its tools
-    // and the vault's names take over half, and what a turn finds needs the rest.
+    // About an eighth of the loop's 8,192-token prompt, at three bytes a token.
     const val MOST_BYTES = 3_000
 
-    /** The step a turn shows for a line it went by. */
     const val MOVE = "memory"
 
-    /** [lines] in their order, how the person likes answers and who they are the last to be left out. */
     fun given(lines: List<MemoryLine>): List<MemoryLine> {
         val (always, others) = lines.partition { it.section in ALWAYS }
         val ordered = always + others
@@ -26,14 +20,11 @@ object MemoryLines {
         return lines.filter { it in kept }
     }
 
-    /** Those of [lines] that do not fit, which the person is told of: no line is left out in silence. */
     fun leftOut(lines: List<MemoryLine>): List<MemoryLine> = lines - given(lines).toSet()
 
-    /** Whether [text] writes each word of [said], in any order ([TextFolder.missingIn]). */
     fun says(text: String, said: String): Boolean =
         TextFolder.words(said).isNotEmpty() && TextFolder.missingIn(text, said).isEmpty()
 
-    /** Whether the note link [link] ("Goals", "Work/Goals.md") leads to the note at [path], any case. */
     fun isLinkTo(link: String, path: String): Boolean {
         val wanted = nameKeyOf(RelativePath.withoutMarkdownExtension(link))
         val bare = nameKeyOf(RelativePath.withoutMarkdownExtension(path))

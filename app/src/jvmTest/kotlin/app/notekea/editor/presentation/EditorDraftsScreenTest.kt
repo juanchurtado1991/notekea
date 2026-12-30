@@ -41,7 +41,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What is half typed in a note's title or in one of its properties is that note's, however the note is left. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class EditorDraftsScreenTest {
     private val fixture = EditorViewModels(Dispatchers.Unconfined)
@@ -50,7 +49,6 @@ class EditorDraftsScreenTest {
     private val told = mutableListOf<VaultTreeIntent>()
     private var path by mutableStateOf<RelativePath?>(AREPAS)
 
-    // On the test's own thread, so nothing moves on the screen between a step and the next.
     @BeforeTest
     fun setUp() = Dispatchers.setMain(Dispatchers.Unconfined)
 
@@ -167,7 +165,6 @@ class EditorDraftsScreenTest {
         }
     }
 
-    /** Whether everything was kept. */
     private fun ComposeUiTest.closeWindow(): Boolean {
         val closing = CoroutineScope(Dispatchers.Main).async { guard.beforeClose() }
         waitUntil(timeoutMillis = TIMEOUT) { closing.isCompleted }

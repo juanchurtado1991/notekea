@@ -15,7 +15,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The answer a turn ends on links only where the turn has been, whether it looked something up or not. */
 class AnswerLinksKeptTest {
     private val fetch = FetchTool({ Outcome.Success("") }, pagePassagesOf(FakeLlmEngine()))
 
@@ -32,7 +31,6 @@ class AnswerLinksKeptTest {
         return (end as AgentStep.Finished).summary
     }
 
-    // A held-out web task (2026-12-28): links seen inside the page read stood as the answer's sources.
     @Test
     fun `an answer cites the page it read, not the links seen inside it`() = runTest {
         assertEquals("$SAID [garden.org]($PAGE).", answerOf("$SAID [roses.net](https://roses.net/prune)."))
@@ -57,7 +55,6 @@ class AnswerLinksKeptTest {
     }
 
     private companion object {
-        // More words than one stretch of a page holds.
         val APART = List(60) { "${1000 + it}" }.joinToString(" ")
 
         const val PAGE = "https://garden.org/a"

@@ -1,6 +1,5 @@
 package app.notekea.core.domain.markdown
 
-/** Inline formats shared by every reader: bold, italic, both, strikethrough and highlight. */
 object InlineMarks {
     private const val BOLD_STARS = "\\*\\*"
     private const val BOLD_MARKS = "$BOLD_STARS|__"
@@ -14,7 +13,6 @@ object InlineMarks {
     val STRIKETHROUGH = paired(STRIKETHROUGH_MARKS)
     val HIGHLIGHT = paired(HIGHLIGHT_MARKS)
 
-    /** Bold, strikethrough or highlight as plain text reads them: a mark after a `\` opens one too. */
     val PAIRED_PLAIN = paired("$BOLD_MARKS|$STRIKETHROUGH_MARKS|$HIGHLIGHT_MARKS", false)
 
     private val LABEL = Regex("^[*_]*([^:*_|]{1,40}?)[*_]*:[*_]*\\s+\\S")
@@ -23,31 +21,19 @@ object InlineMarks {
 
     val ITALIC = italic(false)
 
-    /** Italic as plain text reads it: `*` or `_`, neither mark just inside it, no `*` around it. */
     val ITALIC_PLAIN = italic(true)
 
-    /**
-     * Whether [line] opens with words, bold or not, a link or one of [openers]: not a heading, row, picture, tag or
-     * callout.
-     */
     fun isWords(line: String, openers: String): Boolean {
         val opener = openers.map { Regex.escape(it.toString()) }
         val opening = (listOf(BOLD_STARS, "\\[") + opener).joinToString("|")
         return Regex(pattern = "^(?:$opening)*+[\\p{L}\\p{N}].*").matches(line)
     }
 
-    /**
-     * The label that opens [text]: "Rent" of "Rent: 870 €" and of "**Rooms:** 3"; a few words at most, null for none.
-     */
     fun labelOf(text: String): String? = LABEL
         .find(text)
         ?.groupValues
         ?.get(index = 1)
 
-    /**
-     * The words of each bold span, bold italic's too: `***Dune***` is "Dune"; marks inside stay (`**_Dune_**` is
-     * "_Dune_").
-     */
     fun boldWordsIn(text: String): List<String> {
         val boldItalic = BOLD_ITALIC.findAll(text).toList()
 
@@ -62,21 +48,15 @@ object InlineMarks {
             }
     }
 
-    /** Whether [line] holds a character some inline format, code or tag needs; a line without one is not searched. */
     fun mayHoldFormat(line: CharSequence): Boolean = line.any {
         it in FORMAT_CHARS
     }
 
-    /** Runs of two or more `*` or `_`, `~~` and `==`; with [isSingleDropped], a lone `*` and a backtick too. */
     fun dropped(isSingleDropped: Boolean = false): Regex {
         val stars = if (isSingleDropped) "[*`]+" else "\\*{2,}"
         return Regex("$stars|_{2,}|$STRIKETHROUGH_MARKS|$HIGHLIGHT_MARKS")
     }
 
-    /**
-     * Whether [selected] is wrapped in [mark]; an italic mark does not take bold (`**corn**`) but takes bold italic
-     * (`***corn***`).
-     */
     fun isWrapped(selected: String, mark: String): Boolean {
         val isMarked =
             selected.length > 2 * mark.length &&
@@ -91,14 +71,12 @@ object InlineMarks {
         return isMarked && !isBoldOnly
     }
 
-    // [marks] around words with no blank just inside them; with [isEscapeRead], a mark after a `\` is text.
     private fun paired(marks: String, isEscapeRead: Boolean = true): Regex = if (isEscapeRead) {
         Regex("(?<!\\\\)($marks)(?=\\S)(.+?)(?<=[^\\s\\\\])(\\1)")
     } else {
         Regex("($marks)(?=\\S)(.+?)(?<=\\S)\\1")
     }
 
-    // Italic's two readings: the editor's and the reading's, and plain text's ([ITALIC_PLAIN]).
     private fun italic(isPlainRead: Boolean): Regex = if (isPlainRead) {
         Regex("(?<![\\w*\\\\])([*_])(?=[^\\s*_])(.+?)(?<=[^\\s*_])\\1(?![\\w*])")
     } else {

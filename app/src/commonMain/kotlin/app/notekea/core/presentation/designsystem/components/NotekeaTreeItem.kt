@@ -31,10 +31,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-/**
- * [isExpanded] is null for leaves. The [selected] row is filled with the theme's color while the tree is [focused],
- * grey otherwise.
- */
 @Composable
 fun NotekeaTreeItem(
     label: String,
@@ -73,7 +69,6 @@ fun NotekeaTreeItem(
         rowColor(selected, focused),
         if (selected && focused) colors.onPrimary else colors.onSurface
     ) {
-        // On the filled selection the muted parts take the row's own color, as macOS's source list does.
         val muted = if (selected && focused) LocalContentColor.current else colors.onSurfaceVariant
 
         Row(
@@ -117,7 +112,6 @@ private fun Modifier.focusRing(
     this
 }
 
-/** The row's color while [selected], else its [tint] or muted. */
 @Composable
 private fun RowIcon(icon: ImageVector, selected: Boolean, tint: Color?) {
     val iconColor = when {
@@ -135,7 +129,6 @@ private fun RowIcon(icon: ImageVector, selected: Boolean, tint: Color?) {
     Spacer(Modifier.width(NotekeaDimensions.SpacingS))
 }
 
-/** The theme's color while the tree has the keyboard, grey for a selection without it, else nothing. */
 @Composable
 private fun rowColor(selected: Boolean, focused: Boolean): Color = when {
     selected && focused -> MaterialTheme.colorScheme.primary
@@ -177,7 +170,6 @@ private fun TreeLabel(label: String) {
     )
 }
 
-/** Rows are not focus stops unless they [takesFocus]: the tree is. */
 private fun Modifier.rowClick(
     onClick: () -> Unit,
     takesFocus: Boolean,

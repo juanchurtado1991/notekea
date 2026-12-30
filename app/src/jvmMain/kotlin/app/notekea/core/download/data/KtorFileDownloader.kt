@@ -25,10 +25,6 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardOpenOption
 
-/**
- * [FileDownloader] on Ktor: asks for the bytes after those already in the partial file (`Range`) and appends them;
- * a server that ignores the range sends the whole file, which then starts over.
- */
 class KtorFileDownloader(
     private val client: HttpClient,
     private val folder: DownloadFolder,
@@ -58,9 +54,6 @@ class KtorFileDownloader(
         emit(DownloadStep.Finished(outcome))
     }.flowOn(dispatchers.io)
 
-    /**
-     * Writes the body of [response] after the [fromByte] already there, or from the start when it is the whole file.
-     */
     private suspend fun FlowCollector<DownloadStep>.save(
         response: HttpResponse,
         file: DownloadFile,
@@ -94,7 +87,6 @@ class KtorFileDownloader(
                 writing({ output.write(buffer, 0, read) })
 
                 onDisk += read
-                // More than the file has: it is another, and the disk is not filled with it.
                 if (onDisk > file.sizeBytes) break
 
                 if (onDisk - reported >= reportEvery) {
@@ -111,18 +103,15 @@ class KtorFileDownloader(
         return Outcome.Failure(DownloadError.Network)
     }
 
-    /** Runs [block], a write to the disk, telling its failures apart from the network's. */
     private inline fun <T> writing(block: () -> T): T = try {
         block()
     } catch (exception: IOException) {
         throw DiskWriteFailure(exception)
     }
 
-    /** A write to the folder failed (a full disk, a folder gone), not the connection. */
     private class DiskWriteFailure(cause: IOException) : IOException(cause)
 
     companion object {
-        /** The client files are downloaded with, which gives up on a server silent for [silenceMillis]. */
         fun client(silenceMillis: Long = SILENCE_MILLIS): HttpClient = HttpClient(OkHttp) {
             expectSuccess = false
 
@@ -141,7 +130,6 @@ class KtorFileDownloader(
         private const val BUFFER_BYTES = 1 shl 16
         private const val LOG_TAG = "KtorFileDownloader"
 
-        // A piece shown: 4 MB, or a hundredth of a smaller file.
         private const val REPORT_EVERY_BYTES = 4L shl 20
         private const val PERCENT = 100
         private const val CONNECT_MILLIS = 15_000L

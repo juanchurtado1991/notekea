@@ -12,11 +12,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-/**
- * [SystemAppearance] on Linux, through the freedesktop settings portal that GNOME, KDE and COSMIC implement, asked with
- * `gdbus` (part of GLib on every such desktop): the current color scheme, then every change while the app runs. On
- * macOS and Windows, or when the portal cannot be asked, it says nothing and Compose's own answer is used.
- */
 class PortalSystemAppearance(
     private val operatingSystem: OperatingSystem,
     private val dispatchers: AppDispatchers

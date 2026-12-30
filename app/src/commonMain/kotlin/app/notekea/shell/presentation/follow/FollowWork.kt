@@ -17,7 +17,6 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-// A selection is told once the person stops moving it, not at each key.
 private const val SETTLE_MILLIS = 300L
 
 private val PLACES = mapOf(
@@ -42,10 +41,6 @@ private val SETTINGS = mapOf(
     WindowDialog.ABOUT to "About"
 )
 
-/**
- * Where the person is, for the chat: Settings when open, else the active tab's [kind] at [path]; in a note, the heading
- * of [outline] the [cursor] is under, and the [selected] text.
- */
 internal fun workContextOf(
     outline: List<OutlineHeading>,
     cursor: Int,
@@ -68,7 +63,6 @@ internal fun workContextOf(
 
     val isNote = place == WorkPlace.NOTE
 
-    // A chart is a file of its own, by its name without `.canvas`: told as a view, the chat's chip showed nothing.
     val isView = place !in setOf(WorkPlace.NOTE, WorkPlace.FILE, WorkPlace.FOLDER, WorkPlace.CHART)
 
     val name = if (isView) {
@@ -79,7 +73,6 @@ internal fun workContextOf(
 
     val heading = outline.lastOrNull { it.offset <= cursor }?.text
 
-    // The note's own title as its first heading says nothing more than its name.
     val section = heading?.takeIf {
         isNote && it != path?.nameWithoutExtension
     }
@@ -95,10 +88,6 @@ internal fun workContextOf(
     )
 }
 
-/**
- * The chat follows where the person is: the active tab ([kind] at [path]), Settings ([dialog]), the [editor]'s cursor
- * and selection.
- */
 @OptIn(FlowPreview::class)
 @Composable
 internal fun FollowWork(

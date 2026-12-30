@@ -13,13 +13,8 @@ import app.notekea.resources.chat_action_inside
 import app.notekea.resources.chat_action_new_folder
 import app.notekea.resources.chat_action_root
 
-/** The folders a note the chat creates can go to, for the cards of the answers below. */
 internal val LocalVaultFolders = staticCompositionLocalOf { emptyList<RelativePath>() }
 
-/**
- * Where a card's new note will be created: "Save in" and the folder ([NotekeaFolderPicker]), or a new folder named and
- * placed there, seen and changed ([onChoose]) before Do it.
- */
 @Composable
 internal fun ChatNotePlace(
     folder: RelativePath,

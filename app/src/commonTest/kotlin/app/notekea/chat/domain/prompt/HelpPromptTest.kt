@@ -4,9 +4,7 @@ import app.notekea.chat.domain.replies.HelpTopic
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Help is given a few topics of the guide, so what they do not cover is not known, never impossible. */
 class HelpPromptTest {
-    // "Can I export to Word?" whose topic was not among those found was told that Notekea cannot do it.
     @Test
     fun `what the topics given do not cover is said to be unknown, never that Notekea cannot do it`() {
         val topic = HelpTopic("Create a note", "Press Ctrl+N.", null)

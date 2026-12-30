@@ -9,7 +9,6 @@ import app.notekea.core.preferences.data.HeldSetting
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
 
-/** Read once, on the first [observe], and then held, so every window sees each [update] at once. */
 class SettingsAppearanceStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

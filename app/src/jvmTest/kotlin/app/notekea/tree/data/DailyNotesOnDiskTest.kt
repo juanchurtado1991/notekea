@@ -38,10 +38,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/**
- * Daily notes on real files: Obsidian's `daily-notes.json` read from a temporary vault, and today's
- * note created there by the real adapters, in a real time zone.
- */
 class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
     private val locks = NoteLocks()
     private val settings = LanguageAwareSettingsReader(
@@ -160,7 +156,6 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
         )
     }
 
-    // The review of the word lists: Obsidian in Arabic, Persian or Hindi writes a date without names in its digits too.
     @Test
     fun `a vault that writes its days in other digits gets the next one in them, with its folders`() =
         runTest(testDispatcher) {
@@ -188,7 +183,6 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
             )
         }
 
-    // With the calendar's own names, those the app has.
     @Test
     fun `a day named in Arabic gets no second note, and the next is named as it is`() = runTest(testDispatcher) {
         vault.resolve(".obsidian").createDirectories()
@@ -207,7 +201,6 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
         )
     }
 
-    // Obsidian in Arabic, Persian or Kurdish writes the comma of the format as "،".
     @Test
     fun `a day written with another script's comma gets no second note`() = runTest(testDispatcher) {
         vault.resolve(".obsidian").createDirectories()

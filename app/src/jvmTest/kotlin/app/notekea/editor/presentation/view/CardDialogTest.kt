@@ -18,7 +18,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The study card written by hand: its answer the selection, nothing added while a field is empty. */
 @OptIn(ExperimentalTestApi::class)
 class CardDialogTest {
     private val added = mutableListOf<Pair<String, String>>()
@@ -34,7 +33,6 @@ class CardDialogTest {
         assertEquals(expected, added)
     }
 
-    // The redundancy review of 2026-12-21: the buttons were laid out by hand, Cancel first on Windows too.
     @Test
     fun `Windows shows Add card before Cancel`() = runComposeUiTest {
         show(DialogButtonOrder.PRIMARY_THEN_CANCEL)

@@ -1,4 +1,3 @@
-// The root's catalog, so the build's own code uses the same versions as the app.
 dependencyResolutionManagement {
     versionCatalogs {
         create("libs") {

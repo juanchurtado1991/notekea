@@ -39,7 +39,6 @@ private const val ELLIPSIS = "…"
 private const val CHIP_RADIUS_DP = 9
 private const val CHIP_HEIGHT_DP = 18
 
-/** Hovering shows the cited [snippet]; a click runs [onClick], or the enclosing row's when null. */
 @Composable
 fun NotekeaCitationChip(
     number: Int,
@@ -73,7 +72,6 @@ fun NotekeaCitationChip(
                 .padding(horizontal = NotekeaDimensions.SpacingXs),
             Alignment.Center
         ) {
-            // The line's room above and below the digits is trimmed, so they sit in the middle of the circle.
             Text(
                 number.toString(),
                 style = MaterialTheme.typography.labelSmall.copy(

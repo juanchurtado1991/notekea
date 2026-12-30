@@ -13,10 +13,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * Automated smoke runs of the vault: opening it and coming back to it from the
- * recent vaults, leaving it right after typing, its tree, tabs and bookmarks, on a copy of the Sample Vault.
- */
 @OptIn(ExperimentalTestApi::class)
 class VaultRunTest {
     @Test
@@ -39,7 +35,7 @@ class VaultRunTest {
         leaveVault()
         waitForText(RECENT)
 
-        // Checked at once, not after the autosave's pause: leaving the vault clears its editors, so it saves first.
+        // Checked at once: leaving the vault must save before clearing its editors.
         assertTrue(File(app.vaultPath(SAMPLE_VAULT), PANCAKES_FILE).readText().contains(TYPED))
     }
 

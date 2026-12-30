@@ -10,10 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The frame's small questions: the code finds the namesakes a task's words fit and settles them or leaves them
- * for the person to choose; the same for the entries of an item inside a note.
- */
 class TaskFramerTest {
     private val engine = FakeLlmEngine()
 
@@ -24,7 +20,6 @@ class TaskFramerTest {
 
     private val dentist = candidate("Health/Dentist.md", listOf("- 12/01 10:00 cleaning", "- 12/09 16:30 filling"))
 
-    // Each question's reply, by the prompt that asks it.
     private suspend fun frameOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
@@ -41,7 +36,6 @@ class TaskFramerTest {
         today: String? = null
     ): TaskFrame? = framer.framed(engine, task, candidates, replies, isChange, today)
 
-    // [note], or one [entry] of it, chosen when the chat asked back which one [this] means.
     private fun TurnTask.chose(note: FrameCandidates.Candidate, entry: FrameEntry? = null): TurnTask =
         answered("Which one?", entry?.line ?: note.path.bare(), chosen = Chosen(note.path, entry))
 
@@ -62,7 +56,6 @@ class TaskFramerTest {
         )
     }
 
-    // The model said which of the two "la receta de lasaña" is, and its pick was taken as if the person had said it.
     @Test
     fun `rivals the task tells apart only by another form of a folder are the person's to choose`() = runTest {
         val lasagna = listOf(candidate("Compras/Lasaña.md"), candidate("Recetas/Lasaña.md"))
@@ -76,7 +69,6 @@ class TaskFramerTest {
         assertEquals(lasagna.map { it.path }, frame?.openNotes)
     }
 
-    // "the garden budget" asked with "my" was asked again, though the person had said which it is.
     @Test
     fun `a name of the memory said with other small words settles its note, in any language, and no other name does`() =
         runTest {
@@ -119,7 +111,6 @@ class TaskFramerTest {
             )
         }
 
-    // The name was asked about before the note open, and of "the other budget" too, which it does not say.
     @Test
     fun `a name of the memory is asked about only when no note is open and nothing tells the thing apart`() = runTest {
         val memory = listOf(MemoryLine(MemorySection.PEOPLE, "\"the budget\" is [[Home/Budget]]", null))
@@ -178,7 +169,6 @@ class TaskFramerTest {
         assertEquals(listOf(home.path, work.path), open?.openNotes)
     }
 
-    // "Plan A" and "Plan B" differ by no word the names are told apart by: only the option chosen settles them.
     @Test
     fun `the option the person chose is the note meant, whatever its name, and an older message's is not`() = runTest {
         val plans = listOf(candidate("Plans/Plan A.md"), candidate("Plans/Plan B.md"))
@@ -196,7 +186,6 @@ class TaskFramerTest {
         )
     }
 
-    // Asked which budget in a task of several notes, the answer left the task with that one alone.
     @Test
     fun `the note chosen in a task of several leaves the others to find`() = runTest {
         val counted = """{"count":"several","words":"das Budget und den Mietvertrag","thing":"note"}"""
@@ -207,14 +196,12 @@ class TaskFramerTest {
             frameOf(task.chose(home, entry), listOf(home, work), mapOf(FramePrompts.COUNT to counted))
         }
 
-        // A line chosen is the one the message is of.
         assertEquals(
             listOf(FrameCount.SEVERAL to emptyList(), FrameCount.ONE to listOf(home.path)),
             frames.map { it?.count to it?.notes.orEmpty() }
         )
     }
 
-    // "Home" of the answer before settled the budget of a message that asks for another.
     @Test
     fun `a message that goes on names its note itself, whatever the one before it named`() = runTest {
         val home = home.copy(isTalkedAbout = true)
@@ -252,7 +239,6 @@ class TaskFramerTest {
         assertEquals(listOf(meetings[1].path, false), listOf(frame?.meant, frame?.isGuessed))
     }
 
-    // Of more than six, no set was made, and the model picked one of them.
     @Test
     fun `however many notes the words fit, they are the person's to choose from`() = runTest {
         val classes = (1..9).map { candidate("Classes/Piano class $it.md") }
@@ -270,7 +256,6 @@ class TaskFramerTest {
         assertEquals(classes.map { it.path }, frame?.openNotes)
     }
 
-    // Dev, 2026-11-25: "when does Marco go on sabbatical?" was asked between his meeting and his note.
     @Test
     fun `notes of other kinds that share a word are no open set, and the model picks among them`() = runTest {
         val frame = frameOf(
@@ -326,7 +311,6 @@ class TaskFramerTest {
         assertEquals(dentist.entries[1], frame?.entry)
     }
 
-    // The review of 2026-12-29: the list chosen for the first item was what the whole request meant.
     @Test
     fun `what is chosen for one of several items is not what the request means`() = runTest {
         val task = TurnTask("add nails and paint to the dentist note")
@@ -347,7 +331,6 @@ class TaskFramerTest {
         )
     }
 
-    // Alike is not the same word: Luisa's note was taken for the one of Luis, chosen before, and no one was asked.
     @Test
     fun `a name alike the one of the choice before is another's, and is asked about, in any language`() = runTest {
         val visits = listOf(candidate("People/Luis Mora.md"), candidate("People/Luisa Gil.md"))
@@ -393,7 +376,6 @@ class TaskFramerTest {
         )
     }
 
-    // The measurement of 2026-12-27: asked for in the first reply, the name made items of whole notes there.
     @Test
     fun `the word for a note is asked for only when the words are no name as they are, in any language`() = runTest {
         val notes = listOf("Recipes/Pancakes.md", "Home/Shed.md", "Work/Meeting notes.md", "Ideas/Nota rápida.md")
@@ -484,8 +466,6 @@ class TaskFramerTest {
         assertEquals(listOf(home.path, 0), listOf(frame?.meant, timesAsked(FramePrompts.CALLED)))
     }
 
-    // The frame when the words [said] for the thing are, by the [forms] the model writes, those of a name or not, with
-    // the chat on the note [open]. Asked which note, the model picks the second.
     private suspend fun framedByForms(
         said: String,
         paths: List<String>,
@@ -504,7 +484,6 @@ class TaskFramerTest {
 
     private fun timesAsked(prompt: String): Int = engine.generated.count { it.first().text == prompt }
 
-    // The recorded frames of 2026-12-27: a note whose name has the word in another form was left to the model's pick.
     @Test
     fun `the note whose name has the word in another form is meant once both have one basic form, in any language`() =
         runTest {
@@ -569,7 +548,6 @@ class TaskFramerTest {
         assertEquals(2, timesAsked(FramePrompts.FORMS))
     }
 
-    // A cold reading of 2026-12-27: "add a visit to Luisa" went to Luis, whose note was open, and nobody was asked.
     @Test
     fun `the note a name says is meant beside one alike, open or not, in any language`() = runTest {
         val sets = listOf(
@@ -598,7 +576,6 @@ class TaskFramerTest {
         assertEquals(people, frame?.openNotes?.map { it.value })
     }
 
-    // Both are the invoice, and a list of them may hold it: the one open is meant only when no other says it better.
     @Test
     fun `a note named by the word and one by its plural are both said, in any language`() = runTest {
         val bills = listOf("Casa/Factura.md", "Casa/Facturas.md")
@@ -615,7 +592,6 @@ class TaskFramerTest {
         )
     }
 
-    // A reading of 2026-12-27: "Luisa's visit", with no note of hers, went to the visit of Luis, which was open.
     @Test
     fun `the note open is not meant by a word its name writes when it lacks another said, in any language`() = runTest {
         val visits = listOf("Diary/Visit Luis.md", "Diary/Visit Marta.md")
@@ -634,7 +610,6 @@ class TaskFramerTest {
         )
     }
 
-    // The words of a thing in a note are its line's too: the note open has it, and the other does not.
     @Test
     fun `the note open is meant when a line of it writes what its name does not`() = runTest {
         val luis = candidate("Diary/Visit Luis.md", listOf("- blood sample 10:00"), isTalkedAbout = true)
@@ -652,7 +627,6 @@ class TaskFramerTest {
         )
     }
 
-    // "Sprint 48" was the only sprint there is a note of, 47, and nobody was asked.
     @Test
     fun `a note is not settled by its words when it lacks a number said, but for a line's or a day's`() = runTest {
         val sprint = listOf("Work/Sprint 47.md", "Home/Garden.md")
@@ -704,7 +678,6 @@ class TaskFramerTest {
         assertEquals(sprints[1] to true, picked?.meant?.value to picked?.isGuessed)
     }
 
-    // "A task" named the one note on tasks when what tells it apart was read with it.
     @Test
     fun `a thing to add makes no set of the one note its words are in, whatever tells it apart, in any language`() =
         runTest {
@@ -727,7 +700,6 @@ class TaskFramerTest {
             )
         }
 
-    // Home/Budget was chosen, and renamed outside the chat: "add 30 to the budget" went to the other one.
     @Test
     fun `when the note chosen for an earlier message is gone, the one its words fit is asked about, in any language`() =
         runTest {
@@ -780,7 +752,6 @@ class TaskFramerTest {
         assertEquals(true, pairs.all { (said, written) -> same.isSame(said, written) })
     }
 
-    // The note picked among those the chat is on skipped what settles any other one picked: its namesakes.
     @Test
     fun `the note of the chat the model picks goes through the same rules as any other`() = runTest {
         val open = home.copy(isTalkedAbout = true)
@@ -812,7 +783,6 @@ class TaskFramerTest {
         )
     }
 
-    // "We like" is in no name, so the words make no set, and the note is picked by the model.
     @Test
     fun `the note picked is no guess when its name alone has the words in another form, in any language`() = runTest {
         val picked = listOf(
@@ -841,7 +811,6 @@ class TaskFramerTest {
         assertEquals(0, timesAsked(FramePrompts.FORMS))
     }
 
-    // The entry's own words name another note ("work"), and the message after it still means the same entry.
     @Test
     fun `the entry chosen keeps its note, and is the one a message going on with it means`() = runTest {
         val entries = listOf("- Laptop for work 1200", "- Laptop bag 40")
@@ -892,8 +861,6 @@ class TaskFramerTest {
         )
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: "add a task to give Anna back her ladder" gave "a task" as its words
-    // and Anna as which, and no set of the two Annas was made.
     @Test
     fun `words that make no set leave the set to what tells the thing apart`() = runTest {
         val berger = candidate("Residents/Anna Berger.md")
@@ -901,7 +868,6 @@ class TaskFramerTest {
 
         val journal = candidate("Journal/2026-11-10.md")
 
-        // A note whose name writes "tasks": a thing to add names no note, so it is no set of one either.
         val secretary = candidate("Log/Secretary tasks.md")
 
         val frame = frameOf(
@@ -916,8 +882,6 @@ class TaskFramerTest {
         assertEquals(listOf(berger.path, novak.path), frame?.openNotes)
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: "add to yesterday's journal" picked the journal of the day before
-    // yesterday, as the frame was never told the day.
     @Test
     fun `the day the request is made on is said to pick a note, never to count`() = runTest {
         frameOf(
@@ -941,8 +905,6 @@ class TaskFramerTest {
         )
     }
 
-    // The 12B's blind pool, seed 12, 2026-11-29: "add to Callum's note …" gave office hours as its words, and the
-    // one Callum picked was settled of two; seed 13: "Jayden Price's DBQ" is in a lesson's note, not his.
     @Test
     fun `a note picked that a name of the task names is open with the others of its kind it names`() = runTest {
         val baird = candidate("People/Callum Baird.md")
@@ -975,7 +937,6 @@ class TaskFramerTest {
         )
     }
 
-    // The frame alone, 2026-11-18: "total of our receipted donations" was asked which donation.
     @Test
     fun `a question about an item leaves no entry open, as it may add them up`() = runTest {
         val frame = frameOf(
@@ -1040,7 +1001,6 @@ class TaskFramerTest {
         )
     }
 
-    // The review of 2026-12-26: Luis's phone, in Contacts, was held back for the note on Luisa.
     @Test
     fun `a note picked that writes a name of the task only alike, or not at all, stays a guess`() = runTest {
         val asked = listOf(
@@ -1063,7 +1023,6 @@ class TaskFramerTest {
         assertEquals(asked.map { it.third to true }, frames.map { it?.meant?.value to it?.isGuessed })
     }
 
-    // The same review: "copy the rent row of the work budget into my home budget" could not read Work/Budget.
     @Test
     fun `a namesake of the note meant is hidden unless the task names it too, in any language`() = runTest {
         val casa = candidate("Casa/Presupuesto.md")
@@ -1085,7 +1044,6 @@ class TaskFramerTest {
         )
     }
 
-    // The same review: the model alone said that a name was said, and its note was meant with nobody asked.
     @Test
     fun `a name of the memory none of whose words the task writes settles nothing`() = runTest {
         val memory = listOf(
@@ -1109,8 +1067,6 @@ class TaskFramerTest {
         assertEquals(List(2) { listOf(home.path, work.path) }, frames.map { it?.openNotes })
     }
 
-    // The one note the words fit was a guess once picked, and a change to another went through. By a word only alike it
-    // is one: "luis" is no more Luisa than "recipe" is Recipes.
     @Test
     fun `the note picked that the task's words fit alone is no guess, and in another form or any other is`() = runTest {
         val recipes = candidate("Kitchen/Recipes.md")
@@ -1138,8 +1094,6 @@ class TaskFramerTest {
         )
     }
 
-    // Held-out 20, batch 12 (2026-12-12): a note the model picked stays its guess when its entries are then settled,
-    // so the turn is not held to it; a note the task's words name is no guess.
     @Test
     fun `a picked note is a guess through its entries, a named one is not`() = runTest {
         val replies = mapOf(FramePrompts.PICK to """{"pick":"N1"}""")
@@ -1164,7 +1118,6 @@ class TaskFramerTest {
         )
     }
 
-    // The fourth review, 2026-12-26: with Recipes open, "sort my shopping list" was picked among the open notes alone.
     @Test
     fun `a note whose name writes some of the words is picked from beside those talked about`() = runTest {
         val shopping = candidate("Home/Shopping.md")
@@ -1199,7 +1152,6 @@ class TaskFramerTest {
         assertEquals(budget.path, frame?.meant)
     }
 
-    // The fifth review, 2026-12-26: with Recipes open, the budget the model picked of two was held as the one meant.
     @Test
     fun `a note picked for some of the words is asked about with its namesakes, and a guess when it has none`() =
         runTest {
@@ -1228,7 +1180,6 @@ class TaskFramerTest {
             )
         }
 
-    // The second measurement, 2026-12-26: an appointment was moved in the one of two notes that wrote its words.
     @Test
     fun `what the lines of a note write names it for nothing, and the person says which of those that fit`() = runTest {
         val books = listOf(
@@ -1261,7 +1212,6 @@ class TaskFramerTest {
         )
     }
 
-    // The review of 2026-12-26: "- milk", in the cabin's list, took the milk from the list that was open.
     @Test
     fun `the open note is meant though its namesake writes what is said`() = runTest {
         val home = candidate("Home/Shopping list.md", listOf("- bread"), isTalkedAbout = true)
@@ -1277,7 +1227,6 @@ class TaskFramerTest {
         assertEquals(home.path to FrameReason.TALKED, frame?.meant to frame?.reason)
     }
 
-    // The fifth review, 2026-12-26: 20 went to Home/Budget, chosen before, and nothing was asked of the lab's.
     @Test
     fun `a message that goes on names another note by its short folder, its initials or its short name`() = runTest {
         val bed = candidate("Garden/Bed 7 AB.md")

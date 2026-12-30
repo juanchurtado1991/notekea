@@ -6,9 +6,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Where a docs page's section comes from: llms.txt, then sitemap.xml, then the page's links; news is never a section.
- */
 class SectionSourcesTest {
     private fun fetcher(pages: Map<String, String>) = PageFetcher { url ->
         pages[url]?.let {
@@ -57,7 +54,6 @@ class SectionSourcesTest {
         )
     }
 
-    // Kotlin's documentation, read with a browser: its folder opens on a page of its own, by a script.
     @Test
     fun `a folder that opens on a page of its own is the section, without that page again, and a site's root is not`() =
         runTest {

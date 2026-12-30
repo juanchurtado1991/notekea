@@ -236,7 +236,6 @@ class MarkdownFormatterTest {
         )
     }
 
-    // `[[C# notes]]` points to note "C" (the bug hunt, G4): such a name gets a link that reaches it.
     @Test
     fun `a link to a note whose name ends a wiki link early is a Markdown link from the open note`() {
         val link = FormatAction.NoteLink(
@@ -312,7 +311,6 @@ class MarkdownFormatterTest {
         assertEquals(row.replace("|  |", "| ![[b.png\\|80]] |"), embed(row, row.length - 2, "![[b.png|80]]").first)
     }
 
-    /** The text after embedding [markdown] at [cursor], and where the cursor ends up. */
     private fun embed(text: String, cursor: Int, markdown: String): Pair<String, Int> {
         val edit = formatter.format(
             text,
@@ -329,7 +327,6 @@ class MarkdownFormatterTest {
             edit.selectionStart
     }
 
-    /** The text after [action] and what ends up selected, from a [selected] text or a [cursor] position. */
     private fun apply(
         text: String,
         action: FormatAction,

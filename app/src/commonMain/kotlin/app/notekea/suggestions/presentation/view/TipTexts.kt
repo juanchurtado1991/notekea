@@ -86,7 +86,6 @@ fun bodyOf(tip: Tip): StringResource = when (tip) {
     Tip.WORKS_IN_OBSIDIAN -> Res.string.tip_works_in_obsidian_body
 }
 
-/** The request a tip writes in the chat for its Try it; null for a tip whose Try it opens something else. */
 fun promptOf(tip: Tip): StringResource? = when (tip) {
     Tip.NOTE_WITH_CHAT -> Res.string.tip_note_with_chat_prompt
     Tip.ASK_YOUR_NOTES -> Res.string.tip_ask_your_notes_prompt

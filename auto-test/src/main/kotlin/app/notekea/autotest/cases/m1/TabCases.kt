@@ -22,7 +22,6 @@ private const val PASTA_TEXT = "Add tomatoes"
 private const val CAFE_TEXT = "Half strong coffee"
 private const val WELCOME_TEXT = "This is a sample vault"
 
-/** The cases about the tool rail, the sidebar's header and the tabs of one pane. */
 fun SuiteBuilder.tabCases() {
     toolRail()
     sidebarHeader()
@@ -95,7 +94,6 @@ private fun SuiteBuilder.tabsBehind() {
         clickInTree(WELCOME)
         expandInTree("Recipes")
         clickInTree(WELCOME)
-        // Mod+click chooses several notes, as a file explorer does (2026-12-14): no tab.
         modClick(treeRow("Pasta e fagioli"))
         expectNoTab("Pasta e fagioli")
         middleClick(treeRow("Café con leche"))
@@ -168,7 +166,6 @@ private fun CaseScope.expectIcon(label: String) {
     }
 }
 
-/** Waits until something [matcher] finds is on screen: by default the open note's field, holding [text]. */
 internal fun CaseScope.expectShown(
     text: String,
     matcher: SemanticsMatcher = hasSetTextAction() and hasText(text, true)

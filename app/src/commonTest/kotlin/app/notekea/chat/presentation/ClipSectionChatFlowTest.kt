@@ -25,12 +25,10 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A pasted documentation page in the chat: it asks, and the button clips the page with its links on one card. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClipSectionChatFlowTest : ViewModelTestBase() {
     private var calls = 0
 
-    // The loop clips the page the request writes: asked of the whole vault, a request goes to it.
     private val engine = FakeLlmEngine().apply {
         reply = { messages ->
             val asked = messages.first().text
@@ -48,7 +46,6 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
                     RouteReply.NO_PERSON
                 }
 
-                // Each turn clips the page, then proposes the clip.
                 asked.startsWith(LOOP_PROMPT) -> {
                     if (calls++ % 2 == 0) CLIP else PROPOSE
                 }
@@ -71,7 +68,6 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             SectionAsked(url, "https://x.com/docs/", 2, 0)
         )
 
-        // A deep choice is counted first: the links are followed, the person told how many, nothing clipped yet.
         override suspend fun counted(
             url: String,
             depth: Int,
@@ -128,7 +124,6 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             .last()
 
         assertEquals(
-            // No action card on the asking turn: it was drawn in place of the question, which never showed.
             listOf<Any?>(2, null, "clip $URL", true, 3),
             listOf(
                 asked.sectionAsked?.count,
@@ -146,8 +141,6 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
 
     private fun draft(name: String) = NoteDraft(RelativePath("Web sources/$name.md"), name)
 
-    // The developer's request of 2026-11-13: a documentation takes minutes, and the chat said nothing meanwhile.
-    // A deep choice is counted first, and clipped once its count is confirmed.
     @Test
     fun `two levels deep is counted and asked again, then clipped, the chat showing how many pages`() =
         runTest(testDispatcher) {
@@ -191,8 +184,6 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             )
         }
 
-    // The code review of 2026-12-01: the request a button words in English became the person's message, and set the
-    // turn's language, in a Spanish chat.
     @Test
     fun `a choice in a Spanish chat keeps the person's words and language, and the loop acts on its request`() =
         runTest(testDispatcher) {
@@ -214,7 +205,6 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             )
         }
 
-    // Whether the loop was given [request] to work on.
     private fun isAsked(request: String): Boolean = engine.generated.any { messages ->
         messages.any {
             request in it.text
@@ -224,7 +214,6 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
     private fun last(viewModel: ChatViewModel) = viewModel.state.value.entries
         .last()
 
-    // "Go deeper" on the question the chat shows last.
     private fun TestScope.choose(viewModel: ChatViewModel) {
         viewModel.onIntent(
             ChatIntent.OnSectionChoose(
@@ -237,7 +226,6 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
         advanceUntilIdle()
     }
 
-    // A chat that was asked to clip the page, and asks back about its links.
     private fun TestScope.asked(question: String = "clip $URL"): ChatViewModel {
         val viewModel = ready(chatViewModel(engine, clipper = clipper), listOf(entry("Home.md")))
         ask(viewModel, question)

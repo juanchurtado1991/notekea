@@ -12,7 +12,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The file dropped on the chat: its name and size, what to make of it, and why a file was not taken. */
 @OptIn(ExperimentalTestApi::class)
 class ChatAttachedFileTest {
     @Test
@@ -40,8 +39,6 @@ class ChatAttachedFileTest {
         assertEquals(expected, done)
     }
 
-    // The developer's use of 2026-12-07: in a chat in Spanish, the card's button asked in English, and the chat
-    // answered in English. Its request is in the chat's language.
     @Test
     fun `the card asks in the chat's language`() = runComposeUiTest {
         val done = mutableListOf<String>()

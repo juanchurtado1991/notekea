@@ -6,7 +6,6 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The browser of the system pages are read with, looked for where its own installer puts it. */
 class InstalledBrowsersTest {
     private val environment = FakeSystemEnvironment(
         "any",

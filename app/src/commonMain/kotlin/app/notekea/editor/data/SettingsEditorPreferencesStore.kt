@@ -6,10 +6,6 @@ import app.notekea.editor.domain.EditorPreferencesStore
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
-/**
- * [EditorPreferencesStore] on Multiplatform Settings under `editor.` keys shared by all vaults; an unknown panel mode
- * name falls back to the inspector.
- */
 class SettingsEditorPreferencesStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

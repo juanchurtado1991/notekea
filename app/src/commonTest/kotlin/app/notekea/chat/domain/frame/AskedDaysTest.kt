@@ -3,11 +3,9 @@ package app.notekea.chat.domain.frame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The days a thing is told by, never those it is only counted from. */
 class AskedDaysTest {
     private fun isTold(said: String, note: String): Boolean = AskedDays(said, "2026-12-22").isWrittenIn(note)
 
-    // The final review of 2026-12-28: "the meeting five weeks after January 15" was told by January.
     @Test
     fun `a day counted from another by a span that is not read is not that other day`() {
         assertEquals(

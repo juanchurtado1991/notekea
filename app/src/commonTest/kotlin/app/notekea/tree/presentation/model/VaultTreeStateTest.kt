@@ -6,7 +6,6 @@ import app.notekea.tree.domain.TreeRow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The tree's folders are neutral: the accent marks the folders on the way to the selected note. */
 class VaultTreeStateTest {
     @Test
     fun `only the folders the selected note is inside hold the selection, not the folder selected itself`() {

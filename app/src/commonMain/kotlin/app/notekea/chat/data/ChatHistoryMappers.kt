@@ -8,7 +8,6 @@ import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.TurnItem
 
-/** A [Conversation] to and from what the history file holds. */
 internal object ChatHistoryMappers {
     fun toStored(conversation: Conversation): StoredChatHistory = StoredChatHistory(
         turns = conversation.turns.map { turn ->
@@ -31,7 +30,6 @@ internal object ChatHistoryMappers {
 
     fun toDomain(stored: StoredChatHistory): Conversation = Conversation(
         stored.turns.map { turn ->
-            // A history written before the items (version 1) holds only what was said.
             val said = ChatTurn.saidOf(TurnItem.Text(turn.answer, turn.sources.map { TurnItemMappers.sourceOf(it) }))
 
             ChatTurn(
@@ -50,7 +48,6 @@ internal object ChatHistoryMappers {
         stored.compacted.coerceIn(0, stored.turns.size)
     )
 
-    // The thumbs as written; an unknown expectation is read as none.
     private fun feedbackOf(stored: StoredChatTurn): AnswerFeedback? {
         val isGood = when (stored.feedback) {
             GOOD -> true

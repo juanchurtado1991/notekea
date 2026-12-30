@@ -10,10 +10,6 @@ import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * How [ChatViewModel] starts a turn: what is typed, a reply to a question back, a button's request or a Retry, each
- * a new entry answered by [answering]. [onEnded] is told of each turn answered as it ended.
- */
 internal class ChatAsking(
     private val host: ChatHost,
     private val keeping: ChatKeeping,
@@ -23,10 +19,9 @@ internal class ChatAsking(
     private val work: ChatTurnWork,
     private val onEnded: (entry: ChatEntry?) -> Unit
 ) {
-    // The turns read from the history take the ids below it ([ChatKeeping.load]), however late the read ends.
+    // History turns take the ids below it, however late the read ends.
     private var nextId = ChatKeeping.FIRST_NEW_ID
 
-    // The id of the next turn's entry.
     private fun newId(): Long = nextId++
 
     fun send() {
@@ -43,7 +38,6 @@ internal class ChatAsking(
         if (isAsked) ask(request, ChatScope.VAULT, null, null)
     }
 
-    // An action of the file dropped on the chat, sent with it as a typed message would be; what is typed stays.
     fun askAttached(request: String) {
         if (host.state.value
                 .copy(question = request)
@@ -53,7 +47,6 @@ internal class ChatAsking(
         }
     }
 
-    /** What a button under an answer asks: the person's words, or the button's, stay the message shown. */
     fun follow(intent: ChatIntent.FollowIntent) {
         val from = host.state.value.entryOf(intent.id) ?: return
 
@@ -84,14 +77,12 @@ internal class ChatAsking(
 
             is ChatIntent.OnOfferedClick -> {
                 val request = from.offered ?: return
-                // Left in the field for the person to finish its "…".
                 if (UNFINISHED in request) return host.reduce { it.copy(question = request) }
                 askAfter(from, TurnTask(request))
             }
         }
     }
 
-    // A clip that reached no page clips its pages again; any other failed turn is asked again in its place.
     fun retry(id: Long) {
         val failed = host.state.value.entryOf(id) ?: return
 
@@ -104,8 +95,6 @@ internal class ChatAsking(
         askAfter(failed, failed.task, failed.question, failed.follows, failed.untickedSources)
     }
 
-    // [reply] goes with the file dropped on the chat under its text, the file then taken off; with no file, a reply
-    // after a question back answers it: the loop works on the request with the answer.
     private fun sendAs(reply: String) {
         val current = host.state.value
         val attached = current.attached
@@ -136,11 +125,6 @@ internal class ChatAsking(
         )
     }
 
-    /**
-     * [task] asked of the note or folder [from] was asked of, though another note is open now; a turn of an earlier
-     * session no longer knows its note, and is asked of the whole vault. [message] is what it shows, [unticked] the
-     * sources left when it reads those ticked.
-     */
     fun askAfter(
         from: ChatEntry,
         task: TurnTask,
@@ -161,7 +145,6 @@ internal class ChatAsking(
         )
     }
 
-    // [message] is what the person said, [task] what the loop works on: the same, unless a button words it.
     private fun ask(
         message: String,
         scope: ChatScope,
@@ -204,9 +187,7 @@ internal class ChatAsking(
         work.track(turn)
     }
 
-    // An unexpected failure is not the model's, which its answer's steps tell. A turn still answering ends failed,
-    // with Retry; after it ended, the failure is the work's after it, and the turn stays as it ended. Kept either
-    // way, so the history does not hold it as still answering.
+    // Kept either way, so the history does not hold a failed turn as still answering.
     private fun failed(id: Long, throwable: Throwable) {
         val isAnswering = host.state.value
             .entryOf(id = id)

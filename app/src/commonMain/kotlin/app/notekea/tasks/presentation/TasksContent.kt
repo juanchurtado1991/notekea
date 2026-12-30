@@ -19,23 +19,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.domain.time.LocalMoment
-import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaNotice
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegment
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegmentedControl
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaLazyScrollArea
@@ -51,7 +41,6 @@ import app.notekea.resources.tasks_all_tags
 import app.notekea.resources.tasks_by_date
 import app.notekea.resources.tasks_by_note
 import app.notekea.resources.tasks_count
-import app.notekea.resources.tasks_done_label
 import app.notekea.resources.tasks_empty_message
 import app.notekea.resources.tasks_empty_title
 import app.notekea.resources.tasks_filter_folder
@@ -59,29 +48,17 @@ import app.notekea.resources.tasks_filter_tag
 import app.notekea.resources.tasks_hide_done
 import app.notekea.resources.tasks_notice_dismiss
 import app.notekea.resources.tasks_show_done
-import app.notekea.resources.tasks_when_done
-import app.notekea.resources.tasks_when_later
-import app.notekea.resources.tasks_when_no_date
-import app.notekea.resources.tasks_when_overdue
-import app.notekea.resources.tasks_when_this_week
-import app.notekea.resources.tasks_when_today
 import app.notekea.resources.tasks_write_failed
 import app.notekea.tasks.domain.TaskGroup
 import app.notekea.tasks.domain.TaskGrouping
 import app.notekea.tasks.domain.TaskList
-import app.notekea.tasks.domain.TaskRow
 import app.notekea.tasks.domain.TaskView
-import app.notekea.tasks.domain.TaskWhen
 import org.jetbrains.compose.resources.stringResource
 
 private const val LIST_MAX_WIDTH_DP = 760
 private const val HEAD = "head"
 private const val ROW = "row"
 
-/**
- * The Tasks tab: the vault's open tasks in groups, one per note or per date; a box checks its task in its note and a
- * task's text opens it there.
- */
 @Composable
 fun TasksContent(
     state: TasksState,
@@ -188,7 +165,6 @@ private fun LimitMenus(view: TaskView, list: TaskList, onIntent: (TasksIntent) -
     )
 }
 
-/** "All", which takes the limit away, then the [values] it can be limited to. */
 private fun limitSections(
     all: String,
     values: List<String>,

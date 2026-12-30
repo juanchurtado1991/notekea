@@ -15,11 +15,6 @@ import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowState
 
-/**
- * macOS's unified title bar: the window's content runs under its title bar, which turns transparent and hides the
- * title, so the sidebar reaches the top and the tabs share the row with the traffic lights. The traffic lights stay the
- * system's own; Windows and Linux keep their title bar.
- */
 object MacTitleBar {
     private const val FULL_CONTENT = "apple.awt.fullWindowContent"
     private const val TRANSPARENT = "apple.awt.transparentTitleBar"
@@ -28,7 +23,6 @@ object MacTitleBar {
     private val HEIGHT = 28.dp
     private val LIGHTS_WIDTH = 76.dp
 
-    /** The title bar of this [FrameWindowScope]'s window, unified once; a double click on it zooms, as on macOS. */
     @Composable
     fun FrameWindowScope.rememberTitleBar(state: WindowState): TitleBarSpace {
         val scope = this
@@ -50,10 +44,7 @@ object MacTitleBar {
         }
     }
 
-    /**
-     * What fills the title bar's drag area: a double click on it, as the system counts clicks, calls [onZoom]. It
-     * consumes nothing, because the window's drag only starts on a press no one consumed.
-     */
+    /** Consumes nothing: the window's drag only starts on a press no one consumed. */
     @Composable
     internal fun TitleBarZoom(onZoom: () -> Unit) {
         Box(

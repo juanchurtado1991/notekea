@@ -18,11 +18,6 @@ import com.testbuddy.crash.copyToClipboard
 import java.awt.GraphicsEnvironment
 import kotlin.system.exitProcess
 
-/**
- * The manager: a small window of its own next to the app, always on top, at the bottom left of the screen, which the
- * tester moves and minimizes as any window; closing it only minimizes it, so it is never lost. It is never taller than
- * the screen leaves room for, and its tabs scroll in it ([TabLayout]).
- */
 @Composable
 internal fun ApplicationScope.ManagerWindow(
     suite: Suite,
@@ -98,7 +93,6 @@ private fun managerActions(
     )
 }
 
-/** [HEIGHT_DP], or less on a short screen: the room the taskbar or the Dock leaves, with a margin. */
 private fun heightOnScreen(): Int {
     val room = if (GraphicsEnvironment.isHeadless()) {
         HEIGHT_DP

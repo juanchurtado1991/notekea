@@ -16,7 +16,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a press on the canvas finds. */
 @OptIn(ExperimentalTestApi::class)
 class ChartCanvasPressTest {
     @Test

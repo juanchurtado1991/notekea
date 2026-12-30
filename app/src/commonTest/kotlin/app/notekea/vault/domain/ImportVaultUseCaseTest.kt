@@ -8,7 +8,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.time.Clock
 
-/** A vault brought from a Git repository, from the welcome screen. */
 class ImportVaultUseCaseTest {
     private val fileSystem = FakeVaultFileSystem()
     private val recents = FakeRecentVaultsStore()
@@ -58,7 +57,6 @@ class ImportVaultUseCaseTest {
         )
     }
 
-    // Code review 2026-12-11: an empty folder the person already had was removed when the import failed.
     @Test
     fun `a failed import into a folder that was already there empties it and never removes it`() = runTest {
         importer.failure = VaultError.RepositoryRefused
@@ -81,7 +79,6 @@ class ImportVaultUseCaseTest {
         )
     }
 
-    // Code review 2026-12-11: only a cancellation took the half-made folder away; any other throw left it.
     @Test
     fun `an importer that throws leaves no folder behind`() = runTest {
         importer.crash = IllegalStateException("broken")

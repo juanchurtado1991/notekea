@@ -6,9 +6,6 @@ import com.testbuddy.SuiteBuilder
 private const val OPEN_IMAGES =
     "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre la nota Editor › Images and files."
 
-/**
- * The attachment cases that need the system (its file dialogs, file manager, clipboard, PDF viewer) or a person's eyes.
- */
 internal fun SuiteBuilder.attachmentManualCases() {
     pictureSizes()
     dropFiles()

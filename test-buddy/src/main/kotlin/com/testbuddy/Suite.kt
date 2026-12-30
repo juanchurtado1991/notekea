@@ -3,7 +3,6 @@ package com.testbuddy
 import androidx.compose.runtime.Composable
 import java.nio.file.Path
 
-/** A host app's cases and what Test Buddy needs to run them; made with [testBuddy]. */
 public class Suite internal constructor(
     public val appName: String,
     public val version: String,
@@ -16,7 +15,6 @@ public class Suite internal constructor(
     internal val content: @Composable (CaseFolders) -> Unit,
     internal val openDataHint: String?
 ) {
-    /** The same suite with other cases: a part of it, or the cases of one feature. */
     internal fun withCases(automated: List<AutomatedCase>, manual: List<ManualCase>): Suite = Suite(
         appName,
         version,

@@ -50,10 +50,6 @@ private const val KEY_WIDTH_DP = 64
 private const val ITEM_WIDTH_DP = 120
 private const val TAG_MARK = "#"
 
-/**
- * A note on the board in [column]: a click opens it; a drag hands it to [drag], which draws it above the board while it
- * stays faint in place, and [onDrop] gets the column it lands on.
- */
 @Composable
 internal fun KanbanCard(
     card: BoardCard,
@@ -86,7 +82,6 @@ internal fun KanbanCard(
     )
 }
 
-// The card's drags, handed to [drag]: [place] is where the card is now, read as each drag starts.
 private suspend fun PointerInputScope.cardDrags(
     card: BoardCard,
     column: Int,
@@ -124,7 +119,6 @@ private suspend fun PointerInputScope.cardDrags(
     )
 }
 
-/** A card's content: the note's name, its properties one per line (editable), and tags. */
 @Composable
 internal fun CardBody(
     card: BoardCard,
@@ -161,7 +155,6 @@ internal fun CardBody(
     }
 }
 
-/** A property: its type's icon and name, muted, then its value, editable in place. */
 @Composable
 private fun PropertyLine(property: NoteProperty, onChange: (NoteProperty) -> Unit) {
     val colors = MaterialTheme.colorScheme

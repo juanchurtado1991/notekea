@@ -2,10 +2,7 @@ package com.testbuddy
 
 import androidx.compose.ui.input.key.Key
 
-/**
- * A modifier key of a [Shortcut], written as a person reads it: `Mod + Key.P`, `Mod + Shift + Key.F`. [Mod] is the
- * system's main one, Cmd on macOS and Ctrl elsewhere; [Ctrl] is Ctrl everywhere (Ctrl+Tab on macOS too).
- */
+/** `Mod` is Cmd on macOS and Ctrl elsewhere; `Ctrl` is Ctrl everywhere. */
 public sealed class ShortcutModifier {
     public operator fun plus(key: Key): Shortcut = Shortcut(listOf(this), key)
 

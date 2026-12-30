@@ -4,18 +4,10 @@ import app.notekea.core.domain.time.CalendarNames
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.MomentFormat
 
-/**
- * Fills a template as Obsidian does: `{{date}}`, `{{time}}`, `{{title}}`, and `{{date:FORMAT}}`/`{{time:FORMAT}}` with
- * their own Moment.js format, with the names of `language`. Other text stays, and a variable whose format asks for what
- * Notekea cannot write.
- */
+/** Text other than Obsidian's variables stays, as does a variable whose format Notekea cannot write. */
 class TemplateFiller {
     private val dailyNotes = DailyNotes()
 
-    /**
-     * [fill] in the language the vault names its days in, as [days] says; in English when several may be it and they
-     * fill the template otherwise.
-     */
     fun fillAsDays(
         template: String,
         moment: LocalMoment,

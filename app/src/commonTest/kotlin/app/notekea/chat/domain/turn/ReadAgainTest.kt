@@ -20,7 +20,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note read again once its text no longer fits the model's context is given back whole. */
 class ReadAgainTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()

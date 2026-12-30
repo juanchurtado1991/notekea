@@ -31,11 +31,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val CONTENT_MAX_WIDTH_DP = 640
 
-/**
- * A file of the vault that is not a note, selected in the tree: its name and folder, then the
- * picture itself (with its size in pixels), or why an image cannot be shown; below, Open with its app (the way to see a
- * PDF), for the types Notekea knows, and Show in the file manager.
- */
 @Composable
 internal fun FileDetails(
     preview: FilePreview,
@@ -81,7 +76,6 @@ internal fun FileDetails(
     }
 }
 
-/** The folder the file is in, and the size of a picture: `attachments · Image · 480 × 240`. */
 @Composable
 private fun detailLine(preview: FilePreview): String {
     val folder = preview.file.path.folder.value

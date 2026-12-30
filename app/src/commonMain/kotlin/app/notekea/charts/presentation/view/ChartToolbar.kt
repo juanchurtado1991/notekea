@@ -42,10 +42,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val SWATCH_DP = 18
 private const val CHOSEN_BORDER_DP = 2
 
-/**
- * The bar floating over a chart's top left corner: Undo and Redo, and when boxes are chosen ([isChoosing]) their
- * color (the one they all have, [painted], shows chosen), their shape, Duplicate and Delete.
- */
 @Composable
 internal fun ChartToolbar(
     isChoosing: Boolean,
@@ -93,7 +89,6 @@ internal fun ChartToolbar(
     NotekeaFloatingBar(groups, modifier)
 }
 
-// No color, then the six of JSON Canvas, each named and the boxes' own shown chosen.
 @Composable
 private fun Swatches(painted: String?, onPaint: (String?) -> Unit) {
     val colors = MaterialTheme.colorScheme

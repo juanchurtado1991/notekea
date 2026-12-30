@@ -12,19 +12,12 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 
-/**
- * [ArticleExtractor] by what the page itself marks: the text of its main part, or of the whole page without its menus,
- * with its lists, tables and data; a page with too little text to be an article ([MIN_WORDS]) gives what it says of
- * itself ([PageDescription]), and one with neither is not one.
- */
 class HtmlArticleExtractor : ArticleExtractor {
     override fun extract(page: FetchedPage): Outcome<Article, PageProblem> {
         val document = Jsoup.parse(page.html, page.url)
         sayLabels(document)
 
         val title = titleOf(document)
-        // What the page marks as its main part, unless its heading is elsewhere or it says nothing but links (a menu);
-        // else the whole page.
         val hasHeading = document.selectFirst("h1") != null
         val marked = document.select(MAIN).firstOrNull { !hasHeading || it.selectFirst("h1") != null }
         val main = marked?.let { blocksOf(it, title) }.orEmpty()
@@ -33,16 +26,14 @@ class HtmlArticleExtractor : ArticleExtractor {
         val words = found.sumOf { PageWords.of(it) }
         val least = if (isMarked) MIN_MAIN_WORDS else MIN_WORDS
 
-        // No article: what the page says of itself, an app or a home page; its few words are menus.
         val paragraphs = if (words < least) PageDescription.of(document) else found
         if (paragraphs.isEmpty()) return Outcome.Failure(PageProblem.NOT_ARTICLE)
 
         return Outcome.Success(Article(title.ifEmpty { paragraphs.first().take(TITLE_CHARS) }, paragraphs))
     }
 
-    // The page's own heading where its title, which names the site too, says it; else the title without the site.
     private fun titleOf(document: Document): String {
-        // A browser moves a page's whole head into its body when a stray tag comes first: put back, as no text of it.
+        // A stray tag makes the parser move the whole head into the body, so the title is put back.
         document.select(TITLE).firstOrNull { it.hasText() }?.let { document.head().prependChild(it) }
         val title = document.title()
 
@@ -54,13 +45,11 @@ class HtmlArticleExtractor : ArticleExtractor {
             ?: ArticleBlocks.titleOf(title)
     }
 
-    // A rating drawn as text no reader is to say ("4.6" and its stars) is what its label says ("Rated 4.6 of 5").
     private fun sayLabels(document: Document) = document
         .select(LABELLED)
         .filter { part -> part.select(ANY).all { it.ownText().isBlank() || it.closest(UNSAID) != null } }
         .forEach { it.text(it.attr("aria-label")) }
 
-    // The article as Markdown blocks, without what the page draws around it nor its title said again.
     private fun blocksOf(root: Element, title: String): List<String> {
         root.select(CHROME).remove()
         root.select(BESIDE).filterNot(::isNote).forEach { it.remove() }
@@ -90,8 +79,6 @@ class HtmlArticleExtractor : ArticleExtractor {
             }
     }
 
-    // The lists that only repeat the page's own headings as links to them: its table of contents, in any language. What
-    // they say is still in the text once they are gone.
     private fun contentsOf(root: Element): List<Element> {
         val headings = root.select(HEADINGS).map { it.text() }
         return root.select(LISTS).filter { isContents(it, headings) }
@@ -105,15 +92,13 @@ class HtmlArticleExtractor : ArticleExtractor {
             saysOnlyLinks(list)
     }
 
-    // Where the page is in its site ("Docs / Guides"), said before the article begins. A link to a page above this one
-    // is the article's own when it is alone or comes after its first words.
     private fun trailsOf(root: Element): List<Element> {
         val parts = root.select(ANY)
         val start = parts.indexOfFirst { PageWords.of(it.ownText()) >= PROSE_WORDS }
         return parts.take(start.coerceAtLeast(0)).filter { it.`is`(TRAILS) && isTrail(it) }
     }
 
-    // Two links or more and nothing else, each to a page above the next's, the last above this one.
+    // A trail: two or more links and nothing else, each above the next, the last above this page.
     private fun isTrail(block: Element): Boolean {
         val links = block.select(LINKS)
         val path = links.map { it.absUrl("href") } + block.baseUri()
@@ -124,7 +109,6 @@ class HtmlArticleExtractor : ArticleExtractor {
             saysOnlyLinks(block)
     }
 
-    // Something said beside the text that is part of it: it stands among its paragraphs, and says more than links do.
     private fun isNote(beside: Element): Boolean {
         val said = beside.clone().also { it.select(LINKS).remove() }.text()
         return beside.siblingElements().any { it.normalName() == PARAGRAPH } && PageWords.of(said) >= PROSE_WORDS
@@ -134,7 +118,6 @@ class HtmlArticleExtractor : ArticleExtractor {
         .select(ANY)
         .all { part -> part.ownText().none { it.isLetterOrDigit() } || part.closest(LINKS) != null }
 
-    // "x.com/docs" is above "x.com/docs/theme".
     private fun isAbove(address: String, other: String): Boolean {
         val above = PageAddress.keyOf(address)
         return above.isNotEmpty() && PageAddress.keyOf(other).startsWith(above + ADDRESS_SEPARATOR)
@@ -142,7 +125,6 @@ class HtmlArticleExtractor : ArticleExtractor {
 
     private fun isIntoPage(link: Element): Boolean = nameOf(link.absUrl("href")) == nameOf(link.baseUri())
 
-    // A link alone in its block that leads to this page or a copy of it: "Back to top", "Edit", "View as Markdown".
     private fun isOfPage(link: Element): Boolean {
         if (!isIntoPage(link)) return false
 
@@ -153,7 +135,6 @@ class HtmlArticleExtractor : ArticleExtractor {
 
     private fun nameOf(address: String): String = PageAddress.keyOf(address).substringAfterLast(ADDRESS_SEPARATOR)
 
-    // The words in sentences, not in menu entries of a word or two nor in a menu's links.
     private fun proseOf(paragraphs: List<String>): Int = paragraphs
         .filterNot { ArticleBlocks.isLinks(it) }
         .map { PageWords.of(it) }
@@ -161,8 +142,7 @@ class HtmlArticleExtractor : ArticleExtractor {
         .sum()
 
     private companion object {
-        // Chosen by hand, and tried on the saved pages of docs/history.md, "Web pages read by a browser 2026-12-28":
-        // from 40 to 80, from 10 to 30 and from 3 to 6 reads the same of them all, and more loses the short ones.
+        // Chosen by hand on saved pages; larger values lose the short articles.
         const val MIN_WORDS = 80
         const val MIN_MAIN_WORDS = 30
         const val PROSE_WORDS = 6
@@ -173,7 +153,6 @@ class HtmlArticleExtractor : ArticleExtractor {
 
         const val BLOCK_LINKS = "p > a[href], div > a[href], section > a[href], article > a[href], main > a[href]"
 
-        // Where a link into the page is its words: a heading, an item, a table's cell.
         const val KEPT = "h1, h2, h3, h4, h5, h6, li, dt, td, th"
 
         const val ADDRESS_SEPARATOR = '/'
@@ -184,18 +163,12 @@ class HtmlArticleExtractor : ArticleExtractor {
         const val LISTS = "ul, ol"
         const val TRAILS = "div, p, ul, ol"
 
-        // What HTML and ARIA themselves say is around the article: menus, the trail of where the page is, banners, its
-        // table of contents. Never a word of a class or an id: "cookie-recipe" is the class of an article, and
-        // other languages name their menus otherwise. The panel of a tab not chosen is hidden too, and is text (how to
-        // install it on the other systems). A menu a page marks in none of these ways is kept: more text,
-        // never less.
+        // Never match words in classes or ids ("cookie-recipe" is an article); hidden tab panels are text too.
         const val STANDARD = "nav, footer, [hidden]:not([role=tabpanel]), " +
             "[role=button]:not([href], [aria-expanded], :has(*)), [role=navigation], [role=banner], " +
             "[role=contentinfo], [role=search], [role=dialog], [role=alertdialog], [role=menu], [role=menubar], " +
             "[role=toolbar], [role=doc-toc], [itemtype$=BreadcrumbList]"
 
-        // The exact names two programs that write many sites give to their own parts, and the ones style libraries give
-        // to text no one sees. Names of a program, the same in every language.
         const val PROGRAMS = ".sr-only, .visually-hidden, .mw-editsection, .navbox, .reflist, .noprint, " +
             ".vector-header-container, .vector-column-start, .vector-page-toolbar, .vector-dropdown, .vector-toc, " +
             ".vector-menu, .mw-portlet, .mw-jump-link, .catlinks, .printfooter, .mw-references-wrap, #p-lang-btn, " +
@@ -203,7 +176,6 @@ class HtmlArticleExtractor : ArticleExtractor {
 
         const val CHROME = "$STANDARD, $PROGRAMS"
 
-        // A site's own column, or a note or a warning of the text: where it stands tells them apart.
         const val BESIDE = "aside, [role=complementary], [role=alert]"
         const val PARAGRAPH = "p"
         const val TITLE_CHARS = 60

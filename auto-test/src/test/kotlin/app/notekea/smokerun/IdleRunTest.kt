@@ -4,11 +4,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import kotlin.test.Test
 
-/**
- * The idle run of a performance pass: the Sample Vault open, notes opened and
- * closed, then the app left alone, its memory sampled after the work, after closing the notes and after one minute and
- * after the whole idle time the `smokeRun` task asks for. A plain test run does the work without waiting.
- */
 @OptIn(ExperimentalTestApi::class)
 class IdleRunTest {
     @Test

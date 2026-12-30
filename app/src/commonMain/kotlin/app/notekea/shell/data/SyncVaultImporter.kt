@@ -7,10 +7,6 @@ import app.notekea.sync.domain.VaultSyncs
 import app.notekea.vault.domain.VaultError
 import app.notekea.vault.domain.VaultImporter
 
-/**
- * Imports a vault from a sync repository: connecting an empty folder to a remote brings its notes and keeps it syncing,
- * the token kept in the keychain as Settings → Sync keeps it.
- */
 class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
     override fun isAddress(remoteUrl: String): Boolean = RemoteAddress.isAddress(remoteUrl)
 
@@ -37,7 +33,6 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
         }
     }
 
-    // A vault is brought into a folder made for it, which no merge was left in: were one there, it is no new vault.
     private fun problemOf(error: SyncError, vaultPath: String): VaultError = when (error) {
         SyncError.AuthFailed -> VaultError.RepositoryRefused
         SyncError.Offline -> VaultError.RepositoryOffline

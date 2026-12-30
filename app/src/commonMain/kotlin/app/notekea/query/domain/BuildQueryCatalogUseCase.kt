@@ -5,10 +5,6 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
-/**
- * The [QueryCatalog] of the vault's notes: a property's kind is the one most of its notes give it. Names read
- * as one ([PropertyKeys.isSame]) are one property, under the spelling most notes use.
- */
 class BuildQueryCatalogUseCase {
     private val names = NaturalNameComparator()
 

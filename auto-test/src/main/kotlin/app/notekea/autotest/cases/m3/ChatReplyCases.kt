@@ -13,7 +13,6 @@ private const val FOLLOW_UP = "and how long does it rest?"
 private const val OPINION = "¿qué opinas de este viaje?"
 private const val TRIPS = "what trips do I have?"
 
-/** The cases on what the chat replies, with a chat model on the machine. */
 internal fun SuiteBuilder.chatReplyCases() {
     notFound()
     talkAndFollowUps()
@@ -39,7 +38,6 @@ private fun SuiteBuilder.notFound() {
         expectInChat(water, "Outcome: answered")
         expectLanguage(water, SPANISH, true)
 
-        // The unit its note measures in, "cups", in the question's language: the amount is read in 3.3-05.
         expectInChat(water, " taza")
         expectInChat(water, "] Recipes/Arepas")
     }
@@ -69,7 +67,6 @@ private fun SuiteBuilder.talkAndFollowUps() {
         expectLanguage(hello, SPANISH)
         expectNoSources(hello)
 
-        // How long it rests is read by a person, in 3.3-07.
         expectInChat(replyTo(chat, FOLLOW_UP), "Outcome: answered")
 
         val opinion = replyTo(chat, OPINION)
@@ -108,7 +105,6 @@ private fun SuiteBuilder.copyChat() {
     }
 }
 
-/** Fails if [reply] (a [replyTo]) cites any note. */
 private fun expectNoSources(reply: String) {
     if (reply.contains("Sources:")) {
         throw CaseFailure("expected no sources, the reply cited some:\n$reply")

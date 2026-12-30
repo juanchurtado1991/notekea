@@ -30,7 +30,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Charts tab with none yet, and the editor's shapes. */
 @OptIn(ExperimentalTestApi::class)
 class ChartsScreensTest {
     @Test

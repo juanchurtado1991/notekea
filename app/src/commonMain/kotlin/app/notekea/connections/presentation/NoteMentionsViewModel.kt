@@ -15,11 +15,6 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * The notes that name the open one, in the vault at [vaultPath]: found ([FindMentionsUseCase]) a moment after another
- * note opens and after the vault's notes change, from texts kept in [noteTextCache]; a search under way is dropped for
- * the newer one. Link turns an unlinked mention into a link ([LinkMentionUseCase]).
- */
 class NoteMentionsViewModel(
     private val vaultPath: String,
     private val findMentions: FindMentionsUseCase,
@@ -55,7 +50,6 @@ class NoteMentionsViewModel(
         }
     }
 
-    /** Drops the search under way and starts another [after] a moment, on the vault as it is then. */
     private fun find(after: Duration) {
         search?.cancel()
         val note = state.value.note ?: return
@@ -97,7 +91,6 @@ class NoteMentionsViewModel(
     private companion object {
         const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error finding the notes that name the open one"
 
-        // Another note: soon, so the tabs follow it. The vault: after a burst of file events settles.
         val NOTE_DELAY = 200.milliseconds
         val VAULT_DELAY = 300.milliseconds
     }

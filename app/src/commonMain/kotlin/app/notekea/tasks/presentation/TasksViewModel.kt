@@ -15,10 +15,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * The Tasks tab for the vault at [vaultPath]: every change lists the tasks again off the UI thread, and so does the
- * next local midnight while the tab shows; nothing runs while it is closed. A checked task shows at once.
- */
 class TasksViewModel(
     private val vaultPath: String,
     private val listTasks: ListTasksUseCase,
@@ -82,7 +78,6 @@ class TasksViewModel(
         refresh()
     }
 
-    // Listed when the tab shows, and again each day it stays open, so "today" does not go stale overnight.
     private fun shownChanged(isNowShown: Boolean) {
         isShown = isNowShown
         dayJob?.cancel()

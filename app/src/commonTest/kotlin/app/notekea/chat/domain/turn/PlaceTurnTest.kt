@@ -27,13 +27,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** An item added to a note of several lists: which one is asked, and the one clicked is where the card puts it. */
 class PlaceTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
     private val party = entry("Doma/Oslava.md")
 
-    // The end of a turn on [task] that adds an item to [note], the vault's only one, with neither list marked.
     private suspend fun endOf(
         task: TurnTask,
         note: NoteEntry = party,
