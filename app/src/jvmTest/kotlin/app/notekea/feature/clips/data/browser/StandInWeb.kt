@@ -85,6 +85,20 @@ internal class StandInWeb(
 
     fun onlyProfile(): Path = profiles.listDirectoryEntries().single()
 
+    /** Whose profiles are left, which files are held and which browsers run, for the test that finds one to say. */
+    @OptIn(ExperimentalPathApi::class)
+    fun whatIsHeld(): String {
+        val held = profiles.listDirectoryEntries().map { profile ->
+            val failure = runCatching { profile.deleteRecursively() }.exceptionOrNull()
+            "${profile.fileName}: ${failure?.suppressed?.toList()?.ifEmpty { listOf(failure) } ?: "nothing holds it"}"
+        }
+
+        val browser = RealBrowser.orSkip().program.toString()
+        val running = ProcessHandle.allProcesses().filter { it.info().command().orElse("") == browser }.toList()
+        val parents = running.map { "${it.pid()} of ${it.parent().map(ProcessHandle::pid).orElse(null)}" }
+        return "This is process ${ProcessHandle.current().pid()}. Left: $held. Browsers running: $parents"
+    }
+
     fun running(): List<String> = started().map { it.info().command().orElse("unknown") }
 
     private fun started(): List<ProcessHandle> = ProcessHandle

@@ -27,6 +27,7 @@ import kotlin.time.Duration.Companion.seconds
 
 class BrowserProcessTest {
     private val profiles = Files.createTempDirectory("notekea-profiles")
+    private val kept = BrowserProfiles(profiles)
 
     @Test
     fun `who orders a browser that never reads can still be stopped`() {
@@ -104,15 +105,28 @@ class BrowserProcessTest {
     }
 
     @Test
+    fun `a profile still held when its browser closed is deleted by the same Notekea, once it is let go`() {
+        val browser = deaf()
+        val letGo = held(profiles.listDirectoryEntries().single())
+        closed(browser)
+        val stayed = profiles.listDirectoryEntries().size
+
+        letGo()
+        kept.sweep()
+
+        assertEquals(1 to emptyList(), stayed to profiles.listDirectoryEntries())
+    }
+
+    @Test
     fun `what a Notekea that is gone left is not waited for, before a page is read`() {
         val left = profiles.resolve("of-no-one").createDirectories()
         val letGo = held(left)
         val from = System.nanoTime()
 
-        BrowserProcess.sweep(profiles)
+        kept.sweep()
         val took = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - from)
         letGo()
-        BrowserProcess.sweep(profiles)
+        kept.sweep()
 
         assertEquals(true to emptyList(), (took < 2) to profiles.listDirectoryEntries())
     }
@@ -126,7 +140,7 @@ class BrowserProcessTest {
         val later = ProcessBuilder(deafProgram().toString()).start()
         Files.move(left, profiles.resolve("${later.pid()}-left"))
 
-        BrowserProcess.sweep(profiles)
+        kept.sweep()
         later.destroyForcibly()
 
         assertEquals(listOf(mine), profiles.listDirectoryEntries())
@@ -150,7 +164,7 @@ class BrowserProcessTest {
     }
 
     private fun deaf(): BrowserProcess =
-        BrowserProcess.start(BrowserProgram("Deaf", deafProgram()), emptyList(), RealBrowser.system, profiles)
+        BrowserProcess.start(BrowserProgram("Deaf", deafProgram()), emptyList(), RealBrowser.system, kept)
 
     private fun deafProgram(): Path {
         val isWindows = RealBrowser.system == OperatingSystem.WINDOWS

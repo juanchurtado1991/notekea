@@ -184,7 +184,7 @@ class ChromiumPageFetcherTest {
             Thread.sleep(500)
         }
 
-        assertEquals(listOf<Any>(true, 1, 0), listOf(hasEnded, left, web.profilesLeft()))
+        assertEquals(listOf<Any>(true, 1, 0), listOf(hasEnded, left, web.profilesLeft()), web.whatIsHeld())
     }
 
     @Test
