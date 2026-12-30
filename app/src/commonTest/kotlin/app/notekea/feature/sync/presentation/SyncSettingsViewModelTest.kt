@@ -60,6 +60,17 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `a token the keychain did not keep is not said to be saved there`() = runTest(testDispatcher) {
+        tokens.isRefusing = true
+
+        val connected = connect(viewModel(), "https://example.com/notes.git", "secret")
+        val opened = viewModel()
+        runCurrent()
+
+        assertEquals(true to true, connected.isTokenUnkept to opened.state.value.isTokenUnkept)
+    }
+
+    @Test
     fun `an https or a local address connects, anything else is refused before trying`() = runTest(testDispatcher) {
         val refused = connect(viewModel(), "git@github.com:ana/notes.git")
 

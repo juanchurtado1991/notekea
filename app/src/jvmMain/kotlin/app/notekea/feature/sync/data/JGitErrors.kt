@@ -1,5 +1,6 @@
 package app.notekea.feature.sync.data
 
+import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.sync.domain.SyncError
 import co.touchlab.kermit.Logger
 import java.io.FileNotFoundException
@@ -33,6 +34,8 @@ internal object JGitErrors {
     fun of(throwable: Throwable): SyncError {
         val causes = generateSequence(throwable) { it.cause }.toList()
 
+        causes.firstNotNullOfOrNull(::stopOf)?.let { return it }
+
         val messages = causes.mapNotNull {
             it.message?.lowercase()?.replace(ADDRESS, "")
         }
@@ -57,6 +60,14 @@ internal object JGitErrors {
 
             causes.any { it is SSLException } -> {
                 SyncError.NotSecure
+            }
+
+            throwable is FolderUnreadable -> {
+                SyncError.FolderUnreadable(RelativePath(throwable.folder))
+            }
+
+            throwable is NotesGone -> {
+                SyncError.NotesGone(throwable.notes.map(::RelativePath))
             }
 
             throwable is SameNamesException -> {

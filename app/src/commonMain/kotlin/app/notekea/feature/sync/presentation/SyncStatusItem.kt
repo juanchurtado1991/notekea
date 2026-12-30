@@ -11,11 +11,13 @@ import app.notekea.resources.Res
 import app.notekea.resources.sync_status_auth
 import app.notekea.resources.sync_status_conflict
 import app.notekea.resources.sync_status_failed
+import app.notekea.resources.sync_status_gone
 import app.notekea.resources.sync_status_interrupted
 import app.notekea.resources.sync_status_offline
 import app.notekea.resources.sync_status_pending
 import app.notekea.resources.sync_status_syncing
 import app.notekea.resources.sync_status_tooltip
+import app.notekea.resources.sync_status_unreadable
 import app.notekea.resources.sync_status_up_to_date
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -64,6 +66,14 @@ private fun textOf(status: SyncStatus): String = when (status) {
         stringResource(Res.string.sync_status_interrupted)
     }
 
+    is SyncStatus.FolderUnreadable -> {
+        stringResource(Res.string.sync_status_unreadable)
+    }
+
+    is SyncStatus.NotesGone -> {
+        stringResource(Res.string.sync_status_gone)
+    }
+
     is SyncStatus.Pending -> {
         pluralStringResource(
             resource = Res.plurals.sync_status_pending,
@@ -98,7 +108,11 @@ private fun lookOf(status: SyncStatus): Pair<ImageVector, Boolean> = when (statu
         NotekeaIcons.SyncOffline to false
     }
 
-    SyncStatus.AuthFailed, is SyncStatus.Failed, is SyncStatus.Interrupted -> {
+    SyncStatus.AuthFailed,
+    is SyncStatus.Failed,
+    is SyncStatus.Interrupted,
+    is SyncStatus.FolderUnreadable,
+    is SyncStatus.NotesGone -> {
         NotekeaIcons.SyncProblem to true
     }
 

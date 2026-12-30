@@ -18,7 +18,7 @@ import app.notekea.core.designsystem.components.NotekeaButton
 import app.notekea.core.designsystem.components.NotekeaFormDialog
 import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
-import app.notekea.resources.sync_large_explain
+import app.notekea.resources.sync_large_kept
 import app.notekea.resources.sync_large_ok
 import app.notekea.resources.sync_large_title
 import org.jetbrains.compose.resources.stringResource
@@ -34,7 +34,7 @@ fun LargeFilesDialog(files: List<RelativePath>, onDismiss: () -> Unit) {
         stringResource(Res.string.sync_large_title),
         onDismiss,
         Modifier.width(DIALOG_WIDTH_DP.dp),
-        stringResource(Res.string.sync_large_explain)
+        stringResource(Res.string.sync_large_kept)
     ) {
         Column(
             Modifier

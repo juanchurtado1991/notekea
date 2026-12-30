@@ -16,6 +16,8 @@ import app.notekea.resources.sync_error_not_secure
 import app.notekea.resources.sync_error_offline
 import app.notekea.resources.sync_error_refused
 import app.notekea.resources.sync_error_same_names
+import app.notekea.resources.sync_gone_connecting
+import app.notekea.resources.sync_unreadable_banner
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -43,6 +45,8 @@ private fun messageOf(error: SyncError): String = when (error) {
     is SyncError.FilesBlocked -> stringResource(Res.string.sync_error_files)
     SyncError.Interrupted -> stringResource(Res.string.sync_error_interrupted)
     is SyncError.SameNames -> stringResource(Res.string.sync_error_same_names, error.names.joinToString())
+    is SyncError.FolderUnreadable -> stringResource(Res.string.sync_unreadable_banner, error.folder.value)
+    is SyncError.NotesGone -> stringResource(Res.string.sync_gone_connecting)
     is SyncError.Refused -> stringResource(Res.string.sync_error_refused)
     is SyncError.Failed -> stringResource(Res.string.sync_error_failed)
 }

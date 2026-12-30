@@ -7,11 +7,14 @@ import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.treewalk.TreeWalk
 
-/** Over-limit files are left out before committing: once committed, every push is refused. */
+/**
+ * Over-limit files are left out before committing: once committed, every push is refused. One that was synced while it
+ * fitted stays in the repository as it last was, so the other devices keep that version.
+ */
 internal object LargeFiles {
     private val logger = Logger.withTag("Sync")
 
-    /** A large file the remote already holds stays, as leaving it out would delete it everywhere. */
+    /** One the remote already holds that large goes on being synced. */
     fun leaveOut(git: Git, changed: Set<String>, maxBytes: Long = FileLimits.MAX_SYNCED_BYTES): List<String> {
         val workTree = git.repository.workTree
 
@@ -26,34 +29,30 @@ internal object LargeFiles {
         val large = over - taken
         if (large.isEmpty()) return emptyList()
 
-        untrack(git, large)
+        unstage(git, large)
 
-        JGitExclude.add(git, large)
+        val untold = JGitExclude.add(git, large)
+        if (untold.isEmpty()) return large
 
-        LeftOutNotice.add(git.repository.directory, large)
+        LeftOutNotice.add(git.repository.directory, untold)
 
-        logger.w { "Left out of sync, over the size a Git host takes: ${large.size} file(s)" }
+        logger.w { "Left out of sync, over the size a Git host takes: ${untold.size} file(s)" }
 
         return large
     }
 
     fun isOver(file: File, maxBytes: Long = FileLimits.MAX_SYNCED_BYTES): Boolean = file.length() > maxBytes
 
-    // An exclude never untracks: a tracked file is removed from the index too.
-    private fun untrack(git: Git, paths: List<String>) {
+    // Staged by another Git, it would go in the next commit.
+    private fun unstage(git: Git, paths: List<String>) {
         val index = git.repository.readDirCache()
+        val committed = GitTree.filesOf(git.repository, git.repository.resolve(Constants.HEAD))
+        val staged = paths.filter { index.getEntry(it)?.objectId != committed[it]?.blob }
+        if (staged.isEmpty()) return
 
-        val tracked = paths.filter {
-            index.getEntry(it) != null
-        }
-
-        if (tracked.isEmpty()) return
-
-        val remove = git.rm().setCached(true)
-
-        tracked.forEach { remove.addFilepattern(it) }
-
-        remove.call()
+        val reset = git.reset()
+        staged.forEach { reset.addPath(it) }
+        reset.call()
     }
 
     private fun takenByRemote(git: Git, paths: List<String>, maxBytes: Long): Set<String> {

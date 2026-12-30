@@ -5,6 +5,7 @@ import app.notekea.core.notes.domain.files.NoteContentStore
 import app.notekea.core.ui.mvi.BaseViewModel
 import app.notekea.feature.sync.domain.ConflictChoice
 import app.notekea.feature.sync.domain.ConflictCopies
+import app.notekea.feature.sync.domain.GoneChoice
 import app.notekea.feature.sync.domain.RepairChoice
 import app.notekea.feature.sync.domain.SyncStatus
 import app.notekea.feature.sync.domain.VaultSyncs
@@ -22,14 +23,13 @@ class SyncStatusViewModel(
 
         launchLogged(FAILED_MESSAGE, Severity.Warn) {
             engine.status.collect { status ->
-                reduce {
-                    it.copy(
-                        status,
-                        conflictsAfter(status, it.conflicts),
-                        unfinished = (status as? SyncStatus.Interrupted)?.changedHere,
-                        isRepairShown = it.isRepairShown && status is SyncStatus.Interrupted
-                    )
-                }
+                reduce { after(status, it) }
+            }
+        }
+
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
+            engine.isTokenUnkept.collect { isUnkept ->
+                reduce { it.copy(isTokenUnkept = isUnkept) }
             }
         }
 
@@ -68,6 +68,22 @@ class SyncStatusViewModel(
 
             is SyncStatusIntent.OnRepair -> {
                 repair(intent.choice)
+            }
+
+            SyncStatusIntent.OnGoneShow -> {
+                reduce { it.copy(isGoneShown = true) }
+            }
+
+            SyncStatusIntent.OnGoneDismiss -> {
+                reduce { it.copy(isGoneShown = false) }
+            }
+
+            is SyncStatusIntent.OnGoneChoose -> {
+                settleGone(intent.choice)
+            }
+
+            SyncStatusIntent.OnTokenDismiss -> {
+                engine.acknowledgeToken()
             }
 
             SyncStatusIntent.OnLeftOutDismiss -> {
@@ -110,10 +126,30 @@ class SyncStatusViewModel(
         launchLogged(FAILED_MESSAGE, Severity.Warn) { engine.repair(choice) }
     }
 
-    private fun conflictsAfter(status: SyncStatus, before: List<RelativePath>): List<RelativePath> = when (status) {
-        is SyncStatus.Conflict -> status.notes
-        SyncStatus.Syncing -> before
-        else -> emptyList()
+    private fun settleGone(choice: GoneChoice) {
+        val notes = state.value.gone
+        reduce { it.copy(isGoneShown = false) }
+
+        launchLogged(FAILED_MESSAGE, Severity.Warn) { engine.settleGone(notes, choice) }
+    }
+
+    private fun after(status: SyncStatus, before: SyncStatusState): SyncStatusState {
+        if (status == SyncStatus.Syncing) {
+            return before.copy(status = status, unfinished = null, isRepairShown = false)
+        }
+
+        // The list may have grown meanwhile, and only what the person saw is agreed to.
+        val gone = (status as? SyncStatus.NotesGone)?.notes.orEmpty()
+
+        return before.copy(
+            status = status,
+            conflicts = (status as? SyncStatus.Conflict)?.notes.orEmpty(),
+            unfinished = (status as? SyncStatus.Interrupted)?.changedHere,
+            isRepairShown = before.isRepairShown && status is SyncStatus.Interrupted,
+            gone = gone,
+            isGoneShown = before.isGoneShown && gone == before.gone,
+            unreadable = (status as? SyncStatus.FolderUnreadable)?.folder
+        )
     }
 
     private companion object {

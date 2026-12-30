@@ -11,6 +11,7 @@ import app.notekea.feature.clips.presentation.WebUpdateStatus
 import app.notekea.feature.search.presentation.index.SearchIndexViewModel
 import app.notekea.feature.sync.presentation.ConflictBanner
 import app.notekea.feature.sync.presentation.ConflictDialog
+import app.notekea.feature.sync.presentation.GoneDialog
 import app.notekea.feature.sync.presentation.LargeFilesDialog
 import app.notekea.feature.sync.presentation.RepairBanner
 import app.notekea.feature.sync.presentation.RepairDialog
@@ -18,6 +19,7 @@ import app.notekea.feature.sync.presentation.SyncStatusEffect
 import app.notekea.feature.sync.presentation.SyncStatusIntent
 import app.notekea.feature.sync.presentation.SyncStatusItem
 import app.notekea.feature.sync.presentation.SyncStatusViewModel
+import app.notekea.feature.sync.presentation.SyncStopBanner
 
 @Composable
 internal fun SyncStatusOf(sync: SyncStatusViewModel) {
@@ -57,6 +59,16 @@ internal fun SyncConflictsOf(sync: SyncStatusViewModel) {
     ConflictBanner(state.conflicts, { sync.onIntent(SyncStatusIntent.OnReview(it)) })
 
     RepairBanner(state.unfinished != null, { sync.onIntent(SyncStatusIntent.OnRepairShow) })
+
+    SyncStopBanner(state, sync::onIntent)
+
+    if (state.isGoneShown) {
+        GoneDialog(
+            state.gone,
+            { sync.onIntent(SyncStatusIntent.OnGoneChoose(it)) },
+            { sync.onIntent(SyncStatusIntent.OnGoneDismiss) }
+        )
+    }
 
     if (state.isRepairShown) {
         RepairDialog(

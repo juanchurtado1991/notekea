@@ -1,5 +1,7 @@
 package app.notekea.feature.sync.domain
 
+import app.notekea.core.common.files.RelativePath
+
 sealed interface SyncError {
     data object AuthFailed : SyncError
 
@@ -23,6 +25,10 @@ sealed interface SyncError {
 
     /** The remote answered and did not take the push; `message` is what it said. */
     data class Refused(val message: String) : SyncError
+
+    data class FolderUnreadable(val folder: RelativePath) : SyncError
+
+    data class NotesGone(val notes: List<RelativePath>) : SyncError
 
     data class Failed(val message: String) : SyncError
 }

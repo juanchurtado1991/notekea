@@ -4,19 +4,16 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.sync.domain.ConflictCopies
 import java.io.File
 import org.eclipse.jgit.api.Git
-import org.eclipse.jgit.api.MergeResult
-import org.eclipse.jgit.api.RebaseCommand
-import org.eclipse.jgit.api.RebaseResult
-import org.eclipse.jgit.api.ResetCommand
+import org.eclipse.jgit.dircache.DirCache
+import org.eclipse.jgit.dircache.DirCacheEntry
+import org.eclipse.jgit.lib.CommitBuilder
 import org.eclipse.jgit.lib.ObjectId
 import org.eclipse.jgit.lib.Repository
-import org.eclipse.jgit.lib.RepositoryState
-import org.eclipse.jgit.revwalk.RevWalk
-import org.eclipse.jgit.treewalk.TreeWalk
+import org.eclipse.jgit.merge.RecursiveMerger
 
 /**
- * On a clash, merges keeping the remote's version in the note and ours in a conflict copy, so a pull never stops half
- * done.
+ * Merges in memory, then writes the vault once. On a clash the note keeps the remote's version and ours goes to a
+ * conflict copy.
  */
 internal class JGitMerge(
     private val git: Git,
@@ -26,147 +23,109 @@ internal class JGitMerge(
     private val repository: Repository = git.repository
 
     fun bring(theirs: ObjectId) {
-        // Commit what was saved while the remote answered, or going back would drop it.
+        // Commit what was saved while the remote answered, or it would be kept beside as if it clashed.
         commit(SAVED_MESSAGE)
 
-        val before = repository.resolve(HEAD)
-        if (!isCaseTold) CaseTwins.refuse(git, theirs, before)
-        if (before == null) return fastForward(theirs)
+        val ours = repository.resolve(HEAD)
+        if (!isCaseTold) CaseTwins.refuse(git, theirs, ours)
+        val shared = ours?.let { JGitPending.baseOf(git, it, theirs) }
+        if (shared == theirs) return
 
-        if (!isRebased(theirs)) merge(before, theirs)
+        val target = if (ours == null || shared == ours) theirs else merged(ours, theirs)
+        VaultMove(git).to(target)
     }
 
-    private fun isRebased(theirs: ObjectId): Boolean = try {
-        git
-            .rebase()
-            .setUpstream(theirs)
-            .call()
-            .status
-            .isSuccessful
-    } finally {
-        if (repository.repositoryState.isRebasing) {
-            git.rebase().setOperation(RebaseCommand.Operation.ABORT).call()
-        }
-    }
+    private fun merged(ours: ObjectId, theirs: ObjectId): ObjectId {
+        val merger = MemoryMerger(repository)
 
-    private fun fastForward(theirs: ObjectId) {
-        repository.updateRef(repository.fullBranch).apply {
-            setNewObjectId(theirs)
-            forceUpdate()
-        }
+        return merger.objectInserter.use { inserter ->
+            val isMerged = merger.merge(false, ours, theirs)
+            val clashing = merger.unmergedPaths.toSet()
+            check(isMerged || clashing.isNotEmpty()) { NOT_MERGED }
+            val files = merger.settled().toMutableMap()
+            keepBothSides(clashing, GitTree.filesOf(repository, ours), GitTree.filesOf(repository, theirs), files)
 
-        git
-            .reset()
-            .setRef(HEAD)
-            .setMode(ResetCommand.ResetType.HARD)
-            .call()
-    }
+            val author = JGitCommit.authorOf(repository)
 
-    // A failed step would leave conflict marks the next sync would commit, so everything goes back.
-    private fun merge(before: ObjectId, theirs: ObjectId) {
-        try {
-            mergeNow(before, theirs)
-        } catch (exception: Exception) {
-            // A merge that never started changed nothing, and a note may have been written meanwhile.
-            if (repository.repositoryState != RepositoryState.SAFE) {
-                git
-                    .reset()
-                    .setMode(ResetCommand.ResetType.HARD)
-                    .setRef(before.name)
-                    .call()
+            val commit = CommitBuilder().apply {
+                setTreeId(treeOf(files).writeTree(inserter))
+                setParentIds(ours, theirs)
+                setAuthor(author)
+                setCommitter(author)
+                message = if (clashing.isEmpty()) MERGE_MESSAGE else "$MERGE_MESSAGE, $BOTH_KEPT ${clashing.size}"
             }
 
-            throw exception
+            inserter.insert(commit).also { inserter.flush() }
         }
     }
 
-    private fun mergeNow(before: ObjectId, theirs: ObjectId) {
-        val result = git
-            .merge()
-            .include(theirs)
-            .setCommit(true)
-            .setMessage(MERGE_MESSAGE)
-            .call()
+    private fun keepBothSides(
+        clashing: Set<String>,
+        ours: Map<String, GitFile>,
+        theirs: Map<String, GitFile>,
+        files: MutableMap<String, GitFile>
+    ) {
+        refuseFileAgainstFolder(clashing, ours.keys, theirs.keys)
 
-        val clashing = result.conflicts?.keys.orEmpty()
+        // All notes first, copies after: a copy's name may be a clashing note too, and must not take its place.
+        clashing.forEach { path -> (theirs[path] ?: ours[path])?.let { files[path] = it } }
 
-        val isConflicting = result.mergeStatus == MergeResult.MergeStatus.CONFLICTING
+        clashing.forEach { path ->
+            val mine = ours[path] ?: return@forEach
+            if (path in theirs && theirs[path]?.blob != mine.blob) addCopy(RelativePath(path), mine, files)
+        }
+    }
 
-        if (!isConflicting) {
-            // Fail with the stopped files, or the push would be refused next with no cause shown.
-            check(result.mergeStatus.isSuccessful) { notMerged(result) }
-            return
+    // An earlier copy still to settle becomes a note of its own.
+    private fun addCopy(note: RelativePath, mine: GitFile, files: MutableMap<String, GitFile>) {
+        val copy = ConflictCopies.copyOf(note).value
+        val earlier = files.put(copy, mine)
+        if (earlier == null || earlier.blob == mine.blob) return
+
+        val vault = repository.workTree
+
+        val free = FreeFile
+            .names(File(vault, ConflictCopies.mineOf(note).value))
+            .first { !it.exists() && it.relativeTo(vault).invariantSeparatorsPath !in files }
+
+        files[free.relativeTo(vault).invariantSeparatorsPath] = earlier
+    }
+
+    // A file against a folder has no content to keep beside, and a commit would hold one side only.
+    private fun refuseFileAgainstFolder(clashing: Set<String>, ours: Set<String>, theirs: Set<String>) {
+        val folders = (ours + theirs).flatMapTo(mutableSetOf()) { path ->
+            RelativePath(path).ancestors.map { it.value }
         }
 
-        refuseFileAgainstFolder(clashing)
-
-        keepBothSides(clashing, before, theirs)
+        val refused = clashing.filter { it in folders }
+        check(refused.isEmpty()) { "$FILE_AND_FOLDER ${refused.sorted().joinToString()}" }
     }
 
-    private fun keepBothSides(clashing: Set<String>, before: ObjectId, theirs: ObjectId) {
-        val clashes = clashing.map { Clash(it, blobOf(before, it), blobOf(theirs, it)) }
+    private fun treeOf(files: Map<String, GitFile>): DirCache {
+        val tree = DirCache.newInCore()
+        val builder = tree.builder()
 
-        // All notes first, copies after: a copy's name may be a clashing note too, and must not overwrite it.
-        clashes.forEach(::writeNote)
-        clashes.forEach(::writeCopy)
-
-        // Staged by the commit: staged here, unchanged notes would leave nothing to commit and end no merge.
-        commit("$MERGE_MESSAGE, both versions kept of ${clashing.size}")
-    }
-
-    private fun writeNote(clash: Clash) {
-        val file = File(repository.workTree, clash.path)
-        (clash.theirs ?: clash.ours)?.let { write(it, file) } ?: file.delete()
-    }
-
-    private fun writeCopy(clash: Clash) {
-        if (clash.theirs == null || clash.ours == null) return
-        val note = RelativePath(clash.path)
-        val copy = File(repository.workTree, ConflictCopies.copyOf(note).value)
-
-        if (copy.exists()) {
-            val mine = File(repository.workTree, ConflictCopies.mineOf(note).value)
-            FreeFile.moveBeside(copy, mine)
+        files.forEach { (path, file) ->
+            val entry = DirCacheEntry(path)
+            entry.fileMode = file.mode
+            entry.setObjectId(file.blob)
+            builder.add(entry)
         }
 
-        write(clash.ours, copy)
+        builder.finish()
+        return tree
     }
 
-    // Streamed to the file: JGit refuses to hold past 50 MB in memory.
-    private fun write(blob: ObjectId, file: File) {
-        file.outputStream().use { repository.open(blob).copyTo(it) }
+    private class MemoryMerger(repository: Repository) : RecursiveMerger(repository, true) {
+        init {
+            setAttributesNodeProvider(repository.createAttributesNodeProvider())
+        }
+
+        fun settled(): Map<String, GitFile> = (0 until dircache.entryCount)
+            .map(dircache::getEntry)
+            .filter { it.stage == DirCacheEntry.STAGE_0 }
+            .associate { it.pathString to GitFile(it.fileMode, it.objectId) }
     }
-
-    private class Clash(
-        val path: String,
-        val ours: ObjectId?,
-        val theirs: ObjectId?
-    )
-
-    // A file against a folder has no content conflict, and a commit would keep one side only.
-    private fun refuseFileAgainstFolder(clashing: Set<String>) {
-        val unmerged = git.status().call().conflicting - clashing
-        check(unmerged.isEmpty()) { "$FILE_AND_FOLDER ${unmerged.sorted().joinToString()}" }
-    }
-
-    private fun notMerged(result: MergeResult): String {
-        val paths = result.failingPaths?.keys.orEmpty() + result.checkoutConflicts.orEmpty()
-        return "$NOT_MERGED (${result.mergeStatus}): ${paths.sorted().joinToString()}"
-    }
-
-    private fun blobOf(commit: ObjectId, path: String): ObjectId? = RevWalk(repository).use { walk ->
-        val tree = walk.parseCommit(commit).tree
-
-        TreeWalk
-            .forPath(repository, path, tree)
-            ?.use { it.getObjectId(0) }
-    }
-
-    private val RebaseResult.Status.isSuccessful: Boolean
-        get() =
-            this == RebaseResult.Status.OK ||
-                this == RebaseResult.Status.UP_TO_DATE ||
-                this == RebaseResult.Status.FAST_FORWARD
 
     companion object {
         const val HEAD = "HEAD"
@@ -175,5 +134,6 @@ internal class JGitMerge(
         const val NOT_MERGED = "The remote's changes could not be brought in"
         const val FILE_AND_FOLDER =
             "A note and a folder (or another kind of file) share a name here and on the remote, rename one:"
+        private const val BOTH_KEPT = "both versions kept of"
     }
 }

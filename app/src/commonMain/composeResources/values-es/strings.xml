@@ -1100,7 +1100,25 @@
     <string name="sync_repair_changed">Cambiados en esta computadora: %1$s</string>
     <string name="sync_repair_later">Ahora no</string>
     <string name="sync_large_title">Archivos demasiado grandes para sincronizar</string>
-    <string name="sync_large_explain">Estos archivos pasan de 100 MB, más de lo que acepta cualquier servicio de Git. Se quedan en esta computadora y ya no se sincronizan. Uno que ya estaba sincronizado sale de tus otros dispositivos en su próxima sincronización.</string>
+    <string name="sync_large_kept">Estos archivos pasan de 100 MB, más de lo que acepta cualquier servidor de Git. Se quedan en este ordenador y no se sincronizan. Si uno se sincronizaba antes de crecer, tus otros dispositivos conservan la última versión que cabía.</string>
+    <string name="sync_status_unreadable">Sincronización detenida: no se puede leer una carpeta</string>
+    <string name="sync_status_gone">La sincronización te espera</string>
+    <string name="sync_unreadable_banner">La sincronización se detuvo porque no se puede leer la carpeta «%1$s». No se borró nada en tus otros dispositivos. Seguirá cuando la carpeta se pueda abrir.</string>
+    <plurals name="sync_gone_banner">
+        <item quantity="one">%1$d archivo ya no está en la carpeta de esta bóveda. No se sincroniza nada hasta que digas qué hacer.</item>
+        <item quantity="other">%1$d archivos ya no están en la carpeta de esta bóveda. No se sincroniza nada hasta que digas qué hacer.</item>
+    </plurals>
+    <plurals name="sync_gone_title">
+        <item quantity="one">Falta %1$d archivo</item>
+        <item quantity="other">Faltan %1$d archivos</item>
+    </plurals>
+    <string name="sync_gone_explain">Estos archivos estaban sincronizados y ya no están en la carpeta de la bóveda, y no los borró Notekea. Tus otros dispositivos todavía los tienen.</string>
+    <string name="sync_gone_bring_back">Recuperarlos</string>
+    <string name="sync_gone_bring_back_hint">Volver a ponerlos en esta bóveda como estaban en la última sincronización.</string>
+    <string name="sync_gone_delete">Borrarlos en todos los dispositivos</string>
+    <string name="sync_gone_delete_hint">Elige esto si los borraste tú.</string>
+    <string name="sync_gone_connecting">Faltan varios archivos en la carpeta de esta bóveda. Responde a la pregunta que aparece encima de tus notas y vuelve a conectar.</string>
+    <string name="sync_token_unkept">El llavero de este ordenador no guardó el token de sincronización. La sincronización funciona hasta que cierres Notekea; la próxima vez, escribe el token otra vez en Ajustes → Sincronización.</string>
     <string name="sync_large_ok">Entendido</string>
     <string name="sync_status_tooltip">Sincronización: haz clic para ir a Ajustes → Sincronización</string>
     <string name="sync_conflict_banner">Cambió aquí y en otra computadora: %1$s</string>

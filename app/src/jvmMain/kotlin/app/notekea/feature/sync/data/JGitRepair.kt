@@ -86,11 +86,7 @@ internal class JGitRepair(private val git: Git) {
 
         val remote = repository.resolve("${JGitBranches.REMOTE_REFS}${repository.branch}") ?: return
 
-        git
-            .reset()
-            .setMode(ResetCommand.ResetType.HARD)
-            .setRef(remote.name)
-            .call()
+        VaultMove(git).to(remote)
     }
 
     private fun undo() {

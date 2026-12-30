@@ -7,6 +7,7 @@ import app.notekea.core.notes.data.NoteLocks
 import app.notekea.feature.sync.domain.ConflictChoice
 import app.notekea.feature.sync.domain.ConflictCopies
 import app.notekea.feature.sync.domain.GitRepository
+import app.notekea.feature.sync.domain.GoneChoice
 import app.notekea.feature.sync.domain.RepairChoice
 import app.notekea.feature.sync.domain.SyncError
 import app.notekea.feature.sync.domain.UnfinishedSync
@@ -87,7 +88,10 @@ class JGitRepository(
         val start = JGitStart(git)
         val address = start.address
 
-        locks.moving { start.goBack() }
+        locks.moving {
+            VaultMove(git).undo()
+            start.goBack()
+        }
 
         if (address != null && address != addressOf(git)) {
             pointTo(git, address)
@@ -104,6 +108,11 @@ class JGitRepository(
 
         val isKept = kept != null && kept == addressOf(git)
         if (isKept && !start.isGoingBack) start.end() else goBack(git, emptyList())
+    }
+
+    private suspend fun finishMove(git: Git) {
+        val move = VaultMove(git)
+        if (move.isCutShort) locks.moving { move.finish() }
     }
 
     private fun addressOf(git: Git): String? = git.repository.config.getString(REMOTE, ORIGIN, URL)
@@ -155,6 +164,20 @@ class JGitRepository(
         locks.moving { JGitRepair(git = it).repair(choice) }
     }
 
+    override suspend fun settleGone(
+        vaultPath: String,
+        notes: List<RelativePath>,
+        choice: GoneChoice
+    ): Outcome<Unit, SyncError> = git(vaultPath) { git ->
+        refuseUnfinished(git)
+        val paths = notes.mapTo(mutableSetOf()) { it.value }
+
+        when (choice) {
+            GoneChoice.BRING_BACK -> locks.moving { VaultMove(git).bringBack(paths) }
+            GoneChoice.DELETE -> JGitCommit.all(git, DELETED_MESSAGE, paths)
+        }
+    }
+
     override suspend fun conflicts(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
         val root = File(vaultPath)
         if (!root.isDirectory) return@withContext emptyList()
@@ -179,21 +202,29 @@ class JGitRepository(
         choice: ConflictChoice
     ): Outcome<Unit, SyncError> = git(vaultPath) { git ->
         refuseUnfinished(git)
-        locks.moving { settle(vaultPath, note, choice) }
+
+        locks.moving {
+            // What the note holds now is in the history before it is replaced.
+            JGitCommit.all(git, JGitMerge.SAVED_MESSAGE)
+            settle(vaultPath, note, choice)
+        }
+
         JGitCommit.all(git, "$RESOLVED_MESSAGE ${note.nameWithoutExtension}")
     }
 
     private fun settle(vaultPath: String, note: RelativePath, choice: ConflictChoice) {
         val copy = File(vaultPath, ConflictCopies.copyOf(note).value).toPath()
         val original = File(vaultPath, note.value).toPath()
+        val aside = VaultAside(File(vaultPath))
 
         when (choice) {
             ConflictChoice.MINE -> {
+                aside.copy(original.toFile(), aside.freeFile(note.name))
                 Files.move(copy, original, StandardCopyOption.REPLACE_EXISTING)
             }
 
             ConflictChoice.THEIRS -> {
-                Files.delete(copy)
+                Files.move(copy, aside.freeFile(copy.fileName.toString()).toPath())
             }
 
             ConflictChoice.BOTH -> {
@@ -215,6 +246,7 @@ class JGitRepository(
         JGitExclude.ensure(it, EXCLUDED)
         keepSyncable(it)
         settleAttempt(it, kept)
+        finishMove(it)
         block(it)
     }
 
@@ -351,6 +383,7 @@ class JGitRepository(
         const val TOKEN_USER = "x-access-token"
         const val FIRST_MESSAGE = "Notekea: the vault before its first sync"
         const val RESOLVED_MESSAGE = "Notekea: settled the conflict of"
+        const val DELETED_MESSAGE = "Notekea: deleted here"
         const val INTERRUPTED = "This vault was left in the middle of a sync: repair it before syncing again"
         val NOT_A_REPOSITORY = SyncError.Failed("This vault is not a Git repository yet")
 
@@ -359,7 +392,9 @@ class JGitRepository(
             ".trash/",
             ".obsidian/workspace.json",
             ".obsidian/workspace-mobile.json",
-            ".DS_Store"
+            ".DS_Store",
+            ".*.icloud",
+            "._*.tmp"
         )
     }
 }
