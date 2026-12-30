@@ -172,11 +172,15 @@ The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
 points 13 to 32 of the review of the whole app, and one resolver for embeds. What each was, and why the old rules were
 there: `docs/history.md`, "Text kept right 2026-12-29". To know to go on:
 
-- **What the chat reads changes in six commits, each apart so that it can be measured and taken out:** the blocks the
-  pages of a section share, those a page repeats, its tables and the space before a point; the prompt of a query ("at
+- **What the chat reads changes in four commits, each apart so that it can be measured and taken out:** the blocks the
+  pages of a section share and the space before a point; the prompt of a query ("at
   least", "at most", the rest as it was); and the address beside each page of a section's index. The first pools gave
   782 of 874 against main's 783, so `find` reads as main's again for a tag no note has: the model is shown the query
-  that found nothing, and only the person is told of the tag, with the closest ones. The pools are to be run again.
+  that found nothing, and only the person is told of the tag, with the closest ones. Run again, they gave 783.
+- **Two changes were taken out by their measure (points on the blocks a page repeats and on its tables):** with either,
+  two blind judges counted more errors than main's in 54 questions to the web (6 and 8 against 7 and 9 for the blocks,
+  7 and 10 for the tables). So a page's block is still kept once, and a cell drawn over several rows is written in the
+  first alone. Both are true to the page: worth trying again with another model, or in the clips alone.
 - **At the first start** the notes are read again from disk once (`10.sqm`), as cached tags were cut and tasks lost.
   The search index is not made again: a note with a code block left open in a quote is cut as before until it changes.
 - **At the next update of the web sources** each clip is marked again with `ArticleMark.EXTRACTION` 4 and keeps its
@@ -191,8 +195,7 @@ there: `docs/history.md`, "Text kept right 2026-12-29". To know to go on:
   moment, which failed 1.4-04 now and then on the Mac. `reduceTreeLoaded` keeps the entry being named. Once named, its
   row may still leave for a moment, until the watcher tells of it.
 - **Left open:** a site's pages that end in `.php` are still not offered (point 28): nothing in a link's address tells
-  them from `/wp-login.php`, and an update clips new links without asking. A page that draws a part twice, one of them
-  hidden by its style, keeps both. The weeks of any language but English are ISO's (`WeekCount`), which is wrong in a
+  them from `/wp-login.php`, and an update clips new links without asking. The weeks of any language but English are ISO's (`WeekCount`), which is wrong in a
   few, as Brazilian Portuguese or Japanese. `WholeWord`, `CardPatterns.WORD`, `MentionsFinder` and `PropertyKeys`
   still end a word at a Hindi or Thai mark. "й" is found by "и". The smoke test by hand is not run.
 
