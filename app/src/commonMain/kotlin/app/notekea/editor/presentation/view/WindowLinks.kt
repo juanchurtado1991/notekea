@@ -18,12 +18,8 @@ import app.notekea.editor.presentation.markdown.MarkdownElement
 import app.notekea.editor.presentation.reading.ReadLink
 import app.notekea.editor.presentation.reading.ReadModeLinks
 
-/**
- * A click on a link of the text field opens it ([onLink]) without moving the cursor. Shift+click still selects, and in
- * Source a link is text.
- */
 internal fun Modifier.linkClicks(page: EditorPageState, onLink: (ReadLink) -> Unit): Modifier = pointerInput(page) {
-    // The gesture is not restarted for a new [onLink], which would lose a click between its press and its release.
+    // Restarting the gesture for a new `onLink` would lose a click between press and release.
     awaitEachGesture {
         val down = awaitFirstDown(pass = PointerEventPass.Initial)
         val event = currentEvent
@@ -33,14 +29,12 @@ internal fun Modifier.linkClicks(page: EditorPageState, onLink: (ReadLink) -> Un
         down.consume()
         val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
 
-        // Let go on the same link: a drag away from it opens nothing.
         if (page.linkAt(position = up.position) != target) return@awaitEachGesture
         up.consume()
         onLink(target)
     }
 }
 
-/** Tells [onOverLink] whether the pointer is over a link the field draws, so the field can show a hand ([linkHand]). */
 internal fun Modifier.linkHovers(page: EditorPageState, onOverLink: (Boolean) -> Unit): Modifier = pointerInput(page) {
     awaitPointerEventScope {
         while (true) {
@@ -53,22 +47,18 @@ internal fun Modifier.linkHovers(page: EditorPageState, onOverLink: (Boolean) ->
     }
 }
 
-/** The hand over a link, in place of the field's I-beam, while [isOverLink]. */
 internal fun Modifier.linkHand(isOverLink: Boolean): Modifier = if (isOverLink) {
     pointerHoverIcon(PointerIcon.Hand, true)
 } else {
     this
 }
 
-// Where the link under [position], in the field, leads.
 private fun EditorPageState.linkAt(position: Offset): ReadLink? = elementAt(position)?.let {
     ReadModeLinks().linkOf(shown.written(it))
 }
 
-/** The link of the character under [position] in the field: none past a line's end or below the text. */
 internal fun EditorPageState.elementAt(position: Offset): MarkdownElement? = elementInText(position - textInset)
 
-/** The characters of the link at [position] that a button edits, as the field shows them. */
 internal fun EditorPageState.editableLinkAt(position: Offset): IntRange? {
     val link = elementInText(position) ?: return null
     val shown = shown
@@ -88,7 +78,6 @@ private fun EditorPageState.elementInText(inText: Offset): MarkdownElement? {
 
     if (!isOnText) return null
 
-    // The caret's place nearest the pointer is after the character when the pointer is on its right half.
     val caret = layout.getOffsetForPosition(inText)
 
     val caretX = layout.getHorizontalPosition(caret, true)

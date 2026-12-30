@@ -41,8 +41,6 @@ class AgentEntryStepsTest {
         return listOf(entry.outcome, entry.answer)
     }
 
-    // The code review of 2026-12-01: the answer asks to say what the notes lack beside what they hold, and that
-    // wording was read as not found, so the part the notes answer was blanked.
     @Test
     fun `an answer that says what the notes lack beside what they hold is shown`() {
         val partial = "The notes do not give the price, but Garden budget lists $120."
@@ -58,7 +56,6 @@ class AgentEntryStepsTest {
         )
     }
 
-    // The final review (2026-12-28): the answer to a question asked beside a change was shown nowhere.
     @Test
     fun `an answer beside a card is told from a line on its changes, in the history too`() {
         val changes = listOf(ActionStep(ActionKind.ADD_TAG, tag = "später"))
@@ -101,7 +98,6 @@ class AgentEntryStepsTest {
         assertEquals(listOf(listOf("470"), listOf("470")), listOf(answered.unbacked, proposed.unbacked))
     }
 
-    // A clip stopped at 30 of 176 and started again showed the old count first.
     @Test
     fun `a turn stopped or failed says no more how far it was`() {
         val clipping = asked.copy(answer = "So far", progress = PageProgress(30, 176))
@@ -113,7 +109,6 @@ class AgentEntryStepsTest {
         )
     }
 
-    // The developer, 2026-12-07: the folded steps are titled with what the turn sets out to do, told by the code.
     @Test
     fun `a routed turn takes its goal from its work and its skill's tools`() {
         val goals = listOf(
@@ -125,8 +120,6 @@ class AgentEntryStepsTest {
         assertEquals(listOf(ChatGoal.CARDS, ChatGoal.WRITE, ChatGoal.LOOK), goals)
     }
 
-    // The developer, 2026-12-10 (reversing 2026-12-07): the turn's end decides the web offer ([LoopEndTest]); the
-    // entry shows it, and lists the pages an answer read apart from the notes.
     @Test
     fun `an answer shows the web offer its turn decided, and keeps its pages apart`() {
         val note = AnswerSource(
@@ -157,8 +150,6 @@ class AgentEntryStepsTest {
         )
     }
 
-    // Holdout web 6 (2026-12-12): a private person's details the notes lack get no web offer; an answer's offer is
-    // decided where the turn ends ([LoopEndTest]).
     @Test
     fun `the not found reply shows the web offer its turn decided`() {
         val offered = listOf(
@@ -169,8 +160,6 @@ class AgentEntryStepsTest {
         assertEquals(listOf(false, true), offered)
     }
 
-    // Holdout web 6 (2026-12-12): the turn's word that a private person was not searched reaches the chat, under the
-    // not found reply and under an answer from the notes.
     @Test
     fun `a turn whose web was a private person's carries that to the chat`() {
         val withheld = listOf(

@@ -10,15 +10,9 @@ import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * The frame's questions to the model, each a small choice under a grammar: how many things a task means; which note
- * it is about; which several; which name of the memory it says; whether a note meets what it says.
- */
 internal class FrameQuestions(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     /**
-     * How many things [task] means, its own words for them, and whether the thing is an item inside a note. Another
-     * field in this reply moves the ones there are: one more of its words made items of whole notes. What else is
-     * asked of the words has a question of its own ([calledOf]).
+     * Another field in this reply shifts the count the model gives, so other questions about the words go separately.
      */
     suspend fun countOf(task: String, memory: List<MemoryLine>): FrameCountReply? {
         val counts = FrameCount.entries.joinToString(",") { "\"${it.written}\"" }
@@ -45,11 +39,7 @@ internal class FrameQuestions(private val llmEngine: LlmEngine, private val mode
         )
     }
 
-    /**
-     * The [words] of [task] for its thing without those that only say it is a note, blank when it only points at one;
-     * null when the reply is not read. One short call more, for the requests whose words are no name of a note as they
-     * are ([NoteNames.isNamed]): about a second on the Mac it was measured on.
-     */
+    /** Blank when the words only point at a note; null when the reply is not read. */
     suspend fun calledOf(task: String, words: String): String? = asked(
         FramePrompts.CALLED,
         calledText(task, words),
@@ -61,7 +51,6 @@ internal class FrameQuestions(private val llmEngine: LlmEngine, private val mode
 
     private fun calledText(task: String, words: String): String = "Request: $task\nWords: $words"
 
-    /** The shown note [task] is about; null when none is. */
     suspend fun pickOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
@@ -75,7 +64,6 @@ internal class FrameQuestions(private val llmEngine: LlmEngine, private val mode
         shown = FrameShown(candidates, listOf(FramePrompts.NOT_SAID))
     )?.let { (shown, fields) -> shown.noteOf(fields) }
 
-    /** Whether the note [name], of [text], meets what [task] says; null when the reply cannot be read. */
     suspend fun meetsOf(
         task: String,
         name: String,
@@ -96,7 +84,6 @@ internal class FrameQuestions(private val llmEngine: LlmEngine, private val mode
         }
     }
 
-    /** The language the note of [text] is written in, when [request] is in another; null when it is not, or unread. */
     suspend fun otherLanguageOf(text: String, request: String): String? {
         val fields = asked(
             FramePrompts.LANGUAGES,
@@ -108,7 +95,6 @@ internal class FrameQuestions(private val llmEngine: LlmEngine, private val mode
         return note.takeIf { it.isNotEmpty() && own.isNotEmpty() && !it.equals(own, true) }
     }
 
-    /** [own] in [language], by a model not shown the note, whose lines it would copy; null when it is unread. */
     suspend fun translated(own: Wording, language: String): Wording? {
         val fields = asked(
             FramePrompts.TRANSLATE,
@@ -122,12 +108,7 @@ internal class FrameQuestions(private val llmEngine: LlmEngine, private val mode
         return translated.takeIf { it.request.isNotBlank() && !isLeftOut }
     }
 
-    /**
-     * Which of [pairs], a word of the thing of [wording] and one a note writes, are one word, and which are two. The
-     * model is not asked that, which it cannot say: it writes the basic form of each, and the code compares the two.
-     * The note's words are told as they are [written] there, alone. A form missing, or a reply unread, leaves the pair
-     * unknown.
-     */
+    /** The model cannot say whether two words are one, so it writes each basic form and the code compares. */
     suspend fun sameWordsOf(
         pairs: List<Pair<String, String>>,
         wording: Wording,
@@ -166,7 +147,6 @@ internal class FrameQuestions(private val llmEngine: LlmEngine, private val mode
         "{\"type\":\"object\",\"properties\":{\"$one\":{\"type\":\"string\"},\"$other\":{\"type\":\"string\"}}," +
             "\"required\":[\"$one\",\"$other\"]}"
 
-    /** The notes [task] names, each of them; null when the reply cannot be read. */
     suspend fun severalOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
@@ -183,10 +163,6 @@ internal class FrameQuestions(private val llmEngine: LlmEngine, private val mode
         return shown.notesOf(fields)
     }
 
-    /**
-     * The note of the one of [names] that [task] says, whatever small words it says it with: "my garden budget" is
-     * "the garden budget". Null, with nothing asked, when there is no name, and when it says none or is not read.
-     */
     suspend fun namedOf(
         task: String,
         names: List<Pair<String, FrameCandidates.Candidate>>
@@ -243,7 +219,6 @@ internal class FrameQuestions(private val llmEngine: LlmEngine, private val mode
         )
     }
 
-    // The day the request is made on, so "yesterday's journal" names a note.
     private fun dated(today: String?): String = today?.let { "Today: $it\n" }.orEmpty()
 
     private fun remembered(memory: List<MemoryLine>): String = MemoryLines
@@ -267,15 +242,12 @@ internal class FrameQuestions(private val llmEngine: LlmEngine, private val mode
         const val REQUEST = "request"
         const val NAME = "name"
 
-        // A note's text read to say whether it meets a request: its start, where what it is is written.
         const val MOST_READ = 2_000
         const val TOKENS = 100
 
-        // A word's form with its number and its marks, in a language of long words.
         const val EACH_FORM_TOKENS = 16
         const val SPARE_TOKENS = 16
 
-        // A request said whole again, with its words for the thing. One that does not fit is unread, and asked about.
         const val TRANSLATED_TOKENS = 600
     }
 }

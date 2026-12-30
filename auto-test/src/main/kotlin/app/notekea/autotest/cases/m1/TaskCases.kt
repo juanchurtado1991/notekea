@@ -22,7 +22,6 @@ private const val SHOWN = "Buy corn flour"
 private const val OPEN_TASKS =
     "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre la nota Editor › Tasks and callouts."
 
-/** The cases of tasks and callouts. */
 fun SuiteBuilder.taskCases() {
     tasksShowAsCheckboxes()
     checkboxClick()
@@ -36,7 +35,7 @@ private fun SuiteBuilder.tasksShowAsCheckboxes() {
     automated("1.7-01", "Tasks show as checkboxes, the done ones checked") {
         openPlaygroundNote(TASKS_NOTE, SHOWN)
 
-        // The note is a lazy list: the callout's two tasks are made once the page is scrolled to them.
+        // The note is a lazy list: the callout's tasks exist only once scrolled to.
         expectTasks(listOf(false, true, false, false, true, false, true))
         scrollInNote("A finished task inside a callout", true)
         expectLastTasks(listOf(false, true))
@@ -88,7 +87,6 @@ private fun SuiteBuilder.calloutFolding() {
     automated("1.7-05", "A folded callout opens and folds with a click on its title") {
         openPlaygroundNote(TASKS_NOTE, SHOWN)
 
-        // In the cursor's block the words are the editor's text, not a callout.
         cursorToNoteStart()
         scrollInNote("A folded question", true)
         expectNoText("This text is hidden until the title is clicked.")
@@ -116,13 +114,11 @@ private fun SuiteBuilder.nestedCallouts() {
     }
 }
 
-/** Waits until the tasks drawn are checked or not as [states] say, in the note's order. */
 private fun CaseScope.expectTasks(states: List<Boolean>) {
     step("Expect ${states.size} tasks, ${states.count { it }} of them checked")
     awaitTasks(states) { it }
 }
 
-/** Waits until the last tasks drawn are checked or not as [states] say, in the note's order. */
 private fun CaseScope.expectLastTasks(states: List<Boolean>) {
     step("Expect the last ${states.size} tasks, ${states.count { it }} of them checked")
     awaitTasks(states) { it.takeLast(states.size) }

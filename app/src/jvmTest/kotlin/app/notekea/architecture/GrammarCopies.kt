@@ -1,6 +1,5 @@
 package app.notekea.architecture
 
-/** A place a file reads text by a Markdown token: its line, its declaration, what it reads by and the tokens. */
 internal data class GrammarCopy(
     val line: Int,
     val declaration: String,
@@ -10,11 +9,6 @@ internal data class GrammarCopy(
     override fun toString(): String = "$line ($declaration): \"$matched\" $tokens"
 }
 
-/**
- * Where a Kotlin file reads text by the Markdown grammar's tokens ([MarkdownGrammarTest]): every regex, and every token
- * (a literal's or a constant's value, [SourceValues]) given to kotlin.text's read API ([TextReads.READ]), compared
- * (`==`, `in`, `when`) or set as a line's characters (`all { it == '-' }`). Writing is free.
- */
 internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
     private val values = SourceValues(KotlinSource(source), core)
     private val kotlin = values.kotlin
@@ -63,7 +57,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         val receiver = if (isMember) operands.before(at - 1) else null
         val isRegexAnchored = isAnchoredAt(at, close)
 
-        // A call with no receiver in a text's extension or scope reads it: `fun String.x() = startsWith("> ")`.
         val isTextRead = isMember || (name in TextReads.ALL && operands.isTextScope(at))
 
         val isConverter = name in TextReads.CONVERTERS && isMember
@@ -101,7 +94,7 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         if (isTextRead && name in TextReads.TRIMS) trimmedMarkers(at, arguments)
     }
 
-    // A read of a text by [arguments]: its tokens; a web address's `#` is its fragment's (`url.substringBefore('#')`).
+    // A web address's `#` is its fragment's (`url.substringBefore('#')`), not a Markdown token.
     private fun textRead(name: String, arguments: List<Pair<Int, Int>>, receiver: Pair<Int, Int>?) {
         val isAddress = receiver?.let { isAddressNamed(it) } == true
 
@@ -114,8 +107,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         )
     }
 
-    // A call on [receiver]: a collection that holds what is looked for (`listOf("---").contains(line)`), and a
-    // `startsWith` an `||` chain may join to others ([chains]).
     private fun calledOn(
         at: Int,
         close: Int,
@@ -146,7 +137,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         }
     }
 
-    // A text cut, searched or trimmed by a mark ([ReadShapes]), whatever it is on.
     private fun cut(at: Int, arguments: List<Pair<Int, Int>>) {
         val name = tokens[at].text
 
@@ -159,13 +149,11 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         }
     }
 
-    // Any token a `{` follows, its block taken as a trailing lambda: a trim by a predicate (`trimStart { it == '*' }`);
-    // a class body or an `else` block reads nothing, since `heldOf` keeps only a read call's name.
+    // A trailing lambda may be a trim predicate; class bodies and `else` blocks read nothing.
     private fun calledWithLambda(at: Int) {
         cut(at, listOf(at + 2 to values.pairOf(at + 1)))
     }
 
-    // A test of a line's start in an `||` chain: `l.first() == '*'`, `l.startsWith('-')`, from [start] to [end].
     private fun tested(start: Int, end: Int, subject: Pair<Int, Int>, value: Pair<Int, Int>) {
         val texts = valueOf(value)?.texts ?: return
 
@@ -181,8 +169,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         )
     }
 
-    // A set of chars trimmed off a line's start that holds a list's marker with a blank or another marker:
-    // `l.trimStart('-', ' ')`, `l.trimStart('-', '*', '+')`.
     private fun trimmedMarkers(at: Int, ranges: List<Pair<Int, Int>>) {
         val chars = ranges
             .flatMap { valueOf(it)?.texts.orEmpty() }
@@ -192,8 +178,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         if (isList) add(at, chars, listOf("list"))
     }
 
-    // Whether the regex the call at [name] makes (`Regex(…)`, closed at [close]) is read whole or from a text's
-    // start: given to `matches` (infix too), `matchEntire` or `startsWith`, or called on with one.
     private fun isAnchoredAt(name: Int, close: Int): Boolean {
         val opener = openers[name]
         val anchoring = TextReads.ANCHORING
@@ -211,15 +195,11 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
             isCalledOn
     }
 
-    // Whether the value [range] ends in names a web address: `url`, `pageUrl`, `link.href`, `address`.
     private fun isAddressNamed(range: Pair<Int, Int>): Boolean {
         val last = (range.first until range.second).lastOrNull { tokens[it].isName } ?: return false
         return TextReads.isAddressName(tokens[last].text)
     }
 
-    // A value read by: its tokens as written; `matches`'s, as the regex it is too.
-    // A value read by: its tokens as written, from its start when the read [isAnchored] there; `matches`'s, as the
-    // regex it is too. A web address's `#` ([isAddress]) is no tag's.
     private fun read(
         ranges: List<Pair<Int, Int>>,
         isPattern: Boolean = false,
@@ -264,7 +244,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         )
     }
 
-    // `a == b`: either side read by the other, whole; a line's first character compared with a table's pipe.
     private fun compared(at: Int) {
         val left = operands.before(at)
         val right = operands.after(at)
@@ -288,13 +267,11 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         }
     }
 
-    // `a in b`: what is looked for, and the collection (whole, so anchored) or text it is looked for in.
     private fun held(at: Int) {
         val left = operands.before(at)
         val right = operands.after(at)
         val isCollection = right?.let { valueOf(it)?.isCollection } == true
 
-        // `"|" in line` is `line.contains("|")` ([ReadShapes]).
         val mark = left?.takeUnless { isCollection }?.let {
             ReadShapes.heldOf(CONTAINS, ReadShapes.marksOf(values, it))
         }
@@ -312,7 +289,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         }
     }
 
-    // `when (subject) { a, b -> … }`: each branch's conditions compared with the subject.
     private fun branches(at: Int) {
         if (textOf(at = at + 1) != "(") return
         val subject = at + 2 to values.pairOf(at + 1)
@@ -326,7 +302,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
                 textOf(at = it) == "->"
             } ?: return
 
-            // `in "-*+" ->`: what the subject is looked for in.
             val isIn = textOf(at = start) == "in" || textOf(at = start) == "!in"
             val from = if (isIn) start + 1 else start
             val conditions = values.splitAt(tokens, from, arrow, ",")
@@ -346,8 +321,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         }
     }
 
-    // Two list markers or more (`'-', '*'`, `"-*+"`, each character of a text one) looked for as a line's first
-    // character: a list's marker read.
     private fun markerSet(at: Int, ranges: List<Pair<Int, Int>>, subject: Pair<Int, Int>?) {
         if (subject == null) return
 
@@ -370,7 +343,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         }
     }
 
-    // `all { it == '-' }`: a line of a rule's or a setext underline's characters only.
     private fun rule(at: Int) {
         val open = at + 1
         val body = (open + 1 until values.pairOf(open)).toList()
@@ -396,7 +368,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         if (isRule) add(at, listOf("all { == '$char' }"), listOf("---"))
     }
 
-    // The value of the tokens [range]: a lambda's `it` is the value of what the lambda is called on.
     private fun valueOf(range: Pair<Int, Int>): SourceValue? {
         val (from, to) = range
         if (from >= to) return null
@@ -408,8 +379,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         }
     }
 
-    // Whether [range] is a line's first character: `l.first()`, `l[0]`, `l.getOrNull(0)`, `l.take(1)`,
-    // `l.substring(0, 1)`, or a value set to one.
     private fun isFirstChar(range: Pair<Int, Int>): Boolean {
         val (from, to) = range
         val close = to - 1
@@ -425,7 +394,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         if (to - from != 1 || !tokens[from].isName) return false
         if (tokens[from].text == "it") return isFirstCharIt(from)
 
-        // A value set before [from], not the one it is in (`val line = line.trim()`).
         val declared = (0 until from).lastOrNull {
             textOf(at = it) == "val" &&
                 textOf(at = it + 1) == tokens[from].text &&
@@ -436,7 +404,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         return isFirstChar(declared + 3 to SourceValues.statementEnd(tokens, declared + 3))
     }
 
-    // A lambda's `it` called on a line's first character: `l.first().let { it == '*' }`.
     private fun isFirstCharIt(at: Int): Boolean = operands.lambdaReceiverOf(at = at)?.let { isFirstChar(it) } == true
 
     private fun textOf(at: Int): String = operands.textOf(at)
@@ -454,7 +421,6 @@ internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
         )
     }
 
-    // The function the token at [at] is in, else the value it sets: what a kept exception names.
     private fun declarationOf(at: Int): String {
         val spans = (0 until at)
             .filter {

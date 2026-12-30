@@ -80,14 +80,11 @@ class SettingsAppearanceStoreTest {
         assertEquals(listOf(Appearance(), Appearance(ColorTheme.PAPER)), seen)
     }
 
-    // The code review of 2026-11-22: a second save ran inside the first, which then put its own
-    // appearance over it in the windows while the file kept the second.
     @Test
     fun `two saves at once end with the file and the windows on the one asked last`() = runTest(testDispatcher) {
         val store = store()
         val elsewhere = HeldDispatcher()
 
-        // The first save comes from a dispatcher of its own, held between its steps.
         launch(elsewhere) {
             store.update { it.copy(ColorTheme.FOREST) }
         }
@@ -106,7 +103,6 @@ class SettingsAppearanceStoreTest {
         )
     }
 
-    // Runs what it is given only when told, so a test decides when a coroutine on it goes on.
     private class HeldDispatcher : CoroutineDispatcher() {
         private val held = mutableListOf<Runnable>()
 

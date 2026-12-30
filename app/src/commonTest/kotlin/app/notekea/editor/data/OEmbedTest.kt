@@ -4,7 +4,6 @@ import com.ghost.serialization.Ghost
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** YouTube's oEmbed answer, as a pasted link's title and picture come from it. */
 class OEmbedTest {
     @Test
     fun `the title and the picture's address are read with their escapes undone, the other fields left`() {

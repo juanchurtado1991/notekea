@@ -3,7 +3,6 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A rewrite keeps every sentence of the note, in other words or marks. */
 class KeptSentencesTest {
     private val body = "Half strong coffee, half hot milk. Mornings in Lisbon taste like this too."
 
@@ -26,7 +25,6 @@ class KeptSentencesTest {
         assertEquals(emptyList(), KeptSentences.lostIn(tidied, contract))
     }
 
-    // Neither is a language told by its words: a Japanese or a Dutch text was refused as one that lost sentences.
     @Test
     fun `a translation into a language not told loses no sentence, and a rewrite in the note's own does`() {
         val japanese = "濃いコーヒーを半分、温かい牛乳を半分。リスボンの朝もこんな味がします。"

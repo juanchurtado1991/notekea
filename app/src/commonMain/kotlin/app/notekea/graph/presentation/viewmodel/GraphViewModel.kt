@@ -29,11 +29,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
-/**
- * The graph tab for the vault at [vaultPath]: it opens around the note it was opened from, on rings, and asks for one
- * without it. Every change replaces the work under way, the layout runs off the UI thread, and nothing runs while the
- * tab is closed.
- */
 class GraphViewModel(
     private val vaultPath: String,
     private val buildNoteGraph: BuildNoteGraphUseCase,
@@ -247,7 +242,6 @@ class GraphViewModel(
         refresh()
     }
 
-    /** Draws the graph again, replacing any work still running; nothing with the tab closed. */
     private fun refresh() {
         previewJob?.cancel()
         refreshJob?.cancel()
@@ -281,7 +275,6 @@ class GraphViewModel(
                 search.withMatches(
                     it.copy(
                         false,
-                        // Before any note comes none is missing: the graph opens on its center when they do.
                         missingCenter = current.center.takeIf { center == null && notes.isNotEmpty() },
                         dots = dots,
                         lines = lines,
@@ -306,7 +299,6 @@ class GraphViewModel(
         return dotsOf(graph = shown, points = points, depths = emptyMap()) to shown.edges
     }
 
-    /** The notes around [center], on rings; those close in meaning go on a ring outside the last. */
     private suspend fun aroundOf(graph: NoteGraph, center: RelativePath): Pair<List<GraphDot>, List<GraphEdge>> {
         val depth = state.value.depth
 
@@ -344,9 +336,6 @@ class GraphViewModel(
         previewJob = launchGuarded(::logUnexpectedError) { showPreview() }
     }
 
-    /**
-     * Shows the selected note, or the center, in the inspector at once; what it could link to follows from the model.
-     */
     private suspend fun showPreview() {
         val current = state.value
         val path = current.selected ?: current.center

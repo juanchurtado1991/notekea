@@ -9,7 +9,6 @@ import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.web.domain.WebSearchProblem
 
-/** A turn's [TurnItem]s to and from what the history file holds; an item of a kind not known is left out. */
 internal object TurnItemMappers {
     private const val CALL = "call"
     private const val TEXT = "text"

@@ -12,7 +12,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The sources under an answer: one button each, its number and its place alike opening the passage. */
 @OptIn(ExperimentalTestApi::class)
 class ChatSourcesTest {
     @Test
@@ -39,8 +38,6 @@ class ChatSourcesTest {
         assertEquals(sources.size to listOf(sources[1], sources[0]), buttons.size to opened.toList())
     }
 
-    // The developer, 2026-12-07: a note's name was given a page's address. The notes and the pages read are listed
-    // apart, each group named.
     @Test
     fun `the notes and the web pages an answer is from are listed apart`() = runComposeUiTest {
         setContent {

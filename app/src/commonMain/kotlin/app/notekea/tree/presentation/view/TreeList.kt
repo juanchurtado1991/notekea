@@ -59,7 +59,6 @@ private const val EMPTY_ROWS_BELOW = 2
 private const val DROP_TINT_ALPHA = 0.18f
 private const val DRAGGED_ALPHA = 0.5f
 
-// Room below the last row, so there is always empty space to click or right-click for the root.
 private val TREE_PADDING = PaddingValues(
     NotekeaDimensions.SpacingXs,
     NotekeaDimensions.SpacingXs,
@@ -67,11 +66,6 @@ private val TREE_PADDING = PaddingValues(
     NotekeaDimensions.TreeRowHeight * EMPTY_ROWS_BELOW
 )
 
-/**
- * The vault tree, one focus stop moved with the keyboard: arrows move and open folders, the platform's rename and
- * delete shortcuts act on the selected entry, and while a name is edited keys belong to the field. The list follows the
- * selection. A click on the empty part below the rows clears the selection; a right click there creates at the root.
- */
 @Composable
 internal fun TreeList(
     state: VaultTreeState,
@@ -121,7 +115,6 @@ internal fun TreeList(
                     { it.path.value },
                     ::contentTypeOf
                 ) { row ->
-                    // A folder's rows fade in as it opens, and the rows below slide down to make room.
                     val itemModifier = if (LocalReduceMotion.current) Modifier else Modifier.animateItem()
 
                     val dragModifier = itemModifier.dragged(
@@ -151,7 +144,6 @@ internal fun TreeList(
     }
 }
 
-// A row that can be dragged onto a folder, looking as its part in the drag under way.
 @Composable
 private fun Modifier.dragged(
     row: TreeRow,
@@ -169,7 +161,6 @@ private fun Modifier.dragged(
     }
 )
 
-// The folder a dragged row would drop into is tinted, and the row dragged fades while it is held.
 @Composable
 private fun Modifier.dropLook(isTarget: Boolean, isDragged: Boolean): Modifier {
     val tint = MaterialTheme.colorScheme.primary.copy(DROP_TINT_ALPHA)
@@ -181,7 +172,6 @@ private fun Modifier.dropLook(isTarget: Boolean, isDragged: Boolean): Modifier {
     }
 }
 
-/** The tree's New note and New folder items, built on the latest [state] when a menu opens. */
 @Composable
 private fun rememberCreateItems(
     state: State<VaultTreeState>,
@@ -190,7 +180,6 @@ private fun rememberCreateItems(
     { createMenuItems(state.value, onIntent) }
 }
 
-/** One row of the list, given only what concerns it, so a change to another row leaves it alone. */
 @Composable
 private fun ListedEntry(
     row: TreeRow,
@@ -219,11 +208,6 @@ private fun ListedEntry(
     )
 }
 
-/**
- * The tree is one focus stop that handles its keys; [onFocusChange] says whether it (or the rename field inside it)
- * has focus. A click that no row took (rows consume their own clicks), that is, on the empty part of the list, clears
- * the selection.
- */
 private fun Modifier.treeInput(
     focusRequester: FocusRequester,
     state: VaultTreeState,
@@ -281,7 +265,6 @@ private fun FollowSelection(listState: LazyListState, state: VaultTreeState) {
     LaunchedEffect(index) { listState.followItem(index, reduceMotion) }
 }
 
-/** Returns whether the key was handled, so unhandled keys keep moving focus and reach window shortcuts. */
 private fun handleTreeKey(
     event: KeyEvent,
     state: VaultTreeState,
@@ -300,7 +283,7 @@ private fun treeIntentFor(event: KeyEvent, state: VaultTreeState): VaultTreeInte
     val conventions = state.platformConventions
 
     return when {
-        // Before the arrows: on macOS Cmd+Down opens, as in Finder, where Enter renames.
+        // Before the arrows: on macOS Cmd+Down opens, as in Finder.
         conventions.openSelectedShortcut.matches(event) && state.selectedPath != null -> {
             VaultTreeIntent.OnOpenSelected
         }

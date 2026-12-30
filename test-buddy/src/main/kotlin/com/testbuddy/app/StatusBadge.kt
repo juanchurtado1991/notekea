@@ -12,7 +12,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** A case's state as a small round badge: ✓ passed, ✕ failed, … running, · waiting or skipped. */
 @Composable
 internal fun StatusBadge(status: CaseStatus) {
     val color = status.color()

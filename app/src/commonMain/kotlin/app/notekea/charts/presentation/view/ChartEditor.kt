@@ -49,11 +49,6 @@ import app.notekea.resources.chart_hint
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * A chart's editor, Lucidchart-like: the canvas ([ChartCanvas]) with its keys ([ChartKeys]), and floating over it the
- * shapes on the left, added at the middle of the view with a click, and the bar at the top left ([ChartToolbar]).
- * The chart is drawn under both and clipped to the editor: panned past its edges, it never paints over them.
- */
 @Composable
 fun ChartEditor(
     chart: Chart,
@@ -81,10 +76,9 @@ fun ChartEditor(
 
     var isFocused by remember { mutableStateOf(false) }
 
-    // The keys work as soon as the chart opens, before anything in it is pressed.
     LaunchedEffect(focus) { focus.requestFocus() }
 
-    // Ctrl (Cmd) with D is also the window's Today: while the chart has the keys, it duplicates instead.
+    // Ctrl/Cmd+D is also the window's Today shortcut; while the chart has focus it duplicates instead.
     if (isFocused && editing.writing == null) {
         DUPLICATE_KEYS.forEach { WindowShortcut(it, keys::duplicate) }
     }
@@ -141,7 +135,6 @@ fun ChartEditor(
     }
 }
 
-// The bar at the top left: Undo, Redo, and the chosen boxes' color, shape, Duplicate and Delete.
 @Composable
 private fun ChartBar(
     chart: Chart,
@@ -170,13 +163,11 @@ private fun ChartHint(modifier: Modifier = Modifier) {
     NotekeaMutedText(stringResource(Res.string.chart_hint), modifier.padding(NotekeaDimensions.SpacingS))
 }
 
-// Duplicate's keys, as the chart's other keys take them: with Ctrl or with Cmd.
 private val DUPLICATE_KEYS: List<Shortcut> = listOf(ShortcutModifier.CONTROL, ShortcutModifier.COMMAND).map {
     Shortcut(ShortcutKey.D, setOf(it))
 }
 
-// The keys go to the editor once it is pressed: its focus is taken before the press reaches anything in it, and a
-// key pressed on one of its bars' buttons reaches it too.
+// Focus is taken before the press reaches anything inside, so keys also work from toolbar buttons.
 private fun Modifier.keyed(focus: FocusRequester, keys: ChartKeys): Modifier = this
     .focusRequester(focusRequester = focus)
     .focusable()
@@ -189,13 +180,11 @@ private fun Modifier.keyed(focus: FocusRequester, keys: ChartKeys): Modifier = t
         }
     }
 
-// The color every chosen box has, or none when they differ.
 private fun paintedOf(chart: Chart, boxes: Set<String>): String? = boxes
     .map { chart.nodeOf(it)?.color }
     .distinct()
     .singleOrNull()
 
-// A shape dragged from the palette shows where it would go; let go over the canvas, it is added there.
 private fun dragged(
     shape: ChartShape,
     editing: ChartEditing,

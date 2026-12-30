@@ -15,7 +15,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note made of a pasted text keeps its `# ` lines and its links to notes not written yet. */
 class PastedNoteTest {
     private val pasted = "# Setup\n\n```sh\n# install it first\nmake install\n```\n\nSee [[Deploy guide]]."
 

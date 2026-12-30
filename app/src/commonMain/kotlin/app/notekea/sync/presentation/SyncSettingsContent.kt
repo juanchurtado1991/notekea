@@ -1,13 +1,8 @@
 package app.notekea.sync.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,15 +15,9 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegment
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegmentedControl
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaSwitch
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
-import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
 import app.notekea.core.presentation.designsystem.components.markdown.NotekeaCallout
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsChoiceRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
@@ -158,7 +147,6 @@ private fun Token(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Un
     }
 }
 
-// Only for a GitHub remote, typed or connected: a vault kept on this computer is never told.
 @Composable
 private fun TooLarge(bytes: Long) {
     NotekeaCallout(

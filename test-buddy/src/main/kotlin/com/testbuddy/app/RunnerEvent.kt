@@ -2,11 +2,6 @@ package com.testbuddy.app
 
 import com.testbuddy.CaseResult
 
-/**
- * What the automatic run in its own process tells the manager, one line each on its output: a case starts, it takes a
- * step, it ends. Lines start with [PREFIX], so the app's own output in between is ignored; tabs and line breaks in a
- * message are escaped ([LineEscape]).
- */
 internal sealed class RunnerEvent {
     data class Started(val id: String) : RunnerEvent()
 

@@ -97,8 +97,6 @@ class FindMentionsUseCaseTest {
         )
     }
 
-    // Audit: a click opened the closest of two notes, yet its Linked tab left the link out, as resolving found no
-    // single one.
     @Test
     fun `a link to a name two notes share is linked to the note a click opens, and only to that one`() {
         val shared = "Recipes/Arepas.md"

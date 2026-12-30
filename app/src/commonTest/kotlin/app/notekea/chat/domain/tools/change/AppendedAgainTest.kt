@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Text whose every line an earlier append to the note holds is not added again. */
 class AppendedAgainTest {
     private val context = ToolContext(
         VAULT,
@@ -53,7 +52,6 @@ class AppendedAgainTest {
         )
     }
 
-    // The shorter of the two took the longer one's place, and what only that one said was lost: the card shows both.
     @Test
     fun `a tip said again in fewer words is added beside the fuller one`() = runTest {
         val tip = "Avoid basil flowering: pinch off the top cluster of leaves for a bushier, more compact plant."
@@ -66,7 +64,6 @@ class AppendedAgainTest {
         )
     }
 
-    // The first batch's web 6 (2026-12-15): three books appended, then the first alone, and the card had one.
     @Test
     fun `a correction that leaves lines out is held once, then taken`() = runTest {
         assertEquals(
@@ -79,8 +76,6 @@ class AppendedAgainTest {
         )
     }
 
-    // Suite 3's web 5 (2026-12-27): one section appended again and again, each time in other words, and all stayed.
-    // Until 2026-12-29 what only the earlier one said was lost with no one told: the card lists it.
     @Test
     fun `a section written again takes the earlier one's place, and the card lists what goes`() = runTest {
         val sections = listOf(
@@ -117,7 +112,6 @@ class AppendedAgainTest {
         )
     }
 
-    // A line the later text says too, in its words or nearly, is not gone.
     @Test
     fun `the card lists only the lines no longer said, and none of a text added beside`() = runTest {
         appended(MARTA, "## Notes\n\n- Bring the samples\n- Book the small room")
@@ -127,7 +121,6 @@ class AppendedAgainTest {
         assertEquals(listOf(listOf("Book the small room"), emptyList()), shown().map { it.unsaid })
     }
 
-    // The changes as the card shows them.
     private fun shown(): List<ActionStep> =
         CheckPlanUseCase()(context.work.changes, context.notes, null).valueOrNull().orEmpty()
 

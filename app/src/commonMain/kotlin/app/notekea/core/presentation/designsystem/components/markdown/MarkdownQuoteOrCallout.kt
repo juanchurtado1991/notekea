@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -35,24 +34,16 @@ import org.intellij.markdown.ast.getTextInNode
 import org.intellij.markdown.flavours.gfm.GFMElementTypes
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 
-/** The width of a plain quote's bar, in rendered Markdown and in the editor. */
 internal const val QUOTE_BAR_DP = 3
 
-/** Nested quotes that [MarkdownQuoteOrCallout] draws again: plain ones and GitHub-style alerts. */
 private val QUOTES = setOf(MarkdownElementTypes.BLOCK_QUOTE, GFMElementTypes.ALERT)
 
-/** What a quote holds besides its blocks. */
 private val QUOTE_MARKS = setOf(MarkdownTokenTypes.EOL, MarkdownTokenTypes.BLOCK_QUOTE)
 
-/**
- * A Markdown quote: an Obsidian callout (`> [!type]`) when its first paragraph is a callout header, otherwise a plain
- * quote with a bar. GitHub-style alerts are drawn as callouts too.
- */
 @Composable
 internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten: Boolean = false) {
     val parser = remember { CalloutParser() }
 
-    // The header is the first paragraph, or the title token of a GitHub-style alert (`> [!NOTE]` with no title).
     val headerNode = node.children.firstOrNull {
         it.type == MarkdownElementTypes.PARAGRAPH || it.type == GFMTokenTypes.ALERT_TITLE
     }
@@ -95,10 +86,6 @@ internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten:
     ) { QuoteChildren(content, node, skipped = headerNode, isAsWritten = isAsWritten) }
 }
 
-/**
- * The blocks of a quote without its marks and the [skipped] header; [isAsWritten] keeps the note's empty lines between
- * them.
- */
 @Composable
 private fun QuoteChildren(content: String, node: ASTNode, isAsWritten: Boolean, skipped: ASTNode?) {
     val components = LocalMarkdownComponents.current
@@ -138,7 +125,6 @@ private fun QuoteChildren(content: String, node: ASTNode, isAsWritten: Boolean, 
     }
 }
 
-/** Callouts are colored by how much attention they ask for; the icon tells the type apart. */
 internal fun calloutColor(kind: CalloutKind, colors: ColorScheme): Color = when (kind) {
     CalloutKind.WARNING -> colors.tertiary
     CalloutKind.DANGER, CalloutKind.FAILURE, CalloutKind.BUG -> colors.error
@@ -146,7 +132,6 @@ internal fun calloutColor(kind: CalloutKind, colors: ColorScheme): Color = when 
     else -> colors.primary
 }
 
-/** The icon of a callout [kind], in a drawn note and in the editor toolbar's Callout menu. */
 fun calloutIcon(kind: CalloutKind): ImageVector = when (kind) {
     CalloutKind.NOTE -> NotekeaIcons.CalloutNote
     CalloutKind.ABSTRACT -> NotekeaIcons.CalloutAbstract

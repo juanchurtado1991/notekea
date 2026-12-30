@@ -57,7 +57,6 @@ import com.testbuddy.only
 import com.testbuddy.testBuddy
 import java.nio.file.Files
 
-/** Notekea's Auto-Test suite: the smoke cases that run as code. */
 object NotekeaSuite {
     private const val APP_NAME = "Notekea"
     private const val VERSION_PROPERTY = "notekea.version"
@@ -71,7 +70,6 @@ object NotekeaSuite {
         testBuddy(
             APP_NAME,
             System.getProperty(VERSION_PROPERTY) ?: DEVELOPMENT_VERSION,
-            // The developer runs the QA smoke in Spanish (2026-11-11): the manager and the manual cases speak it.
             TesterLanguage.SPANISH
         ) {
             launch { folders -> NotekeaCase(folders) }
@@ -138,12 +136,10 @@ object NotekeaSuite {
             settingsCases()
             agentCases()
             chatTalkCases()
-            // Free use comes last, after every other manual case.
             freeUseCase()
         }
     }
 
-    /** The suite with only the cases `-Pcases=1.6,3.3-02` names, on `:auto-test:run` and `:auto-test:test`. */
     fun selected(): Suite = suite.only(
         System
             .getProperty(CASES_PROPERTY)
@@ -153,7 +149,6 @@ object NotekeaSuite {
             .filter(String::isNotEmpty)
     )
 
-    // The last lines of Notekea QA's log (logs/notekea.log, as About's Copy diagnostics reads it).
     private fun recentLog(): String? {
         val log = QaAppData
             .current()

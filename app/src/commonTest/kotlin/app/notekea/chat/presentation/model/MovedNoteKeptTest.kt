@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The notes a plan moved are kept where it left them, so "that note" is found; a plan not done, or undone, moved none. */
 class MovedNoteKeptTest {
     private val ideas = RelativePath("Work/Ideas.md")
 

@@ -35,10 +35,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The loop held to its frame, whatever the task's words: an open frame is asked at once, a settled one is not, and a
- * question that fits several notes is answered only once each is read; no word list decides.
- */
 class FrameTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -54,7 +50,6 @@ class FrameTurnTest {
         FrameSource { _, _, _, _, _, _, _, _ -> frame }
     )
 
-    // The model's first call is [first]; once the loop has told it anything, its next one is [then].
     private fun script(first: String, then: String, work: String = "ask", change: AskedChange? = null) {
         engine.reply = { messages ->
             val asked = messages.first().text
@@ -113,7 +108,6 @@ class FrameTurnTest {
             )
         }
 
-    // The review of 2026-12-26: "open the budget" is no change and no question, and opened either of the two.
     @Test
     fun `what the app is asked to do with one of several notes asks which`() = runTest {
         script(ANSWER, ANSWER, "app")
@@ -122,7 +116,6 @@ class FrameTurnTest {
         assertEquals(listOf(true, false), ends.map { it is AgentStep.Asked })
     }
 
-    // The first measurement, 2026-12-26: four questions were asked back before a note was read. Nothing is at risk.
     @Test
     fun `a question that fits several notes reads each and answers, with nothing asked`() = runTest {
         script(ANSWER, ANSWER)
@@ -141,7 +134,6 @@ class FrameTurnTest {
         )
     }
 
-    // The whole way of a choice, with the real framer: the question, the option clicked, the request going on with it.
     @Test
     fun `the note chosen is the one the earlier request goes on with`() = runTest {
         val framer = TaskFramer(engine, GhostModelJson())
@@ -190,7 +182,6 @@ class FrameTurnTest {
         )
     }
 
-    // What the model asks between places of one line is kept with its place, though the frame was not of that line.
     @Test
     fun `the places of a repeated line are asked with what each stands for`() = runTest {
         assertEquals(
@@ -216,7 +207,6 @@ class FrameTurnTest {
         )
     }
 
-    // The fifth review, 2026-12-26: "- [ ] Call mom", the family's, stood for the dated one above the first heading.
     @Test
     fun `an option written as a line is that one, not another that reads the same`() = runTest {
         assertEquals(
@@ -236,7 +226,6 @@ class FrameTurnTest {
         """{"tool":"ask_user","question":"Which?","options":["- [ ] Call mom","Another"]}"""
     )
 
-    // What each option stands for when, the budget written as [text], the model calls [change] and then [ask].
     private suspend fun placesAsked(text: String, change: String, ask: String): Map<String, Chosen>? {
         store.texts[home] = text
         val calls = ArrayDeque(listOf(change))
@@ -266,7 +255,6 @@ class FrameTurnTest {
         return (end as? AgentStep.Asked)?.choices
     }
 
-    // The sixth review, 2026-12-26: which rent was asked, with one of the two paid.
     @Test
     fun `a task to mark done is the one still to do, and any other change asks which line`() = runTest {
         val rents = listOf("- [x] Pay rent 📅 2026-11-01", "- [ ] Pay rent 📅 2026-12-01")
@@ -291,8 +279,6 @@ class FrameTurnTest {
         assertEquals(listOf(emptyList(), rents), ends)
     }
 
-    // The end of a turn on [task] that moves [lines] of the work note, when the frame took the home one for it: the
-    // lines asked about, none when the card is shown.
     private suspend fun endElsewhere(
         task: TurnTask,
         words: String,
@@ -330,11 +316,9 @@ class FrameTurnTest {
         return (end as? AgentStep.Asked)?.options.orEmpty()
     }
 
-    // The person's own words where [lines] of the work note were offered.
     private fun TurnTask.typed(answer: String, lines: List<String> = VISITS): TurnTask =
         answered("Which one?", answer, lines, offered = lines.map { Chosen(work, FrameEntry(it)) })
 
-    // The second measurement, 2026-12-26: one of three visits was moved in the calendar, the frame being of a client.
     @Test
     fun `a line changed in a note the frame is not of is asked about among the lines of that note`() = runTest {
         val visit = TurnTask("décale la visite de Karim d'une heure")
@@ -352,8 +336,6 @@ class FrameTurnTest {
         )
     }
 
-    // The review of 2026-12-27: the same line was asked about again when the options were others, or a question came
-    // after; and a second line in doubt went to the card beside one answered.
     @Test
     fun `a line answered about in words is not asked again, and another in doubt is`() = runTest {
         val visit = TurnTask("décale la visite de Karim d'une heure")
@@ -372,7 +354,6 @@ class FrameTurnTest {
         )
     }
 
-    // A row is read with its table before it is changed, and the person asked at the end: neither stands for the other.
     @Test
     fun `a table's row changed has its note read once, and is asked about only when nothing settled it`() = runTest {
         val rows = listOf("| Lundi | Salade |", "| Mardi | Salade |")
@@ -425,7 +406,6 @@ class FrameTurnTest {
         null
     ).toList().last()
 
-    // "The second" names neither: asked again in the same words, the person could only click.
     @Test
     fun `a choice answered in words is not asked again, and the model reads what was offered`() = runTest {
         script(ANSWER, ANSWER, "organize")
@@ -460,7 +440,6 @@ class FrameTurnTest {
         )
     }
 
-    // Dev, 2026-11-25: asked back of a question nothing left open, the Gemma E4B was right 0 times of 33.
     @Test
     fun `an answer is not offered ask_user where nothing is left open, and is where the note is a guess`() = runTest {
         script(ANSWER, ANSWER)
@@ -485,7 +464,6 @@ class FrameTurnTest {
         assertEquals(true, run(guessed).last() is AgentStep.Asked)
     }
 
-    // No word of the request names a note, so there is no frame: the note was only found by a search.
     @Test
     fun `a note tagged with no frame is asked about when the model marks one beside it too`() = runTest {
         engine.reply = { messages ->

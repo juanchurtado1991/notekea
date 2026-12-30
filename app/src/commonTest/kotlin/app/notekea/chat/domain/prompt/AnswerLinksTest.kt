@@ -3,7 +3,6 @@ package app.notekea.chat.domain.prompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** An answer is asked to cite pages only when what it is written from writes an address. */
 class AnswerLinksTest {
     @Test
     fun `an answer from the notes alone is not asked for links, and one from a page is`() {

@@ -1,6 +1,5 @@
 package app.notekea.di
 
-import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.documents.domain.PdfPages
@@ -12,24 +11,15 @@ import okio.Path.Companion.toPath
 import org.koin.core.scope.Scope
 import org.koin.dsl.module
 
-// The pictures of the PDFs and videos in notes (a first page, a frame), made once each.
 private const val POSTERS_FOLDER = "posters"
 
-// A page of 612 points drawn 245 dots wide: enough for its card, three times as sharp as it is shown.
 private const val PAGE_SCALE = 0.4f
 
-/**
- * The pictures of the files a note embeds, composed here because they join two features: the editor's cards, the
- * documents' PDF pages.
- */
 val jvmPostersModule = module {
     single<FilePosters> { filePosters() }
 }
 
-/**
- * The desktop's [FilePosters]; without [withVideos] a video gets no picture, so the Auto-Test's cases, each in an
- * app data folder of its own, never download FFmpeg for one.
- */
+/** Without videos no poster is made, so Auto-Test cases never download FFmpeg. */
 fun Scope.filePosters(withVideos: Boolean = true): FilePosters {
     val pdfPages = get<PdfPages>()
     val frames = get<FfmpegVideoFrames>()
@@ -51,7 +41,6 @@ fun Scope.filePosters(withVideos: Boolean = true): FilePosters {
     )
 }
 
-// The PDF's first page as a PNG; the PDF is let go at once, its tab opens it again if it shows.
 private suspend fun firstPage(
     pdfPages: PdfPages,
     vaultPath: String,

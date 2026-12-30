@@ -12,7 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** A new note starts with its creation day or the properties chosen in Settings → Properties. */
 class NewNoteDefaultsTest {
     private val clock = FakeClock(Instant.parse("2026-03-05T10:00:00Z"))
 

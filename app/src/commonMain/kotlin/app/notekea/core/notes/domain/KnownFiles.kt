@@ -2,14 +2,9 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.documents.domain.DocumentFormat
 
-/**
- * The files Notekea knows by their type: notes, documents, pictures, sounds, videos and charts, and those it only opens
- * with their app.
- */
 object KnownFiles {
     private val SOUND_EXTENSIONS = setOf("mp3", "wav", "ogg", "m4a", "flac")
 
-    // Common files that run nothing, which Notekea neither draws, plays nor reads.
     private val ONLY_OPENED_EXTENSIONS = setOf(
         "svg",
         "heic",
@@ -33,7 +28,6 @@ object KnownFiles {
             AttachmentKind.of(path.name) != AttachmentKind.OTHER ||
             path.extension.lowercase() in ONLY_OPENED_EXTENSIONS
 
-    /** A sound or a video. */
     fun isMedia(path: RelativePath): Boolean =
         path.extension.lowercase() in SOUND_EXTENSIONS || AttachmentKind.of(path.name) == AttachmentKind.VIDEO
 }

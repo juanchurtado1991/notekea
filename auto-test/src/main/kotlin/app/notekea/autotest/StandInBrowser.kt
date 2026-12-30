@@ -11,10 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * The browser web pages are read with, in a case: the [real] one of this computer, until the case takes it away with
- * [remove]; its download is then done at once, with nothing downloaded.
- */
 class StandInBrowser(private val real: BrowserInstaller, dispatchers: AppDispatchers) :
     BrowserInstaller by real,
     AutoCloseable {
@@ -26,7 +22,6 @@ class StandInBrowser(private val real: BrowserInstaller, dispatchers: AppDispatc
 
     override val state: StateFlow<BrowserState> = shown.asStateFlow()
 
-    /** Whether the case took it away and has not downloaded another. */
     val isMissing: Boolean get() = isPretended && !shown.value.isReady
 
     init {
@@ -55,7 +50,6 @@ class StandInBrowser(private val real: BrowserInstaller, dispatchers: AppDispatc
     override fun close() = scope.cancel()
 
     companion object {
-        /** The button that downloads it, with the size it says. */
         const val DOWNLOAD = "Download the browser · 132 MB"
         private const val SIZE = 132_000_000L
     }

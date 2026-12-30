@@ -15,11 +15,6 @@ import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.percentDecoded
 
-/**
- * Links in a drawn note. [prepare] rewrites what the renderer does not know as Markdown links (a wiki link to
- * `notekea:<target>`, a tag to `notekea-tag:<tag>`, an inline file to an image or link); [classify] turns a clicked
- * link back into a note, a tag, a file or an address.
- */
 class ReadModeLinks {
     fun prepare(body: String): String {
         val fences = FenceTracker()
@@ -57,7 +52,6 @@ class ReadModeLinks {
         }
     }
 
-    /** Where one link leads, as a note writes it with its marks; null for a heading of the same note. */
     fun linkOf(written: String): ReadLink? {
         val alone = MarkdownPatterns.unbracketed(written)
         if (WebAddress.BARE.matches(alone)) return ReadLink.External(alone)
@@ -68,7 +62,6 @@ class ReadModeLinks {
         return address.takeIf { it.isNotBlank() }?.let { classify(it) }
     }
 
-    /** Rewrites the tags and wiki links of one line that are not inside inline code. */
     private fun linkLine(line: String): String {
         val withTags = tagLine(line)
 
@@ -89,7 +82,7 @@ class ReadModeLinks {
                     fileEmbed(target.trim(), label)
                 }
 
-                // Unescaped ([MarkdownPatterns.wikiPartsOf]), or a table's `[[A\|b]]` would lead to a note `A\`.
+                // Unescaped, or a table's `[[A\|b]]` would lead to a note `A\`.
                 else -> {
                     markdownLink(target, label) ?: match.value
                 }
@@ -97,7 +90,6 @@ class ReadModeLinks {
         }
     }
 
-    /** Rewrites each `#tag` of one line as a link, except inside code, links and web addresses. */
     private fun tagLine(line: String): String {
         val protected = listOf(
             MarkdownPatterns.INLINE_CODE,
@@ -119,7 +111,6 @@ class ReadModeLinks {
                     match.value
                 }
 
-                // What makes a note a deck is for Notekea, not to read.
                 isDeckTag -> {
                     StringPatterns.EMPTY
                 }
@@ -131,7 +122,6 @@ class ReadModeLinks {
         }
     }
 
-    /** `Arepas#Dough|the arepas` → `[the arepas](notekea:Arepas)`; null for a link to a heading of this note. */
     private fun markdownLink(written: String, label: String?): String? {
         val shown = (label ?: written).trim()
 
@@ -144,10 +134,6 @@ class ReadModeLinks {
         return link(escaped, SCHEME + encoded(target))
     }
 
-    /**
-     * A file embedded in a paragraph or table cell, read as its caption or else its name: an image becomes a Markdown
-     * image (`photo.png|80` → `![photo.png](notekea-file:photo.png?width=80)`), any other file a link that opens it.
-     */
     private fun fileEmbed(target: String, afterPipe: String?): String {
         val option = EmbedOption.ofWiki(afterPipe)
         val label = option.caption?.trim() ?: target
@@ -169,7 +155,6 @@ class ReadModeLinks {
         )
     }
 
-    /** The file and width a [prepare] file address names, from `notekea-file:photo.png?width=80`. */
     fun fileOf(address: String): Pair<String, Int?> {
         val written = address.removePrefix(FILE_SCHEME)
         val target = percentDecoded(written.substringBefore(WIDTH_QUERY))
@@ -186,7 +171,6 @@ class ReadModeLinks {
         MarkdownSyntax.LINK_TARGET_OPEN +
         address + MarkdownSyntax.LINK_TARGET_CLOSE
 
-    /** Percent-encodes everything but unreserved characters and `/`, so the renderer keeps the address whole. */
     private fun encoded(text: String): String = text
         .encodeToByteArray()
         .joinToString(StringPatterns.EMPTY) { byte ->
@@ -207,13 +191,10 @@ class ReadModeLinks {
     companion object {
         private const val TARGET_GROUP = 3
 
-        /** The address scheme of a link to a note. */
         const val SCHEME = "notekea:"
 
-        /** The address scheme of a link to a file embedded in a paragraph. */
         const val FILE_SCHEME = "notekea-file:"
 
-        /** The address scheme of a link that searches a tag. */
         const val TAG_SCHEME = "notekea-tag:"
         private const val BYTE_MASK = 0xFF
         private const val WIDTH_QUERY = "?width="

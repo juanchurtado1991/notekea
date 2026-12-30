@@ -14,10 +14,6 @@ import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 
-/**
- * How a turn of the loop ends, by the call that ends it: a question, the card of its changes, or an answer written
- * from what it found. A turn that tried to change the notes and added no change says so.
- */
 internal class TurnEnd(
     finalAnswer: AgentFinalAnswer,
     proposal: ProposalCheck,
@@ -27,7 +23,6 @@ internal class TurnEnd(
     replyLines: ReplyLines? = null,
     openOf: suspend (state: TurnState, rewrites: List<ActionStep>) -> WhichOpen? = { _, _ -> null }
 ) {
-    /** What the code asks the person itself. */
     val question = EndQuestion(replyLines, openOf)
 
     private val offer = WebOffer(isAboutPerson, webQueryOf)
@@ -35,10 +30,6 @@ internal class TurnEnd(
     private val beside = AnswerBeside(answer)
     private val card = EndCard(proposal, review, question, answer, beside, offer)
 
-    /**
-     * The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. A call the
-     * model had to end on, its steps out or its calls repeated, [isCut] the turn short.
-     */
     suspend fun stepOf(
         call: ToolCall,
         tool: ChatTool,
@@ -75,17 +66,11 @@ internal class TurnEnd(
             else -> {
                 val summary = call.text(AnswerTool.TEXT)
 
-                // An answer never drops what the turn added: "recuerda que soy vegetariano" remembered goes on the
-                // card, not answered. The changes go on the card.
                 if (isEmpty) concluded(state, summary, report) else card.of(summary, state, report, isCut = isCut)
             }
         }
     }
 
-    /**
-     * [step], an end that shows no card (the guide's reply, steps shown, the web's sources to pick), unless the turn
-     * added changes: then their card, as an answer ends, for that end would drop them unsaid.
-     */
     suspend fun cardOr(
         step: AgentStep,
         state: TurnState,
@@ -98,11 +83,6 @@ internal class TurnEnd(
         question.whichOf(state) ?: card.of("", state, report)
     }
 
-    /**
-     * The end of a turn whose next call could not be read, or whose steps ran out: the model's failure when it did
-     * nothing because the model failed, which entry when they are open, the changes it added on the card, an answer
-     * from what it found, or stopped.
-     */
     suspend fun unread(state: TurnState, report: suspend (AgentStep) -> Unit): AgentStep {
         val hasLooked = state.found.any { it.isResult }
         val failure = state.failures.lastOrNull()
@@ -134,8 +114,6 @@ internal class TurnEnd(
         }
     }
 
-    // The answer of a turn with no change added, written knowing it when one was refused, or asked and never made. One
-    // whose searches all came back empty says the notes lack it, which tells of no change either.
     private suspend fun concluded(
         state: TurnState,
         summary: String,
@@ -152,8 +130,6 @@ internal class TurnEnd(
         }
     }
 
-    // A turn may end "Lowered the rating to 3 for Atomic Habits and Sapiens" with every set_property refused: the
-    // [summary] is what the model concluded, and the answer keeps only what the found text backs.
     private suspend fun unchanged(
         state: TurnState,
         summary: String,

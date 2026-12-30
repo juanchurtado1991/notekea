@@ -2,10 +2,6 @@ package app.notekea.core.platform.data
 
 import app.notekea.core.platform.domain.SystemEnvironment
 
-/**
- * Reads the JVM system properties and environment variables; the only place that reads `os.name`. The version people
- * see comes from `notekea.version`, which the build passes; without it, as in tests, it is "development".
- */
 class JvmSystemEnvironment : SystemEnvironment {
     override val operatingSystemName: String = System.getProperty(OS_NAME_PROPERTY).orEmpty()
     override val operatingSystemVersion: String = System.getProperty(OS_VERSION_PROPERTY).orEmpty()

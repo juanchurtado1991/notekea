@@ -6,7 +6,6 @@ import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.core.preferences.domain.PropertyPreferences
 import kotlin.time.Instant
 
-/** [CreateNoteUseCase] over the fakes, for tests of what calls it: new notes start empty, with no property chosen. */
 object CreateNotes {
     fun withoutProperties(
         operations: NoteFileOperations,

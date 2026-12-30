@@ -15,10 +15,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
-/**
- * Replies that talk rather than answer from the notes (a greeting, thanks, advice); about a [note], it reads it first
- * and shows it as the source.
- */
 class ConverseUseCase(private val llmEngine: LlmEngine, private val noteTextCache: NoteTextCache) {
     private val attachedTexts = AttachedTexts(noteTextCache)
 
@@ -32,7 +28,6 @@ class ConverseUseCase(private val llmEngine: LlmEngine, private val noteTextCach
         working: String? = null,
         notes: Collection<NoteEntry> = emptyList()
     ): Flow<AnswerStep> = flow {
-        // With the documents it attaches: talk about a note that holds a pasted PDF is about the PDF's text.
         val body = note
             ?.let { attachedTexts.of(vaultPath, it, notes).text }
             .orEmpty()
@@ -43,7 +38,6 @@ class ConverseUseCase(private val llmEngine: LlmEngine, private val noteTextCach
             emit(AnswerStep.Cut(listOf(note.file.path.nameWithoutExtension)))
         }
 
-        // The last reply may be asked again another way, whole: as much room as it took, beside the talk's own.
         val again = history.lastOrNull()?.reply?.let { llmEngine.countTokens(it) } ?: 0
 
         emitAll(
@@ -65,7 +59,6 @@ class ConverseUseCase(private val llmEngine: LlmEngine, private val noteTextCach
         )
     }
 
-    // Where [note] itself writes [snippet]; read from a document it attaches, it is nowhere in it, and the note opens.
     private suspend fun sourceOf(note: NoteEntry, vaultPath: String, snippet: String): AnswerSource {
         val at = noteTextCache.bodyOf(vaultPath, note).orEmpty().indexOf(snippet)
 

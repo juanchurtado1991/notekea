@@ -15,7 +15,6 @@ class NoteTextCacheTest {
     private val store = FakeNoteContentStore()
     private val cache = NoteTextCache(store)
 
-    // Reading one note forgot every other, so notes read in turns were read from the disk each time.
     @Test
     fun `the body of one note keeps the others, and only a changed note is read again`() = runTest {
         val home = entry("Home.md")
@@ -31,7 +30,6 @@ class NoteTextCacheTest {
         assertEquals(listOf(home, plan, plan).map { it.file.path }, store.reads)
     }
 
-    // Each consumer had a copy of its own because asking for a few notes forgot all the others.
     @Test
     fun `asking for some notes keeps the rest, and only a note gone from the vault is dropped`() = runTest {
         val home = entry("Home.md")

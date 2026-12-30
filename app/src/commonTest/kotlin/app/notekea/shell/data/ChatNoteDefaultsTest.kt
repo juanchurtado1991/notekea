@@ -8,9 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A note the chat writes starts with its creation date; a chart is no note, and a clipped page keeps its properties.
- */
 class ChatNoteDefaultsTest {
     private val fixture = ChatRunnerFixture(true)
 

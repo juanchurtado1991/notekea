@@ -8,10 +8,6 @@ import kotlin.io.path.CopyActionResult
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.isDirectory
 
-/**
- * A copy action for `copyToRecursively` that replaces what is there and keeps each file's dates, so a case that sorts
- * notes by date modified sees the dates the test data was prepared with.
- */
 @OptIn(ExperimentalPathApi::class)
 internal fun copyKeepingTimes(): CopyActionContext.(
     source: Path,

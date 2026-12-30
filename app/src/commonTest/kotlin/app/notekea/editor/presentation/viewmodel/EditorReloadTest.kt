@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The open note read again from disk, or followed to a new path. */
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalFoundationApi::class)
 class EditorReloadTest : EditorViewModelTestBase() {
     @Test
@@ -50,7 +49,6 @@ class EditorReloadTest : EditorViewModelTestBase() {
 
             viewModel.onIntent(PropertyIntent.OnSourceEdit(AREPAS, "tags: [done]"))
 
-            // Seen at the next check, before the typed YAML's own write is due.
             changeOutside(TAGGED_OUTSIDE)
 
             assertEquals(true to TAGGED_OUTSIDE, viewModel.state.value.hasConflict to store.texts[AREPAS])

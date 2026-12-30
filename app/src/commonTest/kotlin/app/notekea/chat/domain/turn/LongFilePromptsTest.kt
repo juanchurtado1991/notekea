@@ -27,7 +27,6 @@ import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A request with a long file, in a context that does not hold both it and what the turn reads: no call fails. */
 class LongFilePromptsTest {
     private val engine = FakeLlmEngine().apply { isBounded = true }
     private val store = FakeNoteContentStore()

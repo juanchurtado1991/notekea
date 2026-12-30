@@ -25,10 +25,6 @@ import app.notekea.resources.study_struggling
 import app.notekea.resources.study_use_new
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * In a hard card's sentence box: the offer to write it anew, then the new wording to use or drop; the note waits for
- * the choice.
- */
 @Composable
 internal fun CardRewrite(
     isRewriting: Boolean,

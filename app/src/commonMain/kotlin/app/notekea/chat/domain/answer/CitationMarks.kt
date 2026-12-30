@@ -2,29 +2,17 @@ package app.notekea.chat.domain.answer
 
 import app.notekea.core.domain.markdown.MarkdownCode
 
-/**
- * What in an answer is a citation `[n]`: one rule for checking a stopped answer ([AnswerCitations]), drawing it and its
- * follow-ups, so a renumbered citation is the one drawn.
- */
-// A citation numbers an excerpt from 1, up to three digits ("[202311081234]" is a note's own number, "[0]" an index),
-// and is no link the model wrote ("[1](https://…)"), nothing in code, and no index of a name only code
-// writes: one with `_` or `$` ("my_list[1]"). Glued to any other word it is a citation ("the coast[1]",
-// "iOS[1]", "the 1990s[2]", "Node.js[1]"), as are several in a row ("water[3][2]"): prose writes dots,
-// digits and capitals in names too.
+// Glued to a word it is still a citation; only names with `_` or `$` ("my_list[1]") are indexes.
 object CitationMarks {
-    /** A citation of excerpt [number] at [range] of the text. */
     data class Mark(val number: Int, val range: IntRange)
 
     private val MARK = Regex("""\[([1-9]\d{0,2})](?!\()""")
 
-    // The name a mark is glued to, read past the marks between them: "m[1][2]" reads "m" for both.
     private val NAME_BEFORE = Regex("""([\p{L}\p{N}_$.]*)(?:\[\d+])*$""")
     private val CODE_NAME = Regex("""[_$]""")
 
-    // Enough of the text before a mark to read the name it is glued to.
     private const val NAME_REACH = 120
 
-    /** The citations of [text], in order. */
     fun of(text: String): List<Mark> {
         val code = MarkdownCode.rangesOf(text)
 

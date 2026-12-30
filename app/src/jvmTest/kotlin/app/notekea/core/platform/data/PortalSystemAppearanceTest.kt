@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Linux dark theme comes from the desktop portal, which is where COSMIC says it is in dark mode. */
 class PortalSystemAppearanceTest {
     private val parser = PortalColorSchemeParser()
 

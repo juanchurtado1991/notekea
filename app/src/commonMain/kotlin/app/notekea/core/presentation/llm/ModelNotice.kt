@@ -16,10 +16,6 @@ import app.notekea.resources.model_none_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Why no question can be asked now, in place of the prompt field, with a button to choose a model; shared by the chat
- * and Ask about Settings.
- */
 @Composable
 fun ModelNotice(
     readiness: ModelReadiness,
@@ -36,7 +32,6 @@ fun ModelNotice(
     )
 }
 
-/** The short title of a [readiness] that cannot ask. */
 fun modelNoticeTitle(readiness: ModelReadiness): StringResource = when (readiness) {
     ModelReadiness.NOT_ENOUGH_MEMORY -> Res.string.model_memory_title
     ModelReadiness.FAILED -> Res.string.model_failed_title

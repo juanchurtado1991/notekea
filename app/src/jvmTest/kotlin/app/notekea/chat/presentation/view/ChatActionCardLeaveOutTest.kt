@@ -18,7 +18,6 @@ import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/** Each of a card's changes has a box: unchecked, Do it says how many it makes, and none disables it. */
 @OptIn(ExperimentalTestApi::class)
 class ChatActionCardLeaveOutTest {
     @Test
@@ -52,7 +51,6 @@ class ChatActionCardLeaveOutTest {
     }
 }
 
-// [action] with [step] left out of Do it, or back in when it already was.
 private fun toggled(action: ChatAction, step: Int): ChatAction {
     val left = if (step in action.left) {
         action.left - step

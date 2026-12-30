@@ -25,10 +25,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The tools that read no more than is needed: a long note seen by its outline and read by its section, a folder listed,
- * a note's links, and long documents digested outside the turn's context.
- */
 class ReadingToolsTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -87,7 +83,6 @@ class ReadingToolsTest {
         )
     }
 
-    // Suite 40, batch 20u: the callout the kitchen waits on was read past. Whole or by a section, it reads as prose.
     @Test
     fun `a note read gives its callouts as prose, whole or by a section`() = runTest {
         val read = ReadTool(cache)
@@ -134,7 +129,6 @@ class ReadingToolsTest {
             )
         }
 
-    // The loop's dev run, 2026-11-19: Sprint 44 read by "Highlights" hid the points written above it.
     @Test
     fun `a section of a short note is the whole note`() = runTest {
         store.texts[lease] = LEASE
@@ -154,7 +148,6 @@ class ReadingToolsTest {
                 "list, 3 notes changed last:\nHome/Lease (2 open tasks)\nRecipes/Arepas (#latin)\n" +
                     "Recipes/Soup (serves)",
                 "list: no note in \"Trips\".",
-                // A tag asked as a folder, and a folder asked as a tag.
                 "list, 1 notes tagged latin:\nRecipes/Arepas (#latin)",
                 "list, 2 notes in \"Recipes\":\nRecipes/Arepas (#latin)\nRecipes/Soup (serves)",
                 "list: no note in \"Tags/latin\"."
@@ -227,8 +220,6 @@ class ReadingToolsTest {
         )
     }
 
-    // Suite3 26 (2026-12-11): "summarize all my book notes" gave no book its author nor its rating, which only the
-    // properties hold. A digest gives them as written, as read does, its text empty too.
     @Test
     fun `a digest gives the note's properties as written`() = runTest {
         store.texts[soup] = "Tomatoes roasted with garlic."
@@ -258,7 +249,6 @@ class ReadingToolsTest {
         )
     }
 
-    // The code review of 2026-11-22: the same notes asked another question had the same key, and were not read.
     @Test
     fun `a digest of the same notes with another question is another call`() = runTest {
         val digest = DigestTool(engine, cache)
@@ -272,7 +262,6 @@ class ReadingToolsTest {
         assertEquals(listOf(true, false), listOf(keys[0] == keys[1], keys[0] == keys[2]))
     }
 
-    // The list took a top folder with every other of its name, where counting took it alone (2026-12-21).
     @Test
     fun `a folder is listed by the last names of its path, and the one at the whole path alone`() = runTest {
         val list = ListTool(FakeActionRunner())
@@ -293,7 +282,6 @@ class ReadingToolsTest {
         )
     }
 
-    // The review of 2026-12-28: a tag beside a folder was left out, and two folders of one name were listed as one.
     @Test
     fun `a folder and a tag are listed together, and a folder's name two share is asked`() = runTest {
         val list = ListTool(FakeActionRunner())
@@ -323,7 +311,6 @@ class ReadingToolsTest {
         )
     }
 
-    // The review of 2026-12-28: with a folder too, the untagged notes of the whole vault were given.
     @Test
     fun `the notes with no tag of a folder are those of it alone`() = runTest {
         val runner = FakeActionRunner()

@@ -20,8 +20,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 private const val BAR_WIDTH_DP = 3
 
 /**
- * The frame of an embedded note or of its notice: a bordered card with a [bar] down its start. The bar is drawn, not
- * laid out: a row sized to its content's intrinsic height cannot hold a picture or another embed, which have none.
+ * The bar is drawn, not laid out: intrinsic-height rows cannot hold pictures or embeds, which have no intrinsic size.
  */
 @Composable
 internal fun NotekeaEmbedFrame(

@@ -8,7 +8,6 @@ import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.presentation.designsystem.theme.palette.ThemeColorSets
 import app.notekea.core.presentation.designsystem.theme.palette.ThemeColors
 
-/** The light and dark color schemes of every [ColorTheme], built from its [ThemeColors]. */
 object ColorThemeSchemes {
     private val schemes: Map<Pair<ColorTheme, Boolean>, ColorScheme> by lazy {
         ColorTheme

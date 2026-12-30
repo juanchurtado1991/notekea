@@ -8,10 +8,6 @@ import java.nio.file.attribute.BasicFileAttributeView
 import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.attribute.PosixFileAttributeView
 
-/**
- * [NoteFileAttributes] on `java.nio`. Windows and macOS let a file's creation time be set; Linux does not, so there a
- * saved note is as new as its last save. POSIX permissions are kept on Linux and macOS; Windows has none to keep.
- */
 class NioNoteFileAttributes : NoteFileAttributes {
     override fun copy(sourcePath: String, targetPath: String) {
         val source = Path.of(sourcePath)

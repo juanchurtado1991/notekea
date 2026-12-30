@@ -16,18 +16,13 @@ private const val TEMPORARY_SUFFIX = ".notekea-tmp"
 private const val MOVE_ATTEMPTS = 5
 private const val MOVE_PAUSE_MILLIS = 50L
 
-/**
- * [file] made [content], whole or not at all: a hidden temporary file reaches the disk, goes through [beforeMove] and
- * replaces [file] atomically, retried as Windows refuses it while [file] is read. On failure it throws and [file] is
- * unchanged.
- */
+/** Writes atomically via a temp file; the move is retried since Windows refuses it while the file is read. */
 internal suspend fun FileSystem.writeWhole(
     file: Path,
     content: String,
     beforeMove: (temporary: Path) -> Unit = {}
 ) = writeWhole(file, Buffer().writeUtf8(content), beforeMove)
 
-/** [writeWhole] for a file that is no text, its [bytes] taken. */
 internal suspend fun FileSystem.writeWhole(
     file: Path,
     bytes: Buffer,
@@ -53,7 +48,6 @@ private fun FileSystem.removeLeftover(file: Path) {
     }
 }
 
-/** Random, so two files saved at once never share one. */
 private fun temporaryName(): String {
     val id = Random
         .nextInt()

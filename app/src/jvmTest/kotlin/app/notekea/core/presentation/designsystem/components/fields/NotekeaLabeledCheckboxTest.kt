@@ -25,7 +25,6 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A checkbox with its text beside it is one thing to click and to read. */
 @OptIn(ExperimentalTestApi::class)
 class NotekeaLabeledCheckboxTest {
     @Test

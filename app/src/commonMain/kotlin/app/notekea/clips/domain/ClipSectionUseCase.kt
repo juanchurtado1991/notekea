@@ -4,11 +4,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.last
 
-/**
- * Clips a page and the pages it links under its own path ([SectionLinks]) one by one, reporting progress; a linked page
- * that fails is skipped and named, the main page must not fail. Notes are written only [withNotes], as hundreds of pages
- * take hours.
- */
 class ClipSectionUseCase(private val clipWebPage: ClipWebPageUseCase) {
     operator fun invoke(
         url: String,

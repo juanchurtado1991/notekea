@@ -50,10 +50,6 @@ private const val PALETTE_TOP_DP = 72
 private const val SCRIM_ALPHA = 0.32f
 private const val SHADOW_DP = 8
 
-/**
- * A command palette over the whole window: a dimmed backdrop that closes it, and a card with a search field and
- * results. The keyboard never leaves the field: Up and Down call [onMove] with -1 or 1.
- */
 @Composable
 fun NotekeaPalette(
     query: String,
@@ -139,7 +135,6 @@ private fun PaletteCard(modifier: Modifier, content: @Composable ColumnScope.() 
     }
 }
 
-/** The search field; text set from outside puts the cursor after it. */
 @Composable
 private fun PaletteField(
     query: String,

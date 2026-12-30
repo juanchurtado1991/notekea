@@ -5,11 +5,6 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
 
-/**
- * A page's article as Markdown blocks, so a clip reads well: headings under the note's own, lists with their items and
- * levels, code kept whole in a fence, tables, quotes, and bold, italic, code and links inside a text. What a page draws
- * around its article (menus, buttons and fields, hidden parts) is left out.
- */
 internal object HtmlMarkdown {
     fun blocksOf(root: Element): List<String> {
         val blocks = mutableListOf<String>()
@@ -17,7 +12,6 @@ internal object HtmlMarkdown {
         return blocks
     }
 
-    // The blocks under [parent], in order: a run of text and inline elements between two blocks is a paragraph.
     private fun collect(parent: Element, blocks: MutableList<String>) {
         val run = StringBuilder()
 
@@ -71,7 +65,6 @@ internal object HtmlMarkdown {
         run.clear()
     }
 
-    // An article's own headings come under the note's "Original text", itself a second-level heading.
     private fun headingOf(element: Element): String {
         val text = element
             .text()
@@ -90,7 +83,6 @@ internal object HtmlMarkdown {
         return "$marks $text"
     }
 
-    // Each item with its mark; what an item holds after its first block (a nested list, code) goes under it.
     private fun listOf(list: Element): String {
         val isNumbered = list.normalName() == "ol"
 
@@ -117,7 +109,7 @@ internal object HtmlMarkdown {
 
     private fun codeOf(pre: Element): String {
         val whole = pre.wholeText()
-        // Lines drawn as elements of their own, with no line break between them (Tailwind's docs).
+        // Some sites (Tailwind's docs) draw code lines as elements with no line breaks between them.
         val isOneLine = '\n' !in whole.trim() && pre.select("*").size > 2
         val code = (if (isOneLine) linesOf(pre) else whole).trim('\n', '\r')
         if (code.isBlank()) return ""
@@ -131,7 +123,6 @@ internal object HtmlMarkdown {
         return MarkdownBlocks.fenced(code, language)
     }
 
-    // A line an element each, by its class or, where a reader took the classes away, by being all the code holds.
     private fun linesOf(pre: Element): String {
         val holder = pre.selectFirst("code") ?: pre
         val parts = holder.childNodes()
@@ -181,11 +172,9 @@ internal object HtmlMarkdown {
                 element.attr("aria-hidden") == "true" ||
                 HIDDEN.containsMatchIn(element.attr("style"))
 
-        // The panel of a tab not chosen is hidden, and is text.
         return (isHidden && element.attr("role") != "tabpanel") || element.normalName() in LEFT_OUT
     }
 
-    /** Whether [node] is something a page draws around or inside its text that a note does not keep. */
     fun isLeftOut(node: Node): Boolean = node is Element && isLeftOut(node)
 
     private val LINE = Regex("\\bline\\b")

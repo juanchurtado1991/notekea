@@ -2,16 +2,7 @@ package app.notekea.cards.domain
 
 import app.notekea.core.domain.markdown.TableRow
 
-/**
- * A table's rows as the cards' maker reads them, each cell after its column's name: "Dish: Tacos | Cost: $31.20 |
- * Price: $85". A row alone does not say which of two amounts, two dates or two lists of names is which.
- */
-internal class TableLines private constructor(
-    /** The lines that are a table's header and its rule: no card comes from them. */
-    val heads: Set<Int>,
-    /** A table's rows by their line, each cell after its column's name. */
-    val rows: Map<Int, String>
-) {
+internal class TableLines private constructor(val heads: Set<Int>, val rows: Map<Int, String>) {
     companion object {
         fun of(lines: List<String>): TableLines {
             val heads = mutableSetOf<Int>()
@@ -47,7 +38,6 @@ internal class TableLines private constructor(
             return TableLines(heads, rows)
         }
 
-        // Each of [cells] after its column's name; null for a row of a table with no header, or of other columns.
         private fun named(cells: List<String>, columns: List<String>): String? {
             val isOther = columns.isEmpty() || cells.size != columns.size
             if (isOther) return null

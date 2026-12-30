@@ -11,7 +11,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/** The small label above a form's field. */
 @Composable
 fun NotekeaFieldLabel(text: String) {
     Text(
@@ -21,10 +20,6 @@ fun NotekeaFieldLabel(text: String) {
     )
 }
 
-/**
- * A [NotekeaTextField] as wide as its form, with its [label] above it, which also names it for screen readers;
- * [modifier] is the field's.
- */
 @Composable
 fun NotekeaLabeledTextField(
     label: String,

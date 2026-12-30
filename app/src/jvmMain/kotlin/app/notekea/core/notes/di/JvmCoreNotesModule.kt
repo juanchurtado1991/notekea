@@ -34,12 +34,7 @@ import java.nio.file.Path
 
 private const val INDEX_FOLDER = "index"
 
-/**
- * Desktop implementations of the ports features share: the real file system through Okio, the system file
- * opener and file manager, and the search indexes on Lucene.
- */
 val jvmCoreNotesModule = module {
-    // The search indexes, one per vault, in the app data's `index` folder: never inside a vault.
     single<VectorIndex> {
         LuceneVectorIndex(
             indexRoot = Path
@@ -71,7 +66,6 @@ val jvmCoreNotesModule = module {
 
     single { NoteLocks() }
 
-    // Notes as stored, documents (4.5) as the text read out of them: whoever reads the vault reads both.
     single<NoteContentStore> {
         DocumentAwareContentStore(
             notes = OkioNoteContentStore(

@@ -8,10 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Calls that together pass the shared context all fail in llama.cpp, the short with the long, so the engine makes them
- * wait.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TokenRoomTest {
     private val room = TokenRoom(16_384, 4)

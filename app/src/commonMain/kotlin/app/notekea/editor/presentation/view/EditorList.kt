@@ -63,7 +63,6 @@ private const val END_ROOM_DP = 320
 private const val FOOT_END_KEY = "foot-end"
 private const val HEADER_KEY = "header"
 
-// The toolbar and the header.
 private const val ITEMS_ABOVE_BLOCKS = 2
 private const val PAGE_MAX_WIDTH_DP = 1100
 private val FOOT_WAIT = 2.seconds
@@ -74,10 +73,6 @@ private const val SKELETON_KEY = "skeleton"
 private val SKELETON_WIDTHS = listOf(0.9f, 0.75f, 0.85f, 0.6f, 0.8f, 0.4f)
 internal const val TOOLBAR_KEY = "toolbar"
 
-/**
- * The page's width for [lineWidth]: wide ([PAGE_SHARE] of the pane, clamped), readable (at most [READABLE_WIDTH_DP]),
- * or the whole pane.
- */
 private fun Modifier.readableWidth(lineWidth: LineWidth): Modifier = layout { measurable, constraints ->
     val wide = (constraints.maxWidth * PAGE_SHARE).roundToInt().coerceIn(
         PAGE_MIN_WIDTH_DP.dp.roundToPx(),
@@ -97,10 +92,6 @@ private fun Modifier.readableWidth(lineWidth: LineWidth): Modifier = layout { me
     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
-/**
- * Find's matches for the drawn blocks, or null while Find is closed; the query is read at paint time, so typing it only
- * repaints.
- */
 @Composable
 private fun rememberFindMarks(find: FindState?): TextMarks? {
     val color = MarkdownStyles.findMatchColor(MaterialTheme.colorScheme)
@@ -114,10 +105,6 @@ private fun rememberFindMarks(find: FindState?): TextMarks? {
     return marks.takeIf { find != null }
 }
 
-/**
- * The note's page as a lazy list: sticky toolbar, header, the blocks (drawn as they read, except the ones in the text
- * field [EditorWindow]), then [footer]. A block's index is its key.
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun EditorList(
@@ -151,7 +138,6 @@ internal fun EditorList(
                 .onPlaced { page.listPlace = it }
                 .selectAcrossBlocks(page)
         ) {
-            // The note's top line stays as the page scrolls: its folder, then the toolbar.
             stickyHeader(TOOLBAR_KEY, TOOLBAR_KEY) {
                 PageItem(defaultBringIntoView) {
                     NoteToolbar(
@@ -189,7 +175,7 @@ internal fun EditorList(
                     PageItem(defaultBringIntoView) { EditorSkeleton() }
                 }
             } else if (state.loadError == null) {
-                // A note that failed to load has no text to draw or to type into: what is typed is never saved.
+                // A note that failed to load has nothing to type into: what is typed is never saved.
                 blocks(
                     state,
                     page,
@@ -218,13 +204,11 @@ internal fun EditorList(
     }
 }
 
-/** How a footer row is placed in the page: like the note's items, its text where the note's starts. */
 @Composable
 private fun rememberFooterItem(
     bringIntoView: BringIntoViewSpec
 ): @Composable (@Composable () -> Unit) -> Unit = remember(bringIntoView) {
     { content ->
-        // Its rows have a margin of their own for the hover's color, so their text starts where the note's does.
         PageItem(
             bringIntoView,
             inset = NotekeaDimensions.SpacingXxl - NotekeaDimensions.SpacingM,
@@ -233,10 +217,6 @@ private fun rememberFooterItem(
     }
 }
 
-/**
- * The note's blocks, then room below the last line where a click puts the cursor at the end. The first block is skipped
- * while [isTitleHidden].
- */
 private fun LazyListScope.blocks(
     state: EditorState,
     page: EditorPageState,
@@ -294,7 +274,6 @@ private fun LazyListScope.blocks(
     }
 }
 
-/** Empty room [height] dp high where a click puts the cursor at the note's end. */
 private fun LazyListScope.endRoom(
     key: String,
     height: Int,
@@ -310,7 +289,6 @@ private fun LazyListScope.endRoom(
                 .pointerInput(page, onIntent) {
                     detectTapGestures {
                         page.clickAfterEnd()
-                        // A table that ends the note gets a line under it to write on.
                         onIntent(EditorIntent.OnTableEdit(TableAction.AFTER))
                     }
                 }
@@ -318,15 +296,10 @@ private fun LazyListScope.endRoom(
     }
 }
 
-/**
- * Scrolls to the note's foot each time [foot] asks, waiting briefly for a just-opened note's connections, which may
- * never come.
- */
 @Composable
 private fun FollowFootReveal(page: EditorPageState, isEditable: Boolean, foot: FootReveal?) {
     if (foot == null) return
 
-    // The room below the blocks, and the one that ends the page.
     val rooms = rememberUpdatedState(if (isEditable) 1 else 0)
 
     LaunchedEffect(foot, page) {
@@ -344,7 +317,6 @@ private fun FollowFootReveal(page: EditorPageState, isEditable: Boolean, foot: F
     }
 }
 
-/** One item of the page, centred at a readable width with [inset] at its sides. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PageItem(
@@ -371,10 +343,6 @@ private fun EditorSkeleton() {
     }
 }
 
-/**
- * Whether the note's first block is the [title]'s heading alone and away from the cursor, so it is not drawn; derived
- * so the blocks only hear changes.
- */
 @Composable
 private fun rememberTitleHidden(page: EditorPageState, title: String?): State<Boolean> = remember(page, title) {
     derivedStateOf {

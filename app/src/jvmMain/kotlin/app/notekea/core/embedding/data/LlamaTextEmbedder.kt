@@ -29,11 +29,7 @@ import kotlin.math.sqrt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * [TextEmbedder] on java-llama.cpp with the bundled model at [modelPath]. The model loads on the first call and is let
- * go after [idleMillis] without one; calls run one at a time on the model's own thread, which keeps glibc from piling
- * up freed memory per thread. The native library is extracted to [nativeFolder], not `/tmp`.
- */
+/** One thread for the model keeps glibc from piling up freed memory per thread. */
 class LlamaTextEmbedder(
     private val modelPath: String,
     private val nativeFolder: String,
@@ -52,7 +48,7 @@ class LlamaTextEmbedder(
     private var model: LlamaModel? = null
     private var release: Job? = null
 
-    // The engine's version too: a new llama.cpp changes the vectors slightly, so the notes are indexed again.
+    // Includes the engine version: a new llama.cpp changes vectors slightly, so notes are reindexed.
     override val modelId: String = "$MODEL_FILE/$ENGINE_VERSION"
 
     override val dimensions: Int = DIMENSIONS
@@ -77,15 +73,11 @@ class LlamaTextEmbedder(
         }
     }
 
-    /** Stops the idle timer and lets the model go, waiting a moment for a call still running. */
     override fun close() {
         freed(CLOSE_WAIT)
     }
 
-    /**
-     * Lets the model go for good, waiting up to [within] for a call still running; false when it still held the model,
-     * which must not be there when the process ends.
-     */
+    /** False when a call still held the model, which must not be loaded when the process ends. */
     fun freed(within: Duration): Boolean {
         scope.cancel()
 
@@ -125,14 +117,11 @@ class LlamaTextEmbedder(
 
         Outcome.Success(vectors)
     } catch (cancellation: CancellationException) {
-        // A cancelled call (the vault closed, a new run) is not the model failing.
         throw cancellation
     } catch (exception: RuntimeException) {
-        // java-llama.cpp's LlamaException and its kin: a model that fails to load or to embed.
         logger.e(exception) { ENGINE_FAILED_MESSAGE }
         Outcome.Failure(EmbeddingError.EngineFailed)
     } catch (error: LinkageError) {
-        // The native library does not load on this system: search goes on with keywords.
         logger.e(error) { ENGINE_FAILED_MESSAGE }
         Outcome.Failure(EmbeddingError.EngineFailed)
     }
@@ -142,7 +131,7 @@ class LlamaTextEmbedder(
 
         LlamaParameters.extractTo(nativeFolder)
 
-        // On the CPU always: the vectors stay the ones indexed, and the GPU is left to the chat model.
+        // Always CPU: vectors stay as indexed, and the GPU is left to the chat model.
         val parameters = LlamaParameters
             .of(modelPath = modelPath, isOnGpu = false)
             .enableEmbedding()
@@ -159,7 +148,6 @@ class LlamaTextEmbedder(
         model = null
     }
 
-    /** [vector] scaled to length 1, so a dot product is a cosine similarity. */
     private fun normalized(vector: FloatArray): FloatArray {
         val length = sqrt(vector.sumOf { (it * it).toDouble() }).toFloat()
 

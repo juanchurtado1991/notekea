@@ -3,7 +3,6 @@ package app.notekea.core.domain.markdown
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** One setext rule for every reader, CommonMark's: an underline of `=` or `-` under a paragraph's line. */
 class SetextHeadingTest {
     @Test
     fun `an underline is one run of = or -, up to three spaces before it and blanks after`() {

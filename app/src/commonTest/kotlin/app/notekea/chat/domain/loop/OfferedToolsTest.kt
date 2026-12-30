@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The ends a turn is offered: those that fit what it has done, so a wrong one need not be held back. */
 class OfferedToolsTest {
     private val ends = listOf(AskUserTool.NAME, ProposeTool.NAME, AnswerTool.NAME)
 
@@ -50,7 +49,6 @@ class OfferedToolsTest {
         assertEquals(listOf(answered to proposed, answered to proposed), offered)
     }
 
-    // Research ended with no search: "Compost needs greens and browns", from nothing.
     @Test
     fun `a turn asked for the web is offered no end but a question until it searches, or must end`() {
         val offered = listOf(WorkKind.ASK, WorkKind.WRITE).map { kind ->

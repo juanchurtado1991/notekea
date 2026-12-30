@@ -1,6 +1,5 @@
 package app.notekea.core.domain
 
-/** Result of an operation that can fail in expected ways; [E] is the feature's sealed error type. */
 sealed class Outcome<out T, out E> {
     data class Failure<out E>(val error: E) : Outcome<Nothing, E>()
 

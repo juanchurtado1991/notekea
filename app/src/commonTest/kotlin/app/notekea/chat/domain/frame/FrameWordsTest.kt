@@ -3,7 +3,6 @@ package app.notekea.chat.domain.frame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The names, numbers and codes a text writes, which tell one entry from another. */
 class FrameWordsTest {
     @Test
     fun `a name is a word with a capital, and a number or a code is taken whole`() {
@@ -26,7 +25,6 @@ class FrameWordsTest {
         )
     }
 
-    // The code review of 2026-11-30: a number was one that starts it.
     @Test
     fun `a number or a code is alike only itself`() {
         assertEquals(
@@ -39,7 +37,6 @@ class FrameWordsTest {
         )
     }
 
-    // An ending was a word's own only in English and Spanish: "Rezepte" was no "Rezept".
     @Test
     fun `a word is alike one it starts, two letters longer at most, in any language`() {
         assertEquals(
@@ -56,7 +53,6 @@ class FrameWordsTest {
         )
     }
 
-    // The code review of 2026-12-01: a second accent table, short of the notes' search's, left Zoë apart from Zoe.
     @Test
     fun `a word is folded as the notes' search folds it`() {
         assertEquals(setOf("zoe", "muller"), FrameWords.of("Zoë Müller"))

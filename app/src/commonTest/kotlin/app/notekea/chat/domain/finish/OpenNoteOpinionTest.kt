@@ -26,14 +26,12 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the chat thinks of a note it read, which no note writes, is not told as missing from the notes. */
 class OpenNoteOpinionTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
     private val cache = NoteTextCache(store)
     private val speech = RelativePath("Family/Speech.md")
 
-    // The opinions of 2026-12-27: "nothing" was said of the open note, and its good answer thrown away.
     @Test
     fun `a conclusion the open note backs is kept, one it does not back or of a note guessed is not`() = runTest {
         assertEquals(

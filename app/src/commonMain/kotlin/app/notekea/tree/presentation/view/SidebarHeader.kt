@@ -31,10 +31,6 @@ import app.notekea.tree.domain.TreeSort
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Top of the sidebar: the vault's name, then the sort, expand all, collapse all and minimize, which leaves the tool
- * rail.
- */
 @Composable
 internal fun SidebarHeader(
     vaultName: String,
@@ -81,7 +77,6 @@ internal fun SidebarHeader(
     }
 }
 
-/** Its folder shows in the tooltip, since the status bar already says which vault is open. */
 @Composable
 private fun VaultName(
     vaultName: String,
@@ -101,7 +96,6 @@ private fun VaultName(
     }
 }
 
-/** Shows the current sort (icon and tooltip) and opens the choices, the current one checked. */
 @Composable
 private fun SortButton(sort: TreeSort, onSortChange: (TreeSort) -> Unit) {
     val strings = Res.string

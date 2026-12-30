@@ -9,7 +9,6 @@ import okio.FileSystem
 import okio.Path.Companion.toPath
 import org.koin.dsl.module
 
-/** The chat's history, one file per vault in the app data's `chat` folder; the loop's steps kept in SQLite. */
 val jvmChatModule = module {
     single<ChatHistoryStore> {
         FileChatHistoryStore(

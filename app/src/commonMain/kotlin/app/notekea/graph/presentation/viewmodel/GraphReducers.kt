@@ -11,8 +11,6 @@ import app.notekea.graph.presentation.model.GraphDot
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-// What the graph tab draws, unit tested directly (`ARCHITECTURE.md` §4).
-
 private const val BASE_RADIUS = 9f
 private const val RADIUS_PER_LINK = 3f
 private const val MAX_RADIUS = 26f
@@ -20,7 +18,6 @@ private const val CENTER_RADIUS = 18f
 private const val DEPTH_SHRINK = 0.12f
 private const val SIDE_WEIGHT = 2f
 
-/** [graph] placed at [points]: more links make a bigger dot, farther rings smaller ones; the center is never small. */
 internal fun dotsOf(
     graph: NoteGraph,
     points: Map<RelativePath, Point>,
@@ -49,7 +46,6 @@ private fun radiusOf(node: GraphNode): Float = (
     BASE_RADIUS + sqrt(node.links.toFloat()) * RADIUS_PER_LINK
 ).coerceAtMost(MAX_RADIUS)
 
-/** The notes of [paths] named like [query], best first; ties go by path, so the order holds. */
 internal fun matchesOf(
     query: String,
     paths: Collection<RelativePath>,
@@ -67,7 +63,6 @@ internal fun matchesOf(
         ).map { it.first }
 }
 
-/** The note an arrow key leads to: the nearest that way among those joined to [selected]; null when none is. */
 internal fun noteTowards(
     direction: GraphDirection,
     selected: RelativePath,
@@ -94,13 +89,12 @@ internal fun noteTowards(
         ?.path
 }
 
-/** The notes a link joins to [path]; related notes are not. */
 internal fun connectedTo(
     path: RelativePath,
     lines: List<GraphEdge>
 ): List<RelativePath> = lines.filter { !it.isRelated }.mapNotNull { it.other(path) }
 
-// Lower is better; null when the note lies the other way. Being off to the side counts more than being far.
+// Lower is better; null when the note lies the other way.
 private fun scoreOf(direction: GraphDirection, dx: Float, dy: Float): Float? {
     val ahead = dx * direction.dx + dy * direction.dy
     if (ahead <= 0f) return null

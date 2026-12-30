@@ -17,10 +17,6 @@ import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Sync on real repositories: two vaults of one remote, a bare repository on disk (`file://`, no network), through
- * [JGitRepository] as the app uses it.
- */
 class JGitRepositoryTest : TwoComputers("notekea-sync") {
     private fun sync(vault: File): Outcome<Unit, SyncError> = runBlocking {
         git.commitAll(vault.path, "change")
@@ -29,8 +25,6 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
         pulled
     }
 
-    // Code review, 2026-11-14: connecting pushed even with nothing to push, so a repository the person can only read
-    // failed to import after its notes had been brought. Git's own daemon serves it here, which takes no pushes.
     @Test
     fun `a repository that takes no pushes still connects when there is nothing to push`() = runBlocking {
         laptop.write("Home.md", "# Home")
@@ -94,7 +88,6 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
         laptop.write("Home.md", "# Home")
         git.connect(laptop.path, url, null)
 
-        // As `git clone` leaves it.
         Git.open(laptop).use {
             it.repository.updateRef("refs/remotes/origin/HEAD").link("refs/remotes/origin/main")
         }
@@ -124,7 +117,6 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
         )
     }
 
-    // Import a vault from a repository (2026-11-14): connecting a new, empty folder brings everything the remote has.
     @Test
     fun `an empty folder connected to a repository gets all of its notes and folders`() = runBlocking {
         laptop.write("Recipes/Arepas.md", "# Arepas")
@@ -326,8 +318,7 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
         )
     }
 
-    // CI on Windows, 2026-11-11: Git for Windows sets core.autocrlf, and JGit honors it, so a pulled note came back
-    // with CRLF line ends. A vault keeps its notes' bytes as they were written.
+    // Git for Windows sets core.autocrlf, which JGit honors, while a vault keeps its notes' bytes as written.
     @Test
     fun `a note keeps its line ends on a computer whose Git converts them`() {
         laptop.write("Ideas/Plan.md", "# Plan\n\nBuy seeds.\n")

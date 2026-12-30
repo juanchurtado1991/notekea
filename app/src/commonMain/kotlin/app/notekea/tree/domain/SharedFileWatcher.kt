@@ -7,12 +7,9 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 
-/**
- * [watcher], whose changes others hear too ([changesIn]) without watching the vault's folders a second time: they hear
- * while someone collects [watch], as the vault's tree does as long as the vault is open.
- */
+/** Others hear changes through changesIn only while watch is collected, without watching the folders twice. */
 class SharedFileWatcher(private val watcher: FileWatcher) : FileWatcher {
-    // The vault that changed. Only that something did matters, so of several at once the last is enough.
+    // Only that the vault changed matters, so of several at once the last is enough.
     private val changed = MutableSharedFlow<String>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST

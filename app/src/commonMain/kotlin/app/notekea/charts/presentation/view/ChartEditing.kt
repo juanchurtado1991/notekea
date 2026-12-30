@@ -16,10 +16,6 @@ import app.notekea.charts.domain.ChartShape
 import app.notekea.core.domain.Point
 import app.notekea.core.domain.toggled
 
-/**
- * What the editor of one chart holds while it shows, none of it saved: where the canvas is ([view]), the boxes and
- * arrows chosen, what is being written in, a join or a frame being drawn, and the boxes copied.
- */
 @Stable
 internal class ChartEditing(private val chart: () -> Chart) {
     var view by mutableStateOf<ChartView?>(null)
@@ -35,10 +31,6 @@ internal class ChartEditing(private val chart: () -> Chart) {
     private var density = 1f
     private var lastTapped: String? = null
 
-    /**
-     * The whole chart in view the first time the canvas has a size, at most at its own size on a screen of [density]
-     * (a canvas unit a dp, so boxes and their words keep their proportions), never zoomed out past the least scale.
-     */
     fun fit(size: Size, density: Float) {
         if (view != null || size.width <= 0f) return
         this.density = density
@@ -52,17 +44,11 @@ internal class ChartEditing(private val chart: () -> Chart) {
         )
     }
 
-    /** A drag ended, let go or cancelled: no join or frame is left drawn. */
     fun endDrag() {
         joining = null
         framing = null
     }
 
-    /**
-     * [id] clicked at [at]: added to what is chosen, or taken out of it, when [isAdding]; else chosen alone, unless
-     * it is chosen already (a drag then moves all that is). The same one clicked again within [doubleTap] is
-     * written in.
-     */
     fun click(at: Long, doubleTap: Long, isAdding: Boolean, id: String?) {
         val isSecond =
             id != null &&
@@ -84,7 +70,6 @@ internal class ChartEditing(private val chart: () -> Chart) {
         lastTapped = id
     }
 
-    /** The boxes inside [frame], on screen, chosen; with [isAdding], beside what was chosen. */
     fun chooseIn(frame: Rect, isAdding: Boolean) {
         val canvas = view ?: return
         val start = canvas.canvasOf(frame.topLeft)
@@ -101,7 +86,6 @@ internal class ChartEditing(private val chart: () -> Chart) {
         chosen = if (isAdding) chosen + ids else ids
     }
 
-    // Words go in a text box or on an arrow; a file's, link's or group's box shows what it points to.
     private fun isWritable(id: String): Boolean {
         val node = chart().nodeOf(id) ?: return true
         return node.kind == ChartNodeKind.TEXT
@@ -124,10 +108,8 @@ internal class ChartEditing(private val chart: () -> Chart) {
         view = ChartView(Offset(around.x - kept.x * scale, around.y - kept.y * scale), scale)
     }
 
-    /** The middle of the canvas as it shows in [size], where a new box goes. */
     fun middleOf(size: Size): Point? = view?.canvasOf(Offset(size.width / 2, size.height / 2))
 
-    /** The chosen boxes, and the arrows between them, kept to paste. */
     fun copy() {
         val current = chart()
 
@@ -144,7 +126,6 @@ internal class ChartEditing(private val chart: () -> Chart) {
         copied = (nodes to edges).takeIf { nodes.isNotEmpty() }
     }
 
-    /** Nothing chosen: after its boxes or arrows are taken out. */
     fun release() {
         chosen = emptySet()
         writing = null

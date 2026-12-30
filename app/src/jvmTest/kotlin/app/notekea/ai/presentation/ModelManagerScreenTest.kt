@@ -25,10 +25,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * Settings → AI model, rendered headless inside Settings: its section opens from the
- * list, the recommended size downloads, pauses and resumes, the other sizes unfold, and deleting asks first.
- */
 @OptIn(InternalComposeUiApi::class)
 class ModelManagerScreenTest {
     private val clock = SceneClock(8)

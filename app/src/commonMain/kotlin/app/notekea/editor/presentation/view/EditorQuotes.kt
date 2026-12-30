@@ -28,17 +28,12 @@ import app.notekea.editor.presentation.markdown.ShownQuote
 import app.notekea.editor.presentation.markdown.ShownText
 import kotlin.math.roundToInt
 
-/** The margins of a text that is one quote: beside its bar, or all around in a callout's card. */
 internal fun quoteMargins(quote: ShownQuote?): PaddingValues = when {
     quote == null -> PaddingValues()
     quote.header == null -> PaddingValues(start = NotekeaDimensions.SpacingM)
     else -> PaddingValues(NotekeaDimensions.SpacingM)
 }
 
-/**
- * A plain quote's bar and a callout's tinted card behind the quotes in [shown]. A quote among other blocks has no
- * margins of its own, so it goes out of the text's.
- */
 @Composable
 internal fun BoxScope.QuoteBackgrounds(layout: () -> TextLayoutResult?, shown: () -> ShownText) {
     val result = layout() ?: return
@@ -75,7 +70,6 @@ internal fun BoxScope.QuoteBackgrounds(layout: () -> TextLayoutResult?, shown: (
     }
 }
 
-/** Every callout's icon in the room its first line leaves, and its type's name while it has no title. */
 @Composable
 internal fun CalloutTitles(layout: () -> TextLayoutResult?, shown: () -> ShownText) {
     val result = layout() ?: return
@@ -118,7 +112,6 @@ internal fun CalloutTitles(layout: () -> TextLayoutResult?, shown: () -> ShownTe
     }
 }
 
-/** Where the lines of [quote] start and end, from the top of the text. */
 private fun TextLayoutResult.linesOf(shown: ShownText, quote: ShownQuote): Pair<Float, Float> {
     val first = getLineForOffset(shown.toShown(quote.start))
     val last = getLineForOffset(shown.toShown(quote.end))

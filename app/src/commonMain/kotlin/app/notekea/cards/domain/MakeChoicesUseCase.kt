@@ -6,10 +6,6 @@ import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.TextFolder
 import kotlin.random.Random
 
-/**
- * A card as a multiple choice question: three wrong answers the model writes ([ChoicesPrompt]), distinct and shaped
- * like the right one ([ChoiceShape]), asked for again once when too few, then shuffled with it. Null when that fails.
- */
 class MakeChoicesUseCase(
     private val llmEngine: LlmEngine,
     private val reader: ChoicesReader,
@@ -42,7 +38,6 @@ class MakeChoicesUseCase(
         return CardChoices(options, options.indexOf(right))
     }
 
-    // The wrong answers of one reply, trimmed and each once; null when the model fails.
     private suspend fun writtenFor(card: StudyCard): List<String>? {
         val json = ModelQuestion.jsonOf(
             llmEngine,

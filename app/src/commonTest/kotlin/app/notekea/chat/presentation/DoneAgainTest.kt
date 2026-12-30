@@ -8,9 +8,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A card that goes on with a request already done holds none of the steps the person already made. */
 class DoneAgainTest {
-    // Fresh 8, batch 20c: "ponlo también en la nota del launch" added the task to 1-1 Ana a second time.
     @Test
     fun `a step already made is left out of the card that goes on with it`() {
         val toAna = taskOn(ANA)

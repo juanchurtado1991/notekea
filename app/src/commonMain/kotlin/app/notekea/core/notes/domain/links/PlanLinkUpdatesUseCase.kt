@@ -6,12 +6,6 @@ import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
 
-/**
- * Plans, without writing, the link changes after `from` moved to [to], resolving against the vault before the move; a
- * moved note's own links included, and those that would lead to it now and led elsewhere. A rewritten link keeps its
- * style where it still resolves. Each note is read and rewritten at its `placeNow`, when it was moved again since;
- * those `settled`, by their path before the move, are left.
- */
 class PlanLinkUpdatesUseCase(
     private val noteContentStore: NoteContentStore,
     private val linkFinder: LinkFinder,
@@ -26,8 +20,6 @@ class PlanLinkUpdatesUseCase(
         settled: Set<RelativePath> = emptySet(),
         placeNow: (RelativePath) -> RelativePath = { it }
     ): LinkUpdatePlan {
-        // Every attachment of the vault is known, not only the renamed one: a folder of pictures follows its rename,
-        // and a bare `![[pic.png]]` that two pictures share follows the one its note shows.
         val attachmentFolder = AttachmentFolder(vaultSettingsReader?.attachmentFolderPath(vaultPath))
 
         val rename = Rename(
@@ -42,7 +34,6 @@ class PlanLinkUpdatesUseCase(
             attachmentsBefore.isNotEmpty()
         )
 
-        // A moved folder changes which of the notes, or of the files, that share a name is the closest one.
         val shared = (notesBefore + attachmentsBefore).filter {
             it.isWithin(from) && !rename.before.isUniqueName(it.nameWithoutExtension)
         }
@@ -58,7 +49,6 @@ class PlanLinkUpdatesUseCase(
             if (read.errorOrNull() is NotesError.Unreadable) unread += place
             val text = read.valueOrNull()
 
-            // A note moved to another folder is read whatever it names: its own relative links may break.
             val isMoved = source.parent != oldSource.parent
 
             val mayLink = text != null &&
@@ -86,7 +76,6 @@ class PlanLinkUpdatesUseCase(
         source: RelativePath,
         rename: Rename
     ): String? {
-        // In a vault with no attachments, a link to anything but a note leads nowhere, so only note links are read.
         val links = if (rename.hasAttachments) {
             linkFinder.findWithAttachments(text)
         } else {
@@ -112,10 +101,6 @@ class PlanLinkUpdatesUseCase(
             }
     }
 
-    /**
-     * Null when [link] stays: a link to what was renamed follows it, unless other notes share its old name; any other,
-     * and one to a moved note that shares its name, is rewritten only when it would open another note than it did.
-     */
     private fun editOf(
         text: String,
         link: NoteLink,
@@ -145,11 +130,9 @@ class PlanLinkUpdatesUseCase(
             rename.after
         )
 
-        // A wiki link cannot name a note whose name holds `#`, `^`, `|` or brackets: it becomes a Markdown link.
         val isUnwritableWiki = link.kind == LinkKind.WIKI && !isWikiLinkable(written)
 
-        // In angle brackets a `#` starts the heading and a `>` ends the target, so such a name is written encoded
-        // without them: `<C# basics.md>` would lead to "C".
+        // `#` and `>` end an angle-bracket target, so such names are written encoded without brackets.
         val isUnwritableAngle = link.kind == LinkKind.MARKDOWN_ANGLE && !isAngleLinkable(written)
 
         return when {
@@ -205,7 +188,6 @@ class PlanLinkUpdatesUseCase(
         val folder = source.folder
         val isFromRoot = link.target.startsWith(RelativePath.SEPARATOR)
 
-        // Read from the note's folder first, a path from the root may name another file there.
         val isRelative = resolved.isRelativeToSource || after.hasFile(folder, target.value)
 
         val path = when {
@@ -214,7 +196,6 @@ class PlanLinkUpdatesUseCase(
             else -> target.value
         }
 
-        // `[text](Note)` stays without `.md`, as it was written.
         val hasExtension = link.target.endsWith(RelativePath.MARKDOWN_EXTENSION, true)
 
         val kept = if (hasExtension) path else RelativePath.withoutMarkdownExtension(path)

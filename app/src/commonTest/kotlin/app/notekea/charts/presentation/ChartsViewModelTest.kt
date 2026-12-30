@@ -29,7 +29,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The vault's charts: listed while the list shows, a new one named, a delete asked, and an edit saved. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChartsViewModelTest : ViewModelTestBase() {
     private val codec = GhostChartCodec()
@@ -87,8 +86,6 @@ class ChartsViewModelTest : ViewModelTestBase() {
         assertEquals(ChartsEffect.OpenChart(RelativePath("Charts/Orders.canvas")), effect.await())
     }
 
-    // The code review of 2026-12-20 (S6): the Charts tab refused only the same file in its folder, while a note's
-    // More › Chart refused a chart of that name anywhere, in any case; an embed of either name would point at two.
     @Test
     fun `a new chart may not take the name of a chart in another folder, in any case`() = runTest(testDispatcher) {
         viewModel.onIntent(ChartsIntent.OnFilesChange(listOf(FLOW)))
@@ -131,7 +128,6 @@ class ChartsViewModelTest : ViewModelTestBase() {
         assertEquals(expected, sizes)
     }
 
-    // The charts review: a chart closed before its save waited lost the edit, and a deleted one came back.
     @Test
     fun `a chart closed is saved at once, and one whose file is gone is not written back`() = runTest(testDispatcher) {
         onDisk(FLOW)
@@ -154,14 +150,12 @@ class ChartsViewModelTest : ViewModelTestBase() {
         onDisk(FLOW)
         show(setOf(FLOW), false)
         edited(FLOW)
-        // The files were asked before the move, the text after it.
         store.texts -= FLOW
         val isFlushed = flushed()
 
         assertEquals(listOf<Any?>(true, null, null), listOf(isFlushed, chartIn(FLOW), viewModel.state.value.saveError))
     }
 
-    // Told of no move, the charts saved to the old place: its file was gone, and the edit with it.
     @Test
     fun `an edit goes with its chart when its folder moves, before and after it is saved, and one arriving late`() =
         runTest(testDispatcher) {
@@ -183,7 +177,6 @@ class ChartsViewModelTest : ViewModelTestBase() {
             )
         }
 
-    // The links of the vault are updated between the move and its notice, and the tree is read again meanwhile.
     @Test
     fun `an edit saved and its file read again between the move and its notice goes with the chart`() =
         runTest(testDispatcher) {
@@ -233,8 +226,6 @@ class ChartsViewModelTest : ViewModelTestBase() {
         assertEquals(listOf<Any?>(true, 1), listOf(saved, chartIn(FLOW)?.nodes?.size))
     }
 
-    // The save's failure went unread: the edit was taken for saved, and the next change in the vault put the old file
-    // over it.
     @Test
     fun `an edit the disk refuses is said and kept, closed or not, until it can be written`() =
         runTest(testDispatcher) {
@@ -285,7 +276,6 @@ class ChartsViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // The rename went on, and the edit was left waiting for a path the chart no longer had.
     @Test
     fun `a rename waits for the edit the disk refuses, and says so`() = runTest(testDispatcher) {
         onDisk(FLOW)
@@ -303,7 +293,6 @@ class ChartsViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // Both wrote without reading the result: an empty chart file stayed, and nothing was said.
     @Test
     fun `a new chart and a copy the disk refuses are said, and leave no empty file`() = runTest(testDispatcher) {
         onDisk(FLOW)
@@ -325,7 +314,6 @@ class ChartsViewModelTest : ViewModelTestBase() {
         assertEquals(emptySet(), files.existing intersect setOf(created, copy))
     }
 
-    // Every chart a note ever showed was kept and read again for as long as the vault was open.
     @Test
     fun `a chart is kept while a tab or a note shows it, and a deleted one is no longer drawn`() =
         runTest(testDispatcher) {
@@ -346,8 +334,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
             assertEquals(listOf(0, null, null), listOf(byOneNote, byNone, drawnIn(FLOW)))
         }
 
-    // A chart the chat drew again while open was saved over at the next edit with the old drawing (review of
-    // 2026-12-08): an open chart with nothing waiting to be saved shows its file again; one edited keeps its edit.
+    // An open chart with nothing waiting to be saved reloads its file; one being edited keeps its edit.
     @Test
     fun `a chart drawn again outside shows again when open, and one being edited keeps its edit`() =
         runTest(testDispatcher) {
@@ -518,7 +505,6 @@ class ChartsViewModelTest : ViewModelTestBase() {
         assertEquals(chart, chartIn(copy))
     }
 
-    // The code review of 2026-12-11: a change still waiting to be saved was lost by a rename, and missing in a copy.
     @Test
     fun `a rename saves the change waiting first, and a copy has it`() = runTest(testDispatcher) {
         onDisk(FLOW)

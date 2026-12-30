@@ -6,7 +6,6 @@ import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.parser.CancellationToken
 import org.intellij.markdown.parser.MarkdownParser
 
-/** Where Markdown has code (fenced and indented blocks, inline code), for the finders that must leave code alone. */
 class MarkdownCodeRanges {
     private val parser = MarkdownParser(
         GFMFlavourDescriptor(),

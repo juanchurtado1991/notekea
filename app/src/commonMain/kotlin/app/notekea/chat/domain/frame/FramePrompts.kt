@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.frame
 
-/** What the frame's model is told for each question of [FrameQuestions]. */
 internal object FramePrompts {
     const val NOT_SAID = "not said"
     const val YES = "yes"
@@ -34,14 +33,12 @@ are not shown the notes: judge by the request's words. Reply with JSON:
   always when the request tags, links, renames or moves the note, reorders or sorts its lines, or sets a property of
   it ("tag my sleep log", "link the trip with its budget", "sort my shopping list by aisle")."""
 
-    // Measured as it is with the 12B, its examples as turns, against the same with them inside (docs/HANDOFF.md).
     const val CALLED =
         """You are given a request made to a notes app, and the words of it that name its thing. Write those words
 again, whole, without the ones that only say it is a note, in any language. Every other word stays: a budget, a list, a
 plan or a recipe is what the thing is, no word for a note. Write "" when the request only points at the note, the one
 open or just talked about, and gives no name for it. Reply with JSON: named, the words that are left."""
 
-    /** Requests with their words for the thing, and what [CALLED] leaves of them. */
     val CALLED_EXAMPLES = listOf(
         Triple("tag the attic note", "the attic note", "the attic"),
         Triple("aggiungi una riga alla nota di Marco", "la nota di Marco", "Marco"),

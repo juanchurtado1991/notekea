@@ -19,10 +19,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val LABEL_LINES = 2
 
-/**
- * A checkbox with its [label] drawn beside it, [supportingText] under that and [leading], such as an icon, between:
- * all of it ticks, and a screen reader reads it once.
- */
 @Composable
 fun NotekeaLabeledCheckbox(
     checked: Boolean,
@@ -33,7 +29,6 @@ fun NotekeaLabeledCheckbox(
     style: TextStyle = MaterialTheme.typography.bodyMedium,
     leading: (@Composable () -> Unit)? = null
 ) {
-    // The box and what leads stay beside the first line of a label of two.
     val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
 
     Row(

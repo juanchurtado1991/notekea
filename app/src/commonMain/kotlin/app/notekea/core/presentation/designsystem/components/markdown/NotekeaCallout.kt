@@ -30,13 +30,8 @@ import androidx.compose.ui.unit.Dp
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-/** The alpha of a callout's color in its card, in rendered Markdown and in the editor. */
 internal const val CALLOUT_BACKGROUND_ALPHA = 0.08f
 
-/**
- * A callout card tinted with [color]; with [onToggle] it folds by a click on its header, whose title is then not
- * selectable.
- */
 @Composable
 fun NotekeaCallout(
     title: String,
@@ -67,7 +62,7 @@ fun NotekeaCallout(
                 null
             )
         } else {
-            // Clicking a foldable title twice in a row folds and unfolds it, instead of selecting it as a word.
+            // So quick clicks on a foldable title fold and unfold it instead of selecting a word.
             DisableSelection {
                 CalloutHeader(
                     title,
@@ -123,7 +118,6 @@ private fun CalloutHeader(
     }
 }
 
-/** A click folds without leaving a highlight or focus on the title. */
 @Composable
 private fun foldToggle(title: String, onToggle: () -> Unit): Modifier {
     val interactionSource = remember { MutableInteractionSource() }

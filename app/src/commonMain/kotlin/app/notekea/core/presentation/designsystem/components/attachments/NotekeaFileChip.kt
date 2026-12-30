@@ -22,7 +22,6 @@ import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-/** A file attached to a note that Notekea does not show itself; a click opens it in the system's app. */
 @Composable
 fun NotekeaFileChip(name: String, hint: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme

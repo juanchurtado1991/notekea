@@ -19,7 +19,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** The side panel's Note info for the open note, counted over real use cases and fakes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorNoteInfoTest : ViewModelTestBase() {
     private val fixture = EditorViewModels(testDispatcher)

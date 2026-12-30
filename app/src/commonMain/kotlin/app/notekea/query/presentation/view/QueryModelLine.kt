@@ -22,10 +22,6 @@ import app.notekea.resources.model_choose
 import app.notekea.resources.query_describe_needs_model
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Replaces "Describe what you want" while the model cannot answer ([readiness]): one quiet line saying why, with Choose
- * a model. The rules still work without a model.
- */
 @Composable
 internal fun QueryModelLine(
     readiness: ModelReadiness,

@@ -14,10 +14,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The embeds smoke cases on the smoke data: `Editor/Embeds/Embeds practice` read in a vault laid out as `smoke.sh
- * prepare` lays out the Playground Vault.
- */
 @OptIn(ExperimentalPathApi::class)
 class SmokeEmbedsTest {
     private val testDispatcher = StandardTestDispatcher()
@@ -84,7 +80,6 @@ class SmokeEmbedsTest {
             )
         }
 
-    /** The embeds of the practice note, in a vault laid out as `prepare` lays out the Playground Vault. */
     private suspend fun practiceViews(): List<AttachmentView> {
         File(SMOKE_EMBEDS).copyRecursively(vault.resolve("Editor/Embeds").toFile())
         File(SHOPPING_NOTE).copyTo(vault.resolve("Editor/Shopping basics.md").toFile())

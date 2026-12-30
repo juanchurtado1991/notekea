@@ -33,7 +33,6 @@ class ObserveNoteOnDiskUseCaseTest {
         }
     }
 
-    // Deleted right as it opened, a note stayed open as if it were there until its next save.
     @Test
     fun `a file already gone when it starts being followed is reported`() = runTest {
         observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(NOTE)).test {

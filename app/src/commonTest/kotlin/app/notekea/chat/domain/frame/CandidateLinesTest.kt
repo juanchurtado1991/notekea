@@ -5,7 +5,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The lines of a note a request may be about, told from one another by its own words. */
 class CandidateLinesTest {
     private fun fits(said: String, note: FrameCandidates.Candidate): List<FrameEntry> =
         FrameOffer.of(askedOf(said, note).fitting(), TODAY) { it.line }
@@ -104,7 +103,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The log writes no word of the visit but its date.
     @Test
     fun `a day in the words for the thing tells apart too, and none leaves them open`() {
         val log = candidate("Clinic/Log.md", listOf("- 2026-11-27 Berta", "- 2026-12-01 Samuel", "- 2026-12-04 Ana"))
@@ -120,7 +118,6 @@ class CandidateLinesTest {
         )
     }
 
-    // Read as the day a week on, "next week" was the visit of that day alone.
     @Test
     fun `a week or a month named by itself is any of its days`() {
         val log = candidate(
@@ -141,7 +138,6 @@ class CandidateLinesTest {
         assertEquals(listOf(12, 1), listOf(fits("the order", many).size, fits("order 27", many).size))
     }
 
-    // A year's log opens with the sessions no one moves any more: the first twelve hid the one meant.
     @Test
     fun `of more dated entries than can be offered, the nearest to today are, in the note's order`() {
         val sessions = candidate("Tattoo/Log.md", (1..28).map { "- 2026-11-${it.toString().padStart(2, '0')} session" })
@@ -149,8 +145,6 @@ class CandidateLinesTest {
         assertEquals(sessions.entries.subList(16, 28), fits("the session", sessions))
     }
 
-    // The first measurement, 2026-12-26: "the payment", in no row, asked of all, though the request names one's owner.
-    // A name that only opens the sentence is not read as one, so a common "Lena" there leaves every row open.
     @Test
     fun `a line is told by any word of the request, unless another writes them all`() {
         val fees = candidate(
@@ -178,8 +172,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The measurements of 2026-12-26: "la visita", in no line, was settled on the only one that writes "la", and one
-    // order of three on the one that writes "the". No count tells such a word from "gym", so that is asked about too.
     @Test
     fun `a short word tells no line, however it is written, in any language`() {
         val visits = candidate("Obra/Agenda.md", listOf("- 09:15 Entrega de la madera", "- 10:00 Medir escalera"))
@@ -211,7 +203,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The second measurement, 2026-12-26: notes of one thing share its words, and a row was asked about for it.
     @Test
     fun `a word other notes of the thing write too tells its line`() {
         val rows = listOf("| Mão de obra | 890 |", "| Azulejos | 214 |")
@@ -222,7 +213,6 @@ class CandidateLinesTest {
         assertEquals(emptyList(), askedOf("o orçamento", budget, said, listOf(other)).rivalsOf(budget.entries.first()))
     }
 
-    // The conversations of 2026-12-27: "garden spend is now 180, update the 2026 budget table" asked which row.
     @Test
     fun `a line the request says whole is told from those it does not, in any language`() {
         val rows = listOf("| Garden | 300 | 120 |", "| Kitchen | 4500 | 0 |", "| Garden shed | 90 | 20 |")
@@ -245,7 +235,6 @@ class CandidateLinesTest {
         )
     }
 
-    // A reading of 2026-12-27: "with" settled the oven's line for the fridge, and nobody was asked.
     @Test
     fun `a line is not told by a small word of it, and two said whole are rivals, in any language`() {
         val kitchen = candidate("Home/Kitchen budget.md", listOf("- Refrigerator 700", "- Oven with hood 400"))
@@ -283,7 +272,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The pools of 2026-12-28: a line was changed with nothing asked, as it alone wrote the word of the title.
     @Test
     fun `a word of the note's title tells no line, and one beside it does, in any language`() {
         val drills = candidate("Boat/Drills.md", listOf("- Rope drill 10:00", "- Pier 14:00", "- Lunch 16:00"))
@@ -307,7 +295,6 @@ class CandidateLinesTest {
         )
     }
 
-    // A client's name in one row is told to the model before it acts; a time is no name, nor is a name in two.
     @Test
     fun `the line that alone writes a name of the request is named`() {
         val quotes = candidate(
@@ -323,7 +310,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The review of 2026-12-26: "Mark the invoice as paid" was told to the model as Mark's.
     @Test
     fun `the first word of a sentence is no name, and one written so inside it is, as a code is anywhere`() {
         val bills = candidate("Work/Bills.md", listOf("- Mark's hosting 40", "- Ana's hosting 50", "- B-07 domain 12"))
@@ -342,7 +328,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The review of 2026-12-28: the verb that opens the request told the line of a thing called so.
     @Test
     fun `the first word of a sentence tells no line, unless it is of the thing or a code`() {
         val fees = candidate("Tienda/Pagos.md", listOf("- Marca blanca 40", "- Envío 50", "- B-07 dominio 12"))
@@ -358,7 +343,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The same review: "The" was a word of the thing that no line writes, so its line was never settled on.
     @Test
     fun `an article written with its capital is no word of the thing, and a short name is`() {
         val day = candidate("Vie/Jour.md", listOf("- 10:00 courses", "- 12:00 Léa, dentiste", "- 15:00 Zoé, dentiste"))
@@ -370,7 +354,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The last review: "Ana" has three letters and opens the sentence, so Bob's invoice was all the thing said.
     @Test
     fun `a short name that opens the thing is a word of it when the notes write it as one, and an article is not`() {
         val bills = candidate("Work/Bills.md", listOf("- Bob invoice 50", "- Ana hosting 40"))
@@ -398,7 +381,6 @@ class CandidateLinesTest {
         assertEquals(listOf(emptyList(), shifts.entries.take(1)), shifts.entries.map { asked.rivalsOf(it) })
     }
 
-    // "Luisa" is alike "Luis" as Berta is "Bertas": which it is, the person says, though all else tells the line.
     @Test
     fun `a line that writes a name only alike is in doubt, in any language, and one alone is not settled`() {
         val visits = candidate("Clinic/Log.md", listOf("- Visita de Luisa", "- Llamada a Ana"))
@@ -419,7 +401,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The review of 2026-12-27: "mark" is alike "market", and every row was asked about.
     @Test
     fun `the word that opens a request is no name, nor is one alike a word it writes, in any language`() {
         val stalls = candidate("Shop/Rent.md", listOf("- Farmers market 40", "- Bakery 90"))
@@ -436,7 +417,6 @@ class CandidateLinesTest {
         assertEquals(true, told[1].first.isWhole(oil.entries.first()))
     }
 
-    // The same review: the heading of every appointment was a name written alike in each.
     @Test
     fun `a word that is the heading's in another form tells none of its lines apart, in any language`() {
         val visits = candidate(
@@ -462,7 +442,6 @@ class CandidateLinesTest {
         assertEquals(List(2) { emptyList<FrameEntry>() to true }, asked)
     }
 
-    // "luis", with no capital, was settled on Luisa, and never asked about: in its line alone, or beside another word.
     @Test
     fun `a line that has a word of the thing only alike is told from none, capital or not, in any language`() {
         val moves = candidate("Clinic/Log.md", listOf("- Luisa 10:00", "- Marta 12:00"))
@@ -479,7 +458,6 @@ class CandidateLinesTest {
         assertEquals(listOf(moves, payments, calls).map { false to it.entries.drop(1) } + (true to emptyList()), asked)
     }
 
-    // The same review: "- Pan 1" was asked about beside the only line that writes a tomato.
     @Test
     fun `a word said to be the line's in another form is written by it as by any that has it, in any language`() {
         val shop = candidate("Casa/Compra.md", listOf("- Tomate 2 kg", "- Pan 1"))
@@ -498,7 +476,6 @@ class CandidateLinesTest {
         )
     }
 
-    // A cold reading of 2026-12-27: "move Luis" asked, though one line writes the name as it is.
     @Test
     fun `a line that writes a word as it is said is it beside one that has it only alike, in any language`() {
         val people = candidate("Clinic/Log.md", listOf("- Luis", "- Luisa"))
@@ -514,7 +491,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The same reading: the new value was a name alike the line's, and every line was asked about.
     @Test
     fun `a new value alike a word of the line leaves it told, and names no line, in any language`() {
         val rounds = candidate("Work/Rounds.md", listOf("- milk run: Luisa", "- bread run: Marta"))
@@ -531,7 +507,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The same reading: "to 3" was the 3 of 3:30, and that call was changed with the other unasked.
     @Test
     fun `an hour in the thing finds its line, and one a line is moved to is no part of another's`() {
         val calls = candidate("Work/Calls.md", listOf("- 3:30 call Ana", "- 5:00 call Leo"))
@@ -558,7 +533,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The same review: "the garage invoice", between a garage door and a plumber's invoice, was either unasked.
     @Test
     fun `a line is not told from one that writes a word of the thing it does not, in any language`() {
         val home = candidate("Home/Jobs.md", listOf("- garage door repair", "- plumber invoice", "- paint the fence"))
@@ -576,7 +550,6 @@ class CandidateLinesTest {
         )
     }
 
-    // The second measurement, 2026-12-26: the visit of the day said was asked about with one that writes its place.
     @Test
     fun `a line of the day or the name said is told from one that writes only another word of the thing`() {
         val visits = candidate("Home/Visits.md", listOf("- 2026-11-28 10:00 plumber", "- 2026-12-12 9:00 lease signed"))

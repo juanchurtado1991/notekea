@@ -5,7 +5,6 @@ import androidx.compose.runtime.LaunchedEffect
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
-/** The Linked and Unlinked tabs follow the vault: the active pane's [note] and the vault's [notes]. */
 @Composable
 fun FollowNoteMentions(
     notes: Map<RelativePath, NoteEntry>,

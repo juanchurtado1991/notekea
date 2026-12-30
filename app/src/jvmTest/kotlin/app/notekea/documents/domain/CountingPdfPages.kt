@@ -6,10 +6,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.CompletableDeferred
 import kotlin.io.encoding.Base64
 
-/**
- * A PDF whose pages are one dot each: the first [brokenRenders] throw, and a page is drawn once [renderGate], if any,
- * opens; it has [pageCount] pages; [rendered] lists those drawn and [releases] counts the times it was let go.
- */
 class CountingPdfPages : PdfPages {
     var releases = 0
     var pageCount = 3

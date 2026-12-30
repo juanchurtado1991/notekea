@@ -8,7 +8,6 @@ import app.notekea.resources.models_size_largest
 import app.notekea.resources.models_size_standard
 import org.jetbrains.compose.resources.StringResource
 
-/** The size's name, as Settings and the chat show it ("Compact"). */
 val ModelSize.nameResource: StringResource
     get() = when (this) {
         ModelSize.COMPACT -> Res.string.models_size_compact

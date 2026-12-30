@@ -63,13 +63,8 @@ private val ICON_CIRCLE = 56.dp
 private val RING_REACH = 64.dp
 private val FIELD_ROOM = 140.dp
 
-/**
- * Shown while a drag with files is over the chat ([isOver]): the chat dims, rings pulse and the accepted kinds are
- * named; once dropped ([isLanding]), the file flies to where its card appears.
- */
 @Composable
 internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifier = Modifier) {
-    // Whether it lands is known as the drag ends: a file read before the flight is over does not send it back up.
     val landed = remember(isOver) { isLanding }
 
     AnimatedVisibility(
@@ -79,7 +74,6 @@ internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifie
         fadeOut(tween(if (landed) LAND_MS else LEAVE_MS))
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            // The file's way down, from the middle to just above the question field, where the card shows.
             val down = (maxHeight / 2 - FIELD_ROOM).coerceAtLeast(0.dp)
 
             val flight by transition.animateDp({ tween(LAND_MS, easing = FastOutSlowInEasing) }, "flight") {
@@ -134,7 +128,6 @@ private fun DropOverlay(flight: Dp, size: Float, words: Float) {
     }
 }
 
-// The file in its circle, with rings that keep leaving it while the drag is over the chat.
 @Composable
 private fun PulsingFile(modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -180,7 +173,6 @@ private fun PulsingFile(modifier: Modifier) {
     }
 }
 
-// The kinds of file the chat reads, as their files are named.
 @Composable
 private fun Kinds() {
     val colors = MaterialTheme.colorScheme

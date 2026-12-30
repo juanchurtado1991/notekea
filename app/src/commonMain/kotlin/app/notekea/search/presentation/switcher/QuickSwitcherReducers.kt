@@ -10,8 +10,6 @@ import app.notekea.search.domain.NoteSearchResult
 import app.notekea.search.domain.PassageResult
 import app.notekea.search.domain.SearchNoteContentUseCase
 
-// Pure state transitions of the quick switcher, unit tested directly (`ARCHITECTURE.md` §4).
-
 internal fun reduceOpened(
     state: QuickSwitcherState,
     mode: QuickSwitcherMode,
@@ -73,10 +71,6 @@ internal fun passageRowOf(result: PassageResult): QuickSwitcherRow {
     )
 }
 
-/**
- * The hybrid search answered: its passages come first, then the notes only the exact words found, keeping the selected
- * row. A note with every searched word always stays. A search that could not run keeps the exact words and says so.
- */
 internal fun reduceHybridAnswer(
     state: QuickSwitcherState,
     exact: List<QuickSwitcherRow>,
@@ -97,14 +91,12 @@ internal fun reduceHybridAnswer(
         it.path !in found
     }
 
-    // Its exact words are shown by now: the row selected among them stays selected.
     return reduceRows(state.copy(isAnswered = true), rows).copy(
         isSearching = false,
         isMeaningOff = outcome is Outcome.Failure
     )
 }
 
-/** The [rows] that answer the question; asked again (the notes changed), the row selected stays selected. */
 internal fun reduceRows(state: QuickSwitcherState, rows: List<QuickSwitcherRow>): QuickSwitcherState {
     val selected = state.rows.getOrNull(state.selectedIndex).takeIf { state.isAnswered }
 

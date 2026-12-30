@@ -24,7 +24,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
-/** A link shows a button to edit it under the pointer, in the cursor's block and in the drawn ones. */
 @OptIn(ExperimentalTestApi::class)
 class EditorLinkEditTest {
     private val sent = mutableListOf<EditorIntent>()
@@ -54,7 +53,6 @@ class EditorLinkEditTest {
         assertEquals(listOf(rangeOf(ALONE)), edited())
     }
 
-    // It was drawn on the end of a link with nothing after it, and took the link's clicks.
     @Test
     fun `the button is never over its link, at the end of a short line or of a full one`() =
         listOf("Go to $SECOND", "word ".repeat(n = WORDS) + SECOND).forEach { line ->
@@ -90,7 +88,6 @@ class EditorLinkEditTest {
         return start until start + link.length
     }
 
-    /** Moves the pointer over [link] of the [text] shown and clicks the button that comes. */
     private fun ComposeUiTest.edit(text: SemanticsNodeInteraction, link: String) {
         val layout = layoutOf(text)
         val place = layout.layoutInput.text.text

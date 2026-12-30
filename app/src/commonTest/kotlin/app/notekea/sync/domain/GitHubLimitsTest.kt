@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class GitHubLimitsTest {
-    // An SSH address and one with a port were not known as GitHub's, so a vault too large was not warned of.
     @Test
     fun `a repository on GitHub is known however its address is written`() {
         val addresses = listOf(

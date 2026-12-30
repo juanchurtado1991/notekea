@@ -14,18 +14,13 @@ import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
 import kotlin.math.ceil
 
-/**
- * [HardwareProbe] on the JVM: the RAM as people know its size, and a GPU's video memory from `nvidia-smi`
- * (NVIDIA, Linux and Windows) or `/sys/class/drm` (AMD, Linux). A Mac (Apple silicon, the only one the natives run
- * on) reports none: its GPU shares the RAM. Other GPUs are not read.
- */
+/** A Mac reports no video memory, as its GPU shares the RAM; other GPUs are not read. */
 class JvmHardwareProbe(
     private val operatingSystem: OperatingSystem,
     private val readCommand: (List<String>) -> ByteArray?,
     private val dispatchers: AppDispatchers,
     private val drmFolder: Path = Path.of(DRM_FOLDER)
 ) : HardwareProbe {
-    // The machine does not change while the app runs: read once, not before every reply (nvidia-smi each time).
     private val probing = Mutex()
     private var probed: Hardware? = null
 
@@ -41,7 +36,7 @@ class JvmHardwareProbe(
         }.also { probed = it }
     }
 
-    // A Mac shows all it has, in sizes no other computer comes in (18, 36); the others hide what the system reserves.
+    // A Mac shows all its RAM (18, 36 GB); other systems hide what the system reserves.
     internal fun memoryGb(visibleBytes: Long): Int =
         if (operatingSystem == OperatingSystem.MACOS) roundedGb(visibleBytes) else installedGb(visibleBytes)
 
@@ -80,7 +75,6 @@ class JvmHardwareProbe(
         private val NVIDIA_QUERY = listOf("nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits")
         private val USUAL_SIZES_GB = listOf(4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128)
 
-        /** The usual RAM size at or above [visibleBytes], or the gibibytes rounded up past the largest one. */
         fun installedGb(visibleBytes: Long): Int {
             val visible = ceil(visibleBytes / GIBIBYTE).toInt()
             return USUAL_SIZES_GB.firstOrNull { it >= visible } ?: visible

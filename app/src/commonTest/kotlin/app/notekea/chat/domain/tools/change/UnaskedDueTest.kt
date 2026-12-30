@@ -28,7 +28,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A task added gets no due day unless the person names one, or the line it is taken from does. */
 class UnaskedDueTest {
     private val task = PlannedStep(
         ActionKind.ADD_TASK,
@@ -39,7 +38,6 @@ class UnaskedDueTest {
         )
     )
 
-    // The due day left to [task] when the request names a day in the words [time] and the turn read [read].
     private fun dueOf(task: PlannedStep, time: String = "", read: List<String> = emptyList()): String? =
         dayOf(time, read).of(task)[ActionField.DUE]
 
@@ -51,14 +49,11 @@ class UnaskedDueTest {
         mapOf(ActionField.NOTE to "Meetings/1-1", ActionField.TEXT to text, ActionField.DUE to due)
     )
 
-    // "añade a mi nota 1-1: Ask about the demo video", then "ponlo también en la otra", names no day; "add to my 1-1
-    // note: ask about the demo video, today please" names one, read as "today".
     @Test
     fun `a due day the request never names is left out, one it names is kept`() {
         assertEquals(listOf(null, "2026-12-13"), listOf("", "today").map { dueOf(task, it) })
     }
 
-    // The measurement of 2026-12-27: a task for a trip took the day the trip starts, which its note writes.
     @Test
     fun `a day read beside another thing is no due day of a task, in any language`() {
         val notes = listOf(
@@ -70,7 +65,6 @@ class UnaskedDueTest {
         assertEquals(listOf(null, null, null), notes.map { (task, note) -> dueOf(task, read = listOf(note)) })
     }
 
-    // "Add the tasks of the kickoff with their dates": the line of a task gives its day.
     @Test
     fun `the day the task's own line writes is kept, in any language`() {
         val lines = listOf(
@@ -86,7 +80,6 @@ class UnaskedDueTest {
         )
     }
 
-    // A task the tasks tool listed has its day apart from its text.
     @Test
     fun `a task listed with its day keeps it`() = runTest {
         val turn = contextOf("copy that task to my 1-1 note")
@@ -104,8 +97,6 @@ class UnaskedDueTest {
         assertEquals(listOf(null, "2026-12-20"), listOf(before, UnaskedDue.settled(copied, turn)[ActionField.DUE]))
     }
 
-    // The measurement of 2026-12-27: the answer before said the day the chat had made up, and proved it. "Add those
-    // tasks with their dates" goes by the tasks themselves.
     @Test
     fun `what the chat said gives a task no day, its own line in the vault and the person's message do`() = runTest {
         val task = taskOf("Reservar o barco", "2027-05-08")
@@ -125,8 +116,6 @@ class UnaskedDueTest {
         )
     }
 
-    // The review of 2026-12-27: a day the person wrote was dropped when its words could not be read, or came after a
-    // blank line of a message that goes on.
     @Test
     fun `a day the person wrote stays when its words were not read, after a blank line or in the task's line`() =
         runTest {
@@ -146,7 +135,6 @@ class UnaskedDueTest {
             )
         }
 
-    // Copied otherwise than it is written, twice, "today" is no day the request names; a reply not read is not that.
     @Test
     fun `words for a day that are not the message's twice name none`() = runTest {
         val refused = object : WordsReader {
@@ -161,7 +149,6 @@ class UnaskedDueTest {
         assertEquals(listOf(null, "2026-12-13"), days)
     }
 
-    // The review of 2026-12-27: "Sí" to the chat's own "for May 8?" named no day, and then "No" gave it.
     @Test
     fun `a day the person says yes to when asked back stays, and no other answer gives it`() = runTest {
         val ferry = taskOf("book the ferry", "2027-05-08")
@@ -188,7 +175,6 @@ class UnaskedDueTest {
         )
     }
 
-    // The review of 2026-12-27: "buy 10 eggs" proved January 10, and an option "Sprint 8" the 8th.
     @Test
     fun `a number that is no day proves none, and a day beside it does`() = runTest {
         val eggs = taskOf("buy 10 eggs", "2027-01-10")
@@ -207,7 +193,6 @@ class UnaskedDueTest {
         )
     }
 
-    // The open requests of 2026-12-28: "la del 23", typed to say which meeting, was the due day of the task.
     @Test
     fun `the day a note is told by when asked which is no due day, and another day beside it is`() = runTest {
         val dated = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("date", PropertyValue.Text("2026-10-22"))))
@@ -241,7 +226,6 @@ class UnaskedDueTest {
         assertEquals(listOf("2026-10-23"), told.work.daysLeftOut)
     }
 
-    // The review of 2026-12-27: a card that replaces the one waiting lost its task's day.
     @Test
     fun `the day of the same task on the card that waits stays`() = runTest {
         val task = taskOf("Reservar o barco", "2027-05-08")
@@ -256,7 +240,6 @@ class UnaskedDueTest {
         )
     }
 
-    // The review of 2026-12-27: the 10 of 2026-10-05 proved January 10.
     @Test
     fun `the number of a day is not looked for inside another whole date`() {
         val task = taskOf("船を予約する", "2027-01-10")
@@ -279,10 +262,8 @@ class UnaskedDueTest {
         )
     }
 
-    // Practice 10 (2026-12-15): in December, "before march 1" was due nine months ago.
     @Test
     fun `a day long past named without its year is the next one, a late or a written one stands`() {
-        // The words of "add a task to call Marta before march 1", and so on, that name its day.
         val requests = listOf(
             "before march 1" to "2026-03-01",
             "before march 1, 2026" to "2026-03-01",
@@ -298,9 +279,6 @@ class UnaskedDueTest {
         )
     }
 
-    // Step 9 of the review of 2026-12-19: the month is looked for in the words that name the day, read once with the
-    // request, not anywhere in it. "add the March report task for friday" with a day of March written by the model
-    // keeps it: the request's day is Friday.
     @Test
     fun `a month the request names apart from its day moves nothing`() {
         val march = task.copy(fields = task.fields + (ActionField.DUE to "2026-03-01"))
@@ -308,7 +286,6 @@ class UnaskedDueTest {
         assertEquals(listOf("2026-03-01", "2027-03-01"), listOf("for friday", "for march 1").map { dueOf(march, it) })
     }
 
-    // A turn whose request was read, and names no day.
     private fun contextOf(
         task: String,
         notes: List<NoteEntry> = emptyList(),

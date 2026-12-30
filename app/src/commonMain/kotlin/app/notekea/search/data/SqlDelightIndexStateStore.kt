@@ -12,10 +12,6 @@ import co.touchlab.kermit.Logger
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
-/**
- * A database error only costs time: reads answer empty (the notes are indexed again) and a failed write is skipped,
- * both logged without note content.
- */
 class SqlDelightIndexStateStore(database: NotekeaDatabase, private val dispatchers: AppDispatchers) : IndexStateStore {
     private val logger = Logger.withTag(LOG_TAG)
     private val queries = database.noteIndexStateQueries

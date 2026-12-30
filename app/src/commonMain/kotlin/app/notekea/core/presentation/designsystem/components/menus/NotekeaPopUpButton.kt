@@ -31,7 +31,6 @@ private const val ARROW_BOX_DP = 16
 private const val ARROW_INSET_DP = 3
 private const val ARROW_RADIUS_DP = 4
 
-/** A macOS-style pop-up button; its menu opens under it, so the button stays in sight. */
 @Composable
 fun NotekeaPopUpButton(
     choice: String,
@@ -63,7 +62,6 @@ fun NotekeaPopUpButton(
                 Arrangement.spacedBy(NotekeaDimensions.SpacingS),
                 Alignment.CenterVertically
             ) {
-                // A long folder's path ends in "…" rather than pushing the arrows out of the button.
                 Text(
                     choice,
                     Modifier.weight(1f, false),

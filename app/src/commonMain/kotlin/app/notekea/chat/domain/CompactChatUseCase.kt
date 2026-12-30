@@ -9,14 +9,9 @@ import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
 
-/**
- * The chat compacted, as Claude Code's /compact: what was said before the last turns, the [summary] kept so far and
- * the [exchanges] since, written down short, so a later follow-up still knows what the person was after.
- */
 class CompactChatUseCase(private val llmEngine: LlmEngine) {
     suspend operator fun invoke(exchanges: List<ChatExchange>, summary: String?): Outcome<String, LlmError> {
-        // Only what fits the model: the summary so far and the latest exchanges. A long chat from an earlier session
-        // would overflow it, fail, and be tried again after every reply.
+        // Cap the input: an overflow would fail and be retried after every reply.
         val lines = exchanges.map {
             "Person: ${it.question.take(REPLY_CHARS)}\nAssistant: ${it.reply.take(REPLY_CHARS)}\n\n"
         }

@@ -18,10 +18,6 @@ import app.notekea.core.presentation.nodes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The menu of every open tab, in a strip too narrow for them: it lists each tab, the open one selected (drawn in the
- * theme's accent), and picking another selects it.
- */
 class AllTabsMenuScreenTest {
     private val clock = SceneClock(6)
 
@@ -63,7 +59,6 @@ class AllTabsMenuScreenTest {
         assertEquals(listOf(NAMES[OPEN], NAMES[OPEN]) to listOf(PICKED), selected to picked)
     }
 
-    // The names under each node a screen reader is told is selected: the strip's open tab, then the menu's row.
     private fun selectedTexts(scene: ImageComposeScene): List<String> = scene
         .nodes()
         .filter {

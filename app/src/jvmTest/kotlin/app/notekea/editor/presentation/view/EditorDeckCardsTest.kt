@@ -24,7 +24,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A deck's cards drawn as cards in the editor: question over answer, a click to edit it. */
 @OptIn(ExperimentalTestApi::class)
 class EditorDeckCardsTest {
     private val buffer = TextFieldState(BODY, TextRange(0))
@@ -38,7 +37,6 @@ class EditorDeckCardsTest {
         onNodeWithText("JSON and YAML").assertExists()
     }
 
-    // The developer's finding of 2026-12-18: a click by the cards turned all of them into text.
     @Test
     fun `a click on a card edits it, and the cards stay cards with the cursor in their lines`() = runComposeUiTest {
         show(true)

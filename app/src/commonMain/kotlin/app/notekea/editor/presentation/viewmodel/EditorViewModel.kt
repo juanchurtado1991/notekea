@@ -39,10 +39,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * The note editor. The text field edits [buffer] directly; an edit saves [AUTOSAVE_DELAY] after the last keystroke, or
- * first when another note opens or the window closes.
- */
 class EditorViewModel(
     private val vaultPath: String,
     noteContentStore: NoteContentStore,
@@ -62,7 +58,6 @@ class EditorViewModel(
 
     private val vaultEffectChannel = Channel<EditorVaultEffect>(Channel.BUFFERED)
 
-    /** What happened to the note's file, for the window: it is told even with no note in the editor's pane. */
     val vaultEffects: Flow<EditorVaultEffect> = vaultEffectChannel.receiveAsFlow()
 
     private val host = object :
@@ -229,7 +224,6 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnFlushRequest -> {
-                // A failure on the way leaves it false, and closing asks; an editor already gone has nothing to ask.
                 var isKept = false
 
                 saving
@@ -272,8 +266,7 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnNoteMoved -> {
-                // After a save to the old path still running, whose failure would mark the note deleted at its new
-                // one and block every later save.
+                // Runs after any save to the old path: its failure would mark the note deleted and block later saves.
                 saving.runSave {
                     unsaved.follow(intent.from, intent.to)
                     disk.followMove(intent.from, intent.to)
@@ -338,17 +331,12 @@ class EditorViewModel(
         }
     }
 
-    /**
-     * A picker closed with nothing chosen: the piece dialog it came from reopens, or the text gets the keyboard and its
-     * earlier selection.
-     */
     private fun dismissPicker() {
         if (pieces.resumeDialog()) return
         textEdits.releasePickerSelection(true)
         focus.request(null)
     }
 
-    /** Asks the panes around the editor to open the note a link leads to. */
     private fun openLink(link: ReadLink.Note, inBackground: Boolean) {
         val source = state.value.notePath ?: return
 
@@ -362,7 +350,6 @@ class EditorViewModel(
         )
     }
 
-    /** Shows the note's folder in the tree. */
     private fun revealFolder() {
         val folder = state.value.notePath
             ?.parent
@@ -388,11 +375,9 @@ class EditorViewModel(
             }
         }
 
-        // Back to the saved text too: the draft kept of what was typed goes then.
         scheduleAutosave()
     }
 
-    /** A write ended behind the text: it is saved after the usual wait, unless a save is waiting already. */
     private fun saveAgainSoon() {
         val isWaiting = autosaveJob?.isActive == true
         if (!isWaiting) scheduleAutosave()
@@ -403,15 +388,14 @@ class EditorViewModel(
 
         autosaveJob = launchGuarded(::showUnexpectedError) {
             delay(AUTOSAVE_DELAY)
-            // From here the save runs to its end: a keystroke during the write schedules the next autosave instead of
-            // cancelling this one, which would stop it at the disk with nothing written.
+            // From here the save completes: cancelling it would stop it at the disk with nothing written.
             autosaveJob = null
             saving.alone { saveNow() }
         }
     }
 
     private suspend fun open(path: RelativePath?) {
-        // The note held from before may be another by now: deleted, and a new one made with its name.
+        // The note held may be another by now: deleted, then a new one made with its name.
         val isHeld = path == state.value.notePath && state.value.loadError == null
         if (isHeld) return disk.onTouched()
 
@@ -423,7 +407,6 @@ class EditorViewModel(
         saving.forget()
         focus.leave(path)
 
-        // Settings → Properties are the app's, not the note's: they stay when another note opens.
         reduce {
             EditorState(
                 path,
@@ -433,7 +416,7 @@ class EditorViewModel(
             )
         }
 
-        // A note that fails to open must not keep the text of the note before it.
+        // A note that fails to open must not keep the previous note's text.
         saving.replaceBuffer("", true)
 
         if (path == null) return
@@ -462,7 +445,6 @@ class EditorViewModel(
         }
     }
 
-    /** Saves the edits, unless there is nothing new or a question must be answered first. */
     private suspend fun saveNow() {
         properties.writePending()
         val path = state.value.notePath ?: return
@@ -474,7 +456,6 @@ class EditorViewModel(
         saving.write(path, document.copy(body = body))
     }
 
-    /** After [saveNow], keeps whatever the file still does not hold, never dropping it. */
     private suspend fun keepWhatWasNotSaved() {
         val path = state.value.notePath ?: return
         val document = saving.opened ?: return
@@ -492,10 +473,7 @@ class EditorViewModel(
         buffer.text.toString()
     )
 
-    /**
-     * What the file refuses is on the disk as a draft at the pace of an autosave, in case the app never gets to leave
-     * the note. One left behind once its note is saved would come back over newer text after a crash.
-     */
+    /** A draft left behind once its note is saved would come back over newer text after a crash. */
     private suspend fun keepDraftWhileRefused() {
         val path = state.value.notePath ?: return
         val document = saving.opened ?: return

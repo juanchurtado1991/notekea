@@ -14,8 +14,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The editor over real use cases and fake ports. The open note is polled forever, so time only moves with
- * [advanceTimeBy] and [runCurrent], never `advanceUntilIdle`, and every test ends by cancelling the ViewModel's scope.
+ * The open note is polled forever: move time with advanceTimeBy, never advanceUntilIdle, and cancel the ViewModel's
+ * scope.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorViewModelTest : EditorViewModelTestBase() {
@@ -159,7 +159,6 @@ class EditorViewModelTest : EditorViewModelTestBase() {
         )
     }
 
-    // The code review of 2026-11-22: a note that failed to open kept the text of the note before it, still editable.
     @Test
     fun `a note that cannot be read leaves no text of the note before it, and nothing to edit`() =
         runViewModelTest(::viewModel) {

@@ -19,12 +19,7 @@ import java.util.zip.ZipFile
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 
-/**
- * Installs an [ArchivedProgram] in [root]: its archive is downloaded and checked as any file, and only then unpacked;
- * the program counts as installed once a mark is written after its last file. [root] is its alone: what another
- * version left there is deleted when the first program is asked for. Two versions of Notekea open at once therefore
- * delete each other's, which is accepted, as it is rare and only costs a download.
- */
+/** Other versions' folders under root are deleted, so two Notekea versions delete each other's download; accepted. */
 class ArchiveInstaller(
     client: HttpClient,
     private val root: Path,
@@ -36,7 +31,6 @@ class ArchiveInstaller(
     private val storage = NioDownloadStorage(folder, dispatchers)
     private val downloadFiles = DownloadFilesUseCase(storage, KtorFileDownloader(client, folder, dispatchers))
 
-    /** Where [program] is installed, or null when it is not. */
     fun installed(program: ArchivedProgram): Path? {
         sweep(program)
         val home = root.resolve(program.version)
@@ -55,11 +49,9 @@ class ArchiveInstaller(
             .orEmpty()
             .map { it.toPath() }
             .filter { it !in current }
-            // One a program still holds goes the next time.
             .forEach { runCatching { it.deleteRecursively() } }
     }
 
-    /** Downloads [program] from where it stopped, checks it and unpacks it. */
     fun install(program: ArchivedProgram): Flow<InstallProgress> = flow {
         downloadFiles(listOf(program.archive)).collect { progress ->
             val isDownloaded = progress == InstallProgress.Installed
@@ -67,7 +59,6 @@ class ArchiveInstaller(
         }
     }.flowOn(dispatchers.io)
 
-    /** Deletes what is installed and what is downloaded of it; what the disk keeps, as a file in use, stays. */
     @OptIn(ExperimentalPathApi::class)
     suspend fun delete() = withContext(dispatchers.io) {
         try {

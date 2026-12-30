@@ -16,10 +16,6 @@ import javax.swing.JPanel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The palette's search field opened with text already typed (a `#tag` to search, the selected text to tag) puts the
- * cursor after it, so typing continues the text.
- */
 class NotekeaPaletteTest {
     private val clock = SceneClock(3)
 

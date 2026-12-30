@@ -16,10 +16,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Connecting or settling a conflict on a vault cut short in a merge commits no conflict marks, and says what it cannot
- * settle.
- */
 class SyncEngineInterruptedTest {
     private val repository = FakeGitRepository()
     private val settings = FakeSyncSettingsStore()
@@ -51,7 +47,6 @@ class SyncEngineInterruptedTest {
         )
     }
 
-    // The code review of 2026-12-20: the reason was an English sentence written in the data layer, shown untranslated.
     @Test
     fun `connecting a vault left in the middle of a merge fails as interrupted, for Settings to say in its words`() =
         runTest {

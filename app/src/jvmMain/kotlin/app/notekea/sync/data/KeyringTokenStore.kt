@@ -7,10 +7,6 @@ import com.github.javakeyring.Keyring
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * [TokenStore] in the system's keychain (java-keyring: Keychain on macOS, Credential Manager on Windows, the Secret
- * Service on Linux), one entry per remote. A token the keychain refuses is kept in memory until the app closes.
- */
 class KeyringTokenStore(
     private val dispatchers: AppDispatchers,
     private val openKeyring: () -> Keyring = { Keyring.create() }
@@ -35,7 +31,6 @@ class KeyringTokenStore(
         try {
             openKeyring().use { block(it) }
         } catch (exception: Exception) {
-            // Said in the log, never with the token: a keychain that refuses looked like a wrong token.
             logger.w { "The system's keychain could not be used: ${exception::class.simpleName}" }
             null
         }

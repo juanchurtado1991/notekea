@@ -2,11 +2,6 @@ package app.notekea.chat.data
 
 import com.ghost.serialization.annotations.GhostSerialization
 
-/**
- * One item of a turn as the history keeps it, told apart by [type]: a call ([name], [target]), what was
- * said ([text], [sources], [pages], [unbacked], [assumed], [webProblem], [isBeside]) or a proposal ([changes],
- * [outcome], [problem]).
- */
 @GhostSerialization
 data class StoredTurnItem(
     val type: String,

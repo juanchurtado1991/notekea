@@ -15,9 +15,6 @@ import app.notekea.resources.chat_step_clipping_label
 import app.notekea.resources.chat_step_finding
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * How far a clip of many pages is: pages found so far, then "Clipping page 12 of 45" with the page's address and a bar.
- */
 @Composable
 internal fun ChatClipProgress(progress: PageProgress, modifier: Modifier = Modifier) {
     val found = progress.found
@@ -39,7 +36,6 @@ internal fun ChatClipProgress(progress: PageProgress, modifier: Modifier = Modif
     Column(modifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         NotekeaMutedText(text, maxLines = 2)
 
-        // While the links are followed nobody knows how many pages there will be: the bar only moves.
         NotekeaProgressBar(
             stringResource(Res.string.chat_step_clipping_label),
             fraction,

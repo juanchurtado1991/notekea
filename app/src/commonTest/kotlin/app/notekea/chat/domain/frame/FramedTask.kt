@@ -5,10 +5,8 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.notes.domain.RelativePath
 
-/** [lines] as entries of a note under no heading. */
 internal fun entriesOf(vararg lines: String): List<FrameEntry> = lines.map { FrameEntry(it) }
 
-/** A note a task may mean, with nothing known of it but what a test gives. */
 internal fun candidate(
     path: String,
     entries: List<String> = emptyList(),
@@ -22,7 +20,6 @@ internal fun candidate(
     body = entries.sortedBy { it in sections }.flatMap { line -> listOfNotNull(sections[line]?.let { "# $it" }, line) }
 )
 
-/** The frame of [task] when [engine] answers each of the framer's prompts as [replies] says. */
 internal suspend fun TaskFramer.framed(
     engine: FakeLlmEngine,
     task: TurnTask,

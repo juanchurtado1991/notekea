@@ -20,7 +20,6 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Photos are kept at the size shown and decoded few at a time, whole ones taking tens of megabytes each. */
 class VaultPicturesTest {
     private val dispatcher = StandardTestDispatcher()
     private val store = CountingStore()
@@ -45,7 +44,6 @@ class VaultPicturesTest {
         assertEquals(List(CARDS) { CARD } to VaultPictures.AT_ONCE, widths to store.mostAtOnce)
     }
 
-    /** Counts the reads under way, each taking a moment as the disk does. */
     private class CountingStore(
         private val files: FakeAttachmentStore = FakeAttachmentStore()
     ) : AttachmentStore by files {

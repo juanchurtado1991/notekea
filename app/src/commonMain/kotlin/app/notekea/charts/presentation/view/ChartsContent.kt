@@ -41,10 +41,6 @@ private const val CARD_MIN_DP = 240
 private const val FIND_WIDTH_DP = 200
 private const val CHART_CARD = "chart"
 
-/**
- * The Charts tab: its title and how many charts there are, Find ([onFind]) and New chart
- * ([onCreate]), then every chart found as a card ([ChartCard]) acted on by [actions]; an invitation to the first.
- */
 @Composable
 fun ChartsContent(
     state: ChartsState,

@@ -2,29 +2,19 @@ package app.notekea.clips.domain
 
 import app.notekea.core.domain.markdown.WebAddress
 
-/**
- * The pages a page has under its own path ([prefix]), as a documentation site's index does, from its llms.txt, its
- * sitemap or its links; at most [MAX_PAGES], [more] says how many were left out.
- */
 data class SectionLinks(
     val prefix: String,
     val urls: List<String>,
     val more: Int,
-    // What each page is, when the site says it (llms.txt: "Axiom: send traces to Axiom"), by its address.
     val about: Map<String, String> = emptyMap(),
-    // The pages past the first [MAX_PAGES], clipped only when the person asks for all of them.
     val rest: List<String> = emptyList(),
-    // Found in the page's own links, not in an index of the site: the pages those link may be followed too.
     val canGoDeeper: Boolean = false,
-    // The pages are under the page itself ("/documentation/…" for "/documentation"), not only beside it.
     val isUnderPage: Boolean = false,
-    // The page is a list of links more than a text: its pages are likely lists too, the articles a level down.
     val isIndex: Boolean = false
 ) {
     /**
-     * Whether the pages are only what the page links beside it in the site's first folder ("/wiki/"), the site's other
-     * subjects rather than a section; a site index listing them makes them one. An exception kept: an encyclopedia's
-     * article that does not say when it was published reads as a manual's page does, but for how deep its folder is.
+     * Exception kept: an encyclopedia article without a publication date reads like a manual's page, told apart by
+     * folder depth.
      */
     val isOtherSubjects: Boolean
         get() {
@@ -32,28 +22,23 @@ data class SectionLinks(
             return isOnlyLinked && isFirstFolder(prefix)
         }
 
-    /** Every page, the [rest] too: what "all of them" clips. */
     fun everyPage(): SectionLinks = copy(
         urls = urls + rest,
         more = 0,
         rest = emptyList()
     )
 
-    /** At most [pages] of them, the others counted in [more]. */
     fun most(pages: Int): SectionLinks = copy(
         urls = urls.take(pages),
         more = (urls.size - pages).coerceAtLeast(0),
         rest = urls.drop(pages)
     )
 
-    /** What the page at [url] is: what the site says of it, or the words of its address. */
     fun aboutOf(url: String): String = about[url] ?: wordsOf(url)
 
-    /** At most [MAX_PAGES], the first of [chosen] (the most valuable first), kept in the site's own order. */
     fun capped(chosen: List<String>): SectionLinks {
         val kept = chosen.take(MAX_PAGES).toSet()
 
-        // The rest in the same order of value, then any page the order left out.
         val rest = chosen.filterNot {
             it in kept
         } + urls.filterNot {
@@ -72,9 +57,7 @@ data class SectionLinks(
     companion object {
         const val MAX_PAGES = 30
 
-        // A link of the page, never a stylesheet's or a font's address in its head (Wikipedia's "auth.wikimedia.org").
-        // Quoted or not: Node.js's minified docs write href=assert.html. The address ends at its '#': the code review
-        // of 2026-12-11 found href="/docs/install#linux" dropped whole, as the quote had to follow the address.
+        // Matches `<a>` links only, quoted or not (minified docs write href=assert.html), ending the address at '#'.
         private val HREF = Regex(
             "<a\\b[^>]*?\\bhref\\s*=\\s*(?:\"([^\"#]*)[^\"]*\"|'([^'#]*)[^']*'|([^\\s>#\"']+))",
             RegexOption.IGNORE_CASE
@@ -87,8 +70,7 @@ data class SectionLinks(
             RegexOption.IGNORE_CASE
         )
 
-        // Two exceptions kept, as a link does not say what it serves: a wiki's own pages ("Special:Random"), and what
-        // a site's software serves to programs (feeds, an API).
+        // Exceptions, since a link doesn't say what it serves: wiki pages ("Special:Random") and feeds or APIs.
         private val NAMESPACE = Regex("(^|/)[A-Z][A-Za-z_]*:")
 
         private val MACHINE = Regex(
@@ -96,10 +78,8 @@ data class SectionLinks(
             RegexOption.IGNORE_CASE
         )
 
-        /** The deepest the links are followed, and the most pages a clip that goes deeper than one level takes. */
         const val MAX_DEPTH = 3
 
-        // "https://x.org/wiki/": a site's first folder, or the site itself.
         private fun isFirstFolder(prefix: String): Boolean {
             val folders = prefix
                 .substringAfter(delimiter = "://")
@@ -111,14 +91,9 @@ data class SectionLinks(
 
         const val MAX_DEEP_PAGES = 150
 
-        // "The whole documentation": every level, and far more pages.
         const val FULL_DEPTH = 8
         const val MAX_FULL_PAGES = 1_000
 
-        /**
-         * The pages [page] links under [prefix] that are not among [known] yet: what one more level of a section adds
-         * (a documentation's pages link the pages under them).
-         */
         fun newUnder(prefix: String, page: FetchedPage, known: Collection<String>): List<String> {
             val (origin, _) = partsOf(prefix) ?: return emptyList()
             val folder = prefix.removePrefix(origin)
@@ -132,14 +107,13 @@ data class SectionLinks(
                 }
         }
 
-        /** The addresses [page] links, whole. */
         fun linksIn(page: FetchedPage): List<String> {
             val (origin, path) = partsOf(page.url) ?: return emptyList()
 
             return HREF
                 .findAll(input = page.html)
                 .mapNotNull { match ->
-                    // An empty href="" has none: docs.python.org's would stop the search.
+                    // An empty href="" must not stop the search (docs.python.org has one).
                     match
                         .groupValues
                         .drop(n = 1)
@@ -149,11 +123,6 @@ data class SectionLinks(
                 .toList()
         }
 
-        /**
-         * Of [candidates] (a site's index, its sitemap, or a page's links), all those under the page at
-         * [url]; beside it in its folder, only those the page itself [linked] (a flat docs site lists every page of it
-         * in its index).
-         */
         fun within(
             url: String,
             candidates: List<String>,
@@ -167,8 +136,6 @@ data class SectionLinks(
                     keyOf(url = it, origin = origin) != self
                 }
 
-            // The page as a folder first ("/develop" holds "/develop/ui"), else the folder it is in
-            // ("/integrations/introduction" beside "/integrations/axiom").
             val keys = pages.map { keyOf(it, origin) }
 
             val own = "$self/"
@@ -197,18 +164,15 @@ data class SectionLinks(
             )
         }
 
-        // The pages of [candidates] at [origin], once each, without their query and fragment.
         private fun pagesAt(origin: String, candidates: List<String>): List<String> = candidates
             .map { WebAddress.withoutFragment(it.substringBefore('?')) }
             .filter {
                 it.startsWith(origin) && isPage(it)
             }.distinctBy { keyOf(it, origin) }
 
-        // An address of a page, not of a file or of something the site's software serves to programs.
         private fun isPage(url: String): Boolean {
-            // "Special:Random", "Help:Contents": a wiki's own pages, never an article. Looked for in the path only and
-            // as a capitalized word before the ':' (the code review of 2026-12-11): a port ("x.com:8443") or a REST
-            // method ("projects.locations:list") dropped every page.
+            // Wiki namespaces match only in the path, capitalized, so ports ("x.com:8443") and "locations:list" methods
+            // pass.
             val path = url
                 .substringAfter(delimiter = "://")
                 .substringAfter('/', "")
@@ -221,8 +185,7 @@ data class SectionLinks(
         }
 
         /**
-         * The address whose section is meant by [asked], which led to [reached]: a folder that opens on a page of its
-         * own ("/docs" on "/docs/home.html") is the section, and that page its first. A site's root names none.
+         * A folder opening on its own page ("/docs" reaching "/docs/home.html") is the section; a site root names none.
          */
         fun placeOf(asked: String, reached: String): String {
             val folder = asked.trimEnd('/') + "/"
@@ -234,7 +197,6 @@ data class SectionLinks(
             return if (isFolder && reached.startsWith(folder)) asked else reached
         }
 
-        /** Where a site may keep a file [name] about the page at [url]: its folder and each above it, deepest first. */
         fun placesAbove(url: String, name: String): List<String> {
             val (origin, path) = partsOf(url) ?: return emptyList()
 
@@ -250,7 +212,6 @@ data class SectionLinks(
             }
         }
 
-        /** "https://kotlinlang.org/docs/_llms/android-overview.txt" as "android overview". */
         fun wordsOf(url: String): String = url
             .substringAfter(delimiter = "://")
             .substringAfter(delimiter = '/')
@@ -273,7 +234,6 @@ data class SectionLinks(
 
         private fun keyOf(url: String, origin: String): String = normalized(url.removePrefix(origin))
 
-        // Compared with the folder as the site writes it, so in its case.
         private fun normalized(path: String): String = PageAddress.keyOf(path, true)
 
         private fun none(prefix: String) = SectionLinks(
@@ -282,8 +242,6 @@ data class SectionLinks(
             0
         )
 
-        // An address as the browser reads it from the page at [origin][path]: whole, from the root, or beside it,
-        // its "." and ".." walked; null for what is no address of a page (a script, a mail, text left by a template).
         private fun resolved(href: String, origin: String, path: String): String? {
             val isWhole = href.startsWith("http://") || href.startsWith("https://")
 
@@ -299,7 +257,6 @@ data class SectionLinks(
 
         private val BROKEN = Regex("[\\s\\\\{}<>|^`\"]")
 
-        // "/a/b/../c/./d" as "/a/c/d".
         private fun walked(url: String): String {
             val (origin, path) = partsOf(url) ?: return url
             val rest = url.removePrefix(origin + path)

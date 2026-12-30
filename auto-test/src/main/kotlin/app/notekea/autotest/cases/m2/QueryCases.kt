@@ -21,7 +21,6 @@ private const val STATE_BLOCKS = "\n\n```query\nfilters:\n  - property: rating\n
 private const val OPEN_QUERY =
     "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba).\n2. Haz clic en Kanban en la barra de la izquierda, luego en Tabla y en Filtros."
 
-/** The vault query cases: the Query tab and the query blocks of notes. */
 fun SuiteBuilder.queryCases() {
     queryTab()
     booksByRating()
@@ -142,7 +141,6 @@ private fun SuiteBuilder.queryStates() {
         expectText("This query can't be read")
         expectText("Line 1: a query holds only filters, sort and columns.")
         expectText("0 notes")
-        // The note is a lazy list: the last block is made once the page is scrolled to it.
         scrollInNote("No note has the property mood.")
         expectText("No note has the property mood.")
     }
@@ -165,7 +163,6 @@ private fun SuiteBuilder.queryInObsidian() {
     }
 }
 
-/** Opens the Kanban tab as its table, with the query's rules, sort and columns unfolded. */
 internal fun CaseScope.openQueryTable() {
     clickIcon("Kanban")
     clickIcon("Table")
@@ -174,7 +171,6 @@ internal fun CaseScope.openQueryTable() {
     expectText("Sort")
 }
 
-/** Adds the rule Folder is [folder], from the Add filter button or the + after the last rule. */
 private fun CaseScope.addFolderRule(folder: String) {
     val hasButton = ui
         .onAllNodes(hasText("Add filter"))
@@ -186,7 +182,6 @@ private fun CaseScope.addFolderRule(folder: String) {
     clickLast(folder)
 }
 
-/** Adds the rule [property] [condition] [value] after the last one, typing the value. */
 private fun CaseScope.addRule(property: String, condition: String, value: String) {
     clickIcon("Add filter")
     clickLast("Folder")
@@ -198,7 +193,6 @@ private fun CaseScope.addRule(property: String, condition: String, value: String
     press(Key.Enter)
 }
 
-/** Sorts the table by [property], low first. */
 private fun CaseScope.sortBy(property: String) {
     click("Sort")
     clickLast(property)

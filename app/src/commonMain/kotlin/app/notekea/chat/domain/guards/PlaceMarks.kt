@@ -12,23 +12,11 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.flow.asFlow
 
-/**
- * Which list of a note an item goes to, or which table a row, when the note has two places or more: the model marks
- * those the request may mean ([MarkQuestion]). One marked, or the only one of its kind, is where it goes, unless the
- * turn itself said another. Several marked, none or marks that cannot be read are a doubt, and the person is asked: an
- * item goes to some list, so "none" says the request does not tell. Of several items added to a note each is asked about
- * by itself, and what is chosen for one says nothing of the others.
- *
- * Left as the turn wrote it: text that is no item nor row, one under a heading that holds none of its kind, be it new
- * or of the note, a table with its own rule, one of several texts added to a note that says its heading, as the
- * request then means more than one place, a task, which goes after the last open one, and today's note.
- */
 internal class PlaceMarks(
     private val question: MarkQuestion,
     private val today: DailyNoteCheck,
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {
-    /** What the person is asked to choose between, or null; the item is put under the heading that is settled. */
     suspend fun of(state: TurnState): WhichOpen? {
         val byNote = state.turn.work.changes
             .filter { it.kind == ActionKind.APPEND_TEXT }
@@ -74,7 +62,6 @@ internal class PlaceMarks(
             return null
         }
 
-        // Offered before and answered in words: the model worked with the answer.
         val isAnswered = state.task.newest.after
             .filterIsInstance<TaskPart.Answered>()
             .any { part -> part.isTyped && part.offered.any { one -> places.any { isOf(note, it, item, one) } } }
@@ -89,11 +76,9 @@ internal class PlaceMarks(
         return WhichOpen.of(asked, touched, state.context.today) { titles.getValue(it) }
     }
 
-    // Whether [chosen] is [place] of [note], for [item] or for all that is added.
     private fun isOf(note: RelativePath, place: ListPlaces.Place, item: String, chosen: Chosen?): Boolean =
         chosen?.note == note && chosen.entry == place.heading && (chosen.item == null || chosen.item == item)
 
-    // How [place] is offered: with the [item] it is for, when it is one of several.
     private fun titleOf(place: ListPlaces.Place, item: String?): String =
         item?.let { FrameEntry(it, place.title).label } ?: place.title
 
@@ -126,7 +111,6 @@ internal class PlaceMarks(
     }
 
     private companion object {
-        // Enough to tell what a list holds, as measured.
         const val LINES_SHOWN = 3
     }
 }

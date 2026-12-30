@@ -14,10 +14,6 @@ import app.notekea.core.notes.domain.RelativePath
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/**
- * The read-only tab of the document at [path], read again when its [file] changes; [count] tells a repeated request for the same [passage] apart, so it
- * scrolls there again.
- */
 @Composable
 fun DocumentViewerScreen(
     vaultPath: String,
@@ -45,10 +41,7 @@ fun DocumentViewerScreen(
     DocumentViewerContent(state, viewModel::onIntent, modifier)
 }
 
-/**
- * The document's ViewModel lives only while its tab is on screen: its text and its pages, large, are let go with it,
- * and read again when the tab comes back.
- */
+/** The ViewModel lives only while its tab is on screen, so its large text and pages are freed. */
 @Composable
 private fun rememberShownOwner(vaultPath: String, path: RelativePath): ViewModelStoreOwner {
     val owner = remember(vaultPath, path) {

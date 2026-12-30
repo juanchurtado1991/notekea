@@ -1,11 +1,7 @@
 package app.notekea.ai.data
 
-/**
- * A text as the reranker reads it beside its query: whole when the pair fits the reranker's context, else its start,
- * cut until it does. llama.cpp refuses a longer pair, and its text scores nothing.
- */
+/** llama.cpp refuses a pair longer than the reranker's context, and that text then scores nothing. */
 internal object RerankText {
-    /** [text] cut to fit beside [query] in [context] tokens, as [tokensOf] counts them. */
     fun fitted(query: String, text: String, context: Int, tokensOf: (String) -> Int): String {
         val room = context - PAIR_TOKENS
         var kept = text
@@ -20,8 +16,6 @@ internal object RerankText {
         return kept
     }
 
-    // The tokens the reranker adds around a pair, and the share of the fitting length kept: a margin for texts
-    // whose tokens are not spread evenly, so one cut is mostly enough.
     private const val PAIR_TOKENS = 16
     private const val CUT_PERCENT = 90
     private const val PERCENT = 100

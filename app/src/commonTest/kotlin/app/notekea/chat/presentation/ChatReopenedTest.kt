@@ -31,10 +31,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The chat opened again knows what it looked up and proposed and how that ended; a turn cut by closing the app is
- * stopped.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatReopenedTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -116,7 +112,6 @@ class ChatReopenedTest : ViewModelTestBase() {
             )
         }
 
-    // The question stood there with nothing to click, and what was typed under it was a new request.
     @Test
     fun `a question back is asked with its options once the chat is opened again, and goes on with its request`() =
         runTest(testDispatcher) {
@@ -156,7 +151,6 @@ class ChatReopenedTest : ViewModelTestBase() {
             )
         }
 
-    // A second change to the line chosen, after a restart too, starts from the line as the first one left it.
     @Test
     fun `what was chosen is kept with a turn that asks nothing, as its done card left it`() = runTest(testDispatcher) {
         val log = RelativePath("Clinic/Log.md")

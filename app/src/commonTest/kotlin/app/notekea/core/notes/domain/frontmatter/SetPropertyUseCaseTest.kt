@@ -8,7 +8,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** A property written to a note: changed in place, or added, the rest of the note kept. */
 class SetPropertyUseCaseTest {
     private val store = FakeNoteContentStore()
     private val setProperty = SetPropertyUseCase(store, ApplyLinkUpdatesUseCase(store))
@@ -26,7 +25,6 @@ class SetPropertyUseCaseTest {
         assertEquals("---\n# mine\nrating: 5\nauthor: 'Ana'\n---\nDune\n", store.texts[NOTE])
     }
 
-    // Code review of 2026-12-14: a card moved on the board wrote `status` beside an Obsidian note's `Status`.
     @Test
     fun `a property is changed under the key as the note writes it, in any case`() = runTest {
         store.texts[NOTE] = "---\nStatus: TODO\n---\nDune\n"
@@ -79,7 +77,6 @@ class SetPropertyUseCaseTest {
         assertEquals("---\r\nrating: 5\r\n---\r\nDune\r\nHerbert\r\n", store.texts[NOTE])
     }
 
-    // A line that is no YAML was taken for part of the property above, and went with its old value.
     @Test
     fun `a line that cannot be read under a property stays when the property changes`() = runTest {
         listOf("created:2026-01-05", "dc:title: Dune").forEach { line ->

@@ -4,13 +4,8 @@ import java.awt.Desktop
 import java.io.IOException
 import java.net.URI
 
-/**
- * What the notice's buttons do, the same in the Compose dialog and its Swing fallback: copy the report, and open the
- * app's issue form in the browser, where the copied report is pasted. Nothing is sent from here: the report only
- * leaves the computer if the person pastes and submits it.
- */
+/** Nothing is sent from here: the report leaves the computer only if the person pastes and submits it. */
 internal object CrashActions {
-    /** Copies [text] and opens [url], through the desktop API or `xdg-open` where it is missing (some Linux). */
     fun report(text: String, url: String) {
         copyToClipboard(text)
 

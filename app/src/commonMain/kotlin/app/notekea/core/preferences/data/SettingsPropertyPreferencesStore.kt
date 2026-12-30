@@ -11,7 +11,6 @@ import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
 
-/** `properties.*` keys; lists one item a line, a custom property's start value as `name<tab>value`. */
 class SettingsPropertyPreferencesStore(
     private val settings: Settings,
     dispatchers: AppDispatchers
@@ -35,7 +34,7 @@ class SettingsPropertyPreferencesStore(
         settings.putLines(CUSTOM_START_KEY, preferences.customChosen.map { it.name + VALUE_START + it.start })
     }
 
-    // Never written yet, each keeps its default; written empty, it stays empty (no status, no property).
+    // A key never written keeps its default; one written empty stays empty.
     private fun read(): PropertyPreferences {
         val tags = linesOf(TAGS_KEY).orEmpty()
 
@@ -47,7 +46,6 @@ class SettingsPropertyPreferencesStore(
                 }.toSet()
         } ?: PropertyPreferences.DEFAULT_NEW_NOTE
 
-        // Before tags had a switch, typed default tags were on.
         val hadNoSwitch = !settings.getBoolean(TAGS_SWITCH_KEY, false)
 
         val withTags = if (hadNoSwitch && tags.isNotEmpty()) {
@@ -74,7 +72,7 @@ class SettingsPropertyPreferencesStore(
         )
     }
 
-    // `TYPE name`, the type first: a name may hold spaces. A line whose type is unknown is skipped.
+    // `TYPE name`, type first because a name may hold spaces.
     private fun customOf(line: String): CustomProperty? {
         val type = PropertyType.entries.firstOrNull {
             line.startsWith(it.name + TYPE_END)
@@ -84,7 +82,6 @@ class SettingsPropertyPreferencesStore(
         return CustomProperty(name = name, type = type).takeIf { name.isNotEmpty() }
     }
 
-    // Null when never written: the default stays.
     private fun linesOf(key: String): List<String>? = if (settings.hasKey(key)) settings.getLines(key) else null
 
     private companion object {

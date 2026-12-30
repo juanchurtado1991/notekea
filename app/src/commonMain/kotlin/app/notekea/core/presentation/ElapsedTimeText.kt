@@ -14,7 +14,6 @@ import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** "Just now", "5 minutes ago", "2 days ago"… */
 @Composable
 fun elapsedTimeText(elapsed: ElapsedTime): String = when (elapsed) {
     is ElapsedTime.Days -> {

@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A folder the task does not write is asked about, never swapped for the open note; beside a note it is left out. */
 class FolderCardsTest {
     private val notes = listOf(entry("Desserts/Flan.md"), entry("Recipes/Arepas.md"))
 

@@ -10,10 +10,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import app.notekea.editor.presentation.view.NO_LIGATURES
 
-/**
- * How the editor shows each [HighlightKind]: headings on the type scale, code monospaced on a subtle background, links
- * and tags in the primary color, syntax muted. Find marks every match, the current one more strongly.
- */
 class MarkdownStyles(
     private val byKind: Map<HighlightKind, SpanStyle>,
     val findMatch: SpanStyle,
@@ -25,7 +21,6 @@ class MarkdownStyles(
         private const val CURRENT_FIND_MATCH_ALPHA = 0.55f
         private const val FIND_MATCH_ALPHA = 0.22f
 
-        /** What is painted behind each Find match, in the text field and in drawn blocks. */
         fun findMatchColor(colorScheme: ColorScheme): Color = colorScheme.tertiary.copy(FIND_MATCH_ALPHA)
 
         fun from(
@@ -33,14 +28,13 @@ class MarkdownStyles(
             typography: Typography,
             codeFontFamily: FontFamily?
         ): MarkdownStyles {
-            // Code shows each typed character as it is: no ligatures (`->`, `//`, `!=`) and no contextual alternates.
+            // No ligatures or contextual alternates, so code shows each typed character as it is.
             val code = SpanStyle(
                 fontFamily = codeFontFamily,
                 fontFeatureSettings = NO_LIGATURES,
                 background = colorScheme.surfaceVariant
             )
 
-            // The note's own scale (NotekeaTypography): it does not follow the interface's text.
             val headings = listOf(
                 typography.displayMedium,
                 typography.displaySmall,
@@ -54,17 +48,14 @@ class MarkdownStyles(
                 mapOf(
                     HighlightKind.BOLD to SpanStyle(fontWeight = FontWeight.Bold),
                     HighlightKind.CALLOUT_TITLE to SpanStyle(fontWeight = FontWeight.SemiBold),
-                    // A code block's background is drawn behind its whole lines, as a block, by the editor.
                     HighlightKind.CODE_BLOCK to code.copy(background = Color.Unspecified),
                     HighlightKind.CODE_INLINE to code,
-                    // Behind a file's icon and name, as a drawn text has it.
                     HighlightKind.HEADING_1 to headings[0],
                     HighlightKind.HEADING_2 to headings[1],
                     HighlightKind.HEADING_3 to headings[2],
                     HighlightKind.HEADING_4 to headings[3],
                     HighlightKind.HEADING_5 to headings[4],
                     HighlightKind.HEADING_6 to headings[5],
-                    // The colors the Markdown renderer gives a highlight, so it looks the same in a drawn block.
                     HighlightKind.HIGHLIGHT to SpanStyle(
                         colorScheme.onSecondaryContainer,
                         background = colorScheme.secondaryContainer

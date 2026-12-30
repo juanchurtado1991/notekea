@@ -16,11 +16,6 @@ private const val CARDS = "Capitals.md"
 private const val QUESTION = "Capital of Portugal"
 private const val ANSWER = "Lisbon"
 
-/**
- * The source cases without a model: a document in the vault opens read-only, a clip of an address on this computer is
- * refused before anything is downloaded, and study cards written in a note are reviewed in Study cards with their next
- * date written back.
- */
 fun SuiteBuilder.sourceCases() {
     document()
     pdfPages()
@@ -124,7 +119,6 @@ private fun SuiteBuilder.clipOfPage() {
     }
 }
 
-// The developer's request of 2026-11-11: a documentation page asks whether to clip the pages it links too.
 private fun SuiteBuilder.clipOfSection() {
     manual("4.4-03", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
@@ -153,8 +147,6 @@ private fun SuiteBuilder.clipOfSection() {
     }
 }
 
-// The developer's request of 2026-11-11: thirty pages are the default, all of them when asked; on a site of the case's
-// own, so no network is needed.
 private fun SuiteBuilder.allOfSection() {
     automated(
         "4.4-04",

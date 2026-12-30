@@ -19,15 +19,6 @@ import app.notekea.resources.noto_serif_italic
 import app.notekea.resources.noto_serif_regular
 import org.jetbrains.compose.resources.Font
 
-/*
- * Bundled typefaces (Inter for the interface, Noto Serif for reading notes, JetBrains Mono for code) and two scales.
- * The interface follows macOS's: text 13, small 11, titles 15 / 17 / 22. The note keeps
- * its reading scale, in the serif, in slots no interface text uses:
- * `displayMedium` (H1, 28), `displaySmall` (H2, 20) and `bodyLarge` (16, the body and H3–H6). A page's title
- * (a Settings section) speaks with the notes' voice too: `displayLarge`, the serif at 22.
- * Built inside composition because `Font()` reads Compose resources there.
- */
-
 private const val CODE_SIZE_SP = 14
 private const val NOTE_H1_SIZE_SP = 28
 private const val NOTE_H2_SIZE_SP = 20
@@ -71,7 +62,6 @@ fun notekeaTypography(): Typography {
     val base = Typography()
 
     return Typography(
-        // The note's headings keep the line heights they always had, from the slots they used before 3A.
         base.headlineSmall.withFamily(
             serif,
             FontWeight.Bold,
@@ -88,7 +78,6 @@ fun notekeaTypography(): Typography {
         titleLarge = base.titleLarge.withFamily(inter, FontWeight.SemiBold, UI_TITLE_SIZE_SP),
         titleMedium = base.titleMedium.withFamily(inter, FontWeight.SemiBold, UI_SUBTITLE_SIZE_SP),
         titleSmall = base.titleSmall.withFamily(inter, FontWeight.SemiBold, UI_BODY_SIZE_SP),
-        // The notes' text, typed and drawn: lines as far apart as long reading wants (Bear, iA Writer).
         bodyLarge = base
             .bodyLarge
             .withFamily(serif, FontWeight.Normal, NOTE_SIZE_SP)

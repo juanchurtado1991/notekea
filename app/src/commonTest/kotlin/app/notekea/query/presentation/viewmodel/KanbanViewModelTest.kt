@@ -52,7 +52,6 @@ internal class KanbanViewModelTest : QueryViewModelTestBase(PropertyPreferences(
             assertEquals("DONE" to listOf("Dune"), columns()[1])
         }
 
-    // The whole list was replaced by the column's value: "authors: [Ana, Luis]" became "authors: Eva".
     @Test
     fun `a card of a list moves by its first item, and keeps the others`() = runTest(testDispatcher) {
         store.texts[DUNE] = "---\nauthors: [Ana, Luis, Eva]\n---\nDune\n"

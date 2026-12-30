@@ -1,11 +1,6 @@
 package app.notekea.cards.domain
 
-/**
- * Whether a wrong option looks like the right answer, so choosing needs remembering ("más de 7 años" among three
- * long phrases gives itself away): a number when the answer has one, none when it has none, and about as many words.
- */
 object ChoiceShape {
-    // "Lima" and "Bogotá D.C." are alike; one word and a sentence of eight are not.
     private const val MOST_TIMES = 2
     private const val SPARE_WORDS = 2
 

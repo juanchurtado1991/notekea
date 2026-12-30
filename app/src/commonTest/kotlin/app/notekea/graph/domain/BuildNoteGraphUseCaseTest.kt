@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Links become the graph's edges: only those that reach another note, once a pair. */
 class BuildNoteGraphUseCaseTest {
     private val dispatcher = StandardTestDispatcher()
     private val store = FakeNoteContentStore()

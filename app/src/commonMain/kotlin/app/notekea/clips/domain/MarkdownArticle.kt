@@ -5,10 +5,6 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NoteParts
 
-/**
- * A page a site serves as Markdown for machines (a docs page's `.md`, an llms.txt entry) read as its [Article]: title
- * from its first heading, blocks as paragraphs with code kept whole; the site's note about its index left out.
- */
 internal object MarkdownArticle {
     private const val MIN_WORDS = 15
     private const val TITLE_CHARS = 100
@@ -16,7 +12,6 @@ internal object MarkdownArticle {
     // Node.js's docs keep their history in comments: "<!-- YAML added: v9.9.0 … -->".
     private val COMMENT = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
 
-    /** Whether [text] is Markdown or plain text rather than a web page. */
     fun isMarkdown(text: String): Boolean {
         val start = text.trimStart()
 

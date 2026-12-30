@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Bookmarks saved by the chat while the vault is open are not overwritten by the tree's own copy. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTreeBookmarkStoreTest : VaultTreeViewModelTestBase() {
     @Test

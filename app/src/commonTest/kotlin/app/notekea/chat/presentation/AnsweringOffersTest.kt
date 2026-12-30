@@ -21,7 +21,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** An offer clicked while a newer turn answers is dropped with what goes with it; the offer stays open. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AnsweringOffersTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -49,7 +48,6 @@ class AnsweringOffersTest : ViewModelTestBase() {
         return viewModel
     }
 
-    // The offer's No, and an answer chosen with Remember ticked, under the first turn while the second answers.
     @Test
     fun `clicked while a turn answers, the save offer stays open and Remember keeps nothing`() =
         runTest(testDispatcher) {

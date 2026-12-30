@@ -5,11 +5,6 @@ import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * What a frame is built from, once the search is done: the [task], the notes the search [found], those that come
- * [first] (what the person chose, the memory's, then the [near] ones: open, or the last answer's), the [memory] and
- * the day. The frame they build is deterministic but for the model's replies, so it replays.
- */
 data class FrameInputs(
     val task: TurnTask,
     val found: List<RelativePath>,
@@ -20,7 +15,6 @@ data class FrameInputs(
     val near: List<RelativePath> = emptyList()
 ) {
     companion object {
-        /** The notes shown to the frame, in order. */
         fun pathsOf(inputs: FrameInputs, notes: Collection<NoteEntry>): List<RelativePath> = FrameCandidates.pathsOf(
             inputs.task.own,
             notes,
@@ -30,7 +24,6 @@ data class FrameInputs(
             inputs.task.request
         )
 
-        /** The frame of [inputs], the texts of the notes shown read by [textsOf]. */
         suspend fun frameOf(
             framer: TaskFramer,
             inputs: FrameInputs,
@@ -39,7 +32,7 @@ data class FrameInputs(
         ): TaskFrame? {
             val shown = pathsOf(inputs, notes)
 
-            // Past the few the model is shown, every note the task names: the one meant is never cut unseen.
+            // Every note the task names is added past the shown ones, so the one meant is never cut unseen.
             val paths = (shown + FrameCandidates.namedOf(inputs.task.own, notes)).distinct()
             val byPath = notes.associateBy { it.file.path }
 

@@ -5,7 +5,6 @@ import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.LinkProblem
 import app.notekea.core.presentation.BaseViewModel
 
-/** The window's links that lead outside Notekea. */
 class LinkOpeningViewModel(
     private val linkOpener: LinkOpener
 ) : BaseViewModel<LinkOpeningState, LinkOpeningIntent, Nothing>(LinkOpeningState()) {

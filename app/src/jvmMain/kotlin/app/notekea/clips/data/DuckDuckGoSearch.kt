@@ -16,16 +16,12 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-/**
- * Web search with DuckDuckGo's HTML results: nothing to set up, so it may stop working. Read with [resultsAt], one
- * search at a time and at least [PAUSE] apart; never retried when blocked.
- */
+/** Nothing to set up, so it may stop working; one search at a time, spaced, never retried when blocked. */
 class DuckDuckGoSearch(
     private val resultsAt: suspend (String) -> Outcome<String, WebSearchProblem>
 ) : WebSearchProvider {
     private val oneAtATime = Mutex()
 
-    // When the last search was sent, as a monotonic mark: the next waits for the pause after it.
     private var lastSent: TimeMark? = null
 
     override suspend fun search(
@@ -48,8 +44,7 @@ class DuckDuckGoSearch(
         }
     }
 
-    // Only a page that says it has no results found nothing: with neither, it is a challenge for bots, which a
-    // rate-limited search gets, or a page drawn in another way, and what the web holds is not known.
+    // A page with neither results nor "no results" is a bot challenge or a changed layout, not an empty web.
     private fun outcomeOf(html: String): Outcome<List<WebResult>, WebSearchProblem> {
         val page = Jsoup.parse(html)
         val results = resultsOf(page)
@@ -61,8 +56,7 @@ class DuckDuckGoSearch(
         }
     }
 
-    // Each result's title, its address out of DuckDuckGo's redirect, and its snippet. Ads are left out: their link is
-    // DuckDuckGo's own click address, which reads as nothing.
+    // Ads are left out: their link is DuckDuckGo's click address, which reads as nothing.
     private fun resultsOf(page: Document): List<WebResult> = page
         .select(".result:not(.result--ad)")
         .mapNotNull { result ->
@@ -100,8 +94,7 @@ class DuckDuckGoSearch(
         val PAUSE = 2_500.milliseconds
         const val NO_RESULTS = ".no-results"
 
-        // DuckDuckGo's own regions (its `kl`, a country and a language: "co-es", "uk-en"), by the country's ISO
-        // code. A country it has none for is searched with no region: its name in the query says where.
+        // DuckDuckGo's `kl` regions ("co-es", "uk-en"); countries without one are searched with no region.
         val REGIONS = mapOf(
             "AR" to "ar-es",
             "AT" to "at-de",

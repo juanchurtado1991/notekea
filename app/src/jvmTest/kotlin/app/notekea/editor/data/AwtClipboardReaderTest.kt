@@ -10,9 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
-/** What Java's clipboard holds, and how long its owner is waited for. */
 class AwtClipboardReaderTest {
-    // On Wayland the clipboard may never give its image.
     @Test
     fun `a selection timeout makes Java give up on a clipboard owner after it, instead of ten seconds`() {
         val previous = System.getProperty(TIMEOUT_PROPERTY)
@@ -55,7 +53,6 @@ class AwtClipboardReaderTest {
         return (image as Outcome.Success).value != null
     }
 
-    /** What an app puts on the clipboard: the same thing in several flavors. */
     private class Copied(private val flavors: Map<DataFlavor, Any>) : Transferable {
         override fun getTransferDataFlavors(): Array<DataFlavor> = flavors.keys.toTypedArray()
 

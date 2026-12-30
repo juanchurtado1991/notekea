@@ -17,7 +17,6 @@ import app.notekea.resources.settings_section_suggestions
 import app.notekea.resources.settings_section_sync
 import org.jetbrains.compose.resources.StringResource
 
-/** The sections of Settings in sidebar order; asked about as [topic]. */
 enum class SettingsSection(
     val label: StringResource,
     val icon: ImageVector,

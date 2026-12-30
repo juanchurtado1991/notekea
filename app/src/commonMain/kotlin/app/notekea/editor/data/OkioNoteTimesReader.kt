@@ -10,7 +10,6 @@ import okio.IOException
 import okio.Path.Companion.toPath
 import kotlin.time.Instant
 
-/** [NoteTimesReader] on Okio's file metadata; a file system that keeps no creation time leaves it null. */
 class OkioNoteTimesReader(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers

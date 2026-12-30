@@ -27,10 +27,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 private val FIELD_PADDING = PaddingValues(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs)
 private val TEXT_MIN_HEIGHT = NotekeaDimensions.ControlHeight - NotekeaDimensions.SpacingXs * 2
 
-/**
- * Text input one control tall; [errorText] keeps the typed value, [onSubmit] runs on Enter in a single-line field,
- * [isSecret] shows dots.
- */
 @Composable
 fun NotekeaTextField(
     value: String,
@@ -91,7 +87,6 @@ fun NotekeaTextField(
     }
 }
 
-/** The Material text field's outline, placeholder and error around [innerField], with compact padding. */
 @Composable
 private fun FieldDecoration(
     value: String,
@@ -112,7 +107,6 @@ private fun FieldDecoration(
         VisualTransformation.None,
         interaction,
         isError,
-        // A one-line field's placeholder stays on one line, cut with "…" when narrow.
         placeholder = placeholder?.let { text ->
             {
                 Text(

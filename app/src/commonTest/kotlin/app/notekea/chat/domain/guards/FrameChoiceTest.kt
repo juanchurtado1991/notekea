@@ -28,10 +28,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A change to another note than the one the frame says the task means, or an answer with it unread: held once when the
- * words settled the frame, never when it is the model's guess.
- */
 class FrameChoiceTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -97,8 +93,6 @@ class FrameChoiceTest {
             }
     }
 
-    // Held-out 20, batch 12 (2026-12-12): "make a meeting note for my call w marta" was guessed as Vendor call, and
-    // the turn's notes from the design review, where Marta is, were held back for the vendor's note.
     @Test
     fun `a change or answer from another note is held when the words settled the frame, never on a guess`() = runTest {
         store.texts[vendor] = "Quartz counters, six weeks."

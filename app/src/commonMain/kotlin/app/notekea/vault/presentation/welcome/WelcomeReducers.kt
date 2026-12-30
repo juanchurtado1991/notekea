@@ -4,8 +4,6 @@ import app.notekea.core.domain.Outcome
 import app.notekea.vault.domain.Vault
 import app.notekea.vault.domain.VaultError
 
-// Pure state transitions of the welcome flow, unit tested directly (`ARCHITECTURE.md` §4).
-
 internal fun reduceOpenOutcome(
     state: WelcomeState,
     outcome: Outcome<Vault, VaultError>

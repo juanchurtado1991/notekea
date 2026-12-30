@@ -2,7 +2,6 @@ package com.testbuddy.app
 
 import androidx.compose.ui.graphics.Color
 
-/** The colors of the Auto-Test: a case's state, the page and the muted text. */
 internal object AutoTestColors {
     val Passed = Color(0xFF1E8E3E)
     val Failed = Color(0xFFD93025)

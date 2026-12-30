@@ -47,10 +47,6 @@ private const val BUTTON_HEIGHT_DP = 9
 private const val TEXT_ALPHA = 0.55f
 private const val SKETCH_PADDING_DP = 6
 
-/**
- * A color theme to choose: a sketch of a note in its [light] and [dark] schemes side by side, its [name] under them;
- * screen readers hear it as a selectable choice.
- */
 @Composable
 fun NotekeaThemeCard(
     name: String,

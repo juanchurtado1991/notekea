@@ -29,7 +29,6 @@ class TemplatesTest {
         )
     }
 
-    // Found in any case, the folder stayed in the names when the vault wrote it otherwise.
     @Test
     fun `a template is named without its folder in whatever case the vault writes it`() {
         assertEquals(

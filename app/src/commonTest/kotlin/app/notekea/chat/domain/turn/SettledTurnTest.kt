@@ -27,7 +27,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A turn told which note its task means, and held back when it goes against it. */
 class SettledTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -53,7 +52,6 @@ class SettledTurnTest {
     private val herrera = RelativePath("People/Tomás Herrera.md")
     private val vargas = RelativePath("People/Tomás Vargas.md")
 
-    // What the frame's model says of "Tomás from the chess club": Vargas, of the two Tomás it was shown.
     private val chessClub = TaskFrame(
         listOf(FrameTarget(vargas)),
         FrameCount.ONE,
@@ -95,7 +93,6 @@ class SettledTurnTest {
         )
     }
 
-    // The run after the bug hunt: "the budget" answered with both budgets, though one was the note meant.
     @Test
     fun `a namesake of the note meant is not read, and its figures reach no answer`() = runTest {
         val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md").map {
@@ -132,8 +129,6 @@ class SettledTurnTest {
         )
     }
 
-    // The path of a note at the root is its bare name: the loop's own read was answered "2 notes are named", and the
-    // model was then told the note was read above.
     @Test
     fun `an unread note at the root is read by the loop, though others share its name`() = runTest {
         val budgets = listOf("Budget.md", "Work/Budget.md").map { entry(it) }
@@ -153,7 +148,6 @@ class SettledTurnTest {
         assertEquals(true, "9,600 USD in all." in prompts[2].last().text)
     }
 
-    // The review of 2026-12-21: written as links, the two were taken for notes to read first.
     @Test
     fun `which of two notes of one name is asked at once, however the options are written`() = runTest {
         val goals = listOf("Home/Goals 2027.md", "Work/Goals 2027.md").map { entry(it) }

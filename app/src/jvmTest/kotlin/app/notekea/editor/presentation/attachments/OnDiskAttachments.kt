@@ -14,7 +14,6 @@ import okio.FileSystem
 import java.nio.file.Path
 import kotlin.time.Clock
 
-// The editor's attachments over the real adapters, reading the vault folder [vault] on disk.
 fun onDiskAttachments(
     vault: Path,
     dispatchers: AppDispatchers,

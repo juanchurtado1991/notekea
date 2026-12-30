@@ -10,10 +10,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 internal const val FOOT_LINE_KEY = "foot-line"
 
-/**
- * A note's connections under a line that ends it: "Linked from" and "Mentioned without a link" ([mentions]), then
- * "Related" ([related]); nothing at all, not even the line, when none has anything to show.
- */
 internal fun LazyListScope.connectionItems(
     related: RelatedNotesState,
     mentions: NoteMentionsState,

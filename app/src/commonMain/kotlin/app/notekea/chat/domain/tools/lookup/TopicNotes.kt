@@ -10,11 +10,6 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 
-/**
- * The notes on the topic of a note read: those it links or that share a tag with it, when they write a word of the
- * task, in their text or their properties, each with its lines that do ([TopicLines]). One given this turn is not
- * given again.
- */
 internal object TopicNotes {
     suspend fun of(
         note: NoteEntry,
@@ -42,14 +37,12 @@ internal object TopicNotes {
             .associate { it.toPair() }
     }
 
-    // Without its tags: they say why it is near, not what it holds.
     private fun propertiesOf(note: NoteEntry): String = note
         .metadata
         .properties
         .filterNot { PropertyKeys.isTags(it.key) }
         .joinToString("") { "${NoteProperties.lineOf(it)}\n" }
 
-    // The notes [note] links in its [text] or shares a tag with, but for those the turn has read or was given.
     private fun nearOf(note: NoteEntry, text: String, context: ToolContext): List<NoteEntry> {
         val known = context.reads.read.toSet() + context.reads.related + note.file.path
         val tags = note.allTags.map { it.lowercase() }.toSet()
@@ -69,9 +62,6 @@ internal object TopicNotes {
         }
     }
 
-    // Headings and empty bullets alone, as a template or the note just made from one: it is about nothing yet, or
-    // told to read the other meetings, a model puts their decisions in it.
-    // A heading that links a note says something: an index's "## [[Basil]]".
     private fun isBlank(text: String): Boolean = text.lines().all { line ->
         val isLinked = MarkdownPatterns.WIKI_LINK.containsMatchIn(line)
         val isBareHeading = LineMarks.of(line).isHeading && !isLinked
@@ -80,6 +70,5 @@ internal object TopicNotes {
 
     private const val MOST = 3
 
-    // A tag on most of the vault ("#journal" on every day) says nothing of the topic.
     private const val MOST_NEAR = 25
 }

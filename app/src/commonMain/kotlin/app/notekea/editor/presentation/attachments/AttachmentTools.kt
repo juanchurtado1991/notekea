@@ -13,7 +13,6 @@ import app.notekea.editor.domain.FilePosters
 import app.notekea.editor.domain.VideoCompressor
 import app.notekea.editor.domain.YouTubeDetails
 
-/** What the editor needs for a note's attachments, grouped so its constructor stays short. */
 class AttachmentTools(
     val noteScanner: NoteScanner,
     val attachmentStore: AttachmentStore,

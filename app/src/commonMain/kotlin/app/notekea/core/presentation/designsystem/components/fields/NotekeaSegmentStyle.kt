@@ -21,12 +21,10 @@ internal fun Modifier.segmentTrack(colors: ColorScheme): Modifier = clip(
 ).background(color = colors.surfaceVariant)
     .padding(INSET_DP.dp)
 
-/** A choice on its track: the chosen one on the selection's wash, each ringed while the keyboard focuses it. */
 internal fun Modifier.segmentThumb(isSelected: Boolean, colors: ColorScheme): Modifier =
     focusBorder(color = colors.primary, shape = segmentShape)
         .clip(shape = segmentShape)
         .background(if (isSelected) colors.primaryContainer else Color.Transparent)
 
-/** A choice's ink: the chosen one in the selection's blue (AA on its wash), the others muted. */
 internal fun segmentInk(isSelected: Boolean, colors: ColorScheme): Color =
     if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant

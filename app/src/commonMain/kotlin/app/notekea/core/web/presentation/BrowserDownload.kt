@@ -12,10 +12,6 @@ import app.notekea.resources.browser_download
 import app.notekea.resources.browser_progress_label
 import app.notekea.resources.browser_to_install
 
-/**
- * The browser's download: its button with the size, or how far it is once [onDownload] started it; where the system
- * would not run it, what to install instead.
- */
 @Composable
 fun BrowserDownload(onDownload: () -> Unit, modifier: Modifier = Modifier) {
     val browser = LocalWebBrowser.current

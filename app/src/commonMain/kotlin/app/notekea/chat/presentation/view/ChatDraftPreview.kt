@@ -28,8 +28,6 @@ private const val WHOLE_MAX_HEIGHT_DP = 320
 private val SHOWN_WHOLE = setOf(ActionKind.REWRITE_NOTE, ActionKind.MAKE_CARDS)
 private val EMPHASIS = InlineMarks.BOLD_MARK
 
-// The text a step of the action card ([ChatActionCard]) will write under the note's name: its first lines, or, with
-// [isWhole], all of it, scrolled in a box so the card's buttons stay near.
 @Composable
 internal fun DraftPreview(draft: NoteDraft, shown: String, isWhole: Boolean = false) {
     Column(
@@ -58,19 +56,14 @@ internal fun DraftPreview(draft: NoteDraft, shown: String, isWhole: Boolean = fa
     }
 }
 
-// What a step writes that no one has seen: the notes' texts, and the study cards added to one.
 internal fun draftsOf(step: ActionStep): List<NoteDraft> = if (step.kind == ActionKind.MAKE_CARDS) {
     step.notes.map { NoteDraft(it, step.text.orEmpty()) }
 } else {
     step.content
 }
 
-// A note written again replaces all of it, a template and study cards bring all of theirs: the person sees all of it,
-// its first line too, before Do it.
 internal fun isShownWhole(step: ActionStep): Boolean = step.kind in SHOWN_WHOLE || step.template != null
 
-// What a draft shows of what it writes: a note's first lines as they read, a chart's steps and arrows as the chat
-// wrote them (its file is JSON).
 internal fun shownOf(step: ActionStep, draft: NoteDraft): String {
     if (step.kind == ActionKind.CREATE_CHART) {
         return step
@@ -92,10 +85,6 @@ internal fun shownOf(step: ActionStep, draft: NoteDraft): String {
         .joinToString("\n") { readable(it) }
 }
 
-/**
- * [line] of Markdown as it reads: without its indent and its heading, quote and callout marks (a list's marker stays),
- * links as they show ([MarkdownPatterns.withLinksShown]), bold as words, a study card without its source's comment.
- */
 private fun readable(line: String): String {
     val marks = LineMarks.of(line)
 

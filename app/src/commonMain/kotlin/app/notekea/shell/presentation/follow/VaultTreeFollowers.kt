@@ -45,7 +45,6 @@ import app.notekea.tree.presentation.viewmodel.VaultTreeViewModel
 import kotlinx.coroutines.CompletableDeferred
 import org.jetbrains.compose.resources.stringResource
 
-/** The workspace's window shortcuts, and the view models following each other's effects. */
 @Composable
 internal fun FollowWorkspace(
     state: VaultTreeState,
@@ -108,11 +107,6 @@ internal fun FollowWorkspace(
     }
 }
 
-/**
- * The tree and the tabs follow each other: what the tree opens gets a tab, its renames and deletions move or close tabs
- * (and editors' notes), the tabs learn the vault's files, and the tree selects the active tab's file. The second pane's
- * editor closes its note when the panes merge.
- */
 @Composable
 internal fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
     val viewModel = viewModels.tree
@@ -133,7 +127,7 @@ internal fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) 
         kept.await()
     }
 
-    // Registered before the editors', so it runs after them: a title renamed as the window closes gets its links.
+    // Registered before the editors', so it runs after them: a title renamed at close gets its links.
     BeforeWindowClose {
         val updated = CompletableDeferred<Unit>()
         viewModel.onIntent(VaultTreeIntent.OnFlushRequest(updated))
@@ -165,10 +159,7 @@ internal fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) 
     }
 }
 
-/**
- * What the [chat] and the [editors] change in the vault. The chat's registers first, so it runs after what keeps the
- * person's text: a long plan never takes the time of a save.
- */
+/** The chat registers first, so it runs after saves: a long plan never takes a save's time. */
 @Composable
 internal fun FollowChanges(
     chat: ChatViewModel,
@@ -179,10 +170,6 @@ internal fun FollowChanges(
     FollowEditors(editors, onTree)
 }
 
-/**
- * Each pane's editor, followed even while the pane shows no note: what it did to the vault's files is told to the tree,
- * and the window closing waits for what it holds unsaved.
- */
 @Composable
 internal fun FollowEditors(editors: List<EditorViewModel>, onTree: (VaultTreeIntent) -> Unit) {
     val currentOnTree by rememberUpdatedState(onTree)
@@ -208,7 +195,6 @@ internal fun FollowEditors(editors: List<EditorViewModel>, onTree: (VaultTreeInt
     }
 }
 
-/** What the tree did that the tabs, the editors and the template picker follow; the chat's moves too. */
 internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceViewModels) {
     val workspace = viewModels.workspace
 
@@ -224,7 +210,7 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
         is VaultTreeEffect.EntryRenamed -> {
             viewModels.entryRenamed(effect.from, effect.to)
 
-            // To every editor: only each one's own queue knows the note it has open when its turn comes.
+            // Sent to every editor: only each one's queue knows which note it has open by then.
             viewModels.editors.all.forEach {
                 it.onIntent(EditorIntent.OnNoteMoved(effect.from, effect.to))
             }
@@ -240,10 +226,6 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
     }
 }
 
-/**
- * The palette searches the tree's notes as they change. A chosen note opens in a tab of the active pane with the
- * keyboard in its text; closing without choosing gives the keyboard back to the open note.
- */
 @Composable
 internal fun FollowQuickSwitcher(
     switcher: QuickSwitcherViewModel,
@@ -269,10 +251,7 @@ internal fun FollowQuickSwitcher(
     }
 }
 
-/**
- * What the palette chose. The tree opens a chosen note a moment later, so its keyboard request goes to the editor of
- * the pane it will show in, which keeps it until the note is there.
- */
+/** The tree opens the note a moment later, so the target pane's editor keeps the keyboard request until then. */
 internal fun followSwitcherEffect(
     effect: QuickSwitcherEffect,
     onReveal: (RelativePath) -> Unit,
@@ -305,9 +284,6 @@ internal fun followSwitcherEffect(
     }
 }
 
-/**
- * `Mod+D` opens today's daily note; `Mod+Alt+←` and `Mod+Alt+→` step to the daily note before or after the open one.
- */
 @Composable
 private fun DailyNoteShortcuts(platformConventions: PlatformConventions, onIntent: (VaultTreeIntent) -> Unit) {
     WindowShortcut(platformConventions.todayShortcut) {
@@ -323,7 +299,6 @@ private fun DailyNoteShortcuts(platformConventions: PlatformConventions, onInten
     }
 }
 
-/** `Mod+P` opens the palette on note names, `Mod+Shift+F` on note content, whatever has focus. */
 @Composable
 private fun QuickSwitcherShortcuts(platformConventions: PlatformConventions, onIntent: (QuickSwitcherIntent) -> Unit) {
     WindowShortcut(platformConventions.quickSwitcherShortcut) {
@@ -335,10 +310,6 @@ private fun QuickSwitcherShortcuts(platformConventions: PlatformConventions, onI
     }
 }
 
-/**
- * The tag picker searches the vault's tags, most used first. A chosen tag is written in the active pane's note; closing
- * without choosing gives the keyboard back to the note.
- */
 @Composable
 internal fun FollowTagPicker(
     tagPicker: TagPickerViewModel,
@@ -368,10 +339,6 @@ internal fun FollowTagPicker(
     }
 }
 
-/**
- * The template picker lists the vault's templates. One chosen for the open note goes in at the cursor; one chosen for a
- * new note makes it in the tree, filled once named; closing without choosing gives the keyboard back to the note.
- */
 @Composable
 internal fun FollowTemplatePicker(
     templatePicker: TemplatePickerViewModel,

@@ -1,31 +1,15 @@
 package app.notekea.search.domain
 
-import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.FakeTextEmbedder
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
-import app.notekea.core.notes.domain.NoteFile
-import app.notekea.core.notes.domain.NoteSections
-import app.notekea.core.notes.domain.OutlineFinder
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.index.ChunkNoteUseCase
-import app.notekea.core.notes.domain.index.IndexError
 import app.notekea.core.notes.domain.index.IndexRunError
-import app.notekea.core.notes.domain.index.NoteChunk
-import app.notekea.core.notes.domain.index.VectorIndex
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Instant
 
-/**
- * Bringing a vault's search index up to date: every note the first time, then only what changed; gone notes leave, a
- * stopped run resumes with the notes left, and a failing model or a busy index stops the run.
- */
 class IndexVaultUseCaseTest : IndexVaultTestBase() {
     @Test
     fun `the first run indexes every note, telling its progress after each one`() = runTest {
@@ -75,8 +59,6 @@ class IndexVaultUseCaseTest : IndexVaultTestBase() {
         assertEquals(setOf(DUNE) to setOf(DUNE), index.notes.getValue(VAULT).keys to states.states.getValue(VAULT).keys)
     }
 
-    // A run stopped by closing Notekea goes on with the notes left, counted from those already indexed: from zero it
-    // would look as if indexing started over.
     @Test
     fun `a run stopped after its first note goes on with the notes left, counted from those done`() = runTest {
         val notes = write(AREPAS to "Corn.", DUNE to "Water.", LISBON to "River.")
@@ -118,7 +100,6 @@ class IndexVaultUseCaseTest : IndexVaultTestBase() {
         )
     }
 
-    // The review of the word lists: the index read words another way, and every vault was embedded again for it.
     @Test
     fun `an index whose words were read another way is put again with the vectors it has`() = runTest {
         val notes = write(AREPAS to "Corn.", DUNE to "Water.")

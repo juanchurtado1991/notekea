@@ -15,10 +15,6 @@ import app.notekea.core.web.domain.PageBrowser
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
-/**
- * The chat's [SourceSites]: the sites of the vault's web sources, searched and clipped. The window asks, and pages can
- * weigh megabytes: they are read on [AppDispatchers.default].
- */
 class SourceSitesForChat(
     private val search: WebSourceSearch,
     private val noteContentStore: NoteContentStore,
@@ -77,7 +73,6 @@ class SourceSitesForChat(
         }
     }
 
-    // One browser for every page [block] reads.
     private suspend fun <T> reading(block: suspend () -> T): T = withContext(dispatchers.default) {
         pageBrowser.kept(block)
     }

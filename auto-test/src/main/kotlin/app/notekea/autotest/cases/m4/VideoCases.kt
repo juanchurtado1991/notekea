@@ -11,10 +11,6 @@ import java.nio.file.Files
 private const val TRIP = "Trip video"
 private const val YOUTUBE = "Arepas video"
 
-/**
- * The video cases: the cards a video and a YouTube link show, without the network, and a clipped page's videos;
- * playing, pasting and compressing are manual.
- */
 fun SuiteBuilder.videoCases() {
     videoCard()
     playing()

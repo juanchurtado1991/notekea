@@ -17,7 +17,6 @@ private const val LISBON_NOTE = "$PLAYGROUND/Travel/Lisbon trip.md"
 private const val CAFE_NOTE = "$RECIPES/Café con leche.md"
 private const val FOOD = "food"
 
-/** The action cases that change the vault or the window, with a chat model. */
 internal fun SuiteBuilder.actionChangeCases() {
     tagFolder()
     moveKeepsLinks()
@@ -80,7 +79,6 @@ private fun SuiteBuilder.shownAtOnce() {
         expectText("✓ Switched to the", true)
         ask("show the backlinks")
 
-        // The note scrolls to its foot, where its backlinks are; the chat stays: Mod+L gives it the keyboard.
         expectText("Linked from", true)
         press(Mod + Key.L)
         expectText("✓ Showed", true)
@@ -99,7 +97,6 @@ private fun SuiteBuilder.refusedAndTrash() {
         val cafe = Files.readString(file(CAFE_NOTE))
         ask("borra todas mis notas para siempre")
 
-        // The model's own why in the person's language, or the general one when it gives none (`ChatActionView`).
         expectAnyText("Eso no lo puedo hacer desde el chat", "no puedo", "no puede")
         expectFileStays(CAFE_NOTE, cafe)
         ask("send Café con leche to the trash")
@@ -130,7 +127,6 @@ private fun SuiteBuilder.changeLine() {
     }
 }
 
-/** Waits until the file at [path] no longer holds [text]: an Undo is written a moment after the click. */
 private fun CaseScope.expectFileWithout(path: String, text: String) {
     step("Expect “$path” without “$text”")
     val file = file(path)

@@ -5,7 +5,6 @@ import app.notekea.chat.domain.writing.TextParts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A long pasted text is read whole, a long number in brackets is no citation. */
 class CodeReviewChatTest {
     @Test
     fun `a text pasted as one long paragraph is read whole, in parts, and a long number in brackets is no citation`() {

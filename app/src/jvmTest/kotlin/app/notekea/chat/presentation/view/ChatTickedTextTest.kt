@@ -19,10 +19,6 @@ import app.notekea.core.web.domain.WebResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What a box of the chat ticks is written beside it and ticks it too (the second look of 2026-12-28: it was said to
- * screen readers alone, and the sources showed their site with no title).
- */
 @OptIn(ExperimentalTestApi::class)
 class ChatTickedTextTest {
     private val told = mutableListOf<ChatIntent>()

@@ -1,9 +1,5 @@
 package app.notekea.chat.domain.tools
 
-/**
- * A tool argument; an [isValue] one may also be a number or true/false, an [isReason] one a short sentence written
- * before the rest, and one with [options] is one of them.
- */
 data class ToolArgument(
     val name: String,
     val isRequired: Boolean = true,

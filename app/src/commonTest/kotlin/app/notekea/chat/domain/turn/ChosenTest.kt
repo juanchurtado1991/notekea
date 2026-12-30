@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the person chose goes on being the same thing, whatever the changes made since did to it. */
 class ChosenTest {
     private val log = RelativePath("Clinic/Log.md")
     private val visit = Chosen(log, FrameEntry("- [ ] 12/09 Samuel", "December"))

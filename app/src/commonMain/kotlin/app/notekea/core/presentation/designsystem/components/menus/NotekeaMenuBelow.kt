@@ -7,7 +7,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 
-/** A control, [height] tall, whose `open` shows [sections] in a menu right below it. */
 @Composable
 fun NotekeaMenuBelow(
     sections: List<List<NotekeaMenuItem>>,

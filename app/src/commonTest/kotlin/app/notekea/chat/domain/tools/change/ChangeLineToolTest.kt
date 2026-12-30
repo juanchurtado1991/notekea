@@ -25,10 +25,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * `change_line`: the line is found in the note before the card, so the card shows the note's own line; a line the note
- * does not write, several alike, or one already as asked is said to the model and not proposed.
- */
 class ChangeLineToolTest {
     private val store = FakeNoteContentStore()
     private val day = RelativePath("Journal/2026-11-20.md")
@@ -91,7 +87,6 @@ class ChangeLineToolTest {
         )
     }
 
-    // "take deep work off my reading list" (practice, 2026-12-16): the line with an empty text was a field left out.
     @Test
     fun `a line called with an empty text is taken out, one not there or with no text at all is not`() = runTest {
         store.texts[day] = "# Friday\n- 12:00 Lunch with Leo\n- Milk\n# Costco\n- Milk\n" +
@@ -101,7 +96,6 @@ class ChangeLineToolTest {
             mapOf("line" to "Lunch with Leo", "text" to ""),
             mapOf("line" to "Dinner with Eva", "text" to ""),
             mapOf("line" to "Lunch with Leo"),
-            // The review of 2026-12-16: in two lists, one saying less, and one told apart by its date.
             mapOf("line" to "Milk", "text" to ""),
             mapOf("line" to "Almond milk", "text" to ""),
             mapOf("line" to "- Pay rent 📅 2027-01-01", "text" to "")
@@ -128,7 +122,6 @@ class ChangeLineToolTest {
         )
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: "- [ ] Restock gloves" ticked was refused as reading so already.
     @Test
     fun `a task box ticked is a change, its marks alone are not`() = runTest {
         store.texts[day] = "# Friday\n- [ ] Restock gloves in Room 1\n- [ ] Sweep the floor\n"
@@ -147,8 +140,6 @@ class ChangeLineToolTest {
         )
     }
 
-    // The loop's dev run, 2026-11-19: every time change was called with the new line first and the note's line
-    // second, refused as no line, and called again until the steps ran out.
     @Test
     fun `the note's line is found whichever argument holds it, or from the frame's entry when it is miscopied`() =
         runTest {
@@ -186,7 +177,6 @@ class ChangeLineToolTest {
             )
         }
 
-    // The person clicked Ana's: a call that copies it wrong is still hers, one of Leo's own line is of neither.
     @Test
     fun `the entry the person chose is the line taken out, and a call of another line is told so`() = runTest {
         val ana = "- 10:00 Call with Ana"
@@ -211,7 +201,6 @@ class ChangeLineToolTest {
         )
     }
 
-    // The review of 2026-12-25: the first place was changed, whichever the person meant.
     @Test
     fun `a line written in several places is asked about, and one after another when the task means them all`() =
         runTest {
@@ -256,7 +245,6 @@ class ChangeLineToolTest {
         assertEquals(listOf(""), context.work.changes.map { it.section })
     }
 
-    // The review of 2026-12-25: Friday's ticked, one open copy was left and it was Monday's that was written again.
     @Test
     fun `the line chosen under a heading goes on being it once the proposal ticks it, changes it or takes it out`() =
         runTest {
@@ -315,8 +303,6 @@ class ChangeLineToolTest {
         assertEquals(emptyList(), context.work.changes)
     }
 
-    // The loop's tuned run, 2026-11-19: "baja a 3 el rating" called change_line on "rating: 4" until the steps ran
-    // out, and "set date 2026-10-28" wrote the title with a date line under it.
     @Test
     fun `a property and a line with lines added are sent to the tool for them`() = runTest {
         val book = RelativePath("Books/Sapiens.md")
@@ -355,8 +341,6 @@ class ChangeLineToolTest {
         )
     }
 
-    // The code review of 2026-12-11: "change Coffee to Green tea" in a note with no Coffee proposed "- Tea" changed
-    // to "- Coffee", as the new text holds "tea"; and "art" was a line "Party ideas" means.
     @Test
     fun `a line the new text or a part of a word holds is not the line changed`() = runTest {
         store.texts[day] = "# Friday\n- Tea\n- Art\n- Milk\n"
@@ -375,7 +359,6 @@ class ChangeLineToolTest {
         assertEquals(emptyList(), context.work.changes)
     }
 
-    // The code review of 2026-12-11: the new line written as line, of several lines, replaced one line with them.
     @Test
     fun `a new line of several lines is refused whichever argument holds it`() = runTest {
         store.texts[day] = "# Friday\n- Tea\n- Milk\n"
@@ -482,7 +465,6 @@ class ChangeLineToolTest {
 
     private fun ToolContext.placed() = work.changes.map { it.section to (it[ActionField.LINE] ?: it[ActionField.TEXT]) }
 
-    // The third review, 2026-12-25: a paragraph is no entry, so the answer was found nowhere and asked again for ever.
     @Test
     fun `a line of any kind is changed where it is said with its headings, as the tool tells it`() = runTest {
         store.texts[day] = "# Montag\nLaune: gut\n- [ ] Water\n# Freitag\nLaune: gut\n- [ ] Water\n"
@@ -497,7 +479,6 @@ class ChangeLineToolTest {
         assertEquals(FrameEntry("Laune: gut", "Freitag"), offered.entry)
     }
 
-    // "Delete Milk and Eggs" took Lidl's out unasked: two things are not every copy of one.
     @Test
     fun `a line in several places is asked about too when the task means several things`() = runTest {
         store.texts[day] = "# Lidl\n- Milk\n- [ ] Pay\n# Aldi\n- Milk\n- [ ] Pay\n"
@@ -565,7 +546,6 @@ class ChangeLineToolTest {
 
     private val dated = "# Home\n- [ ] Water 📅 2026-12-26\n- [ ] Water 📅 2027-01-02\n"
 
-    // The fourth review, 2026-12-26: two that differ in their dates alone were told, and neither was taken back.
     @Test
     fun `a line told apart by its date alone is taken back as it was told`() = runTest {
         store.texts[day] = dated
@@ -599,7 +579,6 @@ class ChangeLineToolTest {
         assertEquals(listOf(0, 0), listOf(settled, free).map { it.work.changes.size })
     }
 
-    // The fifth review, 2026-12-26: the one done hid the one still to do, told apart by its date.
     @Test
     fun `a task still to do is ticked though one done reads the same, unless the done one is meant`() = runTest {
         val texts = listOf("Call mom 📅 2026-12-21", "Call mom", "Call mom 📅 2026-12-28")
@@ -620,7 +599,6 @@ class ChangeLineToolTest {
         )
     }
 
-    // The sixth review, 2026-12-26: "Bread" copied no line, and the milk powder chosen became "- Bread, 2 loaves".
     @Test
     fun `words of another line are never of the one settled, though they copy none`() = runTest {
         val tasks = listOf(NoteTask(3, 0, "Milk powder", false), NoteTask(4, 0, "Water the plants", false))
@@ -655,7 +633,6 @@ class ChangeLineToolTest {
         assertEquals(listOf<Pair<String?, String?>>(null to "- Milk powder"), context.placed())
     }
 
-    // The sixth review, 2026-12-26: the tasks were told without their boxes, and the one clicked stood for no line.
     @Test
     fun `several tasks the words fit are told by their text, and each told stands for its line`() = runTest {
         store.texts[day] = "# Home\n- [ ] Ligar à mãe 📅 2026-12-28\n- [ ] Ligar ao dentista\n- [x] Ligar ao banco\n"
@@ -674,7 +651,6 @@ class ChangeLineToolTest {
         )
     }
 
-    // The sixth review, 2026-12-26: "The line already reads…", when all that changes is its date.
     @Test
     fun `another date or other marks in the text are a change, and the same text is none`() = runTest {
         store.texts[day] = "# Home\n- [ ] Pay rent 📅 2026-12-01\n"

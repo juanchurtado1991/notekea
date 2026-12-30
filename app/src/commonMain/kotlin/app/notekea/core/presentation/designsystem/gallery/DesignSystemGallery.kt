@@ -18,11 +18,7 @@ import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyl
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 
-/*
- * Developer-only gallery of the design system, rendered in the light and dark themes side by side.
- * Opened with `./gradlew :app:run -Pgallery`; never reachable from a packaged build, so its sample texts are
- * constants instead of string resources (ARCHITECTURE.md §7).
- */
+// Never reachable from a packaged build, so its sample texts are constants, not string resources.
 
 @Composable
 fun DesignSystemGallery() {

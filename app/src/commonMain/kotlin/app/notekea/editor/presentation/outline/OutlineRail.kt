@@ -50,11 +50,6 @@ private const val TICK_MAX_WIDTH_DP = 18
 private const val TICK_MIN_WIDTH_DP = 6
 private const val TICK_STEP_DP = 5
 
-/**
- * The note's outline at the page's right edge, taking no room from the text: a dash per heading, shorter the deeper.
- * Hovering shows the headings in a card; a click or [focus]'s request holds it open with the keyboard in it, until a
- * heading is chosen, Esc or focus leaves.
- */
 @Composable
 internal fun OutlineRail(
     content: OutlineContent,
@@ -83,7 +78,6 @@ internal fun OutlineRail(
     }
 }
 
-/** Holds the card open each time [focus] asks, not for requests made before. */
 @Composable
 private fun HoldOnRequest(focus: OutlineFocus?, onHold: () -> Unit) {
     val opens = focus?.opens ?: 0
@@ -97,7 +91,6 @@ private fun HoldOnRequest(focus: OutlineFocus?, onHold: () -> Unit) {
     }
 }
 
-/** A dash per heading, the current one in the accent; a click holds the card open. */
 @Composable
 private fun OutlineTicks(content: OutlineContent, onHold: () -> Unit) {
     val label = stringResource(Res.string.outline_title)
@@ -114,7 +107,6 @@ private fun OutlineTicks(content: OutlineContent, onHold: () -> Unit) {
         Alignment.End
     ) {
         content.headings.forEachIndexed { index, heading ->
-            // Read in the dash, so the view scrolling to another heading repaints two dashes, not the rail.
             val isCurrent = remember(index, content) {
                 {
                     index == content.current()
@@ -148,10 +140,6 @@ private fun OutlineTick(depth: Int, isCurrent: () -> Boolean) {
     )
 }
 
-/**
- * The headings in a card over the note. Held open ([isHeld]) it takes the keyboard, and lets go when a heading is
- * chosen, on Esc or when focus leaves.
- */
 @Composable
 private fun OutlineCard(
     content: OutlineContent,

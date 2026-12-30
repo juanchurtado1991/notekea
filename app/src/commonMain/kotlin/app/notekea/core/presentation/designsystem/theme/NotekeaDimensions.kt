@@ -2,7 +2,6 @@ package app.notekea.core.presentation.designsystem.theme
 
 import androidx.compose.ui.unit.dp
 
-/** The size tokens: spacing on a 4 dp grid, corner radii and motion durations. */
 object NotekeaDimensions {
     const val MOTION_LONGEST_MILLIS = 250
     const val MOTION_PANEL_MILLIS = 200
@@ -18,7 +17,6 @@ object NotekeaDimensions {
     val IconSize = 16.dp
     val MenuItemHeight = 32.dp
 
-    /** macOS push and pop-up buttons; fields keep [ControlHeight]. */
     val PushButtonHeight = 24.dp
     val PushButtonRadius = 5.dp
     val SpacingL = 16.dp

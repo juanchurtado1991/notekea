@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Ask about Settings from the guide: the open section's topic read whatever is asked, in the question's language. */
 class SettingsHelpFromGuideTest {
     private val engine = FakeLlmEngine()
 

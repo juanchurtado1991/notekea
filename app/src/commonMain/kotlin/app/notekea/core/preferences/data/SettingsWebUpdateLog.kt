@@ -6,7 +6,6 @@ import app.notekea.core.preferences.domain.WebUpdateLog
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
-/** A key for each vault's folder. */
 class SettingsWebUpdateLog(private val settings: Settings, private val dispatchers: AppDispatchers) : WebUpdateLog {
     override suspend fun lastDay(vaultPath: String): Long? = withContext(dispatchers.io) {
         settings.getLongOrNull(keyOf(vaultPath))
@@ -16,7 +15,6 @@ class SettingsWebUpdateLog(private val settings: Settings, private val dispatche
         settings.putLong(keyOf(vaultPath), day)
     }
 
-    // The vault's own key, as its bookmarks and tabs use: two folders never share one.
     private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(KEY_PREFIX, vaultPath)
 
     private companion object {

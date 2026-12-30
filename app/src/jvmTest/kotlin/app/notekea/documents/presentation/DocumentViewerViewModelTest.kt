@@ -22,10 +22,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/**
- * A PDF's tab: its pages are drawn as they come into view, those near the one read are kept, and the open PDF is let go
- * with the tab.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DocumentViewerViewModelTest : ViewModelTestBase() {
     private val pages = CountingPdfPages()
@@ -42,7 +38,6 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
         FakeAppDispatchers(testDispatcher)
     )
 
-    // The code review of 2026-11-22: a page whose drawing threw was taken as still being drawn, for good.
     @Test
     fun `a page whose drawing broke is drawn the next time it comes into view`() = runTest(testDispatcher) {
         val viewModel = viewModel()
@@ -58,7 +53,6 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
         assertEquals(listOf(emptySet<Int>(), setOf(0)), listOf(broken, viewModel.state.value.pages.keys))
     }
 
-    // The code review of 2026-11-22: a document whose reading threw left its tab on the spinner for good.
     @Test
     fun `a document whose reading breaks stops loading and says why`() = runTest(testDispatcher) {
         val viewModel = viewModel(BrokenReader())
@@ -95,7 +89,6 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
             )
         }
 
-    // The pages kept were those near the last one drawn: a far page scrolled past, drawn late, dropped the one read.
     @Test
     fun `scrolling far and back keeps the page read, and draws none of those scrolled past`() =
         runTest(testDispatcher) {
@@ -204,7 +197,6 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
         )
     }
 
-    /** A document holding [text], or one that cannot be read. */
     private class TextReader : DocumentReader {
         var text: String? = "## Page 1\n\nTrams.\n"
 

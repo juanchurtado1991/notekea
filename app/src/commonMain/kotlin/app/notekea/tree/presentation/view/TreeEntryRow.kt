@@ -39,10 +39,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * One tree entry with its context menu, built from the latest [state] only when it opens; only what this row shows
- * comes as values, so a change to another row leaves it alone.
- */
 @Composable
 internal fun TreeEntryRow(
     row: TreeRow,
@@ -113,7 +109,6 @@ private fun EntryItem(
     onFocusTree: () -> Unit,
     draft: RenameDraft?
 ) {
-    // Mod+click and Shift+click choose several entries, as any file explorer; the middle button opens one behind.
     val pressed = remember { PressedModifiers() }
 
     val folder = row as? TreeRow.Folder
@@ -134,7 +129,6 @@ private fun EntryItem(
     val path = row.path.value
     val icon = if (row is TreeRow.Note) looks.iconOf(path) else iconOf(row)
 
-    // Folders are neutral; the accent marks the folders the selected entry is in, so color says where you are.
     val iconTint = when {
         row is TreeRow.File -> fileTintOf(row.path)
         holdsSelection -> MaterialTheme.colorScheme.primary

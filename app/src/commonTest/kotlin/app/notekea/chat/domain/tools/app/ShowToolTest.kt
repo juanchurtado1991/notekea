@@ -10,9 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the app shows at once, and what the model is told when it cannot. */
 class ShowToolTest {
-    // The model was shown the error's own class: "not shown, UnknownNote(name=Nowhere)".
     @Test
     fun `a note the vault does not have is said in words`() = runTest {
         val shown = ShowTools.of { true }.first().shown(

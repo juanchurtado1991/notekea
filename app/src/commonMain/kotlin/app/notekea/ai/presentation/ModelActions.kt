@@ -23,7 +23,6 @@ import app.notekea.resources.models_progress_label
 import app.notekea.resources.models_use
 import org.jetbrains.compose.resources.stringResource
 
-/** What can be done with [row] in its [status]; the [isFeatured] card's download is the primary button. */
 @Composable
 internal fun ModelActions(
     row: ModelRow,
@@ -109,7 +108,6 @@ private fun ActionRow(
     }
 }
 
-/** Download, or Use and Delete; nothing while another size installs. */
 @Composable
 private fun ActionButtons(
     row: ModelRow,

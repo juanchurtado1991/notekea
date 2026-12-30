@@ -34,7 +34,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A plan being made when the window closes ends first, and the chat's history says it was done. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class ChatChangesBeforeCloseScreenTest {
     private val guard = WindowCloseGuard()
@@ -116,7 +115,6 @@ class ChatChangesBeforeCloseScreenTest {
         assertEquals("Rice and beans" to false, kept)
     }
 
-    /** The [chat] confirmed a plan, which waits at the runner's gate. */
     private fun ComposeUiTest.startPlan(chat: ChatViewModel) {
         chat.onIntent(ChatIntent.OnNotesChange(emptyList()))
         chat.onIntent(ChatIntent.OnIndexChange(true))

@@ -19,17 +19,11 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * What a web search may send: nothing the model saw in the notes or earlier in the chat that neither the request nor an
- * earlier search says. When the request needs those words the person is shown the exact query once, and sends it by its
- * button or by a yes of their own; else it is written again from the request alone ([webQueryOf]), and a later one only
- * loses the words added.
- */
+/** A web search never sends words from notes or chat unless the person sees the exact query and agrees. */
 internal class SearchedWords(
     private val webQueryOf: suspend (words: String) -> String?,
     private val replyLines: ReplyLines?
 ) {
-    /** What becomes of a call to search. */
     sealed interface Search {
         data class Sent(val call: ToolCall) : Search
 
@@ -44,7 +38,6 @@ internal class SearchedWords(
         val agreed = answer?.takeIf { !it.isTyped || isAgreed(it, state) }?.options?.single()
         val isDeclined = answer != null && agreed == null
 
-        // After a no, only a search in the request's own words is theirs, though the chat made another before.
         val earlier = if (isDeclined) emptyList() else state.context.searched
         val said = (earlier + saidIn(state) + listOfNotNull(agreed)).joinToString("\n")
         val added = TextFolder.missingIn(said, query)
@@ -65,13 +58,12 @@ internal class SearchedWords(
         }
     }
 
-    // A yes that also names something of the query speaks of what it sends, "yes, but without Ana": it is no yes.
+    // A yes that also names part of the query ("yes, but without Ana") is no yes.
     private suspend fun isAgreed(answer: TaskPart.Answered, state: TurnState): Boolean {
         val named = FrameWords.of(answer.answer) intersect FrameWords.of(answer.options.single())
         return named.isEmpty() && AcceptedAnswer.isOnlyYes(answer, state.turn)
     }
 
-    // [query] with only the words [said] or of a page of the web; refused when none of them tells anything.
     private fun withoutAdded(query: String, said: String, call: ToolCall, state: TurnState): Search {
         val known = "$said\n${pagesOf(state)}"
 
@@ -87,7 +79,6 @@ internal class SearchedWords(
         }
     }
 
-    // What a query may say with no question: what the person typed, the day, and what they had remembered for it.
     private fun saidIn(state: TurnState): String {
         val memory = TurnSetup.searchingOf(state.task.words, state.memory).map { it.text }
 
@@ -97,8 +88,6 @@ internal class SearchedWords(
         return (memory + days + state.context.today + state.task.request).joinToString("\n")
     }
 
-    // Those of [added] that the notes read or the chat write, or that are of a note's or a folder's name [query] writes
-    // whole: a word it shares with a longer name says nothing of it.
     private fun privateIn(query: String, added: List<String>, state: TurnState): List<String> {
         if (added.isEmpty()) return emptyList()
 
@@ -118,7 +107,6 @@ internal class SearchedWords(
         return shown.map { RelativePath.withoutMarkdownExtension(it.substringAfterLast('/')) }.distinct()
     }
 
-    // The person's own text the model was shown this turn: what its calls gave of the notes, and what was attached.
     private fun readIn(state: TurnState): List<String> {
         val read = state.found.filter { it.isResult && it.call?.name !in OF_NO_NOTE }.map { it.text }
 
@@ -131,7 +119,6 @@ internal class SearchedWords(
         return read + entries + listOfNotNull(state.task.file, state.task.kept)
     }
 
-    // Whether the pages this turn found write all of [added].
     private fun isOfPages(added: List<String>, state: TurnState): Boolean =
         TextFolder.missingIn(pagesOf(state), added.joinToString(" ")).isEmpty()
 
@@ -139,7 +126,6 @@ internal class SearchedWords(
         .filter { it.isOf(WebSearchTool.NAME) || it.isOf(FetchTool.NAME) }
         .joinToString("\n") { it.text }
 
-    // Whether the request cannot be searched in its own words alone. Not read, it may be.
     private suspend fun needsThem(state: TurnState): Boolean = state.turn.wordsFor(WordsQuestions.UNNAMED) != ""
 
     private suspend fun askedOf(call: ToolCall, state: TurnState): AgentStep.Asked? {
@@ -148,7 +134,6 @@ internal class SearchedWords(
         return AgentStep.Asked(lines.maySearch(ReplyLanguage.named(state.context.language)), listOf(query))
     }
 
-    // Known by the question, in whichever language it was asked.
     private suspend fun answerIn(state: TurnState): TaskPart.Answered? {
         val questions = replyLines?.let { lines -> ReplyLanguage.entries.map { lines.maySearch(it) } }.orEmpty()
 
@@ -157,7 +142,6 @@ internal class SearchedWords(
             .lastOrNull { it.question in questions }
     }
 
-    // The query the person agreed to, else one written by a call that sees the request alone, else the request.
     private suspend fun rewritten(call: ToolCall, state: TurnState, agreed: String?): ToolCall {
         val words = state.task.words
         val query = agreed ?: webQueryOf(words) ?: words.replace('\n', ' ')
@@ -165,7 +149,6 @@ internal class SearchedWords(
     }
 
     private companion object {
-        // They tell nothing of the notes: the web's own, and the calendar's.
         val OF_NO_NOTE = setOf(WebSearchTool.NAME, FetchTool.NAME, DateTool.NAME, DaysTool.NAME)
 
         const val REFUSED = "(Not searched: a search says only what the request says, never what the notes or the " +

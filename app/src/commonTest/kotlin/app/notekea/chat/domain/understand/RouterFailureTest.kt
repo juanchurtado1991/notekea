@@ -11,10 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A router that fails: the turn is asked as a question, as when no skill is chosen, and no skill's own tools are
- * offered.
- */
 class RouterFailureTest {
     private val engine = FakeLlmEngine()
 

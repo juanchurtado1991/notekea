@@ -4,7 +4,6 @@ import app.notekea.core.domain.time.CalendarDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A span before or after a written day, never the day itself. */
 class DateOffsetTest {
     private val today = CalendarDate(2026, 11, 17)
 
@@ -30,7 +29,6 @@ class DateOffsetTest {
         )
     }
 
-    // The batch of 2026-12-26: "two weeks from today" was today.
     @Test
     fun `a span is counted from any day it names`() {
         assertEquals(
@@ -49,7 +47,6 @@ class DateOffsetTest {
         )
     }
 
-    // The measurement of 2026-12-28: refused, "+ 7 days" was asked again and again, and the day guessed wrong.
     @Test
     fun `a span added to a day or taken from it is counted, for a tool`() {
         val asked = listOf(
@@ -99,7 +96,6 @@ class DateOffsetTest {
         assertEquals(false, null in whole.map { DatePhrases.whole(it, today) })
     }
 
-    // T11: today is Tuesday 2026-11-17; these named the day a week on, the coming Friday and this day next month.
     @Test
     fun `a weekday of next week, the last one gone, and the end of next month are those days`() {
         assertEquals(
@@ -122,7 +118,6 @@ class DateOffsetTest {
         )
     }
 
-    // The final review of 2026-12-28: these gave last Friday, yesterday and two weeks from now.
     @Test
     fun `an hour, a word that ends like another and two days ago are read as what they say`() {
         assertEquals(
@@ -145,8 +140,6 @@ class DateOffsetTest {
         )
     }
 
-    // The code review of 2026-12-01: "mañana" is also the morning, and "el viernes por la mañana" was tomorrow. A
-    // weekday named is the day; a word that names another day beside it is not the day.
     @Test
     fun `a weekday in the morning is that weekday, and tomorrow morning is tomorrow`() {
         assertEquals(

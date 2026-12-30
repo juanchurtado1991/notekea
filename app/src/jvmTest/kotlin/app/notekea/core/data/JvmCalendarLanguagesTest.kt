@@ -10,7 +10,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The real names of the JDK's languages, those the packaged app carries in `jdk.localedata`. */
 class JvmCalendarLanguagesTest {
     private val languages = JvmCalendarLanguages(Locale.JAPAN).all().flatten()
 
@@ -40,7 +39,6 @@ class JvmCalendarLanguagesTest {
         assertTrue(languages.all { it.months.distinct().size == 12 && it.weekdays.distinct().size == 7 })
     }
 
-    // The app takes its own language before the calendar is read, and new days were then named in it.
     @Test
     fun `the computer's names are those of the language it started in, not the app's`() {
         val computers = JvmCalendarLanguages().all().first()

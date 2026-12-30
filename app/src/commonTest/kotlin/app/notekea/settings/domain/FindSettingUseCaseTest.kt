@@ -7,12 +7,10 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The setting a question is about, as the chat model picks it, or none. */
 class FindSettingUseCaseTest {
     private val model = FakeLlmEngine()
     private val findSetting = FindSettingUseCase(model)
 
-    // German was in no list of words: a question in it lit nothing.
     @Test
     fun `a question in any language opens the setting the model picks, each offered with what it does`() = runTest {
         model.reply = { "{\n  \"setting\": \"SYNC_TOKEN\"\n}" }

@@ -3,7 +3,6 @@ package app.notekea.core.domain.markdown
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The addresses a link takes, and the ones that are links alone in a text. */
 class WebAddressTest {
     @Test
     fun `an address is made whole, and one that leads nowhere is refused`() {
@@ -65,7 +64,6 @@ class WebAddressTest {
         )
     }
 
-    // The seventh review of 2026-12-20: any `<…>` with no blank was an autolink, so `<#tag<x>` hid its tag.
     @Test
     fun `an autolink is CommonMark's, a scheme of two characters or more or an e-mail address`() {
         val written = listOf("<https://x.com>", "<mailto:a@b.c>", "<a@b.co>", "<ab:y>", "<x:y>", "<b>", "<#tag<x>")

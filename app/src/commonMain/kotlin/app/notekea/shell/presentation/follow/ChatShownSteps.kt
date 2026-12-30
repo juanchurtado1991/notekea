@@ -16,10 +16,6 @@ import co.touchlab.kermit.Logger
 private const val LOG_TAG = "ChatShownSteps"
 private const val UNKNOWN_PANEL_MESSAGE = "The chat named a panel the window does not have"
 
-/**
- * Does in the window what a chat step only shows, as the person would: open a note or today's, search, show a panel or
- * a tool, split, close the other tabs, or show the note as written.
- */
 internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels) {
     val editors = viewModels.editors
     val workspace = viewModels.workspace
@@ -69,7 +65,6 @@ internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels) {
     }
 }
 
-/** Shows the panel the chat [named]; a name of none is logged, as nothing shows for it. */
 internal fun showPanel(
     editors: PaneEditors,
     onTree: (VaultTreeIntent) -> Unit,

@@ -14,7 +14,6 @@ import app.notekea.suggestions.presentation.SuggestionsState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Suggestions tab: a card's buttons, the tip's, and "All caught up" with nothing found. */
 @OptIn(ExperimentalTestApi::class)
 class SuggestionsScreenTest {
     private val link = Suggestion.BrokenLink(

@@ -5,10 +5,6 @@ import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorVaultEffect
 
-/**
- * Renames the note from its title. It saves first ([saveNow]) so the moved file holds every edit; the tree then updates
- * the links to it, as after its own renames.
- */
 internal class EditorRenaming(
     private val host: EditorHost,
     private val vaultPath: String,

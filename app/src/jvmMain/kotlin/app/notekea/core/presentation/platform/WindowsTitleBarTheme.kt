@@ -6,7 +6,6 @@ import androidx.compose.runtime.LaunchedEffect
 import app.notekea.core.presentation.designsystem.theme.isDark
 import com.sun.jna.Platform
 
-/** On Windows, the system's title bar takes the theme's light or dark ([WindowsTitleBar]) as the theme changes. */
 @Composable
 internal fun WindowsTitleBarTheme() {
     val window = LocalAwtWindow.current ?: return

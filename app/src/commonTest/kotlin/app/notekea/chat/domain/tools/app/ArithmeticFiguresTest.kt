@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The figures of an expression are read as the notes they come from write them. */
 class ArithmeticFiguresTest {
     private suspend fun calculated(expression: String, read: String): String = resultOf(expression, read).forModel
 
@@ -21,7 +20,6 @@ class ArithmeticFiguresTest {
         return CalculateTool().run(ToolCall(CalculateTool.NAME, mapOf(CalculateTool.EXPRESSION to expression)), context)
     }
 
-    // The final review of 2026-12-28: "0,125" was read as 125, and "2 1/2" as 21 over 2.
     @Test
     fun `figures of either style and with a fraction are read whole`() {
         assertEquals(
@@ -55,7 +53,6 @@ class ArithmeticFiguresTest {
         )
     }
 
-    // "3.734" that a tool gave, put into the next sum, could be read as 3734.
     @Test
     fun `a result is never written with three decimals that may be thousands`() {
         assertEquals(

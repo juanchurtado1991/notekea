@@ -1,16 +1,10 @@
 package app.notekea.tree.presentation.viewmodel
 
-import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.tree.presentation.model.VaultTreeIntent
-import app.notekea.tree.presentation.model.VaultTreeState
 
-/**
- * Daily notes in the sidebar: "Today" opens today's note, creating it first if needed, and a
- * selected daily note knows the daily notes before and after it, to step through them.
- */
 internal class TreeDays(
     private val host: TreeHost,
     private val vaultPath: String,
@@ -19,8 +13,7 @@ internal class TreeDays(
     private val dailyNotes = DailyNotes()
     private var settings = DailyNoteSettings.DEFAULT
 
-    // What the day neighbors were last found for (the notes by identity), so moving through the tree does not read
-    // every note name again.
+    // Compared by identity, so moving through the tree does not reread every note name.
     private var inputs: Triple<Any?, Any?, DailyNoteSettings>? = null
 
     suspend fun loadSettings() = use(days.vaultSettings.dailyNotesOrDefault(vaultPath))
@@ -42,7 +35,6 @@ internal class TreeDays(
     private fun askedDay() = host.state.value.unclearToday
         ?.day
 
-    /** Finds the selected note's day neighbors when the selection, the notes or the settings changed. */
     fun update() {
         val current = host.state.value
         val last = inputs
@@ -65,15 +57,10 @@ internal class TreeDays(
         }
     }
 
-    /**
-     * Today's daily note, with the settings read again: Obsidian may have changed them since the vault opened. While
-     * today is [newDay], a new one is made though another may be it.
-     */
     private fun openToday(newDay: CalendarDate? = null) {
         closeQuestion()
 
         host.launch {
-            // Read once for both: where days are named it lists the vault and tries the calendars' names.
             val read = days.vaultSettings.dailyNotesForNew(vaultPath)
             use(read)
             val outcome = days.openDailyNote(vaultPath, read = read, newDay = newDay)

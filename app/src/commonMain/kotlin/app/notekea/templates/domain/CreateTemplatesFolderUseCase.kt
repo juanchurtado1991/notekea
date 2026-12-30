@@ -7,13 +7,8 @@ import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.createMissingFolders
-import app.notekea.core.notes.domain.templates.TemplateSettings
 
-/**
- * Creates the vault's templates folder ([TemplateSettings.folder]) with an example template named `exampleName` holding
- * `exampleText`; an example already there is kept. It is written whole, never created empty first: the vault's watcher
- * lists a new file at once, and an empty template would insert nothing. Returns the example's path.
- */
+/** Written whole, never created empty first: the watcher lists a new file at once and would insert nothing. */
 class CreateTemplatesFolderUseCase(
     private val vaultSettingsReader: VaultSettingsReader,
     private val noteFileOperations: NoteFileOperations,

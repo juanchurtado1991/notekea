@@ -9,7 +9,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 
-/** The welcome screen over [fixture], once its start is done; a sample vault copied fills its folder. */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun TestScope.welcomeOver(
     fixture: VaultFixture,

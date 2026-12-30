@@ -26,7 +26,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The answer to a question asked beside a change stands, with its figures nothing backs, whatever becomes of it. */
 class AnswerBesideTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -41,7 +40,6 @@ class AnswerBesideTest {
         openOf = { _, _ -> doubt?.let { WhichOpen(it.choices, it.isCut) } }
     )
 
-    // The turn's end on a note of frogs to write, when the notes hold nothing of them and [doubt] is open.
     private suspend fun stepOf(doubt: TaskFrame?): AgentStep {
         NOTES.forEach { store.texts[it] = "# Dune\n\nEin Buch von Frank Herbert." }
 

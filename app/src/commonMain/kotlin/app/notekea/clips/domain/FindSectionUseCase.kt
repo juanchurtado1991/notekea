@@ -8,17 +8,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
-/**
- * The pages under a page's own path, before clipping: from the site's llms.txt first, then its sitemap.xml, then the
- * page's own links. A page that says when it was published is an article of its own (a story, a post, an encyclopedia's
- * entry): the pages beside it are others, not its section.
- */
 class FindSectionUseCase(private val fetcher: PageFetcher, private val ranker: SectionRanker) {
-    /**
-     * The pages under the page at [url]. With a [depth] over 1 and no index of the site to list them, the pages
-     * those link are followed too, [depth] levels in all and at most [most] pages, [onFound] told how many so far.
-     * [isClipped] is a section the person has already: its pages are its own, whatever day this one says.
-     */
     suspend operator fun invoke(
         url: String,
         depth: Int = 1,
@@ -41,7 +31,6 @@ class FindSectionUseCase(private val fetcher: PageFetcher, private val ranker: S
             .within(url = place, candidates = linked)
             .copy(canGoDeeper = true)
 
-        // An index of the site that lists nothing under this page gives way to the page's own links that are.
         val section = listed?.takeIf { it.isUnderPage || !ownLinks.isUnderPage } ?: ownLinks
 
         val isArticle = (!isClipped && PUBLISHED.any { it in page.html }) ||
@@ -72,14 +61,11 @@ class FindSectionUseCase(private val fetcher: PageFetcher, private val ranker: S
 
         if (found.urls.size <= SectionLinks.MAX_PAGES) return Outcome.Success(found)
 
-        // More than can be clipped: the pages closest to the one pasted first (500 of Kotlin's, its Android ones).
         val ranked = ranker.ranked(page, found) ?: found.urls
 
         return Outcome.Success(found.capped(ranked))
     }
 
-    // The section one level at a time: each page of a level read for the pages it links under the section, a few at
-    // once, until [levels] are done or there are more than a deep clip takes.
     private suspend fun deepened(
         start: String,
         found: SectionLinks,
@@ -127,7 +113,6 @@ class FindSectionUseCase(private val fetcher: PageFetcher, private val ranker: S
         )
     }
 
-    // A page of few words for each page it links is a list of them (WordPress's documentation: 23 links, a line each).
     private fun isIndex(html: String, links: Int): Boolean {
         if (links < FEW_LINKS) return false
 
@@ -140,7 +125,6 @@ class FindSectionUseCase(private val fetcher: PageFetcher, private val ranker: S
         return words / links < WORDS_A_LINK
     }
 
-    // The first index file [name] above the page that lists pages under its path; null when none does.
     private suspend fun indexed(
         url: String,
         name: String,
@@ -178,7 +162,6 @@ class FindSectionUseCase(private val fetcher: PageFetcher, private val ranker: S
         return null
     }
 
-    // "- [Axiom](https://x.com/axiom.md): Send traces to Axiom" as "Axiom: Send traces to Axiom", by its address.
     private fun aboutIn(text: String): Map<String, String> = ENTRY
         .findAll(input = text)
         .associate { match ->
@@ -190,19 +173,15 @@ class FindSectionUseCase(private val fetcher: PageFetcher, private val ranker: S
                 }.joinToString(": ")
         }
 
-    // How an index file writes its pages' addresses: [links] finds them, each address in [addressGroup].
     private class Index(val links: Regex, val addressGroup: Int)
 
     private companion object {
-        // The pages read at once for their links: a site answers a few at a time without slowing.
         const val AT_ONCE = 4
         const val FEW_LINKS = 5
         const val WORDS_A_LINK = 60
 
-        // The same exception as [SectionLinks.isOtherSubjects]: more pages than a small manual keeps flat.
         const val MOST_SUBJECTS = 60
 
-        // How a page states the day it was published, to search engines and to who shares it.
         val PUBLISHED = listOf("\"datePublished\"", "article:published_time")
 
         val NOT_TEXT = Regex(
@@ -212,12 +191,10 @@ class FindSectionUseCase(private val fetcher: PageFetcher, private val ranker: S
 
         val TAG = Regex("<[^>]+>")
 
-        // "- [Axiom](https://x.com/axiom.md): Send traces to Axiom": its text, address and what follows its colon.
         val ENTRY = Regex("${MarkdownPatterns.WEB_LINK.pattern}(?::[ \\t]*([^\\n]*))?")
         const val LLMS = "llms.txt"
         const val SITEMAP = "sitemap.xml"
 
-        // An llms.txt lists its pages as Markdown links, a sitemap as <loc> addresses.
         val LLMS_INDEX = Index(MarkdownPatterns.WEB_LINK, MarkdownPatterns.WEB_ADDRESS_GROUP)
 
         val SITEMAP_INDEX = Index(Regex("<loc>\\s*(https?://[^<\\s]+)\\s*</loc>"), 1)

@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note written from pages lists the ones its text does not link. */
 class PageSourcesTest {
     private val sintra = "https://www.sintra-portugal.com/horarios"
     private val train = "https://www.rome2rio.com/s/Lisboa/Sintra"
@@ -43,7 +42,6 @@ class PageSourcesTest {
         )
     }
 
-    // Review: the model's own sources list, its sites as plain words, goes on with the links, under no second heading.
     @Test
     fun `a note ending with its own sources list has the pages added to it, a link a page longer is no link to it`() {
         val written = "Abre a las 9:30 ($sintra/es).\n\n### Fuentes:\n- Rome2rio.com"
@@ -93,8 +91,6 @@ class PageSourcesTest {
         )
     }
 
-    // Step 9 of the review of 2026-12-19: a sources list is told by what it lists, links and sites, never by the words
-    // of its heading. One named otherwise goes on; a heading over text of its own gets a list of its own.
     @Test
     fun `a list of sites ends the note whatever its heading, a heading over text is no list`() {
         val untitled = listOf(ReadPage(train, ""))

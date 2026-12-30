@@ -11,7 +11,6 @@ import app.notekea.chat.presentation.viewmodel.EntryFeedback
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The thumbs on a turn: set, taken back, and what was expected. */
 class EntryFeedbackTest {
     private val answered = ChatEntry(
         1,
@@ -43,7 +42,6 @@ class EntryFeedbackTest {
         )
     }
 
-    // Review of the feature: thumbs where the rating would be lost or come before anything happened.
     @Test
     fun `a turn is judged when finished and kept, never failed, waiting on a card or on its question`() {
         val failed = answered.copy(outcome = TurnOutcome.FAILED)

@@ -6,10 +6,7 @@ import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.delete
 import androidx.compose.ui.text.TextRange
 
-/**
- * Keeps the hidden marks whole, as [MarkEditing] says: the field takes them for part of the text beside them, so a key
- * there would select them, or delete one and leave its pair alone.
- */
+/** The field treats hidden marks as part of the adjacent text, so a key there could break a pair. */
 internal class KeepMarks(private val shown: () -> ShownText) : InputTransformation {
     @OptIn(ExperimentalFoundationApi::class)
     override fun TextFieldBuffer.transformInput() {

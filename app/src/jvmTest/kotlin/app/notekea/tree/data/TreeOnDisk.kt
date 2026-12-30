@@ -10,7 +10,6 @@ import app.notekea.tree.domain.ObserveVaultTreeUseCase
 import kotlinx.coroutines.flow.first
 import okio.FileSystem
 
-/** The vault at [vaultPath] read from the disk as the app reads it when it opens. */
 suspend fun treeOnDisk(vaultPath: String, dispatchers: AppDispatchers): VaultTree {
     val observeVaultTree = ObserveVaultTreeUseCase(
         OkioNoteScanner(FileSystem.SYSTEM, dispatchers),

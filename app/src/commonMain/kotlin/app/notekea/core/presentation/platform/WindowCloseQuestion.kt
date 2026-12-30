@@ -9,7 +9,6 @@ import app.notekea.resources.close_unsaved_message
 import app.notekea.resources.close_unsaved_title
 import org.jetbrains.compose.resources.stringResource
 
-/** Asks before closing when [guard] found text that no disk took. */
 @Composable
 fun WindowCloseQuestion(guard: WindowCloseGuard) {
     guard.question?.let { QuestionDialog(it::complete) }

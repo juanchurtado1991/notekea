@@ -1,28 +1,19 @@
 package app.notekea.core.domain.markdown
 
-/**
- * Follows fenced code blocks line by line as CommonMark does, also inside quotes and list items. Every Markdown reader
- * uses it, so they agree on what is code.
- */
 class FenceTracker {
     private var fence: String? = null
     private var fenceIndent = 0
     private var fenceQuotes = 0
 
-    /** Where the text of the list item read last starts: a fence indented up to it is the item's, any deeper is not. */
     var listContent = 0
         private set
 
     val isOpen: Boolean get() = fence != null
 
-    /** Reads the line from [start] to [end] and tells whether it belongs to a code block, fence lines included. */
     fun read(text: CharSequence, start: Int = 0, end: Int = text.length): Boolean {
-        // A fence inside a quote (`> ````) or indented under a list item is code too: its sample tasks and tags
-        // counted as the note's own (bug hunt K5). The quote marks and the indentation are read before the fence.
         val quoteEnd = quoteEndOf(text, start, end)
         val quotes = (start until quoteEnd).count { text[it] == MarkdownSyntax.QUOTE_MARK }
 
-        // A block ends with the quote it was opened in, as the quote is over without its marks.
         if (quotes < fenceQuotes) {
             fence = null
             fenceQuotes = 0
@@ -56,7 +47,7 @@ class FenceTracker {
             ?.groupValues
             ?.get(index = 1)
 
-        // Deeper than three spaces past where a list item's text starts, a fence line is indented code, not a fence.
+        // More than three spaces past the list item's text, a fence line is indented code.
         val isOpening = mark != null && indent <= listContent + MAX_CLOSING_INDENT
 
         if (open == null) {
@@ -74,7 +65,6 @@ class FenceTracker {
         return open != null || fence != null
     }
 
-    // A list item's marker sets where its text starts; a line with less indent than that ends the item.
     private fun followList(text: CharSequence, at: Int, end: Int, indent: Int) {
         if (at >= end) return
 
@@ -87,7 +77,6 @@ class FenceTracker {
         }
     }
 
-    /** Where the line's leading `>` marks end, or [start] when it has none. */
     private fun quoteEndOf(text: CharSequence, start: Int, end: Int): Int {
         var quoteEnd = start
         var index = start
@@ -106,7 +95,6 @@ class FenceTracker {
         return quoteEnd
     }
 
-    // A closing fence may be indented up to three spaces more than its opening one; deeper, it is the block's text.
     private fun closes(line: CharSequence, mark: String, open: String, indent: Int): Boolean =
         mark.first() == open.first() &&
             mark.length >= open.length &&

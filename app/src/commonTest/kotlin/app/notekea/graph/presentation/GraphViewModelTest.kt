@@ -8,7 +8,6 @@ import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.graph.presentation.model.GraphScope
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -59,7 +58,6 @@ class GraphViewModelTest : GraphViewModelFixture() {
         assertEquals(emptyList(), state.dots)
     }
 
-    // A build still running when the tab closed ended later, and kept the notes as they were before.
     @Test
     fun `notes changed while the tab is closed show when it opens, whatever was being built`() = runGraphTest {
         val added = RelativePath("Recipes/New.md")
@@ -82,7 +80,6 @@ class GraphViewModelTest : GraphViewModelFixture() {
         )
     }
 
-    // Review: a selected note in a folder left out read as no note selected.
     @Test
     fun `a note in a folder left out is not a missing note, and one deleted is`() = runGraphTest {
         send(GraphIntent.OnOpen(AREPAS))
@@ -154,7 +151,6 @@ class GraphViewModelTest : GraphViewModelFixture() {
         assertEquals(listOf(true, false, true), shown)
     }
 
-    // Review: a double click opened the note selected before it, as a double tap never selects.
     @Test
     fun `a double click opens the note clicked, not the one selected`() = runGraphTest {
         val effects = effectsOf(viewModel)
@@ -166,7 +162,6 @@ class GraphViewModelTest : GraphViewModelFixture() {
         assertEquals(listOf<GraphEffect>(GraphEffect.OpenNote(MENU)), effects)
     }
 
-    // Review: This note went back to the old center, while the panel showed the note selected on the vault.
     @Test
     fun `This note goes around the note selected on the vault`() = runGraphTest {
         send(GraphIntent.OnOpen(AREPAS))
@@ -176,7 +171,6 @@ class GraphViewModelTest : GraphViewModelFixture() {
         assertEquals(TASKS, viewModel.state.value.center)
     }
 
-    // Review: every autosave rebuilt the graph and ran its layout, with its tab closed.
     @Test
     fun `with its tab closed the graph does no work, and catches up when shown`() = runGraphTest {
         send(GraphIntent.OnShownChange(false))

@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A tally with no note read yet checks its figures against the notes the question is asked of, not the whole vault. */
 class TallyScopeTest {
     private val home = RelativePath("Home.md")
     private val trip = RelativePath("Trip.md")
@@ -45,7 +44,6 @@ class TallyScopeTest {
         )
     }
 
-    // The suite of 2026-12-27: five tallies of a note's "2 1/2" were refused, one after another.
     @Test
     fun `a whole number and its fraction are written as decimals too`() = runTest {
         assertEquals(
@@ -54,7 +52,6 @@ class TallyScopeTest {
         )
     }
 
-    // Practice 1 (2026-12-15): what is left of a budget, asked as one difference of eight figures, came out as 1190.
     @Test
     fun `a difference is of two figures, more are told to be worked out as one expression`() = runTest {
         assertEquals(

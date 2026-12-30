@@ -1,9 +1,5 @@
 package app.notekea.chat.domain.writing
 
-/**
- * How far a clip of many pages is: [found] pages so far while links are followed, then page [done] + 1 of [total] being
- * clipped, at [url].
- */
 data class PageProgress(
     val done: Int = 0,
     val total: Int = 0,

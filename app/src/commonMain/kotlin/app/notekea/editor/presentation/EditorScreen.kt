@@ -29,12 +29,6 @@ import app.notekea.editor.presentation.viewmodel.EditorViewModel
 
 private const val FOCUS_FRAMES = 5
 
-/**
- * Editor entry point for [notePath] in one pane: saves the previous note first, and commits what is half typed in the
- * header before the window closes; saving then is the window's, which also has the editors no pane shows. Only the
- * active pane takes shortcuts; [onHeadingReveal] runs before an outline heading is scrolled to, so the window can
- * uncover the note.
- */
 @Composable
 fun EditorScreen(
     notePath: RelativePath,
@@ -58,7 +52,7 @@ fun EditorScreen(
         viewModel::onIntent
     }
 
-    // The title and properties half typed in the header, committed before their note gives way to another.
+    // The half-typed title and properties are committed before their note gives way to another.
     val drafts = remember(viewModel) { WindowCloseGuard() }
 
     LaunchedEffect(notePath) {
@@ -139,12 +133,10 @@ private fun EditorEffects(
     }
 }
 
-/** Gives the keyboard to the note's text once the field that replaced the loading skeleton is laid out. */
 private suspend fun focusText(requester: FocusRequester) {
     requester.requestFocusWhenLaidOut(FOCUS_FRAMES)
 }
 
-/** Save, Find in note, Source and toggling a task work whatever has focus while the editor's pane is active. */
 @Composable
 private fun EditorShortcuts(platformConventions: PlatformConventions, onIntent: (EditorIntent) -> Unit) {
     WindowShortcut(platformConventions.saveShortcut) {

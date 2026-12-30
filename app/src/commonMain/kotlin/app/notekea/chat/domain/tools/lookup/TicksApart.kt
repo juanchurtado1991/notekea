@@ -6,14 +6,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.tasks.CrossedTask
 import app.notekea.core.notes.domain.tasks.CrossedTasks
 
-/**
- * Tells the model where a list's box and the yes-or-no property of the note it links disagree, with both sides; whether
- * they mean the same is the model's to judge.
- */
 internal object TicksApart {
-    /** The differences a reading of [note] meets, as its list or as the note a list names; empty with none. */
     fun of(note: NoteEntry, context: ToolContext): String {
-        // A change works on what it was asked: told of another place, it would change that one too.
         if (context.routed != WorkKind.ASK) return ""
 
         val apart = CrossedTasks

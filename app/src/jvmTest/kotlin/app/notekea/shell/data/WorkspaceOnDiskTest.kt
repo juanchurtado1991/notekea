@@ -12,10 +12,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A vault's tabs on the real settings file: written by one run and read back by the next, paths
- * with spaces, accents and folders included.
- */
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class WorkspaceOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
@@ -43,7 +39,6 @@ class WorkspaceOnDiskTest {
         assertEquals(workspace, store().read(VAULT))
     }
 
-    /** A store over the settings file as a new run of the app opens it. */
     private fun store(): SettingsWorkspaceStore = SettingsWorkspaceStore(
         PropertiesFileSettingsFactory(appData.toString()).create(),
         dispatchers

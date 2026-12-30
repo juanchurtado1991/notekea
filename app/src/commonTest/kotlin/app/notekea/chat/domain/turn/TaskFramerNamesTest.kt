@@ -12,21 +12,17 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The names a task writes, short ones too, which tell one note of a set from another. */
 class TaskFramerNamesTest {
     private val engine = FakeLlmEngine()
 
     private val framer = TaskFramer(engine, GhostModelJson())
 
-    // Each question's reply, by the prompt that asks it.
     private suspend fun frameOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         replies: Map<String, String>
     ): TaskFrame? = framer.framed(engine, TurnTask(task), candidates, replies)
 
-    // The code review of 2026-12-01: a name of three letters the task writes made no set of the notes it names, and
-    // the one Tom picked was settled of two.
     @Test
     fun `a note picked that a name of three letters names is open with the others it names`() = runTest {
         val baird = candidate("People/Tom Baird.md")

@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What count says of tasks and of a property's figures. */
 class CountToolTest {
     private val store = FakeNoteContentStore()
     private val count = CountTool(NoteTextCache(store))
@@ -49,7 +48,6 @@ class CountToolTest {
     private suspend fun figuresOf(of: String, where: ToolContext = context): String =
         replyOf(count, where, CountTool.WHAT to CountTool.FIGURES, CountTool.OF to of)
 
-    // What to count was read by the English words "note", "word" and "task", whatever language the model wrote.
     @Test
     fun `what to count is one of a list the grammar holds, and a property or a word goes apart`() = runTest {
         val schema = ToolRegistry(listOf(count)).schema()
@@ -89,7 +87,6 @@ class CountToolTest {
         )
     }
 
-    // "How much did I spend in Tokyo" was answered with every day's spending: "days" is written all over the vault.
     @Test
     fun `a word's figures are added, and apart those a telling word of the task picks out`() = runTest {
         val vault = listOf("Trip.md") + (1..5).map { "Day $it.md" }
@@ -139,7 +136,6 @@ class CountToolTest {
         assertEquals("count: cost sums 30.3 over 2 notes (Water 10.1, Power 20.2).", figuresOf("cost"))
     }
 
-    // A price a note writes in words was left out of the sum with no word of it.
     @Test
     fun `a note whose property is no figure is said not to be added, and its currency is read`() = runTest {
         val garden = ToolContext(
@@ -157,7 +153,6 @@ class CountToolTest {
         )
     }
 
-    // "open hours" counted the open tasks, and "meeting notes" every note of the vault, each called what was asked.
     @Test
     fun `a property or a thing that holds a word count knows is not taken for it`() = runTest {
         val opened = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("open hours", PropertyValue.Text("40"))))

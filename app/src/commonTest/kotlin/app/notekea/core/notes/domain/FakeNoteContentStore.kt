@@ -4,11 +4,6 @@ import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.yield
 
-/**
- * Note texts in memory; writes to [refused] paths and reads of [unreadable] ones fail. With [suspendsLikeDisk], every
- * read and write suspends as the real store does. [reads] lists every path read and [onRead] runs after each.
- * [staleReads] are answered first, one per read, as a read that began before a later write; reads wait for [readGate].
- */
 class FakeNoteContentStore : NoteContentStore {
     val texts = mutableMapOf<RelativePath, String>()
     val refused = mutableSetOf<RelativePath>()

@@ -5,10 +5,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
-/**
- * A small square checkbox alone: [label] is for screen readers and is not drawn. With its text beside it, it is a
- * [NotekeaLabeledCheckbox].
- */
 @Composable
 fun NotekeaCheckbox(
     checked: Boolean,

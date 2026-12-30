@@ -22,7 +22,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The card of a note written again shows all it will hold, in a box that scrolls; a new note's shows its start. */
 @OptIn(ExperimentalTestApi::class)
 class ChatActionCardRewriteTest {
     @Test

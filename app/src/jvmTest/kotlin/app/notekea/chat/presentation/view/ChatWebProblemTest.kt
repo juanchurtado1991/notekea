@@ -10,7 +10,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.web.domain.WebSearchProblem
 import kotlin.test.Test
 
-/** A web that could not be reached is said by the app itself, however the turn ends. */
 @OptIn(ExperimentalTestApi::class)
 class ChatWebProblemTest {
     @Test

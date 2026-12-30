@@ -7,10 +7,6 @@ import app.notekea.core.notes.domain.templates.TemplateInsertion
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.properties.EditorProperties
 
-/**
- * Insert template: the picker opens for the open note, and the chosen template is filled in where the selection was,
- * its properties merged into the note's frontmatter.
- */
 internal class EditorTemplates(
     private val host: EditorHost,
     private val vaultPath: String,
@@ -25,10 +21,6 @@ internal class EditorTemplates(
         textEdits.requestPicker(EditorEffect.RequestTemplate)
     }
 
-    /**
-     * Fills [template] in and inserts it at the picker's selection as one edit; its properties merge into the
-     * frontmatter, saved at once. A template that cannot be read shows a banner.
-     */
     suspend fun insert(template: RelativePath) {
         val state = host.state.value
         val path = state.notePath ?: return

@@ -3,7 +3,6 @@ package app.notekea.query.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A query block typed by hand: keywords in any case, comments after values, a sort on one line. */
 class QueryYamlHandWrittenTest {
     private val yaml = QueryYaml()
 

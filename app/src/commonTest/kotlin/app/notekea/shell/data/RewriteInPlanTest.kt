@@ -11,10 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A note written again beside other changes of it, before or after: the rewrite is the one the card showed, the others'
- * text is in it, and only a change by the person since the card refuses the plan.
- */
 class RewriteInPlanTest {
     private val fixture = ChatRunnerFixture()
     private val store = fixture.store

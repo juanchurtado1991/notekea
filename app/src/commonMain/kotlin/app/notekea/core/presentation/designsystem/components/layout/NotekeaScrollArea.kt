@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Dp
 
-/** [content] in a vertically scrolling column with a [NotekeaScrollbar] shown only while there is more to see. */
 @Composable
 fun NotekeaScrollArea(
     state: ScrollState,
@@ -25,10 +24,7 @@ fun NotekeaScrollArea(
     )
 }
 
-/**
- * [NotekeaScrollArea] for a lazy list; a parent that measures it needs [contentHeight], since a lazy list cannot tell
- * its own height.
- */
+/** A parent that measures it needs [contentHeight], since a lazy list cannot tell its own height. */
 @Composable
 fun NotekeaLazyScrollArea(
     state: LazyListState,

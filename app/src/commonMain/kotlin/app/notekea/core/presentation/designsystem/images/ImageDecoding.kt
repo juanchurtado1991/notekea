@@ -9,10 +9,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
-/**
- * [bytes] decoded on [dispatcher]; null when Skia cannot read them. A picture wider than [maxWidth] is scaled down to
- * it to save memory.
- */
 suspend fun decodedImage(
     bytes: ByteArray,
     dispatcher: CoroutineDispatcher,

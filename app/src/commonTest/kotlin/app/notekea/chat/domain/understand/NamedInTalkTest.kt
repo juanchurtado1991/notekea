@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What tells talk from a change is the change the request was read to ask, not a figure it writes. */
 class NamedInTalkTest {
     private val notes = listOf(
         entry("Books/Dune.md"),
@@ -14,7 +13,6 @@ class NamedInTalkTest {
         entry("Books/The Pragmatic Programmer.md")
     )
 
-    // Each message with whether it opens the chat or was read as asking a change.
     @Test
     fun `a note named with a change asked, or at the chat's start, is no talk, thanks for it later are`() {
         val told = listOf(

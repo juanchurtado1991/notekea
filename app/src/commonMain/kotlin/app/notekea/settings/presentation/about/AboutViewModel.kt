@@ -4,7 +4,6 @@ import app.notekea.core.logging.domain.TextClipboard
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.settings.domain.GetDiagnosticsUseCase
 
-/** Copy diagnostics: the versions and the recent log. */
 class AboutViewModel(
     private val getDiagnostics: GetDiagnosticsUseCase,
     private val clipboard: TextClipboard

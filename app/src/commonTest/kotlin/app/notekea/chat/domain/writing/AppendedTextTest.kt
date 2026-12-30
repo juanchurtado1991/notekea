@@ -3,7 +3,6 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Text added under a note's heading of the same name does not write the heading twice. */
 class AppendedTextTest {
     private val meeting =
         """
@@ -62,8 +61,6 @@ class AppendedTextTest {
         )
     }
 
-    // The review of 2026-12-12: a "#" line in code is no heading, in the note or in what is added; a subheading
-    // stays under its heading; "## C#" is not "## C"; the first section of a title wins; CRLF and frontmatter kept.
     @Test
     fun `code, subheadings, closing marks, repeated titles, line endings and frontmatter are kept apart`() {
         val cases = listOf(

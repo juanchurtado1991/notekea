@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A dictated note is written by the code as the person said it, not stopped for lack of sources. */
 class DictatedNoteTest {
     private val engine = FakeLlmEngine()
     private val request = "anota en el diario de hoy que Samuel ganó el partido de fútbol 3 a 1"
@@ -81,8 +80,6 @@ class DictatedNoteTest {
         )
     }
 
-    // The words of the request's first line, all the model had put in the text, were the note, and what was pasted
-    // under it was lost.
     @Test
     fun `a step that says only the instruction's words does not leave out the text pasted under it`() = runTest {
         val given = "The boiler is serviced on Friday, call Olga first."

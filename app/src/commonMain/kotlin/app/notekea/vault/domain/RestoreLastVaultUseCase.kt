@@ -1,9 +1,6 @@
 package app.notekea.vault.domain
 
-/**
- * Reopens the most recent vault at startup. Returns null when there is none or it cannot be opened: the welcome
- * screen then shows it in the recent list with its problem, instead of greeting the user with an error.
- */
+/** Returns null rather than an error when the last vault cannot be opened. */
 class RestoreLastVaultUseCase(
     private val recentVaultsStore: RecentVaultsStore,
     private val openVault: OpenVaultUseCase

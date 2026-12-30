@@ -14,7 +14,6 @@ import app.notekea.sync.domain.VaultSyncs
 import app.notekea.sync.presentation.SyncStatusViewModel
 import kotlin.test.Test
 
-/** A conflict on screen: the banner names the note, Review shows both versions, Keep mine settles it. */
 @OptIn(ExperimentalTestApi::class)
 class SyncConflictsScreenTest {
     @Test

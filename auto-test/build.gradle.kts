@@ -9,9 +9,6 @@ plugins {
     alias(libs.plugins.kover)
 }
 
-// Notekea QA: Notekea with its cases on Test Buddy and the manager next to its window, the smoke
-// data bundled in, and the "Notekea QA" installers, packaged with Notekea's own Java runtime. Notekea's release has
-// none of it.
 private val appName = "Notekea QA"
 private val mainClassName = "app.notekea.autotest.QaMainKt"
 
@@ -31,19 +28,16 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.okio)
-    // Notekea QA's first start in Spanish writes the language into its settings file (QaLanguage).
     implementation(libs.multiplatform.settings)
-    // The sync cases (4.2) make a local remote and play the other computer with it.
     implementation(libs.jgit)
 
-    // The documents run (4.8) writes a large PDF into the vault.
     testImplementation(libs.pdfbox)
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.kotlin.test)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-// The smoke data travels inside the Auto-Test, with an index of its files: a jar cannot list a folder.
+// The smoke data carries an index of its files: a jar cannot list a folder.
 val bundleSmokeData = tasks.register<Sync>("bundleSmokeData") {
     from(rootProject.file("smoke-data")) {
         smokeDataFolders.forEach { include("$it/**") }
@@ -58,17 +52,13 @@ val bundleSmokeData = tasks.register<Sync>("bundleSmokeData") {
 
 sourceSets.main { resources.srcDir(files(bundledSmokeData).builtBy(bundleSmokeData)) }
 
-// The cases that ask a chat model run with the models of a folder already on this machine, never downloaded:
-// `./gradlew :auto-test:test -PchatModels=$HOME/models` (or `:auto-test:run`). Without it, those Notekea QA downloaded.
 private val chatModels = providers.gradleProperty("chatModels").orNull
 
-// `-Pcases=3.3,3.9-01` runs only those cases, and -PchatModels gives a chat model, in the tests and in `run` alike.
 private val caseProperties = mapOf(
     "notekea.autotest.cases" to providers.gradleProperty("cases").orNull,
     "notekea.autotest.chatModels" to chatModels
 ).filterValues { it != null }
 
-// What the consistency and the scenarios tests read outside the sources: a change to it runs them again.
 private val testedFiles = files(
     rootProject.file("docs/MVP_SMOKE_TEST.md"),
     rootProject.file("smoke-data/smoke.sh"),
@@ -80,13 +70,10 @@ tasks.test {
     systemProperties(caseProperties)
     inputs.files(testedFiles).withPropertyName("testedFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 
-    // A JVM runs several test classes, and the first runTest fixes the bound of every case's outer runTest (Test
-    // Buddy's SuiteRunner raises it too late when another test came first): the cases' own timeouts still apply.
+    // The first runTest in a JVM fixes every case's outer bound, so it is raised here; case timeouts still apply.
     systemProperty("kotlinx.coroutines.test.default_timeout", "20m")
 
-    // The Auto-Test's parts and the smoke runs are test classes of their own: up to half the cores run them at the
-    // same time, each in its own JVM, since every case starts the whole app with a global Koin.
-    // The whole app runs in each fork: Gradle's default 512 MB ran out on macOS (CI, 2026-11-30).
+    // Each case starts the whole app with a global Koin, hence separate forks; 512 MB runs out on macOS.
     maxHeapSize = "2g"
 
     maxParallelForks =
@@ -95,14 +82,11 @@ tasks.test {
             maximumValue = maxForks
         )
 
-    // A failed case's message is printed in the build's log, where CI shows it, not only in the uploaded reports:
-    // a case that fails on one system alone can be read without downloading them.
     testLogging {
         events(TestLogEvent.FAILED)
         exceptionFormat = TestExceptionFormat.FULL
     }
 
-    // Screenshots of failed cases land next to the test reports, which CI uploads when a check fails.
     systemProperty(
         "testbuddy.workFolder",
         layout.buildDirectory
@@ -112,9 +96,6 @@ tasks.test {
     )
 }
 
-// The automated smoke runs alone (ROADMAP.md 1.16), recording the process's memory for a performance pass:
-// `./gradlew :auto-test:smokeRun -PidleSeconds=600` writes build/reports/smoke-runs/memory.csv, with the JVM options of
-// `-PsmokeJvmArgs` when given. They also run, without recording, in every `test`.
 tasks.register<Test>("smokeRun") {
     description = "Runs the automated smoke runs and records the memory of each"
     group = "verification"
@@ -138,19 +119,16 @@ tasks.register<Test>("smokeRun") {
         providers.gradleProperty("idleSeconds").getOrElse("0")
     )
 
-    // A performance pass compares JVM settings: `-PsmokeJvmArgs="-XX:+UseSerialGC -Xmx256m"`.
     providers
         .gradleProperty("smokeJvmArgs")
         .orNull
         ?.let { jvmArgs(it.split(" ").filter(String::isNotBlank)) }
 
-    // And the C library's memory arenas on Linux: `-PmallocArenaMax=2`.
     providers
         .gradleProperty("mallocArenaMax")
         .orNull
         ?.let { environment("MALLOC_ARENA_MAX", it) }
 
-    // And the bundled embedding model instead of the stand-in, as the installed app has it: `-PrealModel`.
     providers
         .gradleProperty("realModel")
         .orNull
@@ -159,11 +137,11 @@ tasks.register<Test>("smokeRun") {
             systemProperty("compose.application.resources.dir", resources.path)
         }
 
-    // A fresh JVM per test class, so a run is measured without what the runs before it left behind.
+    // A fresh JVM per test class, so a run is measured without what earlier runs left behind.
     forkEvery = 1
     outputs.upToDateWhen { false }
 
-    // Only when asked for: `check` runs the same smoke runs in `test` already, and running them twice doubled CI.
+    // Only when asked for: `check` already runs the same smoke runs in `test`.
     onlyIf {
         gradle.startParameter.taskNames.any { it.endsWith("smokeRun") }
     }
@@ -198,14 +176,11 @@ compose.desktop {
     }
 }
 
-// `./gradlew :auto-test:run -Pcases=1.6,1.17-02` opens Notekea QA with only those cases (a feature's smoke test).
 tasks
     .withType<JavaExec>()
     .matching { it.name == "run" }
     .configureEach { systemProperties(caseProperties) }
 
-// `./gradlew :auto-test:packageQa` builds the Notekea QA installer of this system, like
-// packageDistributionForCurrentOS.
 tasks.register("packageQa") {
     description = "Builds the Notekea QA installer of this system"
     group = "distribution"

@@ -5,11 +5,6 @@ import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
-/**
- * A query's notes as Kanban columns by one property: by default the status, whose columns are the person's statuses in
- * order, even empty, then any other value; another property's columns are its values in order. Notes without it are on
- * no column.
- */
 class BuildBoardUseCase {
     private val values = QueryValues()
 
@@ -23,7 +18,7 @@ class BuildBoardUseCase {
 
         val order = if (KnownProperty.isStatus(groupBy)) statuses else emptyList()
 
-        // A value written in another case ("todo") goes in its status's column ("TODO"), not in one of its own.
+        // A value in another case ("todo") goes in its status's column ("TODO"), not its own.
         val grouped = rows.mapNotNull { row ->
             byPath[row.path]?.let { entry ->
                 val value = valueOf(entry, groupBy)
@@ -44,7 +39,6 @@ class BuildBoardUseCase {
         }
     }
 
-    // The value a card is grouped by: a list's first item; blank, nested or missing, none.
     private fun valueOf(entry: NoteEntry, key: String): String? {
         val property = entry.metadata.propertyNamed(key)
 

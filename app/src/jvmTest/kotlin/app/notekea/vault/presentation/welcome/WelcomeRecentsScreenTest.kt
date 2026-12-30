@@ -13,10 +13,6 @@ import app.notekea.vault.domain.Vault
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The welcome screen's recent vaults, rendered headless: five show, the sixth is not on screen
- * until the list is scrolled inside its card, where it can be opened.
- */
 class WelcomeRecentsScreenTest {
     private val clock = SceneClock()
 
@@ -70,7 +66,7 @@ class WelcomeRecentsScreenTest {
         private const val PATH = "/home/user/Vault"
         private const val RECENTS = 7
 
-        // Far more than the list holds: a wheel tick scrolls a different distance on each system (CI runs all three).
+        // A wheel tick scrolls a different distance on each system, so this is far more than the list holds.
         private const val SCROLL_TICKS = 100f
         private const val WIDTH = 1300
         private val BELOW_CARD = Offset(900f, 560f)

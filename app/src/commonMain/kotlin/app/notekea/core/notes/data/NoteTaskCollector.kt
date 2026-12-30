@@ -11,11 +11,7 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.core.notes.domain.tasks.TaskFinder
 import app.notekea.core.notes.domain.tasks.TaskMarker
 
-/**
- * Collects a note's [tasks] line by line, each with the heading above it and its date: the Tasks plugin's `📅
- * 2026-11-02`, else a date in its text. Places are the ones of `NoteDocument`'s body, which writes Windows line endings
- * as `\n` only when every line has them. Lives within one read.
- */
+/** Body offsets match `NoteDocument`'s, which writes CRLF as `\n` only when every line has it. */
 class NoteTaskCollector {
     private val finder = TaskFinder()
     private val fences = FenceTracker()
@@ -30,7 +26,6 @@ class NoteTaskCollector {
     val tasks: List<NoteTask>
         get() = found.map { if (hasPlainEnd) it.withReturns() else it.task }
 
-    /** The next [line], without the [lineEnd] it is written with, empty at the end of a text that stops there. */
     fun read(line: String, lineEnd: String = StringPatterns.NEW_LINE) {
         val before = returns
 
@@ -82,16 +77,11 @@ class NoteTaskCollector {
         return written?.let { CalendarDate.ofExactIso(it) }
     }
 
-    /**
-     * [line]'s text where a written date may be its due date: without links, addresses and the Tasks plugin's other
-     * dates.
-     */
     private fun plainTextOf(line: String): String = MarkdownPatterns
         .proseOf(line = line)
         .replace(regex = ADDRESS, replacement = StringPatterns.EMPTY)
         .replace(OTHER_PLUGIN_DATE, StringPatterns.EMPTY)
 
-    // [task] with the carriage returns read before it, and up to its line's end.
     private class FoundTask(
         val task: NoteTask,
         private val before: Int,

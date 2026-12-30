@@ -18,10 +18,6 @@ import okio.Path.Companion.toPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The quick switcher smoke cases that can run headless, on the `Personal Notes` smoke vault with the production
- * scanner, frontmatter reader and content store, so the smoke guide never states a value the vault does not hold.
- */
 class SmokeQuickSwitcherTest {
     private val locks = NoteLocks()
     private val testDispatcher = StandardTestDispatcher()

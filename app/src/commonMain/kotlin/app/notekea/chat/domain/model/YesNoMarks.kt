@@ -6,15 +6,11 @@ import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
-/** One question about many things, each marked yes or no by its id. */
 internal object YesNoMarks {
-    /** What the reply takes, for the room it is left. */
     const val REPLY_TOKENS = 40
 
-    /** What each mark takes in it. */
     const val MARK_TOKENS = 10
 
-    /** The mark of each of [ids] the model gives, asked [question] by [instructions]; null when it is not read. */
     suspend fun of(
         llmEngine: LlmEngine,
         modelJson: ModelJson,

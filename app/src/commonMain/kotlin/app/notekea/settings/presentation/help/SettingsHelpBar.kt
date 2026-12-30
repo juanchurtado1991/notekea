@@ -39,10 +39,6 @@ import app.notekea.settings.domain.SettingsHelpError
 import app.notekea.settings.domain.SettingsHelpExchange
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Ask about Settings, the bar beside the dialog: replies, or Sync's five steps while [isSync] (no model needed), over a
- * one-line field. When the model cannot answer, the chat's notice replaces both (Sync's steps stay).
- */
 @Composable
 internal fun SettingsHelpBar(
     state: SettingsHelpState,
@@ -93,7 +89,6 @@ internal fun SettingsHelpBar(
     }
 }
 
-// What it answers (Sync's steps), then each question and its reply; it scrolls to the newest words as they come.
 @Composable
 private fun Conversation(
     state: SettingsHelpState,

@@ -16,11 +16,6 @@ import java.nio.file.StandardCopyOption
 import kotlin.io.path.extension
 import kotlin.time.Duration
 
-/**
- * The manager's work for one [suite]: runs the automatic cases in their own process ([startRun]), walks the tester
- * through the manual ones a step at a time, preparing each case's data, and writes the report. What the tester did is
- * kept in [folders], so the app can close or restart and the manager goes on where it was.
- */
 internal class ManagerSession(
     private val suite: Suite,
     private val folders: AutoTestFolders,
@@ -106,7 +101,6 @@ internal class ManagerSession(
 
     fun previousCase() = showManual(mutableState.value.manualIndex - 1, 0)
 
-    /** The current case's own variables for a restart (a crash test), none for the others. */
     fun launchEnvironment(): Map<String, String> = suite
         .manual
         .getOrNull(mutableState.value.manualIndex)
@@ -142,14 +136,12 @@ internal class ManagerSession(
         }
     }
 
-    /** A run that ends without its [RunnerEvent.Done] or with an error died, unless the tester stopped it. */
     private fun onEnd(exitCode: Int) {
         val hasDied = !isStopping && (!sawDone || exitCode != 0)
         if (hasDied) failStoppedCase(exitCode)
         mutableState.update { it.copy(isRunning = false, runningId = null) }
     }
 
-    /** The case the dead process was in, or the next one when it died between two: the rest are left skipped. */
     private fun failStoppedCase(exitCode: Int) {
         val current = mutableState.value
 
@@ -266,7 +258,6 @@ internal class ManagerSession(
         const val REPORT = "report.txt"
         const val RUN_LOG = "automatic run output.txt"
 
-        // The steps of the running case the manager lists: enough to follow it, few enough to read.
         const val SHOWN_STEPS = 6
     }
 }

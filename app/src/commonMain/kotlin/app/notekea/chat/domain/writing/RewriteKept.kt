@@ -6,10 +6,6 @@ import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
-/**
- * What a note written again must keep of its own as written: its links and pictures, block ids, tags, addresses, and
- * how many of its tasks are open and done.
- */
 internal object RewriteKept {
     private val MARK = MarkdownPatterns.linkOr(
         listOf("\\^[\\w-]+$", MarkdownSyntax.TAG.pattern, "https?://[^\\s)\\]>]+"),
@@ -32,12 +28,7 @@ internal object RewriteKept {
             isDone
     }
 
-    /**
-     * [written] with [body]'s lines of only links, pictures or tags put back at its end when it dropped them (a summary
-     * made a table loses its `[[Dune]]`).
-     */
     fun restored(written: String, body: String): String {
-        // A block id is its paragraph's, never one at the end; a line of code stays in its block.
         val missing = MarkdownCode
             .linesOutsideFences(body)
             .map { it.trim() }
@@ -57,10 +48,6 @@ internal object RewriteKept {
         return written.trimEnd() + "\n\n" + missing.joinToString("\n")
     }
 
-    /**
-     * [written] with each task's box as [body] has it, matched by text, as a reordered list may come back all ticked;
-     * only `complete_task` ticks.
-     */
     fun boxed(written: String, body: String): String {
         val boxes = MarkdownCode
             .linesOutsideFences(body)
@@ -100,13 +87,11 @@ internal object RewriteKept {
 
     private fun isOpenTask(marks: LineMarks): Boolean = marks.taskState == MarkdownSyntax.TASK_OPEN_STATE
 
-    /** [text] out of the one fence a small model may wrap it in, and trimmed. */
     fun unwrapped(text: String): String {
         val trimmed = text.trim()
         val lines = trimmed.lines()
         val fences = FenceTracker()
 
-        // Open from its first line to its last, which closes it.
         val isOpen = lines.map {
             fences.read(it)
             fences.isOpen

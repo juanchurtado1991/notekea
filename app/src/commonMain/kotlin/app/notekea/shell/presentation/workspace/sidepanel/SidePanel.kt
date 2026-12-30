@@ -23,7 +23,6 @@ import app.notekea.resources.side_panel_chat
 import app.notekea.resources.side_panel_minimize
 import org.jetbrains.compose.resources.stringResource
 
-/** The panel on the right of the editor: a header that minimizes it ([onHide]), then the [chat]. */
 @Composable
 fun SidePanel(
     platformConventions: PlatformConventions,

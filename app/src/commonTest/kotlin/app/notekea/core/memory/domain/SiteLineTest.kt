@@ -3,7 +3,6 @@ package app.notekea.core.memory.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The line that says what the person thinks of a site: written and read by one rule. */
 class SiteLineTest {
     @Test
     fun `a line written of a site is read back as what was said of it, and of nothing else`() {

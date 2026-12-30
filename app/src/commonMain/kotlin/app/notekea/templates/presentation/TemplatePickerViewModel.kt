@@ -17,10 +17,7 @@ import app.notekea.core.presentation.designsystem.components.menus.paletteSelect
 import app.notekea.core.presentation.designsystem.components.menus.paletteSelectionMoved
 import app.notekea.templates.domain.CreateTemplatesFolderUseCase
 
-/**
- * The notes of the templates folder, found by name; the settings (`.obsidian/templates.json`) are read at every
- * opening, since Obsidian may change them.
- */
+/** Settings are read at every opening, since Obsidian may change them. */
 class TemplatePickerViewModel(
     private val vaultPath: String,
     private val vaultSettings: VaultSettingsReader,
@@ -97,7 +94,7 @@ class TemplatePickerViewModel(
         }
     }
 
-    /** Makes the folder with its example, which is listed at once, before the vault watcher reports it. */
+    /** The new folder is listed at once, before the vault watcher reports it. */
     private fun createFolder(intent: TemplatePickerIntent.OnCreateFolderClick) {
         if (state.value.isCreating) return
 
@@ -123,7 +120,6 @@ class TemplatePickerViewModel(
         }
     }
 
-    /** An unexpected failure while reading the settings or making the folder: reported as a failed operation. */
     private fun showCreateFailure(throwable: Throwable) {
         logger.w(throwable) { UNEXPECTED_MESSAGE }
 
@@ -143,14 +139,9 @@ class TemplatePickerViewModel(
         emit(effect)
     }
 
-    /** The rows for the same query, once the vault or its settings changed: the row selected stays selected. */
     private fun rowsAgain(state: TemplatePickerState): TemplatePickerState =
         rowsFor(state, state.rows.getOrNull(state.selectedIndex))
 
-    /**
-     * The rows for the state's query, best match first (all of them, in natural order, without a query); [selected]
-     * stays, else the first.
-     */
     private fun rowsFor(state: TemplatePickerState, selected: TemplatePickerRow? = null): TemplatePickerState {
         val listing = templates.listing(tree, settings)
 

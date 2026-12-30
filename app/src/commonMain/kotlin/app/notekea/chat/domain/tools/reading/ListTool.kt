@@ -15,10 +15,6 @@ import app.notekea.chat.domain.tools.lookup.FoundRows
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 
-/**
- * What is in a folder, under a tag or both, the untagged notes ([NO_TAG]), or the notes changed last when neither is
- * given, without reading any note.
- */
 class ListTool(actionRunner: ActionRunner) : ChatTool {
     private val foundRows = FoundRows(actionRunner)
 
@@ -40,7 +36,6 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val isUntagged = call.text(TAG).lowercase() == NO_TAG
 
-        // The app's own list of the notes with no tag, a table the person can open them from.
         if (isUntagged && call.text(FOLDER).trim('/').isEmpty()) {
             return foundRows.of(ActionStep(ActionKind.LIST_UNTAGGED), context)
         }
@@ -48,7 +43,6 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         val tagged = if (isUntagged) "" else call.text(TAG)
         val notes = context.lookedNotes
 
-        // A folder written where the tag goes, or the other way round: read as what the notes have.
         val folderAsTag = tagged.takeIf { written ->
             call.text(FOLDER).isEmpty() &&
                 notes.none { it.hasTag(written) } &&
@@ -60,7 +54,6 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         if (shared != null) return ToolResult(shared)
         val folders = NamedFolders.holding(asked, notes)
 
-        // The tag with its mark or without it.
         val named = MarkdownSyntax.tagNameOf(asked)
         val isTagged = notes.any { it.hasTag(named) }
 
@@ -100,8 +93,6 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         return ToolResult("list, ${names.size} notes $where:\n" + CutList.inLines(names, MAX_NAMES))
     }
 
-    // A note's name with its properties' names, its tags and its open tasks, so a task about the notes "with a
-    // status", "tagged idea" or "with open tasks" is seen in the list, not read note by note.
     private fun nameOf(note: NoteEntry): String {
         val name = note.file.path.bare()
 

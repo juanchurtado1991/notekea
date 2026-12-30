@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Settings → General and Editor: each change is saved at once. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PreferencesViewModelTest : ViewModelTestBase() {
     @Test

@@ -31,11 +31,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * One vault's sync while it is open: a pull on open and every interval, a commit [commitAfter] the last edit then a
- * pull and a push, one cycle at a time; offline it waits silently, a refused token or a conflict shows in [status].
- * With automatic sync off only [status] follows the vault, and nothing moves until [syncNow].
- */
 @OptIn(FlowPreview::class)
 class SyncEngine(
     private val vaultPath: String,
@@ -51,7 +46,6 @@ class SyncEngine(
     private val cycle = Mutex()
     private val notice = Mutex()
 
-    // Null while the vault is closed: what changes its settings then starts nothing.
     private var running: Job? = null
 
     override val status: StateFlow<SyncStatus> = mutableStatus.asStateFlow()
@@ -63,7 +57,6 @@ class SyncEngine(
         mutableLeftOut.value = repository.leftOut(vaultPath)
     }
 
-    // Whatever committed (a cycle, connecting, settling a conflict) may have left a file out: read after each.
     private suspend fun readLeftOut() = notice.withLock {
         mutableLeftOut.value = repository.leftOut(vaultPath)
     }
@@ -113,7 +106,6 @@ class SyncEngine(
             val before = mutableStatus.value
             mutableStatus.value = SyncStatus.Syncing
 
-            // Whatever ends the cycle (stopped half way, or something thrown), the ring stops turning.
             try {
                 if (isInterrupted()) return
                 val token = tokens.read(settings.remoteUrl)
@@ -137,10 +129,8 @@ class SyncEngine(
             val earlier = tokens.read(remote.url)
             var isConnected = false
 
-            // Whatever ends connecting (a token that could not be saved, or something else thrown), the ring stops
-            // turning and the status is what it was, as a cycle's is.
             try {
-                // Connecting commits the vault as it is: never Git's conflict marks, sent from there to every device.
+                // Connecting commits the vault as it is, which must never send Git's conflict marks to every device.
                 if (isInterrupted()) return@withLock Outcome.Failure(SyncError.Interrupted)
 
                 remote.secret?.let { tokens.save(remote.url, it) }
@@ -159,8 +149,7 @@ class SyncEngine(
                     }
 
                     is Outcome.Failure -> {
-                        // A token just typed that the remote refused is not kept: left there it would be sent again
-                        // when the field was later left empty.
+                        // A refused token is not kept, or it would be sent again when the field is later left empty.
                         val isRefused = remote.secret != null && connected.error == SyncError.AuthFailed
                         if (isRefused) tokens.delete(remote.url)
                         mutableStatus.value = statusOf(connected.error)
@@ -170,23 +159,21 @@ class SyncEngine(
             } finally {
                 if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
 
-                // A token typed is known to be good only once it connected: until then the one saved before stays.
+                // A typed token is proven only once it connected; until then the saved one stays.
                 val isUnproven = remote.secret != null && !isConnected
                 if (isUnproven && earlier != null) putBack(remote.url, earlier)
 
-                // Also when cancelled once the settings were written. It waits for this one's turn to end.
                 if (isConnected) restartIfOpen()
             }
         }
 
-    // Also when connecting was cancelled half way.
     private suspend fun putBack(url: String, token: String) = withContext(NonCancellable) { tokens.save(url, token) }
 
     override suspend fun disconnect() {
-        // Not [stop]: the vault is still open, and connecting it again starts its sync.
+        // Not `stop`: the vault is still open, and connecting it again starts its sync.
         running?.cancel()
 
-        // After a sync asked for by hand, which stopping does not end and which would write its own status.
+        // Waits for a manual sync, which stopping does not end and which would write its own status.
         cycle.withLock {
             settingsStore.read(vaultPath)?.let { tokens.delete(it.remoteUrl) }
             settingsStore.write(vaultPath, null)
@@ -201,7 +188,7 @@ class SyncEngine(
 
     override suspend fun resolve(note: RelativePath, choice: ConflictChoice) {
         val resolved = cycle.withLock {
-            // Settling a conflict commits the vault: the merge cut short is repaired first.
+            // Settling a conflict commits the vault, so a cut-short merge is repaired first.
             if (isInterrupted()) return
 
             repository
@@ -209,7 +196,6 @@ class SyncEngine(
                 .also { readLeftOut() }
         }
 
-        // A conflict that could not be settled says why, as a repair that failed does.
         if (resolved is Outcome.Failure) {
             mutableStatus.value = statusOf(resolved.error)
             return
@@ -221,7 +207,6 @@ class SyncEngine(
     override suspend fun repair(choice: RepairChoice) {
         val repaired = cycle.withLock { repository.repair(vaultPath, choice) }
 
-        // A repair that failed says why, rather than the vault showing as interrupted again with no reason.
         if (repaired is Outcome.Failure) {
             mutableStatus.value = statusOf(repaired.error)
             return
@@ -249,17 +234,13 @@ class SyncEngine(
         if (isConfigured) readLeftOut()
     }
 
-    /**
-     * True, and the status says so, for a vault left in the middle of a merge or a rebase: nothing is committed then,
-     * as a commit would hold Git's conflict marks.
-     */
+    /** Nothing is committed mid-merge or mid-rebase, as the commit would hold Git's conflict marks. */
     private suspend fun isInterrupted(): Boolean {
         val unfinished = repository.unfinished(vaultPath) ?: return false
         mutableStatus.value = SyncStatus.Interrupted(unfinished.changedHere)
         return true
     }
 
-    /** Where the vault stands once a cycle went through: a conflict, changes not pushed, or up to date. */
     private suspend fun settled(): SyncStatus {
         repository.unfinished(vaultPath)?.let {
             return SyncStatus.Interrupted(it.changedHere)

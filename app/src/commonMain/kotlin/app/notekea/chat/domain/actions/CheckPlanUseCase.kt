@@ -7,11 +7,6 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * Checks a plan against the vault before anything is done: every note, folder, template and page it names must exist (a
- * note by its name, as a person writes it; a page among those the turn read), a folder or a tag stands for its notes,
- * at most [MAX_NOTES], and every step has what its action needs. The model chose; the app decides the names.
- */
 class CheckPlanUseCase {
     operator fun invoke(
         steps: List<PlannedStep>,
@@ -39,7 +34,6 @@ class CheckPlanUseCase {
         return Outcome.Success(checked.toList())
     }
 
-    // A task to tick as the note writes it: the card shows the note's own task, and Do it finds that one alone.
     private fun withOwnTask(
         step: ActionStep,
         before: List<ActionStep>,
@@ -95,13 +89,8 @@ class CheckPlanUseCase {
     }
 
     companion object {
-        /** The most notes one step may cover ("tag every note in Recipes"), all listed on the card. */
         const val MAX_NOTES = 50
 
-        /**
-         * A tag as a tag list holds it: "# road trip" is `road-trip`, as a space in it breaks a scalar tag list.
-         * Compared with the notes' own tags ignoring case.
-         */
         fun tagOf(written: String): String = MarkdownSyntax
             .tagNameOf(written = written.trim(), isEveryMarkCut = true)
             .trim()

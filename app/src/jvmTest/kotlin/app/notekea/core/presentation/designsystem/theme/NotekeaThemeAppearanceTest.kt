@@ -13,10 +13,6 @@ import app.notekea.core.presentation.UiThread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The app's theme follows the appearance chosen in Settings (its color theme, always light or dark,
- * or as the system is), whatever the system says when the mode is not System.
- */
 class NotekeaThemeAppearanceTest {
     @Test
     fun `the theme draws the chosen color theme in the chosen mode, or the system's under System`() {

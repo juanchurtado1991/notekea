@@ -17,11 +17,6 @@ import okio.IOException
 import okio.Path
 import java.io.File
 
-/**
- * [FilePosters] on the desktop: a PDF's first page ([pdfPage], a PNG) and a video's first frame that is not black
- * ([VideoPoster] over [videoFrame]), each made once and kept in [folder] under the file's place, size and date, so a
- * file that changes gets a new one. One the disk does not take whole is shown and not kept.
- */
 internal class DesktopFilePosters(
     private val fileSystem: FileSystem,
     private val folder: Path,
@@ -31,7 +26,6 @@ internal class DesktopFilePosters(
 ) : FilePosters {
     private val logger = Logger.withTag(LOG_TAG)
 
-    // One poster made at a time: a note with ten videos does not start ten FFmpegs.
     private val making = Mutex()
 
     override suspend fun of(vaultPath: String, path: RelativePath): ByteArray? = making.withLock {
@@ -42,8 +36,8 @@ internal class DesktopFilePosters(
         withContext(dispatchers.io) {
             if (fileSystem.exists(kept)) fileSystem.read(kept) { readByteArray() } else null
         }
-            // Made to its end and kept even when who asked stopped waiting (the note was typed in): else each
-            // keystroke would throw the poster away as it was ready and start FFmpeg again.
+            // Finished even if the caller stops waiting, else each keystroke would discard the poster and restart
+            // FFmpeg.
             ?: withContext(NonCancellable) {
                 made(vaultPath, path, file)?.also { keep(kept, it) }
             }

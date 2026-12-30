@@ -4,11 +4,6 @@ import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
 import app.notekea.core.notes.domain.MarkdownLineStripper
 
-/**
- * The passage a mention shows: the line of [body] that holds [range], as a reader sees it
- * ([MarkdownLineStripper]), shortened to about [MAX_LENGTH] characters around the mention, with an ellipsis where it
- * was cut.
- */
 internal object MentionPassage {
     private const val ELLIPSIS = "…"
     private const val LEAD = 48
@@ -30,7 +25,6 @@ internal object MentionPassage {
         return shortened(plain.text, highlight)
     }
 
-    /** [text] cut to [MAX_LENGTH] around [highlight], at spaces, with the highlight moved along. */
     private fun shortened(text: String, highlight: IntRange): Pair<String, IntRange> {
         if (text.length <= MAX_LENGTH) {
             return text.trim() to highlight.shifted(-(text.length - text.trimStart().length))

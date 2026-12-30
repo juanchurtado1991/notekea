@@ -5,15 +5,9 @@ import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.SystemMotion
 import kotlinx.coroutines.withContext
 
-/**
- * [SystemMotion] through each system's own tool, as the JDK does not read it: `defaults` on macOS, the registry on
- * Windows, and on Linux GNOME's animations through the settings portal (KDE and COSMIC do not answer, so it is false
- * there). [run] gives what a command printed, null when it fails or does not end in time.
- */
 class CommandSystemMotion(
     private val operatingSystem: OperatingSystem,
     private val dispatchers: AppDispatchers,
-    // Internal so `ReadCommandTextTest` pins the default: a reader that never gives up blocks an IO thread.
     internal val run: (List<String>) -> String? = ::readCommandText
 ) : SystemMotion {
     override suspend fun isReduced(): Boolean = withContext(dispatchers.io) {

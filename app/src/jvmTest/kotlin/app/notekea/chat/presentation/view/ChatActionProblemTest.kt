@@ -29,10 +29,8 @@ import app.notekea.core.web.presentation.WebBrowserIntent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Why a change could not be proposed, as the chat says it. */
 @OptIn(ExperimentalTestApi::class)
 class ChatActionProblemTest {
-    // The code review of 2026-12-02: it said there was no note called by the page's address.
     @Test
     fun `a page that was not read is said to be a page not read, not a note that is missing`() = runComposeUiTest {
         val action = ChatAction(ActionStatus.FAILED, problem = ActionProblem.PageUnread(PAGE))
@@ -53,7 +51,6 @@ class ChatActionProblemTest {
             val action =
                 ChatAction(ActionStatus.FAILED, problem = ActionProblem.PageFailed(PageProblem.NO_BROWSER, PAGE))
 
-            // The download ends as soon as it is asked for.
             val browser = WebBrowserControls(BrowserState(downloadBytes = 132_000_000)) { intent ->
                 (intent as? WebBrowserIntent.OnDownload)?.onReady?.invoke()
             }
@@ -93,7 +90,6 @@ class ChatActionProblemTest {
         assertEquals(listOf<ChatIntent>(ChatIntent.OnRetry(7)), asked)
     }
 
-    // The app is in English here: the reason came in the question's language and the offer under it in the app's.
     @Test
     fun `a browser is offered in the language of the question, its download too`() = runComposeUiTest {
         val action = ChatAction(ActionStatus.FAILED, problem = ActionProblem.PageFailed(PageProblem.NO_BROWSER))

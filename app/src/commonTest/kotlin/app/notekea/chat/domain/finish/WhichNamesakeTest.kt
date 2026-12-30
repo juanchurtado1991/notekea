@@ -24,7 +24,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
 
-/** Which of the notes of one name a change is to is asked in its place, unless what it changes says it. */
 class WhichNamesakeTest {
     private val engine = FakeLlmEngine()
     private val json = GhostModelJson()
@@ -71,7 +70,6 @@ class WhichNamesakeTest {
         )
     }
 
-    // The review of 2026-12-28: the line the model picked was in one note alone, and settled which was meant.
     @Test
     fun `a line of one of them does not say which when another writes what the request says of it`() = runTest {
         val change = ChangeTools.changeLine

@@ -25,11 +25,9 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-/** How a browser is spoken to and ended when it does not do its part: one that never reads, and files still held. */
 class BrowserProcessTest {
     private val profiles = Files.createTempDirectory("notekea-profiles")
 
-    // The second look of 2026-12-28: a pipe takes some 64 KB, and a page given back is written whole.
     @Test
     fun `who orders a browser that never reads can still be stopped`() {
         val browser = deaf()
@@ -54,7 +52,6 @@ class BrowserProcessTest {
         assertEquals(true to emptyList(), closed(browser) to profiles.listDirectoryEntries())
     }
 
-    // On Windows a program started at the same moment may hold the other end: a close would wait for its read.
     @Test
     fun `the replies are closed by the one who reads them, once they end`() {
         val closing = CompletableFuture<String>()
@@ -91,12 +88,10 @@ class BrowserProcessTest {
         assertEquals(400 to true, orders.size to orders.all { it.startsWith("{") && it.endsWith("}") })
     }
 
-    // CI on Windows, 2026-12-28: a browser that was ended kept its files a moment more, and its profile stayed.
     @Test
     fun `a profile whose files are let go a moment later is deleted all the same`() {
         val browser = deaf()
         val letGo = held(profiles.listDirectoryEntries().single())
-        // Longer than a browser is given to leave.
         val later = thread {
             Thread.sleep(3_000)
             letGo()
@@ -122,13 +117,11 @@ class BrowserProcessTest {
         assertEquals(true to emptyList(), (took < 2) to profiles.listDirectoryEntries())
     }
 
-    // A system gives the number of a program that is gone to another: the profile named by it was taken for that one's,
-    // and stayed as long as it ran.
     @Test
     fun `a profile is not taken for a later program's that was given its owner's number`() {
         val mine = profiles.resolve("${ProcessHandle.current().pid()}-mine").createDirectories()
         val left = profiles.resolve("left").createDirectories()
-        // Linux tells when a program started to the second.
+        // Linux tells when a program started only to the second.
         Thread.sleep(1_500)
         val later = ProcessBuilder(deafProgram().toString()).start()
         Files.move(left, profiles.resolve("${later.pid()}-left"))
@@ -139,7 +132,6 @@ class BrowserProcessTest {
         assertEquals(listOf(mine), profiles.listDirectoryEntries())
     }
 
-    // Windows gives a file just opened the number of the pipe just closed: an order would be written in it.
     @Test
     fun `nothing is written to a pipe once it is closed, nor to what was opened in its place`() {
         if (RealBrowser.system != OperatingSystem.WINDOWS) return
@@ -157,7 +149,6 @@ class BrowserProcessTest {
         files.forEach { it.delete() }
     }
 
-    // A program that takes its pipes and never reads from them.
     private fun deaf(): BrowserProcess =
         BrowserProcess.start(BrowserProgram("Deaf", deafProgram()), emptyList(), RealBrowser.system, profiles)
 
@@ -169,13 +160,10 @@ class BrowserProcessTest {
         return program
     }
 
-    // Whether [browser] was closed in the time it has at most, asked from another thread as it may never be.
     private fun closed(browser: BrowserProcess): Boolean = runCatching {
         CompletableFuture.runAsync(browser::close).get(12, TimeUnit.SECONDS)
     }.isSuccess
 
-    // Holds a file of [profile] until what it gives is called: Windows deletes none that is open, and the other
-    // systems none of a folder that is read alone.
     private fun held(profile: Path): () -> Unit {
         val folder = profile.resolve("held").createDirectories().toFile()
         val file = folder.resolve("lockfile").apply { writeText("x") }.inputStream()

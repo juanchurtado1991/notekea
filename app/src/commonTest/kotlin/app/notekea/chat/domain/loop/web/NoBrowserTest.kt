@@ -26,7 +26,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A page with no browser to read it: the turn stops for the person to get one, with nothing made up in its place. */
 class NoBrowserTest {
     private val engine = FakeLlmEngine()
     private val browser = FakePageBrowser()

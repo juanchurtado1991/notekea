@@ -6,10 +6,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
-/** Text added under a heading the note has goes at the end of that section. */
 class UnderHeadingsTest {
-    // The eighth review of 2026-12-20: a table's last row over dashes was read as a title, which ended the section
-    // before the table's end; GFM ends the table there and reads the dashes as a rule.
     @Test
     fun `a table's last row over dashes is no title, so the section runs past the rule`() {
         val before = "## Budget\n| Item | Cost |\n| - | - |\n| Rent | 870 |\n---\n\n## Other\nx"
@@ -20,8 +17,6 @@ class UnderHeadingsTest {
         )
     }
 
-    // The eighth review of 2026-12-20: the seventh's reading of a list item's or a quote's paragraph ran on past a
-    // rule, code or a blank line, so `Notes` over `=====` was no heading and the section ran to the note's end.
     @Test
     fun `a title's words after a list, a quote, a rule or code end the section above it`() {
         val afters = listOf(
@@ -41,8 +36,6 @@ class UnderHeadingsTest {
         )
     }
 
-    // The eighth review of 2026-12-20: `text` after a quoted heading or an item's code is a title, as intellij-markdown
-    // reads it (SETEXT_1), so a section of a lower level ends before it.
     @Test
     fun `a title's words after a quoted heading or an item's code end the section above them`() {
         val afters = listOf("> # H\n", "- a\n  ```\n  x\n  ```\n")
@@ -55,8 +48,6 @@ class UnderHeadingsTest {
         )
     }
 
-    // The ninth review of 2026-12-20 found these read as a title, `- new` inside the table. As the base reads them
-    // again since the thirteenth, a line that opens with a pipe is no title's words: the section runs past the rule.
     @Test
     fun `a table with a link's pipe or an item's header ends at its rule, the section past it`() {
         val tables = listOf(
@@ -73,8 +64,6 @@ class UnderHeadingsTest {
         )
     }
 
-    // The ninth review of 2026-12-20: every line walked up the table above it, so a long table took seconds. No line
-    // walks a table since the thirteenth (the base's reading): 5000 rows place at once.
     @Test
     fun `a long table is read once, not once per row`() {
         val rows = (1..LONG_TABLE).joinToString("") { "| [[Item $it]] | $it |\n" }
@@ -85,10 +74,6 @@ class UnderHeadingsTest {
         assertTrue(mark.elapsedNow() < LONG_TABLE_TIME)
     }
 
-    // The base's reading (a76cab840), the sub-cases of tests the thirteenth review deleted that hold as CommonMark
-    // and GFM read them: dashes under a table or a list's lazy row are a rule, a title after indented code starts
-    // below the code. Left out, the base's bug of a title of several lines and of indented code over dashes,
-    // and a quote's lazy line, a limit of the base.
     @Test
     fun `the base's reading, a rule under a table or a lazy row ends no section, a title after code starts below it`() {
         val rules = listOf("- item\n| 1 | 2\n---\nbody", "a | b\n| - | - |\n| 1 | 2 |\n---\nbody")

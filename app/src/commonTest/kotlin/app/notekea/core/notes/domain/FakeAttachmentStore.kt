@@ -3,11 +3,6 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.CompletableDeferred
 
-/**
- * A vault's files in memory, like the disk: a write or copy to a path in use fails with [NotesError.NameTaken], and
- * every file written is also seen by [fileOperations]. [outside] holds files outside the vault, by absolute path, to
- * copy from. A copy takes until [copied] completes; every call goes through [gate].
- */
 class FakeAttachmentStore(
     private val fileOperations: FakeNoteFileOperations = FakeNoteFileOperations()
 ) : AttachmentStore {
@@ -16,7 +11,6 @@ class FakeAttachmentStore(
     val gate = Gate()
     var copied: CompletableDeferred<Unit>? = null
 
-    /** Every file read, in order, so a test can tell a picture decoded again from one kept. */
     val reads = mutableListOf<RelativePath>()
 
     override suspend fun read(vaultPath: String, path: RelativePath): Outcome<ByteArray, NotesError> {

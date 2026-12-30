@@ -3,7 +3,6 @@ package app.notekea.charts.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a click touches on a chart, and where its arrows start and end. */
 class ChartGeometryTest {
     private val chart = Chart(
         listOf(

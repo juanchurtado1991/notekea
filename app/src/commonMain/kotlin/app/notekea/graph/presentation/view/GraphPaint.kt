@@ -6,7 +6,6 @@ import androidx.compose.ui.text.TextStyle
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.graph.presentation.model.GraphDot
 
-/** What the graph is drawn with: where each note is now and which notes stand out; [matches] while searching. */
 internal class GraphPaint(
     val places: Map<RelativePath, Offset>,
     val scale: Float,
@@ -27,7 +26,6 @@ internal class GraphPaint(
                 path != selected
         )
 
-    /** A few matches show their names; many would cover the map. */
     fun isNamedMatch(path: RelativePath): Boolean =
         matches != null &&
             matches.size <= MAX_NAMED_MATCHES &&

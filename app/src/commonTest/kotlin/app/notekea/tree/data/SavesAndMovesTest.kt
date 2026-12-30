@@ -27,7 +27,6 @@ import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note saved while it, or its folder, moves or goes to the trash: it goes with the save's text, none left behind. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SavesAndMovesTest {
     private val testDispatcher = StandardTestDispatcher()
@@ -49,7 +48,7 @@ class SavesAndMovesTest {
         locks
     )
 
-    // The disk refuses the save's last step once, so the save waits half done: whatever it wrote is about to land.
+    // The disk refuses the save's last step once, leaving the save half done and about to land.
     private fun store() = OkioNoteContentStore(disk.refusingMoves(1), dispatchers, FakeNoteFileAttributes(), locks)
 
     private val changes: List<Pair<Path, suspend () -> Unit>> = listOf(
@@ -106,7 +105,6 @@ class SavesAndMovesTest {
         runTest(testDispatcher) {
             disk.writeNote(NOTE, OLD)
 
-            // While the system answers, seconds on a slow desktop, another note's save comes.
             val savedMeanwhile = listOf(path(NOTE), path("Recipes")).map { taken ->
                 disk.writeNote(OTHER, OLD)
                 var saved = false

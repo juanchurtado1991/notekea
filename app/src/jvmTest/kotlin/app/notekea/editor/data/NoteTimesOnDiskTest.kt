@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** When notes were created and modified, read from real files for the side panel's Note info. */
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class NoteTimesOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()

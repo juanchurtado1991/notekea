@@ -7,7 +7,6 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** The next midnight where the user is, when Tasks and Suggestions list "today" again. */
 class LocalMomentTest {
     @Test
     fun `the next midnight is counted on the user's clock, a whole day from midnight itself`() {

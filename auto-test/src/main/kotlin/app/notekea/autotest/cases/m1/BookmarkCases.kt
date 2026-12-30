@@ -143,7 +143,7 @@ private fun SuiteBuilder.bookmarksFollow() {
 
         expectBookmarkOrder(listOf("Start here", "Cooking", PLATE, "Ideas"))
 
-        // The tree's menu, not the Delete key: after renaming, the key could still reach the title on a slow runner.
+        // The tree's menu, not the Delete key: after renaming, the key can still reach the title on slow runners.
         rightClickInTree("Ideas")
 
         clickLast("Delete folder")
@@ -183,7 +183,6 @@ private fun SuiteBuilder.bookmarksStayOut() {
     }
 }
 
-/** Opens the Playground Vault and bookmarks Welcome, Recipes, Arepas plate.png and Ideas. */
 private fun CaseScope.bookmarkFour() {
     openPlayground()
     clickInTree(WELCOME)
@@ -192,7 +191,7 @@ private fun CaseScope.bookmarkFour() {
     clickInTree("attachments")
     bookmarkFromMenu(PLATE)
     clickInTree("Ideas")
-    // The shortcut bookmarks what is open: wait until the Ideas folder is, or it goes to the tab before.
+    // Wait until the Ideas folder is open, or the shortcut bookmarks the tab before.
     expectText("2 files")
     press(Mod + Shift + Key.B)
     expectBookmarkOrder(listOf(WELCOME, "Recipes", PLATE, "Ideas"))
@@ -203,13 +202,11 @@ private fun CaseScope.bookmarkFromMenu(name: String) {
     click("Bookmark")
 }
 
-/** The bookmark [name], once its row shows. */
 private fun CaseScope.bookmark(name: String): SemanticsNodeInteraction {
     waitFor("expected the bookmark \"$name\", there is none") { isBookmarked(name) }
     return ui.onAllNodes(inBookmarks(name)).onFirst()
 }
 
-/** The row [name] of the bookmarks: the tree below them shows the same names. */
 private fun inBookmarks(name: String): SemanticsMatcher = hasText(name) and hasAnyAncestor(
     hasTestTag(TestTags.BOOKMARKS)
 )

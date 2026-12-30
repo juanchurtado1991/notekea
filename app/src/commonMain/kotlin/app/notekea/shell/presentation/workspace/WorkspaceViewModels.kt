@@ -18,7 +18,6 @@ import app.notekea.templates.presentation.TemplatePickerIntent
 import app.notekea.tree.presentation.tags.TagPickerIntent
 import app.notekea.tree.presentation.viewmodel.VaultTreeViewModel
 
-/** The vault workspace's view models, one editor per pane, and what every tool tab does with them. */
 internal class WorkspaceViewModels(
     val graph: GraphViewModel,
     val query: QueryViewModel,
@@ -35,28 +34,23 @@ internal class WorkspaceViewModels(
 ) {
     val workspace: WorkspaceViewModel get() = editors.workspace
 
-    /** Opens [path] in a tab and sends [intent] to the editor of the pane that shows it. */
     fun openNote(path: RelativePath, intent: EditorIntent) {
         workspace.onIntent(WorkspaceIntent.OnOpen(path))
         editors.of(path).onIntent(intent)
     }
 
-    /** The charts, the tabs and the graph follow the entry at [from] to its new name or place, [to]. */
     fun entryRenamed(from: RelativePath, to: RelativePath) {
-        // Before the tabs, which open the chart at its new place: what is being edited in it is there already.
+        // Before the tabs, which open the chart at its new place: its edits must already be there.
         charts.onIntent(ChartsIntent.OnMoved(from, to))
         workspace.onIntent(WorkspaceIntent.OnRenamed(from, to))
-        // The graph follows its note to its new name rather than losing its center (the bug hunt, G6).
         graph.onIntent(GraphIntent.OnRenamed(from, to))
     }
 
-    /** Every editor reads [path] again, which Notekea rewrote. */
     fun noteRewritten(path: RelativePath) {
         val rewritten = EditorIntent.OnNoteRewritten(path)
         editors.all.forEach { it.onIntent(rewritten) }
     }
 
-    /** Whether a pane shows the tab of the tool at [tool] in front. */
     @Composable
     fun isShown(tool: RelativePath): Boolean {
         val tabs by workspace.state.collectAsState()

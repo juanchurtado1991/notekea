@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tools.app
 
-/** What a tool that works a figure out is told first: what is asked and how, before the figures are named. */
 internal object FigureReason {
     const val WHY = "why"
 

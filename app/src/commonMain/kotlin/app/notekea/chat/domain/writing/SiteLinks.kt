@@ -5,12 +5,7 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
-/**
- * Links a site a web note names as its source to the page read from it, as the model writes sites bare or as
- * `[[site]]`; with two pages of one site it stays as written.
- */
 internal object SiteLinks {
-    /** [text] with each site of [pages] written as a note, or alone on its line, made the link to its page. */
     fun of(text: String, pages: List<ReadPage>): String {
         val sites = pages
             .distinctBy { it.address }
@@ -24,7 +19,6 @@ internal object SiteLinks {
         }
     }
 
-    // [line] with a site written as a note ("[[site.org]]") made a link, or a site alone on it, in a list or not.
     private fun linkedIn(line: String, sites: Map<String, ReadPage?>): String {
         val code = MarkdownCode.inlineRangesOf(line)
 
@@ -63,6 +57,5 @@ internal object SiteLinks {
 
     private fun linkOf(page: ReadPage): String = "[${page.host}](${page.address})"
 
-    // A site's name: "garvillo.com", "www.cp.pt".
     private val SITE = Regex("[\\w.-]+\\.\\w{2,}")
 }

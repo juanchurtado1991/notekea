@@ -39,7 +39,6 @@ class TextFolderTest {
         )
     }
 
-    // The accented letters were a list: "bucuresti" did not find "București", nor "αθηνα" "Αθήνα".
     @Test
     fun `the accents of every Latin, Greek and Cyrillic letter fold in place`() {
         assertEquals(
@@ -54,7 +53,6 @@ class TextFolderTest {
         assertEquals(listOf("हिन्दी", "ที่นี่"), TextFolder.words("हिन्दी, ที่นี่."))
     }
 
-    // "⚠️ Avisos" was three words, the first of them the mark that draws the emoji in color: no request said it.
     @Test
     fun `a mark alone is no word, and an accent over another folds too`() {
         assertEquals(

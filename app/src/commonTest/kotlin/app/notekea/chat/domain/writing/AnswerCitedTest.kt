@@ -6,7 +6,6 @@ import app.notekea.chat.domain.actions.PlannedStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A line the answer backs gets its page's link; a line of its own does not. */
 class AnswerCitedTest {
     @Test
     fun `text appended from the last answer cites the page each line came from`() {
@@ -28,7 +27,6 @@ class AnswerCitedTest {
         )
     }
 
-    // Suite3 web 5 (2026-12-16): the answer cites the page read again in other words, and no tip copied had a link.
     @Test
     fun `a line of a page read again cites it, though the answer says it in other words`() {
         val page = ReadPage(
@@ -55,7 +53,6 @@ class AnswerCitedTest {
         )
     }
 
-    // Practice web 3 (2026-12-16): cooking times read in Spanish, added in English, had no link.
     @Test
     fun `text in another language than its page is cited by the figures the page writes`() {
         val page = ReadPage(
@@ -93,8 +90,6 @@ class AnswerCitedTest {
         assertEquals(listOf(step), AnswerCited.of(listOf(step), "Remove blossoms as soon as they are spotted."))
     }
 
-    // The review of 2026-12-13: a task's date and a block id end their line; a link after them cuts them off. The page
-    // is linked under them (the first batch's web 6, 2026-12-15).
     @Test
     fun `a task and a line a block id ends are cited under them, never in their line`() {
         val text = "- [ ] Remove blossoms as soon as they are spotted, before the leaves turn bitter\n" +
@@ -110,7 +105,6 @@ class AnswerCitedTest {
         )
     }
 
-    // The first batch's web 4 (2026-12-15): hours listed a few words a line went into the trip note with no link.
     @Test
     fun `short lines a page read backs together get its link under them, others none`() {
         val page = ReadPage(
@@ -153,7 +147,6 @@ class AnswerCitedTest {
         assertEquals(listOf(true, false), linked)
     }
 
-    // The review of 2026-12-17: a dinner "20:30" was linked to a recipe's "20-30 min" of the answer before.
     @Test
     fun `a text in another language is cited by its figures from the one page read now, never the person's own`() {
         val page = ReadPage("https://frijol.es/olla", "Olla: 20 a 25 minutos en remojo.")
@@ -182,7 +175,6 @@ class AnswerCitedTest {
         )
     }
 
-    // The first batch's web 1 (2026-12-15): added in three words and three figures, it had no link.
     @Test
     fun `a short line is known by its figures, and one with other figures is not`() {
         val page = ReadPage(
@@ -202,7 +194,6 @@ class AnswerCitedTest {
         assertEquals(listOf(true, false), cited)
     }
 
-    // Practice web 6 (2026-12-15): "…/melting-point_of_gold" led nowhere.
     @Test
     fun `an answer links the pages it read by their own address, also when it wrote none`() {
         val page = ReadPage(

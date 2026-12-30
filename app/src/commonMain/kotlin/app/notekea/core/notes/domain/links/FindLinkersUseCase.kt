@@ -6,7 +6,6 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
 
-/** For each of [targets], the notes whose links or embeds resolve to it, sorted by path. */
 class FindLinkersUseCase(
     private val noteTextCache: NoteTextCache,
     private val linkFinder: LinkFinder,

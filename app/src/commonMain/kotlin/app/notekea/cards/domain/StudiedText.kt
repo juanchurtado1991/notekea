@@ -8,33 +8,21 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.tasks.TaskFinder
 
-/**
- * A note as its cards are made from it, by the code and not the model: its paragraphs whole ([WholeLines]), without
- * the lines nobody studies (a task, a dated line, links alone, a template's blank, Obsidian's own properties), a
- * number before each line a card can come from, for the model to point at, and a table's cells after their columns.
- */
 internal class StudiedText private constructor(
-    /** The note as the model reads it: "[3] Renta: 870 € al mes". */
     val text: String,
     private val lines: Map<Int, StudiedLine>,
     /** The numbers of the note's own properties' lines ("[2] Garden plan, season: spring"), each a fact of it. */
     val properties: List<Int> = emptyList()
 ) {
-    /** The line numbered [number]; null when the note numbers no such line. */
     fun lineOf(number: Int): StudiedLine? = lines[number]
 
     companion object {
-        /**
-         * [subject] is the note's title: a property's line is numbered after it ("[2] Arepas, time: 30 min"), as
-         * the fact of what the note is about it is, not a line about the note itself.
-         */
         fun of(text: String, subject: String? = null): StudiedText {
             val written = WholeLines.of(text.lines())
             val own = OwnProperties.of(written)
             val properties = 1 until OwnProperties.endOf(written)
             val fences = FenceTracker()
 
-            // A code block's lines are kept as they are, none a card's: "# install" in a script is no heading.
             val kept = written
                 .mapIndexed { index, line ->
                     KeptLine(
@@ -86,14 +74,10 @@ internal class StudiedText private constructor(
             )
         }
 
-        // A property that says a fact ("season: spring", "servings: 6"): in words or a short number, not a list's item
-        // under its name, a time, a long number or an id, a link or an address alone, a yes or no, nor a class the
-        // note is shown with.
         private fun isFact(line: String): Boolean {
             val match = PropertyKeys.LINE.matchEntire(line.trim()) ?: return false
             val (name, value) = match.destructured
             val isShown = name.lowercase().startsWith("cssclass")
-            // Obsidian writes a property's links quoted, and a list of them in brackets.
             val said = CardPatterns.saidOf(value)
             val isLinkAlone = LIST_MARKS.matches(said)
             val isFlag = CardPatterns.isFlag(value)
@@ -109,18 +93,14 @@ internal class StudiedText private constructor(
             return isSaid && !isJunk
         }
 
-        // A line of the note kept to be studied: in a code block, or among the note's own properties.
         private class KeptLine(
             val text: String,
             val isCode: Boolean,
             val isProperty: Boolean
         )
 
-        // A heading's level and its title, without the marks that may close it ("## Rent ##").
         private class Heading(val level: Int, val title: String)
 
-        // The headings [line] is under: with itself when it is a heading, after those [above] it of a higher level
-        // ("# A", "### B", "### C" puts C under A, not under B).
         private fun headingsAt(line: String, above: List<Heading>): List<Heading> {
             val marks = LineMarks.of(line)
             if (!marks.isSectionHeading) return above
@@ -128,8 +108,6 @@ internal class StudiedText private constructor(
             return higher + Heading(marks.headingLevel, marks.headingTitle)
         }
 
-        // A line nobody studies: a card already, a task, a line that starts with a date, links and nothing else (an
-        // index's way to other notes), a template's blank to fill in ("[IMPORTE] euros").
         private fun isLeftOut(line: String): Boolean {
             val isCard = CardFormat.isCardLine(line)
             val isTask = TASKS.markerIn(line = line, lineStart = 0) != null
@@ -145,9 +123,6 @@ internal class StudiedText private constructor(
                 isBlank
         }
 
-        // The sentences of [line] a card can come from, its mark left out: none of a heading, and none too short to
-        // be found in the note again; a line of short pieces only ("Dr. Paz. Sala 2. 9:00.") is one, and a short
-        // fact by its name whole ("servings: 6").
         private fun sentencesOf(line: String): List<String> {
             val marks = LineMarks.of(line)
             if (marks.isSectionHeading) return emptyList()
@@ -164,7 +139,6 @@ internal class StudiedText private constructor(
                 }
         }
 
-        // A word that says something: two letters or more, not a piece of a code ("A1", "x2").
         private val WORD = Regex("(?<![\\p{L}\\p{N}])\\p{L}{2,}(?![\\p{L}\\p{N}])")
         private val NUMBER = Regex("\\d{1,4}(?:[.,]\\d+)?")
         private val TIME = Regex("${CalendarDate.ISO_PATTERN}|\\d{1,2}:\\d{2}")
@@ -172,16 +146,10 @@ internal class StudiedText private constructor(
         private val TASKS = TaskFinder()
         private val SENTENCE_END = Regex("(?<=[.!?])\\s+(?=[\\p{Lu}\\d¿¡])")
 
-        // A line of links and what joins them, past its marks (LineMarks): "- [[Outline]]",
-        // "[[Mortgage]] · [[Car Loan]]", "| [[Sprint 44]] | [[Sprint 45]] |"; an image or embed alone too.
         private val LINKS_ALONE = MarkdownPatterns.linksAlone("[\\s·,;|/–—-]|→")
 
-        // A blank a template leaves to fill in, in capitals between brackets or between braces: "[IMPORTE]",
-        // "[NOMBRE DEL INQUILINO]", "{{date}}"; a link and a task's box are no blank.
         private val BLANK = Regex("(?<!\\[)\\[\\p{Lu}[\\p{Lu} _-]{2,}](?![\\](])|\\{\\{[^}]+}}")
 
-        // A date where a line's text starts, past its marks (LineMarks) and what emphasises or links it:
-        // "- 2026-11-02 — ice: $370", "| 02/11/2026 | water | $57 |", "- **2026-11-02**: …", "- [[2026-11-02]] …".
         private val DATED = Regex("^[*_\\[]*(?:${CalendarDate.ISO_PATTERN}|\\d{1,2}/\\d{1,2}/\\d{2,4})(?!\\d)")
     }
 }

@@ -18,10 +18,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val FIELD_WIDTH_DP = 132
 
-/**
- * A date edited as text ([onTextCommit] parses it) and shown as [displayText] while unfocused, with a calendar button
- * that picks a day.
- */
 @Composable
 fun NotekeaDateField(
     date: CalendarDate,

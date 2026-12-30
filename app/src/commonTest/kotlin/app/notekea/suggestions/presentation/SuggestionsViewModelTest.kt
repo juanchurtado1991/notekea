@@ -37,7 +37,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Suggestions tab: what is found, hidden for good or a week, a dot for news, tips learnt by use. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SuggestionsViewModelTest : ViewModelTestBase() {
     private val contents = FakeNoteContentStore()

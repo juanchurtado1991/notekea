@@ -15,10 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/**
- * A group of settings as macOS draws them: an optional [header], an outlined box of rows with lines between, then
- * [footnote].
- */
 @Composable
 fun NotekeaSettingsGroup(
     rows: List<@Composable () -> Unit>,

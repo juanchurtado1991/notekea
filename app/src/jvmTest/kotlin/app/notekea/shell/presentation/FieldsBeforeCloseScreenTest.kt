@@ -41,12 +41,10 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What is typed in a field and not entered is on the disk before the window closes, however slow the disk is. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class FieldsBeforeCloseScreenTest {
     private val guard = WindowCloseGuard()
 
-    // On the test's own thread, so nothing moves on the screen between a step and the next.
     @BeforeTest
     fun setUp() = Dispatchers.setMain(Dispatchers.Unconfined)
 
@@ -111,7 +109,6 @@ class FieldsBeforeCloseScreenTest {
         }
     }
 
-    /** Closes the window on a disk that waits for [free]; returns whether it closed without waiting for it. */
     private fun ComposeUiTest.closeWindow(free: () -> Unit): Boolean {
         val closing = CoroutineScope(Dispatchers.Main).async { guard.beforeClose() }
         waitForIdle()

@@ -88,7 +88,6 @@ class TasksViewModelTest : ViewModelTestBase() {
         assertEquals(TaskWhen.OVERDUE, (first as TaskGroup.OfDate).date)
     }
 
-    // Bug hunt K7: "today" was only worked out on a change, so it went stale while the tab stayed open overnight.
     @Test
     fun `the tasks are listed again at local midnight while the tab shows`() = runTest(testDispatcher) {
         val start = TODAY.plusDays(-1).epochDay * SECONDS_IN_DAY + LATE_EVENING

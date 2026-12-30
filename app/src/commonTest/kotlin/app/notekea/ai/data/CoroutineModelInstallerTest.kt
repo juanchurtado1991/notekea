@@ -25,7 +25,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Instant
 
-/** One installation at a time, paused, resumed or cancelled, that outlives Settings. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CoroutineModelInstallerTest {
     private val testDispatcher = StandardTestDispatcher()
@@ -113,7 +112,6 @@ class CoroutineModelInstallerTest {
         assertEquals(listOf("compact.gguf"), storage.deleted)
     }
 
-    // Windows keeps a file in use: the failure went past the port, uncaught, and closed the app.
     @Test
     fun `cancelling a download whose file cannot be deleted ends it, and another can start`() = runTest(
         testDispatcher
@@ -146,7 +144,6 @@ class CoroutineModelInstallerTest {
         assertNull(installer.session.value)
     }
 
-    // Review 2026-12-11: a disk error outside the download left the installation at 0 % for ever.
     @Test
     fun `a disk that cannot be written ends the installation failed`() = runTest(testDispatcher) {
         storage.isBroken = true

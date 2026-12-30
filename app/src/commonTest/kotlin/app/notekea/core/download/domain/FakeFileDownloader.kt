@@ -5,11 +5,6 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/**
- * [FileDownloader] that writes into a [FakeDownloadStorage] in [chunks] steps: a file in [failing] stops halfway with
- * a network error, and a file in [held] waits after its first half, as a slow connection does, until it
- * is cancelled (paused). Every call is kept in [calls], with the byte it resumed from.
- */
 class FakeFileDownloader(private val storage: FakeDownloadStorage, private val chunks: Int = 2) : FileDownloader {
     val calls = mutableListOf<Pair<String, Long>>()
     val failing = mutableSetOf<String>()

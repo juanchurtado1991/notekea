@@ -16,7 +16,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** macOS's alert: stacked buttons, and Return chooses the safe one when the action destroys. */
 @OptIn(ExperimentalTestApi::class)
 class NotekeaConfirmDialogTest {
     @Test

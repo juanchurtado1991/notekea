@@ -4,18 +4,9 @@ import app.notekea.chat.domain.prompt.NamesPrompt
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
-/**
- * The names an answer writes, copied by the model and looked for by the code: a capital tells no name in German, where
- * every noun has one, nor in Arabic or Japanese, which have none.
- */
 internal class AnswerNames(private val llmEngine: LlmEngine) {
-    /** The names an answer [gives], and those it sets [aside]: "Harrow already has", of who still has to sign. */
     class Names(val gives: List<String>, val aside: List<String>)
 
-    /**
-     * The names [text] writes, as the answer to [asked]; null when the model fails, its reply is not read, or it copies
-     * one [text] has not.
-     */
     suspend fun of(asked: String, text: String): Names? {
         val tokens = llmEngine.countTokens(text) * EACH_TOKENS + SPARE_TOKENS
 
@@ -28,7 +19,6 @@ internal class AnswerNames(private val llmEngine: LlmEngine) {
         return Names(gives, aside)
     }
 
-    /** Whether [sources] write every name, date and figure [answer], to [asked], does; not when no names are read. */
     suspend fun isBacked(asked: String, answer: String, sources: List<String>): Boolean {
         val written = sources.joinToString("\n")
         if (!AnswerFacts.isFigured(answer, written)) return false
@@ -37,7 +27,6 @@ internal class AnswerNames(private val llmEngine: LlmEngine) {
         return (names.gives + names.aside).all { AnswerFacts.isNameIn(it, written) }
     }
 
-    // The names of a [list] of the [reply]; null when it has none, or a name of it is not in [text].
     private fun namesIn(list: Regex, reply: String, text: String): List<String>? {
         val written = list.find(input = reply)?.groupValues?.last() ?: return null
 
@@ -49,11 +38,9 @@ internal class AnswerNames(private val llmEngine: LlmEngine) {
     }
 
     private companion object {
-        // Room for every word of the text as a name: one and what parts it from the next are two tokens there at least,
-        // and four with its quotes and comma. A list cut short would not be read, and a true answer pass for made up.
+        // Room for every word as a name: a cut list would not be read, and a true answer would pass as made up.
         const val EACH_TOKENS = 2
 
-        // The JSON around the two lists.
         const val SPARE_TOKENS = 24
         val GIVEN = listNamed(NamesPrompt.NAMES)
         val ASIDE = listNamed(NamesPrompt.ASIDE)

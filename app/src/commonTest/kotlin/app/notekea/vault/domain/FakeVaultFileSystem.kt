@@ -2,10 +2,6 @@ package app.notekea.vault.domain
 
 import app.notekea.core.domain.Outcome
 
-/**
- * In-memory [VaultFileSystem]: folders not in [folders] are missing, those in [filled] have files (so a new vault there
- * is refused); [createFailure] makes creation fail.
- */
 class FakeVaultFileSystem : VaultFileSystem {
     val folders = mutableMapOf<String, FolderAccess>()
     val filled = mutableSetOf<String>()

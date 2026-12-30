@@ -32,10 +32,6 @@ import app.notekea.resources.download_resume
 import app.notekea.resources.download_retry
 import app.notekea.resources.download_verifying
 
-/**
- * An installation under way: its bar, what is done of it, Pause or Resume and Cancel, and why it failed. The SHA-256
- * check cannot be paused; a total of 0 (files not known yet) shows a moving bar.
- */
 @Composable
 fun InstallationView(
     progress: InstallProgress,
@@ -72,7 +68,6 @@ fun InstallationView(
     }
 }
 
-// What was downloaded is kept for another try until it is given up.
 @Composable
 private fun Failure(error: DownloadError, onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifier) {
     ErrorBanner(
@@ -119,7 +114,6 @@ private fun progressText(progress: InstallProgress, isPaused: Boolean): String? 
     }
 }
 
-/** Why a download failed, and what to do. */
 @Composable
 fun downloadErrorMessage(error: DownloadError): String = when (error) {
     DownloadError.ChecksumMismatch -> {

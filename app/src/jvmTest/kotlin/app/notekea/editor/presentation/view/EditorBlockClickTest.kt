@@ -11,10 +11,6 @@ import androidx.compose.ui.text.TextRange
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * A click on a drawn block puts the cursor on the line clicked, also when the block is drawn with another height than
- * the text field gives it: a list's items are drawn further apart than the field writes its lines.
- */
 @OptIn(ExperimentalTestApi::class)
 class EditorBlockClickTest {
     @Test
@@ -23,7 +19,6 @@ class EditorBlockClickTest {
 
         showEditor(buffer)
 
-        // The text field holds the whole note, so the line is also in it.
         onNode(
             matcher = hasText(text = CLICKED, substring = true) and !hasSetTextAction()
         ).performMouseInput { click() }

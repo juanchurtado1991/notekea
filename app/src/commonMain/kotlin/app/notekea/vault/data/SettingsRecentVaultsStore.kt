@@ -7,10 +7,6 @@ import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
-/**
- * [RecentVaultsStore] on Multiplatform Settings, as indexed keys (`vaults.recent.0.path`, `vaults.recent.0.openedAt`)
- * plus a count. An entry without a path is dropped; one without a valid time is kept as opened long ago.
- */
 class SettingsRecentVaultsStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

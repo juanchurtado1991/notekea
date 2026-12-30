@@ -9,7 +9,6 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.nio.file.Path
 
-/** [SampleVaultSource] from the app's own files: the build bundles the repository's Sample Vault. */
 class BundledSampleVault(private val dispatchers: AppDispatchers) : SampleVaultSource {
     private val bundled = BundledFolder("/sample-vault/")
 

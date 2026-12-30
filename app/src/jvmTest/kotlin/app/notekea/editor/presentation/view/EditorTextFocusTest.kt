@@ -20,11 +20,6 @@ import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The focus requester given to the editor reaches its text, so the keyboard comes back to the note after the quick
- * switcher closes. The text takes focus, then hands it to another element, which it reports as a focus loss: only a
- * focused text can lose focus.
- */
 class EditorTextFocusTest {
     @Test
     fun `the editor's focus requester gives the keyboard to the note's text`() {

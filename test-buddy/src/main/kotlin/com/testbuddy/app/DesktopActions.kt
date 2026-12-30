@@ -5,7 +5,6 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.nio.file.Path
 
-/** What the manager asks of the desktop: the file manager and a picture to add. */
 internal object DesktopActions {
     fun open(folder: Path) {
         runCatching { Desktop.getDesktop().open(folder.toFile()) }

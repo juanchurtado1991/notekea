@@ -5,12 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
-/**
- * Text appended from the web cites its pages by code, never by the model: a line the last answer backs gets that line's
- * page link ([PageCited]), else the page backing the whole text is linked under it.
- */
 internal object AnswerCited {
-    /** [steps] with each text appended cited from [answer] and the pages [read] for [task], or as they are. */
     fun of(
         steps: List<PlannedStep>,
         answer: String?,
@@ -35,25 +30,18 @@ internal object AnswerCited {
                 task
             )
 
-            // Still with no link, each line is of the page read that backs it: the answer may say a page's lines in
-            // other words.
             val linked = if ("http" in sourced) sourced else PageCited.of(sourced, read)
 
             step.copy(fields = step.fields + (ActionField.TEXT to linked))
         }
     }
 
-    /**
-     * An answer from the pages [read] with its [links] checked; with no link at all, each line's page is linked after
-     * it.
-     */
     fun inAnswer(answer: String, read: List<ReadPage>, links: WebLinks = WebLinks(read)): String {
         val linked = links.kept(answer).trim()
         if ("http" in linked) return linked
         return PageCited.of(linked, read)
     }
 
-    /** Each page [answer] links, with the answer's lines that link it, their links taken out, as its text. */
     fun pagesOf(answer: String): List<ReadPage> {
         val cited = answer.lines().flatMap { line ->
             val said = LINK.replace(line, "")

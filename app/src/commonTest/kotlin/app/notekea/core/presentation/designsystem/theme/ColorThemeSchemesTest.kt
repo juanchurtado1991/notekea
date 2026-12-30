@@ -58,12 +58,10 @@ class ColorThemeSchemesTest {
         )
     }
 
-    /** The lightest a card's label sits on: a white picture under the bottom of its shade. */
     private fun shadeOverWhite(scrim: Color): Color = scrim
         .copy(alpha = CARD_SHADE_ALPHA)
         .compositeOver(Color.White)
 
-    /** The texts the app draws and what they are drawn on: the page, panes, selection, buttons, tags and links. */
     private fun pairsOf(scheme: ColorScheme) = with(scheme) {
         listOf(
             Triple("ink on page", onBackground, background),
@@ -92,7 +90,6 @@ class ColorThemeSchemesTest {
             Triple("tag text", onTertiary, tertiary),
             Triple("link on page", primary, background),
             Triple("link on surface", primary, surface),
-            // The macOS redesign's sidebar and chrome (4A), and the source list's filled selection (2A).
             Triple("ink on sidebar", onSurface, sidebarSurface),
             Triple("muted on sidebar", onSurfaceVariant, sidebarSurface),
             Triple("link on sidebar", primary, sidebarSurface),

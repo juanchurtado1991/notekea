@@ -24,12 +24,11 @@ private const val WELCOME_TEXT = "This is a sample vault"
 private const val SHARED_NOTE = "Shared note"
 private const val SHARED_NOTE_TEXT = "Another app changes or deletes this note"
 
-// A heading in the middle of the note, as the case says: the end of a note is where the scroll stops short.
+// A heading mid-note: at the end of a note the scroll stops short.
 private const val OUTLINE_MIDDLE = "Serving note 1:"
 private const val TYPED_BEFORE_MOVE = "Typed just before the move"
 private const val OPEN_PLAYGROUND = "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba)."
 
-/** The cases about two panes, the tabs' memory and the folders' cards. */
 fun SuiteBuilder.paneCases() {
     splitRight()
     tabBetweenPanes()
@@ -201,8 +200,7 @@ private fun SuiteBuilder.reorderTabs() {
         dragTab("Ideas", Offset(tabLeft(name = WELCOME) - DROP_MARGIN - tabCenterX("Ideas"), 0f))
 
         expectTabOrder(listOf("Arepas", "Ideas", WELCOME))
-        // Dropping a tab in the first place does not register with synthetic mouse input, though it does with a
-        // person's mouse: 1.11-16 walks the tester through it.
+        // Synthetic mouse input cannot drop a tab in the first place, so manual case 1.11-16 covers it.
     }
 }
 
@@ -242,7 +240,6 @@ private fun CaseScope.openTwoNotes() {
     clickInTree("Arepas")
 }
 
-/** The card of a folder's grid showing [name]: of the elements showing it, the one furthest right. */
 private fun CaseScope.card(name: String): SemanticsNodeInteraction {
     expectText(name)
     return ui

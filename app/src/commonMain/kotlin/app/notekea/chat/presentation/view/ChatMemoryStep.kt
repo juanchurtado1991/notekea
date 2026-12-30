@@ -42,10 +42,6 @@ import app.notekea.resources.chat_memory_forget
 private const val MARK_DP = 12
 private const val HOVER_ALPHA = 0.06f
 
-/**
- * A memory line a turn used, shown as its step ([text]), with Forget shown on hover, focus or tap and always offered to
- * screen readers.
- */
 @Composable
 internal fun ChatMemoryStep(text: String, onForget: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -89,7 +85,6 @@ internal fun ChatMemoryStep(text: String, onForget: () -> Unit, modifier: Modifi
     }
 }
 
-/** Forget as a screen reader offers it, named [label]. */
 private fun forgetAction(label: String, onForget: () -> Unit) = CustomAccessibilityAction(label) {
     onForget()
     true

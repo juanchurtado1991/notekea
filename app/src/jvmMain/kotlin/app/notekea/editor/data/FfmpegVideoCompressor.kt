@@ -22,11 +22,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
 
-/**
- * [VideoCompressor] with FFmpeg ([FfmpegTool], installed by [FfmpegInstaller] in its tools folder the first time):
- * H.264 (OpenH264) and AAC in an `.mp4`, at the bit rate that fits ([VideoBitrate]), tried again a little lower when
- * the copy is still too big; the copy goes in [workFolder]. Four threads, so the computer stays usable meanwhile.
- */
 class FfmpegVideoCompressor internal constructor(
     private val installer: FfmpegInstaller,
     private val workFolder: Path,
@@ -34,7 +29,6 @@ class FfmpegVideoCompressor internal constructor(
 ) : VideoCompressor {
     private val logger = Logger.withTag(LOG_TAG)
 
-    // Emptied once, of the copies an earlier run left when it was ended.
     private val emptiedFolder by lazy { workFolder.also { it.toFile().deleteRecursively() } }
 
     override suspend fun isOverLimit(source: String, maxBytes: Long): Boolean = withContext(dispatchers.io) {
@@ -71,7 +65,6 @@ class FfmpegVideoCompressor internal constructor(
         val target = emptiedFolder.resolve(UUID.randomUUID().toString()).resolve("$name$MP4")
         Files.createDirectories(target.parent)
 
-        // Only a copy that is handed over stays: a failed or cancelled one is deleted.
         var isHandedOver = false
 
         try {
@@ -89,13 +82,11 @@ class FfmpegVideoCompressor internal constructor(
             }
         }
     }.catch { error ->
-        // FFmpeg that cannot start, or a disk that takes no copy.
         if (error !is IOException) throw error
         logger.w(error) { FAILED_MESSAGE }
         emit(CompressStep.Failed(CompressError.Failed))
     }.flowOn(dispatchers.io)
 
-    /** Encodes [source] into [target], a little smaller each attempt; true once it fits in [maxBytes] and is sent. */
     private suspend fun ProducerScope<CompressStep>.encodeSmallEnough(
         program: String,
         source: String,
@@ -114,7 +105,6 @@ class FfmpegVideoCompressor internal constructor(
                 seconds
             )
 
-            // What stopped it (a full disk, a broken video) would stop a smaller one too.
             if (!isMade) return failed(FAILED_MESSAGE)
 
             if (Files.size(target) <= maxBytes) {
@@ -134,7 +124,7 @@ class FfmpegVideoCompressor internal constructor(
         return false
     }
 
-    // The video's length in seconds, as FFmpeg reads it ("Duration: 00:02:00.00") before failing for want of a copy.
+    // FFmpeg prints the length ("Duration: 00:02:00.00") before failing for lack of an output.
     private suspend fun durationOf(program: String, source: String): Double? {
         val output = run(listOf(program, "-hide_banner", "-i", source)) { }.output
         val match = DURATION.find(output) ?: return null
@@ -167,11 +157,10 @@ class FfmpegVideoCompressor internal constructor(
             }
         }
 
-        // Stopped halfway (a full disk, a broken video), it leaves a copy that is only the start.
+        // Stopped halfway, FFmpeg leaves a copy that is only the start.
         return finished.exitCode == SUCCESS && Files.isRegularFile(target) && Files.size(target) > 0
     }
 
-    /** Runs FFmpeg with [arguments], giving each line it writes to [onLine]; stopped when the collection is. */
     private suspend fun run(arguments: List<String>, onLine: (String) -> Unit): Finished {
         val process = ProcessBuilder(arguments).redirectErrorStream(true).start()
         val job = currentCoroutineContext()[Job]
@@ -189,7 +178,7 @@ class FfmpegVideoCompressor internal constructor(
 
             process.waitFor()
         } finally {
-            // Stopped between two lines, FFmpeg is still running: end it here, or it goes on writing on its own.
+            // Cancelled between two lines, FFmpeg is still running and would keep writing.
             if (process.isAlive) process.destroyForcibly()
             stop?.dispose()
         }

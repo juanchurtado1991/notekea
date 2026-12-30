@@ -10,10 +10,6 @@ import androidx.compose.ui.draganddrop.dragData
 import java.net.URI
 import kotlin.io.path.toPath
 
-/**
- * [LocalFileDrop] on the desktop: the element takes a drag that carries files, says while one is over it, and a drop
- * gives their paths, read from the `file:` addresses the system hands over.
- */
 @OptIn(ExperimentalComposeUiApi::class)
 fun awtFileDrop(handlers: FileDropHandlers): Modifier = Modifier.dragAndDropTarget(
     {

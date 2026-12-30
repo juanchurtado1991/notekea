@@ -69,7 +69,6 @@ class EmbeddedNoteTextTest {
         )
     }
 
-    // The code review of 2026-11-22: an id under a blank line, as Obsidian writes it for a table, named no block.
     @Test
     fun `a marker on its own line names the block above it across one blank line, never across two`() {
         val text = "| A | B |\n|---|---|\n| 1 | 2 |\n\n^table\n\n> Quoted\n> twice\n\n^quote\n\n" +

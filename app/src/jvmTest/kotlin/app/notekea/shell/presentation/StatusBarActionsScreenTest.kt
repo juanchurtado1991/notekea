@@ -16,10 +16,6 @@ import app.notekea.shell.presentation.workspace.WorkspaceStatusBar
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The status bar's clickable facts, rendered headless: a folder or the file of the path shows it in
- * Files, and the zoom, shown only while it is not 100 %, goes back to 100 % on a click.
- */
 class StatusBarActionsScreenTest {
     @Test
     fun `a folder and the file of the path are shown in Files, and the zoom shows only while not 100 percent`() {

@@ -7,20 +7,17 @@ import app.notekea.sync.domain.RepairChoice
 sealed interface SyncStatusIntent {
     data object OnOpenSettings : SyncStatusIntent
 
-    /** Review on the banner: both versions of [note] side by side. */
     data class OnReview(val note: RelativePath) : SyncStatusIntent
 
     data class OnChoose(val choice: ConflictChoice) : SyncStatusIntent
 
     data object OnReviewDismiss : SyncStatusIntent
 
-    /** Repair on the banner of a vault left in the middle of a merge: the two ways to put it right. */
     data object OnRepairShow : SyncStatusIntent
 
     data object OnRepairDismiss : SyncStatusIntent
 
     data class OnRepair(val choice: RepairChoice) : SyncStatusIntent
 
-    /** OK on the dialog naming the files left out for their size. */
     data object OnLeftOutDismiss : SyncStatusIntent
 }

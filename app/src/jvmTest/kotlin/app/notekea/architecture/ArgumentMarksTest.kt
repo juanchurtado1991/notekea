@@ -3,14 +3,7 @@ package app.notekea.architecture
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A pipe, star or bracket anywhere in a cut's or a trim's arguments is read ([ReadShapes.marksOf]): every literal and
- * name in them counts by its value, a call's trailing lambda too. Whole files, so a value's place counts.
- */
 class ArgumentMarksTest {
-    // The twentieth to twenty-second reviews: a mark in an `if`, `when` or elvis, a call on a constant, a template,
-    // a trailing lambda; since the twenty-second no constant is trusted for its name (a value's own pipe is kept
-    // apart by name in [MarkdownGrammarTest]).
     @Test
     fun `a mark is read wherever the arguments hold it`() {
         val missed = READS.filter { copiesOf(it).isEmpty() }
@@ -19,7 +12,6 @@ class ArgumentMarksTest {
         assertEquals(emptyList(), flagged)
     }
 
-    // The twenty-first review: a word after a bang (`!inside`) is no `!in`.
     @Test
     fun `a bang before a word that starts with in is no negated in`() {
         val texts = KotlinSource(source = "val a = !inside && x !in y && b!=c ?: d").tokens.map { it.text }
@@ -139,7 +131,6 @@ class ArgumentMarksTest {
             "object A {\n    val SEPARATOR: String\n        = \"|\"\n" +
                 "    fun f(l: String) = l.split(SEPARATOR)\n}",
             "fun f(l: String) = l.trim { it == '[' || it == ']' }",
-            // Separators the nineteenth to twenty-first reviews trusted by their name: read since the twenty-second.
             "import app.ext.Rows.SEPARATOR as S\nfun f(l: String) = l.split(S)",
             "import app.ext.Rows\nfun f(l: String) = l.split(Rows.SEPARATOR)",
             "import app.ext.TOP_SEPARATOR\nfun f(l: String) = l.split(TOP_SEPARATOR)",
@@ -169,8 +160,7 @@ class ArgumentMarksTest {
                 "    fun f(l: String) = l.split(SEPARATOR)\n}",
             "object A {\n    const val SEPARATOR = \"|\"\n" +
                 "    fun f(l: String) = l.split(this.SEPARATOR)\n}",
-            // An `in` that opens a `when` branch reads the line before it: a false positive by design (none in
-            // production), and the same rule reads a parenthesised `in` on its own line.
+            // An `in` opening a `when` branch reads the line before it: a false positive by design.
             "fun f(c: Char) = when (c) {\n    'x' -> \"|\"\n    !in \"abc\" -> \"a\"\n" +
                 "    else -> \"b\"\n}",
             "fun f(c: Char) = when (c) {\n    'x' -> \"|\"\n    in \"abc\" -> \"a\"\n" +
@@ -180,7 +170,6 @@ class ArgumentMarksTest {
             "fun f(l: String) = (\"|\"\n    !in l)"
         )
 
-        // Another value's member named like a constant, an argument's own name, a collection's member.
         val NOT_READS = listOf(
             "fun f(s: String) = when (s) {\n    \"x\" -> \"|\"\n" +
                 "    !in listOf(\"a\", \"b\") -> \"a\"\n    else -> \"b\"\n}",
@@ -193,7 +182,6 @@ class ArgumentMarksTest {
             "fun f(l: String) = \"|\" in setOf(\"|\", \"x\")",
             "object A {\n    const val PIPE = \"|\"\n    fun f(l: String, o: Holder?) = l.split(o?.PIPE ?: \",\")\n}",
             "object A {\n    const val PIPE = \"|\"\n    fun f(l: String, o: Holder) = l.split(o::PIPE.get())\n}",
-            // A list's markers trimmed only off a text's start, and only by kotlin.text's own trim.
             "fun f(l: String) = l.trimEnd('-', ' ')",
             "class Pad {\n    fun trimStart(vararg c: Char) = c.size\n    fun g() = trimStart('-', ' ')\n}"
         )

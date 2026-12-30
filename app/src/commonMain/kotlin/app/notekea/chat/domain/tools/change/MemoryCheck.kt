@@ -10,11 +10,6 @@ import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * What a memory line must be before it is proposed: the person's own words, one short fact, nothing private or guessed,
- * and any note or folder it names exists. [problemOf] says why a line is refused; the model is asked only of a line the
- * code finds nothing against.
- */
 object MemoryCheck {
     const val MOST_CHARS = 160
     private const val MIN_WORD = 3
@@ -46,8 +41,6 @@ object MemoryCheck {
         }
     }
 
-    // The words of [line], but what it links or names in backticks and the shortest, that the person never [said]: a
-    // line made of a page's or note's text has some. Of a name in the file's own shape, only the name is to be theirs.
     private fun unsaidIn(line: String, said: String): List<String> {
         val written = MemoryLine(MemorySection.PEOPLE, line, null)
 
@@ -62,7 +55,6 @@ object MemoryCheck {
         return TextFolder.missingIn(said, told, MIN_WORD)
     }
 
-    // The first link or folder of the line that the vault does not have.
     private fun missingOf(text: String, context: ToolContext): String? {
         val paths = context.notes.map { it.file.path }
 

@@ -3,7 +3,6 @@ package app.notekea.core.notes.data
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Settings → Files sets one field of Obsidian's file and keeps the rest as written. */
 class JsonFieldsTest {
     @Test
     fun `a field is replaced in place, added at the end, or written in a new object, the rest kept`() {

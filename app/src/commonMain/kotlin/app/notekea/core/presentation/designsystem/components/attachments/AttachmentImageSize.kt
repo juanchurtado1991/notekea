@@ -2,10 +2,6 @@ package app.notekea.core.presentation.designsystem.components.attachments
 
 import androidx.compose.ui.geometry.Size
 
-/**
- * An attached image's display size: its own (one pixel per dp) or [requestedWidth], at most [maxWidth], proportions
- * kept; all values share one unit.
- */
 fun attachmentImageSize(
     imageWidth: Int,
     imageHeight: Int,

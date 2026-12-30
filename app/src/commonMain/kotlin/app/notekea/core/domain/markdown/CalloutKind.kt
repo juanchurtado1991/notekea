@@ -1,6 +1,5 @@
 package app.notekea.core.domain.markdown
 
-/** Obsidian callout types and their [aliases]; [of] ignores case, and an unknown type is a [NOTE]. */
 enum class CalloutKind(val aliases: List<String>) {
     NOTE(emptyList()),
     ABSTRACT(listOf("summary", "tldr")),

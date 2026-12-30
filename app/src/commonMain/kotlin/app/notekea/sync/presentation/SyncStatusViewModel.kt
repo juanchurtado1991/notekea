@@ -10,10 +10,6 @@ import app.notekea.sync.domain.SyncStatus
 import app.notekea.sync.domain.VaultSyncs
 import co.touchlab.kermit.Severity
 
-/**
- * The open vault's sync: its engine runs while the vault is open, and a conflict is reviewed with both versions side by
- * side ([noteContentStore] reads them).
- */
 class SyncStatusViewModel(
     private val vaultPath: String,
     engines: VaultSyncs,
@@ -114,7 +110,6 @@ class SyncStatusViewModel(
         launchLogged(FAILED_MESSAGE, Severity.Warn) { engine.repair(choice) }
     }
 
-    // A sync under way keeps the conflicts it started with; any other status says what is left.
     private fun conflictsAfter(status: SyncStatus, before: List<RelativePath>): List<RelativePath> = when (status) {
         is SyncStatus.Conflict -> status.notes
         SyncStatus.Syncing -> before

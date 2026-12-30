@@ -24,7 +24,7 @@ internal class CursorInViewNode(var page: EditorPageState) : Modifier.Node(), Br
         if (distance != 0f) scroll(distance)
     }
 
-    /** Asks for the page's new place: the field also calls while it is laid out, when the list cannot scroll. */
+    /** The field also calls this while it is laid out, when the list cannot scroll. */
     private fun scroll(distance: Float) {
         val list = page.listState
 

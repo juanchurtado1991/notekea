@@ -30,7 +30,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlin.test.AfterTest
 import kotlin.time.Clock
 
-/** The query tab's ViewModel on fakes of the vault. */
 internal fun queryViewModel(
     dispatchers: AppDispatchers,
     store: FakeNoteContentStore,
@@ -59,7 +58,6 @@ internal fun queryViewModel(
     )
 }
 
-/** The query tab on fakes of the vault, whose settings start as [initial] says. */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal abstract class QueryViewModelTestBase(
     initial: PropertyPreferences = PropertyPreferences()

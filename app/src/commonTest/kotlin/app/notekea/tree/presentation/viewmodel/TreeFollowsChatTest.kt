@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the chat moves and trashes, done on the disk with its links and bookmarks, is followed by the tree alone. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TreeFollowsChatTest : VaultTreeViewModelTestBase() {
     @Test

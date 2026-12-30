@@ -8,8 +8,7 @@ plugins {
 
 kotlin { explicitApi() }
 
-// Test Buddy Crash ships in the app's release (test-buddy-crash/README.md): it depends on no Notekea module and on no
-// test library, only on Compose for its dialog.
+// Ships in the app's release: it depends on no Notekea module or test library, only on Compose.
 dependencies {
     implementation(compose.desktop.common)
     implementation(libs.compose.material3)

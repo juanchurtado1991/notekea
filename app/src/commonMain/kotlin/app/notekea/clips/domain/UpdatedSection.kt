@@ -5,10 +5,6 @@ import app.notekea.core.notes.domain.nameKeyOf
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
-/**
- * One section of web sources updated: its pages read again, compared with the notes as they are when each is written,
- * and new pages its index links clipped without the model.
- */
 internal class UpdatedSection(
     private val section: SourceSection,
     private val notes: WebSourceNotes,
@@ -34,7 +30,6 @@ internal class UpdatedSection(
         return result.copy(added = added(titled))
     }
 
-    /** The pages at [urls] clipped into the section as new notes, each told to [onPage] first; their paths. */
     suspend fun add(urls: List<String>, onPage: suspend (url: String) -> Unit): List<RelativePath> {
         val clips = urls.mapNotNull { url ->
             onPage(url)
@@ -44,11 +39,10 @@ internal class UpdatedSection(
         return added(clips)
     }
 
-    // A page read before it had loaded is as one not read: it would take the place of a copy that is whole.
+    // A half-loaded page counts as unread, so it never replaces a whole copy.
     private suspend fun wholeOf(url: String): WebClip? = notes.clipOf(url)?.takeIf { it.isWhole }
 
-    // What came of the note with [article], null when its page could not be read. The note is read again here, minutes
-    // after the update began: what the person wrote meanwhile is what is kept.
+    // The note is read again here so edits made while the update ran are kept; null page means unreadable.
     private suspend fun rewritten(note: SourceNote, article: String?): UpdateStep.Done {
         val failed = UpdateStep.Done(failed = 1)
         val latest = article?.let { notes.read(vaultPath, note.path) } ?: return failed
@@ -70,15 +64,12 @@ internal class UpdatedSection(
         return UpdateStep.Done(listOf(note.path), copied = copied.orEmpty())
     }
 
-    // The page is not known to have changed: the note keeps its article, and only says how the page reads now. A mark
-    // that cannot be written is tried again at the next update: nothing of the page is lost.
     private suspend fun remarked(path: RelativePath, latest: String, article: String): UpdateStep.Done {
         rewrite(path, latest, WebSourceNote.reread(latest, article))
         return UpdateStep.Done(unchanged = 1)
     }
 
-    // Written and told as one, even when the update is stopped meanwhile: an editor that has the note open with unsaved
-    // edits would take it for another app's change.
+    // Written and reported together even when cancelled, or an open editor would mistake it for an external change.
     private suspend fun rewrite(
         path: RelativePath,
         latest: String,
@@ -89,12 +80,10 @@ internal class UpdatedSection(
         isWritten
     }
 
-    // The pages the index links now that no note of the section came from. A link that only redirects to a page a
-    // note has (/docs/latest/x to /docs/v3/x) is not new: its address is known once it is read.
+    // A redirecting link to an already-clipped page is not new; its address is only known once read.
     private suspend fun newPages(read: List<WebClip>, onPage: suspend (String) -> Unit): List<WebClip> {
         val index = section.index ?: return emptyList()
 
-        // A page clipped alone stays alone: only a section, clipped with its pages, gets the new ones.
         val isSection = section.notes.size > 1 || WebSourceNote.hasPages(index.text)
         if (!isSection) return emptyList()
 
@@ -112,22 +101,19 @@ internal class UpdatedSection(
             onPage(url)
             val clip = wholeOf(url) ?: return@mapNotNull null
 
-            // Where the link ended, once followed: a page a note already has, or one two links led to.
             val isNew = known.add(PageAddress.keyOf(clip.url))
             known += PageAddress.keyOf(url)
             clip.takeIf { isNew }
         }
     }
 
-    // Each new page as a note under a name no note of the folder has, the person's own included, then in the index.
     private suspend fun added(clips: List<WebClip>): List<RelativePath> {
         val index = section.index ?: return emptyList()
         if (clips.isEmpty()) return emptyList()
         val listed = WebSourceNote.pagesOf(index.text)
         val taken = (section.names + listed.map { nameKeyOf(it.name) }).toMutableSet()
 
-        // A page the index lists whose note is gone was deleted by the person: it is not clipped back at every update.
-        // An index written before says no address, and its page is known by its name, made as a new page's is.
+        // A listed page whose note is gone was deleted by the person: never clip it back.
         val deleted = listed.filter { nameKeyOf(it.name) !in section.names }
         val names = deleted.filter { it.address == null }.map { nameKeyOf(WebClipNote.nameOf(it.name)) }
 

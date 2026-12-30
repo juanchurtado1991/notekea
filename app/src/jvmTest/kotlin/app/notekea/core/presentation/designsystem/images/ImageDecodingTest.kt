@@ -8,7 +8,6 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A camera's photo is not kept whole in memory to be drawn a few hundred points wide. */
 class ImageDecodingTest {
     private fun png(width: Int, height: Int): ByteArray = ByteArrayOutputStream()
         .also {

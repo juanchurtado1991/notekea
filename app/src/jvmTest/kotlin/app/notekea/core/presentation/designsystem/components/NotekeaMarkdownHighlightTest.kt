@@ -11,7 +11,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** `==highlighted==` words in a drawn note. */
 @OptIn(ExperimentalTestApi::class)
 class NotekeaMarkdownHighlightTest {
     @Test

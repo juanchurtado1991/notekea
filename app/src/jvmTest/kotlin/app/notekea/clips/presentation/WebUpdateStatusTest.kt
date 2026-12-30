@@ -12,7 +12,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The status bar says an update of the web sources is going on. */
 @OptIn(ExperimentalTestApi::class)
 class WebUpdateStatusTest {
     @Test

@@ -19,11 +19,6 @@ import java.security.SecureRandom
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * The only way out of the browser that reads pages: a proxy on this computer that looks each host up with [dns],
- * which refuses the local network, and connects to the very address it looked up. So a redirect, a script or a name
- * that changes its address reaches nothing local. It serves only who knows its [password], made for each browser.
- */
 internal class PageGuard(
     private val dns: Dns = LocalRefusingDns(),
     private val connect: (InetSocketAddress) -> Socket = ::connected
@@ -44,7 +39,6 @@ internal class PageGuard(
         Thread.ofVirtual().start(::accept)
     }
 
-    /** Why [host] was not reached the last time the browser asked for it; null when it was. */
     fun problemOf(host: String): PageProblem? = problems[host.removeSurrounding("[", "]").lowercase()]
 
     private fun accept() {
@@ -59,7 +53,6 @@ internal class PageGuard(
         }
     }
 
-    // A connection that breaks ends alone: the browser sees it close.
     private fun using(socket: Socket, use: () -> Unit) {
         open += socket
 
@@ -89,7 +82,6 @@ internal class PageGuard(
             if (request.isTunnel) output.write(TUNNELS) else site.getOutputStream().write(request.forSite())
 
             Thread.ofVirtual().start {
-                // Ends with either side: the other direction says how the connection went.
                 runCatching {
                     input.transferTo(site.getOutputStream())
                     site.shutdownOutput()
@@ -102,8 +94,7 @@ internal class PageGuard(
         }
     }
 
-    // The first line of an answer and, after it, that the connection ends with it, whatever the site says next: on one
-    // that is kept, the browser would send its next request, which would go to this site as it came.
+    // Forces the connection closed: on a kept one the browser's next request would reach this site unfiltered.
     private fun startClosing(answer: InputStream, output: OutputStream) {
         val status = ByteArrayOutputStream()
 
@@ -112,11 +103,10 @@ internal class PageGuard(
             if (byte >= 0) status.write(byte)
         } while (byte >= 0 && byte != LINE_FEED && status.size() < MOST_STATUS_BYTES)
 
-        // A site that left with no answer gives none.
         if (status.size() > 0) output.write(status.toByteArray() + CLOSES)
     }
 
-    // Looked up once, and connected to what was looked up: a second look could answer another address.
+    // Looked up once and connected to that address: a second lookup could answer another.
     private fun siteOf(request: GuardRequest): Socket? {
         val host = request.host.lowercase()
         var problem = PageProblem.OFFLINE
@@ -147,7 +137,7 @@ internal class PageGuard(
     }
 
     companion object {
-        /** A name no site has, answered here: asking for it is how the browser learns the password. */
+        /** A fake host answered by the guard; asking for it is how the browser learns the password. */
         const val GREETING_HOST = "guard.invalid"
         const val USER = "notekea"
 

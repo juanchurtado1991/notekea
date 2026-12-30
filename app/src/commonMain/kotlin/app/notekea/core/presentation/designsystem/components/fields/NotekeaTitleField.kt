@@ -29,10 +29,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import kotlinx.coroutines.flow.drop
 
-/**
- * A title edited in place: Enter or leaving commits a change, Esc restores [value]; [onEdit] runs on typing after a
- * commit, to clear a refusal.
- */
 @Composable
 fun NotekeaTitleField(
     value: String,
@@ -81,7 +77,6 @@ fun NotekeaTitleField(
                     }
                 }
             ).titleUnderline(underlineColor(isFocused, isError)),
-        // The note's H1, on the note's own scale (NotekeaTypography), not the interface's.
         textStyle = MaterialTheme
             .typography
             .displayMedium

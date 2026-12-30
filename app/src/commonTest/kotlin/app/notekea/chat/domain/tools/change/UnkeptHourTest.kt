@@ -6,7 +6,6 @@ import app.notekea.core.domain.time.CalendarDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The hour of a request, told when the text of its task does not write that time of the day. */
 class UnkeptHourTest {
     private fun isTold(time: String, text: String): Boolean {
         val task = ActionStep(ActionKind.ADD_TASK, text = text, due = "2026-12-09")
@@ -16,7 +15,6 @@ class UnkeptHourTest {
     private fun areTold(vararg asked: Pair<String, String>): List<Boolean> =
         asked.map { (time, text) -> isTold(time, text) }
 
-    // The review of 2026-12-28: "tomorrow at 5 pm" was told as left out of "Call Ana at 17:00".
     @Test
     fun `an hour written another way is in the task`() {
         assertEquals(
@@ -49,7 +47,6 @@ class UnkeptHourTest {
         )
     }
 
-    // Asked on the 8th, "tomorrow at 9" was taken for the 9th alone.
     @Test
     fun `an hour equal to the number of the day is an hour, and the day said by its number is none`() {
         assertEquals(

@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/** The outline of a value in a form row: one control high, full width. */
 @Composable
 fun NotekeaFieldFrame(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(

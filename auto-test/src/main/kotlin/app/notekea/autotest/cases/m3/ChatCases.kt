@@ -14,10 +14,6 @@ import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.ShortcutModifier.Shift
 import com.testbuddy.SuiteBuilder
 
-/**
- * The chat panel cases: those that ask the model run where a chat model is on the machine ([ChatModels]) and are
- * skipped elsewhere.
- */
 fun SuiteBuilder.chatCases() {
     chatShortcut()
     answerWithCitations()

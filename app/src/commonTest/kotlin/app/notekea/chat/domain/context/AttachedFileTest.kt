@@ -3,7 +3,6 @@ package app.notekea.chat.domain.context
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A file's text as a request carries it: whole up to what one turn takes, its words counted in all of it. */
 class AttachedFileTest {
     @Test
     fun aShortFileGoesWhole() {

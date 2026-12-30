@@ -10,10 +10,6 @@ import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatState
 
-/**
- * The chat as Markdown for Copy chat: every question, how it ended, the answer, the passages read, and what an action
- * planned and did, so a wrong answer can be reported with all it was given. In English, as a report.
- */
 internal class ChatTranscript(private val replyLines: ReplyLines) {
     suspend fun of(state: ChatState): String = buildString {
         appendLine("# Notekea chat")
@@ -47,7 +43,6 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
                 appendLine(ASSUMED + entry.assumed.joinToString())
             }
 
-            // The line the chat showed, in its reply's language.
             if (entry.outcome == TurnOutcome.NOT_FOUND) {
                 appendLine()
                 appendLine(SHOWN + replyLines.notFound(entry.language))
@@ -66,7 +61,6 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
         }
     }
 
-    // The buttons the turn left under its answer: what the person could press next.
     private fun StringBuilder.offers(entry: ChatEntry) {
         val isAnswered = entry.outcome == TurnOutcome.ANSWERED
 
@@ -134,8 +128,6 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
         step.title?.let { "title=$it" },
         step.property?.let { "$it=${step.value}" },
         step.tag?.let { "#$it" },
-        // Whole, its lines indented under the step: the text is what the card proposes to write, and cut it would
-        // hide it.
         step.text?.let { text ->
             "text=" + text.replace("\n", "\n    ")
         },
@@ -146,10 +138,7 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
             ?.joinToString(separator = "\n") { draft -> writtenOf(draft, step) }
     ).joinToString(" ")
 
-    // A new note's text, whole and indented, unless the step's text already wrote it: "writes Focus.md" alone hid
-    // what the card proposes to write.
     private fun writtenOf(draft: NoteDraft, step: ActionStep): String {
-        // A chart's file is its script, written above as its text.
         val isShown =
             draft.text.isBlank() ||
                 draft.text == step.text ||

@@ -1,6 +1,5 @@
 package app.notekea.sync.domain
 
-/** The keychain, in memory; while [isLocked], saving throws. */
 class FakeTokenStore : TokenStore {
     val tokens = mutableMapOf<String, String>()
     var isLocked = false

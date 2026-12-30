@@ -30,10 +30,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * A vault's Suggestions tab: findings looked for again shortly after the notes change, minus those dismissed or
- * snoozed; and the tip of the day, learnt once the person does what it teaches ([steps]).
- */
 class SuggestionsViewModel(
     private val vaultPath: String,
     private val findSuggestions: FindSuggestionsUseCase,
@@ -70,7 +66,6 @@ class SuggestionsViewModel(
             steps.collect { learn(it) }
         }
 
-        // A new day: what is left, coming or waited for changes, and so may the tip.
         launchLogged(LOOK_FAILED) {
             days.drop(1).collect {
                 preferencesChanged(preferences)
@@ -121,7 +116,6 @@ class SuggestionsViewModel(
         looking?.cancel()
 
         looking = launchLogged(LOOK_FAILED) {
-            // Hidden, the tab only needs the rail's count: a look while the person types would be wasted.
             delay(if (isShown) LOOK_DELAY_MILLIS else HIDDEN_LOOK_DELAY_MILLIS)
             val look = look()
             val kinds = preferences.kinds
@@ -142,7 +136,6 @@ class SuggestionsViewModel(
         vaultSettingsReader.templates(vaultPath)?.folder
     )
 
-    // What the code found, with what the model already said; and whether it has something to be asked.
     private suspend fun withModel(look: VaultLook) {
         val kinds = preferences.kinds
 
@@ -152,8 +145,6 @@ class SuggestionsViewModel(
         reduce { it.copy(hasModelQuestions = said.hasQuestions) }
     }
 
-    // Asked by the person, apart from the looks: a change of the notes does not stop it, and the code's cards
-    // never wait for it; each answer shows as it comes.
     private fun askModel() {
         val look = lastLook ?: return
         if (asking?.isActive == true) return
@@ -179,7 +170,6 @@ class SuggestionsViewModel(
 
     private fun again() = SuggestionsIntent.OnVaultChange(notes, attachments)
 
-    // What shows: the found less the marked.
     private suspend fun shown() = marking.withLock {
         val current = marksOf()
         val today = days.first()
@@ -190,7 +180,6 @@ class SuggestionsViewModel(
         }
     }
 
-    // Read once, then held: every change goes through [marking], so none is lost to another.
     private suspend fun marksOf(): SuggestionMarks = marks ?: marksStore.read(vaultPath = vaultPath).also { marks = it }
 
     private fun act(suggestion: Suggestion) {
@@ -241,7 +230,6 @@ class SuggestionsViewModel(
         done(mentions)
     }
 
-    // Done: it goes at once, before the notes' change comes back.
     private fun done(suggestion: Suggestion) {
         written = written - suggestion
         found = found - suggestion

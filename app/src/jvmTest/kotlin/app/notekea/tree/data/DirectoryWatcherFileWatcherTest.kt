@@ -23,11 +23,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * Runs the real watcher on a temporary folder. Native events arrive at different speeds and are sometimes merged
- * (macOS reports a new file as modified), so each step waits for the event it needs instead of a fixed delay, and
- * the watcher is known to be ready once a probe note written in a loop is reported.
- */
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class DirectoryWatcherFileWatcherTest {
     private val vault: Path = Files.createTempDirectory(TEMP_PREFIX)
@@ -67,7 +62,6 @@ class DirectoryWatcherFileWatcherTest {
         }
     }
 
-    // The folder walked was the link itself, a file to the walk: nothing was watched, and nothing said so.
     @Test
     fun `a vault opened through a link is watched as its folder is`() {
         val link = vault.resolveSibling("${vault.fileName}-link")
@@ -123,7 +117,6 @@ class DirectoryWatcherFileWatcherTest {
         }
     }
 
-    // Asked once, what changed afterwards was never seen while the vault was open.
     @Test
     fun `a vault that cannot be watched asks for a rescan again and again`() = runBlocking {
         val changes = Channel<VaultChange>(Channel.UNLIMITED)

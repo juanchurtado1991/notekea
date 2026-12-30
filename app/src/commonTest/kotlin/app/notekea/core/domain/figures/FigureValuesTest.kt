@@ -3,7 +3,6 @@ package app.notekea.core.domain.figures
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The figures a text writes, as it writes them and as values, in English or Spanish style. */
 class FigureValuesTest {
     @Test
     fun `the figures a text writes are found as written, without the mark that ends the sentence`() {
@@ -15,7 +14,6 @@ class FigureValuesTest {
         )
     }
 
-    // The suite of 2026-12-27: a note's "2 1/2" was read as 2, 1 and 2, and a right 2.5 held back as made up.
     @Test
     fun `a whole number and its fraction are one figure, a bar alone or one past the whole is not`() {
         assertEquals(
@@ -38,7 +36,6 @@ class FigureValuesTest {
         )
     }
 
-    // The review of 2026-12-28: "2026 4/15" was one figure, and so was one line's last with the next one's first.
     @Test
     fun `a year before a day and the figures of two lines are apart`() {
         assertEquals(

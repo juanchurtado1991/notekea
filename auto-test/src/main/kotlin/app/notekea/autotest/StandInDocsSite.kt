@@ -5,10 +5,6 @@ import app.notekea.clips.domain.PageFetcher
 import app.notekea.core.domain.Outcome
 import app.notekea.core.web.domain.PageProblem
 
-/**
- * The web, in a case: a documentation site of [PAGES] pages at [ADDRESS] answered from memory, so clipping a section
- * needs no network, though not while the case has no [browser]; every other address goes to the [real] fetcher, which refuses this computer's addresses.
- */
 class StandInDocsSite(private val real: PageFetcher, private val browser: StandInBrowser) : PageFetcher {
     override suspend fun fetch(url: String): Outcome<FetchedPage, PageProblem> {
         if (!url.startsWith(ORIGIN)) return real.fetch(url)
@@ -46,7 +42,6 @@ class StandInDocsSite(private val real: PageFetcher, private val browser: StandI
         const val ADDRESS = "$ORIGIN/guide/$INTRO"
         private const val WATCH = "watch"
 
-        // A page that plays a YouTube video (4.9-05), kept under Videos when it is clipped.
         const val VIDEO_ADDRESS = "$ORIGIN/guide/$WATCH"
         const val VIDEO_ID = "dQw4w9WgXcQ"
         const val VIDEO_TITLE = "Making arepas"

@@ -4,11 +4,6 @@ import androidx.compose.runtime.Composable
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.platform.WindowShortcut
 
-/**
- * The tabs' shortcuts, whatever has focus: `Mod+W` closes the active tab, `Ctrl+Tab` and `Ctrl+Shift+Tab` cycle through
- * the active pane's tabs on every system, `Mod+1` to `Mod+9` jump to one and `Mod+Shift+D` splits right; plus the side
- * panel's: `Mod+Shift+\` toggles it ([onSidePanelToggle]) and `Mod+Shift+O` goes to the outline.
- */
 @Composable
 fun WorkspaceShortcuts(
     platformConventions: PlatformConventions,

@@ -6,18 +6,10 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
-/**
- * How much of what a task asks is in what was found, asked of the model: never read from how an answer is worded,
- * as "Lo siento, no encuentro…" reads like an answer.
- */
+/** Ask the model, never judge by wording: "Lo siento, no encuentro…" reads like an answer. */
 internal class HeldReader(private val llmEngine: LlmEngine) {
     private val answerNames = AnswerNames(llmEngine)
 
-    /**
-     * How much of [task] is in [found], or backs its [conclusion]; null when the model fails or does not say. Never
-     * nothing when the note the task means was read ([isMeantRead]) and what was found backs the conclusion. One that
-     * says a change was made, when none was ([isUnchanged]), tells nothing.
-     */
     suspend fun of(
         task: String,
         found: List<String>,
@@ -35,9 +27,6 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
                 conclusion.isNotBlank() &&
                 answerNames.isBacked(task, conclusion, found + task)
 
-        // "No one has a dog, two have cats" is an answer, over many notes that write of no dog. One that names what
-        // nothing found writes is made up, however well it answers. One that tells of the very note asked about may
-        // settle nothing, as when what is asked is what the chat thinks of it.
         return when {
             !isDenied -> held
             isTold(task, conclusion, isUnchanged) -> Held.ALL

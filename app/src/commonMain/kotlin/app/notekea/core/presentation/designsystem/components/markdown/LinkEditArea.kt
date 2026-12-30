@@ -40,10 +40,8 @@ import kotlin.math.roundToInt
 
 private val BUTTON_SIZE = 22.dp
 
-/** The gap between a link and its button, which the pointer crosses without losing it. */
 private val GAP = NotekeaDimensions.SpacingS
 
-/** A text whose links show an Edit button while the pointer is over the link ([linkAt]) or over the button. */
 @Composable
 internal fun LinkEditArea(
     layout: () -> TextLayoutResult?,
@@ -112,10 +110,7 @@ internal fun LinkEditArea(
     }
 }
 
-/**
- * Places the button after [link]'s last character, else under it, else over it on the last line: never on the link,
- * where a click opens it. Null once the text is another one.
- */
+/** Never on the link, where a click opens it; null once the text is another one. */
 private fun buttonPlace(
     link: IntRange,
     size: Float,

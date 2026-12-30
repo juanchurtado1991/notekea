@@ -14,11 +14,6 @@ import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.createUnderFreeName
 import kotlin.time.Clock
 
-/**
- * Attaches a file to `note` and gives the path to embed: a vault file is linked where it is; anything else is saved
- * into the attachments folder ([AttachmentFolder]), or a chart into [ChartFile.FOLDER], under the first free name,
- * numbered as Obsidian does.
- */
 class AttachFileUseCase(
     private val attachmentStore: AttachmentStore,
     private val vaultSettingsReader: VaultSettingsReader,
@@ -94,14 +89,10 @@ class AttachFileUseCase(
         }
     }
 
-    /**
-     * [name] without the characters some system or an embed cannot hold: brackets become parentheses (`]]` would end
-     * the embed), any other a space.
-     */
+    /** Brackets become parentheses because `]]` would end the embed; other unholdable characters become spaces. */
     private fun linkable(name: String): String =
         TitleAsFileName.of(name.replace(oldChar = '[', newChar = '(').replace(oldChar = ']', newChar = ')'), GAP)
 
-    /** A pasted screenshot or image, named as Obsidian names it. */
     fun pastedImage(bytes: ByteArray): AttachmentSource {
         val time = momentFormat.format(localCalendar.momentOf(clock.now()), COMPACT_TIME)
         return AttachmentSource.Content(PASTED_IMAGE_PREFIX + time + PNG_EXTENSION, bytes)

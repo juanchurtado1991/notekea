@@ -8,10 +8,6 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.time.CalendarDate
 
-/**
- * The days between two days, counted by the app; each is a date as the notes write it (2026-12-06) or a phrase
- * [DatePhrases] reads.
- */
 class DaysTool : ChatTool {
     override val name = NAME
 
@@ -51,9 +47,6 @@ class DaysTool : ChatTool {
         val days = end.epochDay - start.epochDay
         val shown = "${DatePhrases.written(start)} to ${DatePhrases.written(end)}"
 
-        // The answer is written from this alone: it says which day today is, or "days until the ledger cutover" is
-        // answered "the notes do not hold today's date"; and when a day of an earlier year next comes round, or a
-        // birthday written with its year of birth is counted from that year.
         val others = listOf(start to from, end to to).joinToString("") { (day, phrase) ->
             otherOf(day, phrase, today)
         }
@@ -63,8 +56,6 @@ class DaysTool : ChatTool {
         return ToolResult("days: $days days from $shown. $said")
     }
 
-    // The same day of another year, when [phrase] may mean it: when a past one comes round, or the last one of a day to
-    // come read in a year not this one, or closer to today.
     private fun otherOf(day: CalendarDate, phrase: String, today: CalendarDate): String {
         val isYearless = YearlessDay.isYearless(day, phrase)
         val isRound = day.year < today.year || (isYearless && day < today)
@@ -82,8 +73,6 @@ class DaysTool : ChatTool {
         return " The last one, ${last.iso}, was ${today.epochDay - last.epochDay} days ago."
     }
 
-    // When [date] next comes round from [today]: its month and day this year, or the next. A 29 February falls on 1
-    // March in a year with none.
     private fun roundOf(date: CalendarDate, today: CalendarDate): String {
         val next = listOf(today.year, today.year + 1)
             .map { year ->

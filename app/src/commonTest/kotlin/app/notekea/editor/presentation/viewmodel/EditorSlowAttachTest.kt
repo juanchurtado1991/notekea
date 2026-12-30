@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the person writes and selects while a file is copied in is theirs: its embed goes where it was asked for. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorSlowAttachTest : EditorViewModelTestBase() {
     private val copied = CompletableDeferred<Unit>()

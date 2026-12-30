@@ -6,10 +6,6 @@ import com.testbuddy.SuiteBuilder
 
 private const val AGENT_EVAL = "Agent Eval"
 
-/**
- * The chat's memory and the web with the one loop: a choice remembered and forgotten, what may be remembered, a
- * search of the web and its country, and what goes on from a choice. By hand: they need a chat model (Compact).
- */
 internal fun SuiteBuilder.chatMemoryCases() {
     remembered()
     forgotten()

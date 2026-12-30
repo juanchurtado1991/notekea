@@ -11,7 +11,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlinx.coroutines.flow.filter
 import org.koin.compose.koinInject
 
-/** The chat's moves, rewrites, trashes and bookmarks in the vault at [vaultPath], followed as the tree's own are. */
 @Composable
 internal fun FollowChatVaultChanges(vaultPath: String, viewModels: WorkspaceViewModels) {
     val changes = koinInject<ChatVaultChanges>()
@@ -24,7 +23,6 @@ internal fun FollowChatVaultChanges(vaultPath: String, viewModels: WorkspaceView
     }
 }
 
-/** One chat change, told to the tabs, the editors and the graph as the tree's effect would be, and to the tree. */
 internal fun followChatVaultChange(change: ChatVaultChange, viewModels: WorkspaceViewModels) {
     when (change) {
         is ChatVaultChange.Moved -> {

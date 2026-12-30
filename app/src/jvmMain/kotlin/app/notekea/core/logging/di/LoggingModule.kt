@@ -11,7 +11,6 @@ import okio.FileSystem
 import org.koin.dsl.module
 import java.nio.file.Path
 
-/** The log file in the app data folder, what Copy diagnostics reads from it, and the clipboard it copies to. */
 val loggingModule = module {
     single {
         FileLogWriter(directory = Path.of(get<PlatformConventions>().appDataDirectory, LogFiles.FOLDER), clock = get())

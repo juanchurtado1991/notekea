@@ -23,7 +23,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 private const val BADGE_DP = 44
 private const val BADGE_ALPHA = 0.14f
 
-/** A panel's centered message in place of content it cannot show yet, with an optional action button. */
 @Composable
 fun NotekeaBadgeNotice(
     icon: ImageVector,

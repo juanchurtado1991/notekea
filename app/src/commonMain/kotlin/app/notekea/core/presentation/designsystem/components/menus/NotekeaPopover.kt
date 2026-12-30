@@ -11,10 +11,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val WIDTH_DP = 340
 
-/**
- * A popover card by the element it opens from, below it or above when there is no room, kept inside the window; it
- * takes the keyboard while open.
- */
 @Composable
 fun NotekeaPopover(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     NotekeaPopupCard(onDismiss, Modifier.width(WIDTH_DP.dp)) {

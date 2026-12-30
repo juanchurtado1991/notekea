@@ -18,10 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Which note or line a request means, from the vault to the frame, its few notes shown included: only what the person
- * chose or one full match is settled, and what is chosen stays so (the review of 2026-12-25).
- */
 class WhichOneTest {
     private val engine = FakeLlmEngine().apply { scoreOf = { _, _ -> 4f } }
     private val store = FakeNoteContentStore()
@@ -31,8 +27,6 @@ class WhichOneTest {
     private val search = PassageSearch(embedder, index, cache, engine)
     private val frames = TurnFrames(TaskFramer(engine, GhostModelJson()), search, VaultGuide(cache))
 
-    // The frame of [task] on [notes], their texts by their paths, when the model says its thing by [words] and picks
-    // the note that writes [note]; none when null.
     private suspend fun frameOf(
         task: TurnTask,
         notes: Map<String, String>,
@@ -69,7 +63,6 @@ class WhichOneTest {
         return frames.of(task, VAULT, notes.keys.map { entry(it) }, emptyList(), true, emptyList(), false, TODAY)
     }
 
-    // The id a question shows before the one that writes [wanted].
     private fun pickOf(shown: String, wanted: String?): String {
         val id = shown
             .lines()
@@ -136,7 +129,6 @@ class WhichOneTest {
         )
     }
 
-    // "Ana" was no word of the thing, and the model was pointed at Bob's.
     @Test
     fun `the only line with the thing's plain word is not settled when it is another's`() = runTest {
         val lines = listOf("- Bob invoice 50", "- Ana hosting 40")
@@ -149,7 +141,6 @@ class WhichOneTest {
         )
     }
 
-    // The conversations of 2026-12-26: the word for a note was looked for in the names too, and none wrote them all.
     @Test
     fun `the one note whose name writes the words is meant, though another is named a note`() = runTest {
         val shed = listOf("Home/Shed for the garden.md", "Work/Meeting notes.md", "Ideas/Related notes.md")
@@ -171,7 +162,6 @@ class WhichOneTest {
         )
     }
 
-    // The same conversations: the web's answer to keep told a month, and the notes of its days took every place shown.
     @Test
     fun `the note the request names is shown before those only the answer to keep names`() = runTest {
         val diary = (1..14).map { "Diario/2026-12-${it.toString().padStart(2, '0')}.md" }
@@ -202,7 +192,6 @@ class WhichOneTest {
             )
         }
 
-    // Of an item, the note need not write every word said: the one named a note was taken for the trip's.
     @Test
     fun `the word for a note finds no note by itself, in any language`() = runTest {
         val notes = notesOf(listOf("Lavoro/Nota spese.md", "Casa/Trasloco.md"))
@@ -211,7 +200,6 @@ class WhichOneTest {
         assertEquals(emptyList(), frameOf(task, notes, "la nota del viaggio", named = "viaggio")?.notes)
     }
 
-    // The lines asked about at the end of a turn that changes [line].
     private fun askedOf(line: String, frame: TaskFrame?): List<String> {
         val lines = frame?.targets?.single()?.lines ?: return emptyList()
         return frame.doubting(lines.entries.single { it.line == line }, emptyList()).map { it.line }
@@ -259,7 +247,6 @@ class WhichOneTest {
         assertEquals(listOf(null, rows, rows), listOf(frame?.entry, askedOf("- Gym 30", frame), frame?.options))
     }
 
-    // The review of 2026-12-26: with the gym chosen, "to 9:00 with Marta" offered every line again.
     @Test
     fun `a line chosen and said again is still it, whatever else the message writes, until its thing is another`() =
         runTest {
@@ -274,7 +261,6 @@ class WhichOneTest {
             assertEquals(listOf("- gym", "- dentist"), listOf(same, other).map { it?.entry?.line })
         }
 
-    // What else the request changes is of its own words, once the person said which line its thing is.
     @Test
     fun `beside a line chosen, one the request names is not asked about, and one it does not is`() = runTest {
         val path = RelativePath("Praxis/Plan.md")
@@ -320,7 +306,6 @@ class WhichOneTest {
 
     private val visits = "# Dezember\n- 09:00 Samuel\n- 10:00 Carla\n- 12:00 Berta"
 
-    // The review of 2026-12-25: "and Berta's to the 30th" moved Samuel's again.
     @Test
     fun `a message that goes on is held to neither line when it names another, and alike asks`() = runTest {
         val path = RelativePath("Praxis/Termine.md")
@@ -356,8 +341,6 @@ class WhichOneTest {
         assertEquals(listOf(options, true), listOf(frame?.options, task.wasAsked(frame?.options.orEmpty())))
     }
 
-    // What a turn changes may be no entry: offered, it is found again where it is, clicked or typed whole.
-    // It writes the "alle" of the request, as another note does: that tells nothing.
     @Test
     fun `a paragraph offered and chosen is the line meant, under its heading`() = runTest {
         val path = RelativePath("Scuola/Corsi.md")
@@ -407,7 +390,6 @@ class WhichOneTest {
         assertEquals(listOf(FrameEntry("- Water", "Weekend"), null), entries)
     }
 
-    // The third review, 2026-12-25: Ana's was moved to 11:00, and only Luis's still wrote the request's 10:00.
     @Test
     fun `a line chosen and changed is still the one meant, though another writes the first words`() = runTest {
         val path = RelativePath("Agenda/Dezember.md")
@@ -449,7 +431,6 @@ class WhichOneTest {
         assertEquals(listOf(home, false), listOf(frame?.meant, frame?.isGuessed))
     }
 
-    // The measurement of 2026-12-25: a note from all that is said of meetings was held to the template Meeting.
     @Test
     fun `a note whose name is one word among others is not settled`() = runTest {
         val notes = notesOf(listOf("Templates/Meeting.md", "Areas/Deep work.md"))
@@ -461,7 +442,6 @@ class WhichOneTest {
         assertEquals(listOf(null, RelativePath("Templates/Meeting.md")), listOf(several?.meant, named?.meant))
     }
 
-    // The fifth review, 2026-12-26: "Milk", told to "To what?", was taken for the line to change.
     @Test
     fun `an answer is a line only when it is one of the lines the question offered`() = runTest {
         val path = RelativePath("Home/Shopping.md")
@@ -481,7 +461,6 @@ class WhichOneTest {
         )
     }
 
-    // The fourth review, 2026-12-26: of thirty, one not offered was taken out unasked.
     @Test
     fun `every line that fits is open, and only those offered are cut`() = runTest {
         val log = "Clinic/Year.md" to (1..30).joinToString("\n") { "- checkup $it" }

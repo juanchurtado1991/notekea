@@ -24,10 +24,6 @@ import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 
-/**
- * How a loop turn ends: its answer shown as written and ended with the sources of the notes it names, and a model that
- * cannot run said as the model's failure, not as a turn that stopped.
- */
 class LoopEndTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -79,7 +75,6 @@ class LoopEndTest {
         )
     }
 
-    // Auto-Test 3.3-20 (2026-12-28): a good opinion of the trip's note was shown with no source.
     @Test
     fun `an opinion that never names the note it was asked of has it as its source`() = runTest {
         store.texts[arepas] = "Mix 2½ cups of warm water with the flour."
@@ -134,8 +129,6 @@ class LoopEndTest {
         assertEquals(listOf(emptyList(), emptyList()), shown)
     }
 
-    // Holdout web 6 (2026-12-12): a neighbour's phone the notes lack was offered to the web twice. An answer that
-    // would offer the web asks whether the task is about a private person, who gets none.
     @Test
     fun `an answer the notes lack asks if it is of a private person, who gets no web`() = runTest {
         store.texts[arepas] = "Mix the flour with water. Marta brings the cheese."
@@ -180,8 +173,6 @@ class LoopEndTest {
         assertEquals(listOf(true, false), offered)
     }
 
-    // The developer, 2026-12-10 (held-out web 1 and 2): the web is offered under an answer that says what the notes
-    // lack, not under one they answer whole, and never for a private person.
     @Test
     fun `an answer offers the web when it says what the notes lack, never whole or for a person`() = runTest {
         store.texts[arepas] = "Mix the flour with water. Marta brings the cheese."
@@ -213,12 +204,9 @@ class LoopEndTest {
             last.isWebOffered to last.isPersonWithheld
         }
 
-        // Holdout web 6, 2026-12-12: no web was asked, so nothing says a person is not searched.
         assertEquals(listOf(false to false, true to false, false to false), offered)
     }
 
-    // Review, 2026-12-12: "busca en internet el teléfono de Marta y guárdalo en una nota" stays a write, its web a
-    // private person's: the router's answer carries to the end, asked once, and no web is offered.
     @Test
     fun `a write that asks the web for a private person offers none, the person asked once`() = runTest {
         store.texts[arepas] = "Mix the flour with water. Marta brings the cheese."
@@ -285,8 +273,6 @@ class LoopEndTest {
         assertEquals(AgentStep.Failed(LlmError.EngineFailed), stepsOf("how much water do the arepas take?").last())
     }
 
-    // The review of 2026-12-19 (L1): the model failing on the final answer left it empty, which read as the notes
-    // lacking it, and the web was offered instead of the failure.
     @Test
     fun `a model that fails on the final answer, with no answer of the move's own, ends the turn as its failure`() =
         runTest {

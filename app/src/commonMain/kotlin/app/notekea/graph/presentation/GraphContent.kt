@@ -70,11 +70,6 @@ private const val INSPECTOR_WIDTH_DP = 280
 private const val LEGEND_DOT_DP = 8
 private const val EXCLUDED_ALPHA = 0.45f
 
-/**
- * The graph tab: toolbar, map and folder legend (a click leaves a folder out). Keys work in the active pane
- * ([isActive]): arrows move between connected notes, `Enter` opens, `Space` toggles the card, `Esc` goes back to the
- * note, `Mod+F` finds.
- */
 @Composable
 fun GraphContent(
     state: GraphState,
@@ -129,7 +124,6 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
             NoNote(onIntent, Modifier.align(Alignment.Center))
         }
 
-        // The note's own dot and name sit in the middle; what the tab says goes below them, never over them.
         if (state.isEmpty) {
             EmptyState(
                 stringResource(Res.string.graph_empty_title),
@@ -167,7 +161,6 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
     }
 }
 
-/** The selected note's card over the map; it stays until hidden. */
 @Composable
 private fun InspectorCard(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
     Surface(
@@ -221,7 +214,6 @@ private fun onKey(key: Key, isSearching: Boolean, onIntent: (GraphIntent) -> Uni
     return true
 }
 
-/** Finds notes by name on the map: Enter goes through them, Esc closes. */
 @Composable
 private fun SearchBar(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
     val label = when {
@@ -253,7 +245,6 @@ private fun SearchBar(state: GraphState, onIntent: (GraphIntent) -> Unit, modifi
 @Composable
 private fun matchCount(index: Int, count: Int): String = stringResource(Res.string.editor_find_count, index + 1, count)
 
-/** The legend, and notices: the index is not ready, or the vault is too large. */
 @Composable
 private fun Footer(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     val message = when {

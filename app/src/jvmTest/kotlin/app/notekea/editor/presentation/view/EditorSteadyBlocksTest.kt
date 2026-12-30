@@ -18,9 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A block is drawn by one component and edited in another: entering it with the cursor must move nothing. */
 class EditorSteadyBlocksTest {
-    /** Where what is painted is: its rows, and its first and last columns. */
     private data class Painted(val rows: IntRange, val columns: IntRange)
 
     private val steady = mapOf(
@@ -45,7 +43,6 @@ class EditorSteadyBlocksTest {
         "code" to "```kotlin\nval a = 1\n```"
     )
 
-    /** They change on purpose: a table has its bar, a divider its `---`, a picture its frame. */
     private val edited = mapOf(
         "a table" to "| A | B |\n| --- | --- |\n| 1 | 2 |",
         "a divider" to "---",
@@ -57,7 +54,7 @@ class EditorSteadyBlocksTest {
         val moved = steady.mapNotNull { (name, text) ->
             val (drawn, withCursor) = paintedOf(text)
 
-            // The two lines and the block: with less, the block was not painted and nothing was compared.
+            // The two lines and the block: with fewer, the block was not painted and nothing was compared.
             assertTrue(drawn.size > 2, "$name: $drawn")
 
             "$name: $drawn -> $withCursor".takeIf { drawn != withCursor }
@@ -78,7 +75,6 @@ class EditorSteadyBlocksTest {
             )
         }
 
-    /** The note with [text] between two lines, with the cursor in the first one and then in [text]. */
     private fun paintedOf(text: String): Pair<List<Painted>, List<Painted>> {
         val note = "$LINE\n\n$text\n\n$LINE"
 
@@ -115,7 +111,6 @@ class EditorSteadyBlocksTest {
         return found
     }
 
-    /** Every group of rows with something painted, under the note's title. */
     private fun paintedIn(pixels: PixelMap): List<Painted> {
         val empty = pixels[0, HEIGHT - 1]
 

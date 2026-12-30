@@ -11,7 +11,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A study card written by hand from the editor's More menu, over real use cases and fakes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorCardsTest : ViewModelTestBase() {
     private val fixture = EditorViewModels(testDispatcher)
@@ -24,14 +23,12 @@ class EditorCardsTest : ViewModelTestBase() {
         }
     }
 
-    // The code review of PR B: a deck tagged in the note's properties got a second heading and tag.
     @Test
     fun `a note whose properties tag it a deck gets the card alone`() = runViewModelTest(::viewModel) {
         send(EditorIntent.OnOpen(DECK))
         send(EditorIntent.OnCardOpen)
         send(EditorIntent.OnCardAdd("Rent?", "650 USD"))
         val written = fixture.store.texts[DECK]
-        // Apart from the line above it, as every card is (2026-12-07).
         val expected = DECK_TEXT + "\nRent?::650 USD\n"
         assertEquals(expected, written)
     }
@@ -98,7 +95,6 @@ class EditorCardsTest : ViewModelTestBase() {
         )
     }
 
-    /** Sends [intent], then lets the edits reach the ViewModel and its saves reach the disk. */
     private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent, SETTLE_MILLIS)
 
     companion object {

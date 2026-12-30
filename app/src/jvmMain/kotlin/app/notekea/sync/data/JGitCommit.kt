@@ -4,10 +4,6 @@ import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.errors.EmptyCommitException
 import org.eclipse.jgit.lib.RepositoryState
 
-/**
- * Commits every change of the vault, leaving out first what no other device could use: files over the host's limit
- * ([LargeFiles]) and folders holding a repository of their own ([NestedRepositories]).
- */
 internal object JGitCommit {
     private const val ALL = "."
     private const val USER = "user"
@@ -17,7 +13,6 @@ internal object JGitCommit {
     private const val AUTHOR_EMAIL = "notekea@localhost"
 
     fun all(git: Git, message: String) {
-        // What nothing keeps out any more (a film compressed, a folder no longer a repository) is synced again.
         JGitExclude.review(git) { LargeFiles.isOver(it) || NestedRepositories.isNested(it) }
 
         val status = git.status().call()
@@ -43,7 +38,6 @@ internal object JGitCommit {
         val name = config.getString(USER, null, NAME) ?: AUTHOR
         val email = config.getString(USER, null, EMAIL) ?: AUTHOR_EMAIL
 
-        // A merge's commit is made whatever it holds.
         val isMerging = git.repository.repositoryState != RepositoryState.SAFE
 
         try {

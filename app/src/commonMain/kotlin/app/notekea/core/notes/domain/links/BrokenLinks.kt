@@ -9,11 +9,6 @@ import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.notes.domain.templates.Templates
 
-/**
- * The links that name a note and lead to nothing, wiki links and Markdown ones, one per note and target. A name several
- * notes share leads to the closest one; a link to a heading of its own note, a file of another kind (an image, a PDF)
- * or a day's note is not broken, nor are a template's.
- */
 class BrokenLinks(private val linkFinder: LinkFinder) {
     private val dailyNotes = DailyNotes()
     private val templates = Templates()
@@ -54,7 +49,6 @@ class BrokenLinks(private val linkFinder: LinkFinder) {
         return BrokenLink(source, target, link.targetStart until link.targetEnd)
     }
 
-    // A Markdown link is read from its note's folder and a wiki link from the vault's root: the same name for both.
     private fun targetOf(link: NoteLink, source: RelativePath): String? {
         val written = when (link.kind) {
             LinkKind.WIKI -> link.target.trim().takeUnless(EmbedTarget::isFile)

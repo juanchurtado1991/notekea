@@ -3,10 +3,6 @@ package app.notekea.core.notes.domain.frontmatter
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteMetadata
 
-/**
- * Types each property by its text, as Obsidian does: list, checkbox, number, date (`YYYY-MM-DD`) or text; others are
- * [PropertyValue.Other], and non-YAML lines make it [FrontmatterContent.Invalid].
- */
 class FrontmatterReader {
 
     fun read(header: String): FrontmatterContent {
@@ -23,10 +19,6 @@ class FrontmatterReader {
         return FrontmatterContent.Properties(properties)
     }
 
-    /**
-     * Tags, aliases and title, keys in any case, each read alone so a malformed one is left out without losing the
-     * others. Text is split, tags at commas and spaces, aliases at commas; tags lose their `#`.
-     */
     fun metadataOf(header: String): NoteMetadata {
         val frontmatter = FrontmatterBlocks.of(header) ?: return NoteMetadata.NONE
 
@@ -67,7 +59,6 @@ class FrontmatterReader {
             .distinct()
     }
 
-    /** A list, a text, or null for anything else. */
     private fun yamlOf(block: FrontmatterBlocks.Block): YamlNode? {
         val inline = block.inlineValue
         val continuation = block.continuation.filter { isValueLine(it) }
@@ -97,13 +88,11 @@ class FrontmatterReader {
         }
     }
 
-    // Items under the key, or a plain text that goes on over several lines; a nested map is neither.
     private fun continuationNode(inline: String, continuation: List<String>): YamlNode? {
         val lines = continuation.map { it.trim() }
         val isItems = inline.isEmpty() && lines.all { it.startsWith(YamlValues.ITEM_MARK) }
 
         if (isItems) {
-            // An empty item, or one that is only a comment, is no item.
             val items = lines.mapNotNull {
                 scalarOf(YamlValues.itemOf(it))
             }
@@ -120,10 +109,6 @@ class FrontmatterReader {
         return if (isText) scalarOf(text)?.let { YamlNode.Text(it) } else null
     }
 
-    /**
-     * Quoted text without its quotes, plain text as written; null for a YAML null, a map or plain text YAML refuses
-     * (`a: b`).
-     */
     private fun scalarOf(text: String): String? = when {
         YamlValues.isQuoted(text) -> YamlValues.unquoted(text)
         text.lowercase() in YAML_NULLS -> null
@@ -140,7 +125,6 @@ class FrontmatterReader {
     fun valueOf(block: FrontmatterBlocks.Block): PropertyValue {
         val inline = block.inlineValue
 
-        // A comment line under a property is no part of its value: it made the value unreadable (bug hunt S6).
         val continuation = block.continuation.filter { isValueLine(it) }
 
         val isList = block.key?.lowercase() in YamlValues.LIST_KEYS
@@ -169,7 +153,6 @@ class FrontmatterReader {
         }
     }
 
-    /** A list of items, or a nested value the form leaves to the source. */
     private fun continuationValue(
         block: FrontmatterBlocks.Block,
         inline: String,
@@ -187,7 +170,6 @@ class FrontmatterReader {
         return PropertyValue.Items(items.filter { it.isNotEmpty() })
     }
 
-    /** A checkbox, a number, a date or text. */
     fun scalarValue(text: String): PropertyValue {
         val lowered = text.lowercase()
 
@@ -213,7 +195,6 @@ class FrontmatterReader {
         }
     }
 
-    /** 1-based; null when every line is a YAML property. */
     private fun invalidLine(frontmatter: FrontmatterBlocks): Int? {
         var line = 0
         val keys = mutableSetOf<String>()

@@ -2,10 +2,6 @@ package app.notekea.chat.presentation.model
 
 import app.notekea.chat.domain.context.WorkContext
 
-/**
- * The state once the person is at [working]: a place added or a selection removed stays so while what it names is the
- * same (the same place, the same selection), and is undone when the person moves on.
- */
 fun ChatState.at(working: WorkContext?): ChatState {
     val before = this.working
     val isSamePlace = before?.place == working?.place && before?.name == working?.name
@@ -24,10 +20,8 @@ fun ChatState.without(part: WorkPart): ChatState = when (part) {
     WorkPart.SELECTED -> copy(isSelectedHidden = true)
 }
 
-/** The state with the place told to the model, its chip added. */
 fun ChatState.withPlace(): ChatState = copy(isPlaceShared = true)
 
-/** The state after an intent of where the person is: moving, adding the place's chip or removing a chip. */
 fun ChatState.working(intent: ChatIntent.WorkIntent): ChatState = when (intent) {
     is ChatIntent.OnWorkChange -> at(intent.working)
     is ChatIntent.OnWorkRemove -> without(intent.part)

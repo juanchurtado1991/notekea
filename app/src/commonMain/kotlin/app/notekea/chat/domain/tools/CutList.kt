@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tools
 
-/** A list a tool gives the model cut at its first items, how many it leaves out said, so they are not taken for all. */
 internal object CutList {
     fun inLine(items: List<String>, most: Int): String = of(items, most, ", ", ", and ", " more")
 

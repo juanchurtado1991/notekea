@@ -52,11 +52,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-/**
- * Builds the real desktop dependency graph (no global Koin) and resolves its root bindings. The settings file and
- * database are replaced by in-memory ones and the main dispatcher is never advanced, so nothing touches the user's
- * data.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DesktopModulesTest {
     private val inMemorySettings = module {
@@ -109,8 +104,7 @@ class DesktopModulesTest {
         assertIs<KnownFileOpener>(koinApplication.koin.get<FileOpener>())
     }
 
-    // The chat takes its site search with getOrNull: a binding missing there would only make the feature vanish,
-    // so it is asked for by name here (2026-11-13).
+    // The chat takes its site search with getOrNull, so a missing binding would only silently remove the feature.
     @Test
     fun `the chat resolves with the web sources it looks further in and the page clipper`() {
         val koin = koinApplication.koin
@@ -128,8 +122,6 @@ class DesktopModulesTest {
         assertSame(expected = koin.get<RecentVaultsStore>(), actual = koin.get<RecentVaultsStore>())
     }
 
-    // Audit: nothing ended the embedder's timer or freed its model when Koin stopped, as it does after every Auto-Test
-    // case.
     @Test
     fun `closing Koin closes the embedder`() {
         val embedder = koinApplication.koin.get<TextEmbedder>() as LlamaTextEmbedder
@@ -140,7 +132,6 @@ class DesktopModulesTest {
         assertEquals(expected = false to true, actual = closedWhileOpen to embedder.isClosed)
     }
 
-    // Every search, graph and panel kept a copy of its own of the whole vault.
     @Test
     fun `what reads the whole vault shares one copy of its texts`() = runTest {
         val contents = FakeNoteContentStore()
@@ -157,7 +148,6 @@ class DesktopModulesTest {
         assertEquals(notes.map { it.file.path }, contents.reads)
     }
 
-    // Locks of their own would let a save make a note again in the place it had just moved from.
     @Test
     fun `saves, moves, the trash and a sync wait for each other`() = runTest {
         val dispatchers = FakeAppDispatchers(StandardTestDispatcher(testScheduler))

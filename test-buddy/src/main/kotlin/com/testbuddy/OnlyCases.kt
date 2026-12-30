@@ -1,9 +1,5 @@
 package com.testbuddy
 
-/**
- * The suite with only the cases whose ID starts with one of [prefixes] (`"1.6"`, `"1.6-03"`), for a feature's smoke
- * test; no prefix keeps them all.
- */
 public fun Suite.only(prefixes: List<String>): Suite {
     if (prefixes.isEmpty()) return this
 
@@ -13,7 +9,7 @@ public fun Suite.only(prefixes: List<String>): Suite {
             id.startsWith("$prefix.")
     }
 
-    // A selection that names nothing (a typo, "9.99") ran no case and passed: it is refused instead.
+    // A selection naming nothing (a typo) would run no case and pass, so it is refused.
     val named = (automated.map { it.id } + manual.map { it.id })
 
     prefixes.forEach { prefix ->

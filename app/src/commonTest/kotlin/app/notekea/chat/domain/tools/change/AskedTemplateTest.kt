@@ -12,11 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * A template the request asks for by kind ("use the meeting template") is used though the task does not write its name.
- */
 class AskedTemplateTest {
-    // What the tool says of the new note the model asked for with Templates/Meeting, for [task].
     private suspend fun saidFor(task: TurnTask, template: String = ""): String {
         val context = ToolContext(
             VAULT,
@@ -44,7 +40,6 @@ class AskedTemplateTest {
         )
     }
 
-    // Suite3 9 (2026-12-16): "creala como nota en Meetings" made the meeting template, and kept none of the answer.
     @Test
     fun `an answer to keep is never made from a template, its text would be lost`() = runTest {
         val said = saidFor(
@@ -55,7 +50,6 @@ class AskedTemplateTest {
         assertTrue("the template \"Templates/Meeting\"" in said)
     }
 
-    // The review of 2026-12-16: a thanks under the request left out the template it names.
     @Test
     fun `a second line under the request leaves the template it names`() = runTest {
         val said = saidFor(

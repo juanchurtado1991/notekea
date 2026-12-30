@@ -9,10 +9,6 @@ import app.notekea.chat.domain.replies.DescribeVaultUseCase
 import app.notekea.core.notes.domain.NoteEntry
 import kotlinx.coroutines.flow.Flow
 
-/**
- * How the chat replies once it knows what was asked, for [ChatViewModel]: talk ([ConverseUseCase]), how to use the
- * app ([AnswerHelpUseCase], with the [shortcuts] of this system), or what the vault holds ([DescribeVaultUseCase]).
- */
 internal class ChatReplies(
     private val vaultPath: String,
     private val converse: ConverseUseCase,

@@ -3,20 +3,12 @@ package app.notekea.core.notes.domain.index
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
-/**
- * [highlight] is the sentence sharing the most words with the search, and [keywords] the few longest shared words, so a
- * row marks those and not whole lines.
- */
 data class PassageSnippet(
     val text: String,
     val highlight: IntRange,
     val keywords: List<IntRange> = emptyList()
 ) {
     companion object {
-        /**
-         * [passage] without headings, each line made [plain], with its best-scoring sentence (by default, how many
-         * [normalized] [words] it holds) as highlight; the first when none scores.
-         */
         fun of(
             passage: String,
             words: Set<String>,
@@ -45,19 +37,16 @@ data class PassageSnippet(
             )
         }
 
-        /** The lowercase words of [text] a snippet is looked for by: letters alone, three or more. */
         fun wordsOf(text: String): Set<String> = WORD
             .findAll(text.lowercase())
             .map { it.value }
             .toSet()
 
-        /** A `# comment` in a code block is no heading. */
         private fun withoutHeadings(lines: List<String>): List<String> {
             val fences = FenceTracker()
             return lines.filterNot { isHeading(it, fences) }
         }
 
-        // Every line goes through the fences, in order, so they know where code starts and ends.
         private fun isHeading(line: String, fences: FenceTracker): Boolean {
             val isCode = fences.read(line)
             return !isCode && MarkdownSyntax.HEADING.matches(line)
@@ -96,7 +85,7 @@ data class PassageSnippet(
 
         private const val MAX_KEYWORDS = 3
 
-        /** A sentence ends at its marks followed by a space or the end, so "3.500" and "v2.1" stay whole. */
+        /** A sentence ends at its marks before a space or the end, so "3.500" and "v2.1" stay whole. */
         internal val SENTENCE = Regex(".+?(?:[.!?]+(?=\\s|$)|$)")
         private val WORD = Regex("\\p{L}{3,}")
     }

@@ -32,7 +32,6 @@ class CreateEntryUseCasesTest {
         assertEquals(listOf(success("Ideas/Untitled.md"), success("Ideas/Untitled 2.md")), listOf(first, second))
     }
 
-    // The developer's request of 2026-11-14: a new note starts with the day it was created and its tags.
     @Test
     fun `a new note is written with its default properties`() = runTest {
         val store = FakeNoteContentStore()

@@ -31,7 +31,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.test.Test
 
-/** The chat follows the answer as it is written. */
 @OptIn(ExperimentalTestApi::class)
 class ChatFollowingTest {
     private val entry = ChatPreviewData.writing.copy(step = ChatStep.WRITING, sources = emptyList())
@@ -57,7 +56,7 @@ class ChatFollowingTest {
 
         answer += "\n\nThe last words."
 
-        // The answer's Markdown is read on a background thread, which being idle does not wait for.
+        // Markdown is parsed on a background thread, which waiting until idle does not wait for.
         waitUntilAtLeastOneExists(hasText("The last words.", true), WAIT_MILLIS)
 
         onNodeWithText("The last words.", true).assertIsDisplayed()
@@ -108,7 +107,6 @@ class ChatFollowingTest {
         onNodeWithText("The last words.").assertIsDisplayed()
     }
 
-    /** The person's own scroll by [pixels], held while [during] happens, as a hand on the wheel. */
     private fun ComposeUiTest.personScrolls(
         list: LazyListState,
         scope: CoroutineScope,

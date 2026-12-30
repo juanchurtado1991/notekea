@@ -59,7 +59,6 @@ private val TABLE_ACTIONS: List<List<Triple<TableAction, ImageVector, StringReso
     )
 )
 
-/** The bar over the table at the cursor: add or delete rows and columns, align the column. */
 @Composable
 internal fun TableBar(onIntent: (EditorIntent) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -77,7 +76,6 @@ internal fun TableBar(onIntent: (EditorIntent) -> Unit, modifier: Modifier = Mod
     }
 }
 
-/** The bar's actions on a right click anywhere in [content]; the keyboard stays in the cell. */
 @Composable
 internal fun TableMenuArea(onIntent: (EditorIntent) -> Unit, content: @Composable () -> Unit) {
     NotekeaContextMenuArea(

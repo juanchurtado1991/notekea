@@ -8,7 +8,6 @@ import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 import kotlin.test.AfterTest
 
-/** A test of the real adapters on a temporary [vault], deleted after it. */
 abstract class VaultOnDiskTestBase {
     protected val testDispatcher = StandardTestDispatcher()
     protected val dispatchers = FakeAppDispatchers(testDispatcher)

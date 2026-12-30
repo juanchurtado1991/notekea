@@ -5,7 +5,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A vault's bookmarks: toggled, reordered, and following renames and deletions. */
 class BookmarksTest {
     private val bookmarks = Bookmarks(listOf("Welcome.md", "Recipes", "Recipes/Arepas.md", "plate.png").map(::path))
 

@@ -13,10 +13,6 @@ import app.notekea.resources.switch_vault_title
 import app.notekea.resources.tree_cancel
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * "Open another vault?" before the rail's button leaves the vault named [vaultName] for the vault picker. Nothing is
- * lost either way.
- */
 @Composable
 internal fun SwitchVaultDialog(
     vaultName: String,
@@ -33,7 +29,6 @@ internal fun SwitchVaultDialog(
     )
 }
 
-/** The rail's Open another vault: it asks first ([SwitchVaultDialog]), and only its confirm calls [onSwitchVault]. */
 @Composable
 internal fun switchVaultAsked(vaultName: String, onSwitchVault: () -> Unit): () -> Unit {
     var isAsked by remember { mutableStateOf(false) }

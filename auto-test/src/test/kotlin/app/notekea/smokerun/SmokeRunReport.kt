@@ -6,11 +6,6 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
 
-/**
- * What a performance pass reads from the automated smoke runs: a line per sample in `memory.csv` (the run, the moment,
- * the Java heap in use and held, the process's resident memory and its peak, Skia's caches, and the seconds since the
- * sample before), in the folder the `smokeRun` Gradle task names; a plain test run records nothing.
- */
 internal object SmokeRunReport {
     private const val REPORT_DIR = "notekea.smokeRun.reportDir"
     private const val IDLE_SECONDS = "notekea.smokeRun.idleSeconds"
@@ -26,7 +21,7 @@ internal object SmokeRunReport {
     private var lastSample = System.nanoTime()
 
     init {
-        // Peaks between samples are what a budget is about, and a sample only sees the moment after the work.
+        // A thread samples the peak, since a sample only sees the moment after the work.
         if (folder != null) {
             thread(isDaemon = true) {
                 while (true) {
@@ -40,10 +35,8 @@ internal object SmokeRunReport {
         }
     }
 
-    /** How long the idle run waits with a vault open, in seconds: 0 in a plain test run. */
     val idleSeconds: Long get() = System.getProperty(IDLE_SECONDS)?.toLongOrNull() ?: 0L
 
-    /** Samples the memory now, as [moment] of [run]. */
     fun sample(run: String, moment: String) {
         val seconds = (System.nanoTime() - lastSample) / NANOS_PER_SECOND
         val folder = folder ?: return

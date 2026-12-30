@@ -34,7 +34,6 @@ import app.notekea.resources.chat_step_planning
 import app.notekea.resources.chat_step_working
 import app.notekea.resources.chat_step_writing
 
-/** A step of the chat's own, in the chat's language. */
 @Composable
 internal fun stepTextOf(step: ChatStep): String = when (step) {
     ChatStep.PLANNING -> replyString(Res.string.chat_step_planning)
@@ -43,7 +42,6 @@ internal fun stepTextOf(step: ChatStep): String = when (step) {
     ChatStep.WRITING -> replyString(Res.string.chat_step_writing)
 }
 
-/** A move by what it does: a look-up named by its tool, else a change prepared, a look, or a figure worked out. */
 @Composable
 internal fun taskTextOf(line: AgentMoveLine): String = when (line.move) {
     SearchTool.NAME -> replyString(Res.string.chat_agent_search, line.target)
@@ -63,7 +61,6 @@ private fun otherTextOf(line: AgentMoveLine): String = when {
     else -> replyString(Res.string.chat_agent_worked)
 }
 
-/** What a turn sets out to do, as its folded steps are titled. */
 @Composable
 internal fun goalTextOf(goal: ChatGoal): String {
     val said = when (goal) {

@@ -12,12 +12,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/**
- * Two notes whose names differ only in case, made where the disk tells them apart: elsewhere they are one file, and one
- * of them was lost to every computer at the next commit.
- */
 class CaseTwinsTest : TwoComputers("notekea-case-twins") {
-    // On this computer's own disk, whichever it is: macOS and Windows stop, Linux has both.
+    // Runs on this computer's own disk: macOS and Windows stop, Linux keeps both.
     @Test
     fun `a pull never writes one note over the other`() = runBlocking {
         bothConnected()
@@ -54,7 +50,6 @@ class CaseTwinsTest : TwoComputers("notekea-case-twins") {
         )
     }
 
-    // The old name was taken for gone, as one side has it no more, and its edit was written over the renamed note.
     @Test
     fun `where the disk tells no case apart, a note renamed in case on one side and edited on the other stops`() =
         runBlocking {
@@ -95,14 +90,12 @@ class CaseTwinsTest : TwoComputers("notekea-case-twins") {
         listOf(laptop, desktop).forEach { git.connect(it.path, url, null) }
     }
 
-    /** The remote's commit brought in as on a disk that tells no case apart. */
     private fun File.bring() = Git.open(this).use {
         it.fetch().call()
         val theirs = it.repository.resolve("${JGitBranches.REMOTE_REFS}main")
         JGitMerge(it, isCaseTold = false) { message -> JGitCommit.all(it, message) }.bring(theirs)
     }
 
-    /** Committed and pushed without the files, as this disk may not hold both. */
     private suspend fun File.commitUnchecked(vararg files: Pair<String, String>, removed: String? = null) {
         Git.open(this).use { opened ->
             val index = opened.repository.lockDirCache()

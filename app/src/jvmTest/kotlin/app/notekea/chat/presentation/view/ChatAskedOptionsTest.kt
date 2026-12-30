@@ -21,7 +21,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The "remember this" tick under the answers to a question back: one line kept per tick, wherever the list scrolls. */
 @OptIn(ExperimentalTestApi::class)
 class ChatAskedOptionsTest {
     private val castro = RelativePath("People/$CASTRO.md")
@@ -79,7 +78,6 @@ class ChatAskedOptionsTest {
         }
 
         onNodeWithText(REMEMBER).performClick()
-        // The person goes on elsewhere, as to the question field: the focus no longer holds the item in the list.
         runOnIdle { focus.clearFocus() }
         onNode(matcher = hasScrollToIndexAction()).performScrollToIndex(FILLERS)
         onNodeWithText(REMEMBER).assertDoesNotExist()

@@ -15,10 +15,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * [state] changes only through [reduce]; [effects] are delivered once; [onIntent] records the intent in the
- * [IntentTrail]. [launchGuarded] catches unexpected exceptions, always rethrowing cancellation.
- */
 abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
     private val effectChannel = Channel<E>(Channel.BUFFERED)
     private val mutableState = MutableStateFlow(initialState)
@@ -39,7 +35,6 @@ abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
         effectChannel.trySend(effect)
     }
 
-    /** Returns the job, so a caller can skip a second submit while the first runs. */
     protected fun launchGuarded(onError: (Throwable) -> Unit, block: suspend () -> Unit): Job = viewModelScope.launch {
         try {
             block()
@@ -50,7 +45,6 @@ abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
         }
     }
 
-    /** [launchGuarded] whose unexpected failure is only logged, with [message] at [severity]. */
     protected fun launchLogged(
         message: String,
         severity: Severity = Severity.Error,
@@ -62,7 +56,6 @@ abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
         block
     )
 
-    /** This ViewModel as a [ViewModelHost] whose [ViewModelHost.launch] hands failures to [onUnhandled] by default. */
     protected fun hostOf(onUnhandled: (Throwable) -> Unit): ViewModelHost<S, E> = object : ViewModelHost<S, E> {
         override val state: StateFlow<S> get() = this@BaseViewModel.state
 

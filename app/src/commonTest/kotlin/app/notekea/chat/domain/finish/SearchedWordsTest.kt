@@ -19,7 +19,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Nothing the model saw in the notes or earlier in the chat is searched on the web unless the person says so. */
 class SearchedWordsTest {
     private val rewrites = mutableListOf<String>()
 
@@ -55,7 +54,6 @@ class SearchedWordsTest {
             is Search.Refused -> "refused"
         }
 
-    // An everyday search is sent as the model writes it, in no call more.
     @Test
     fun `a query of the request's words or of the model's own is sent as it is`() = runTest {
         val state = stateOf("suche im Netz nach Wanderwegen im Harz", names = listOf("Reisen/Wanderungen im Allgäu"))
@@ -68,7 +66,6 @@ class SearchedWordsTest {
         )
     }
 
-    // The final review (2026-12-28): "look up a good lawyer" was searched with what the diary says of whom and why.
     @Test
     fun `a query with words of a note read is written again by a call that never saw it`() = runTest {
         val task = "cherche en ligne un bon avocat"
@@ -77,7 +74,6 @@ class SearchedWordsTest {
         assertEquals(listOf(REWRITTEN, listOf(task)), listOf(sentOf("avocat divorce Paul", state), rewrites))
     }
 
-    // Its words may be the notes' in others: "Scheidung" read, "divorce" searched.
     @Test
     fun `once notes were read, words the request does not say are not sent, though no note writes them`() = runTest {
         val state = stateOf("find a good lawyer online")
@@ -98,7 +94,6 @@ class SearchedWordsTest {
         )
     }
 
-    // The conversations of 2026-12-28: "add that to my garden plan" searched the same seeds again, and was asked about.
     @Test
     fun `what the chat searched before may be searched again, and nothing else it said`() = runTest {
         val before = "suche im Netz, wann man San-Marzano-Tomaten aussät"
@@ -114,7 +109,6 @@ class SearchedWordsTest {
         assertEquals(listOf("San-Marzano Tomaten Aussaat", REWRITTEN), queries.map { sentOf(it, state) })
     }
 
-    // "Find reviews of the books on my list": the request does not name them, so the person says what may be sent.
     @Test
     fun `a request that does not name what it searches shows its query, and the button or a yes sends it`() = runTest {
         val words = SaidWords(
@@ -146,7 +140,6 @@ class SearchedWordsTest {
         )
     }
 
-    // The review of 2026-12-29: "sí, pero sin el nombre de Ana" was a yes, and sent the query with Ana.
     @Test
     fun `a yes with a condition sends no query, whichever of its words are read as the yes`() = runTest {
         val task = "busca un regalo para alguien de mi lista"
@@ -174,7 +167,6 @@ class SearchedWordsTest {
         assertEquals(List(2) { "refused" }, sent)
     }
 
-    // A person who has just said no is not answered by sending a search the chat made for something else.
     @Test
     fun `after a no, what the chat searched before is not sent in its place`() = runTest {
         val words = SaidWords(WordsQuestions.UNNAMED to listOf("i libri della mia lista"))
@@ -195,7 +187,6 @@ class SearchedWordsTest {
         assertEquals(listOf(BEFORE, "refused"), listOf(sentOf(BEFORE, state), sentOf(BEFORE, declined)))
     }
 
-    // With no note read, words of the model's own are harmless, and still not what the person asked for.
     @Test
     fun `after a no, words of the model's own are not searched, though no note was read`() = runTest {
         val words = SaidWords(WordsQuestions.UNNAMED to listOf("dem zweiten"))
@@ -245,7 +236,6 @@ class SearchedWordsTest {
         )
     }
 
-    // The mark that draws "⚠️" in color was a word of its own, which the query did not say: the name seemed unsaid.
     @Test
     fun `the name of a note is kept from the web also when it starts with an emoji`() = runTest {
         val names = listOf("Ana Ruiz", "\u26A0\uFE0F Ana Ruiz")

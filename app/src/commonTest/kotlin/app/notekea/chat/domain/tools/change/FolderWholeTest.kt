@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A folder the task names means all of its notes. */
 class FolderWholeTest {
     private val notes = listOf(
         "Ideas/Local AI.md",

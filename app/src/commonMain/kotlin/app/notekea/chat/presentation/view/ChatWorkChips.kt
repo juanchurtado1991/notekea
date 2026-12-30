@@ -46,10 +46,6 @@ private val VIEW_NAMES: Map<WorkPlace, StringResource> = mapOf(
     WorkPlace.SETTINGS to Res.string.chat_work_settings
 )
 
-/**
- * Above the question field, where the person is: the place with its section, told to the chat only once clicked
- * (dimmed, "+", until then), and the text selected; each × takes it back.
- */
 @Composable
 internal fun ChatWorkChips(
     working: WorkContext,
@@ -95,7 +91,6 @@ internal fun ChatWorkChips(
     }
 }
 
-/** The place not told to the chat: dimmed, with a "+", and told once clicked. */
 @Composable
 private fun PlaceToShare(label: String, onShare: () -> Unit) {
     val shape = RoundedCornerShape(FULL_ROUND)
@@ -114,7 +109,6 @@ private fun PlaceToShare(label: String, onShare: () -> Unit) {
     )
 }
 
-// A note, a file or a folder by its name, a view by what the app calls it; the section after a dot.
 @Composable
 private fun placeOf(working: WorkContext): String {
     val view = VIEW_NAMES[working.place]

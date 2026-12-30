@@ -5,15 +5,7 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.WebAddress
 
-/**
- * A note written from web pages lists, by code, the pages it does not link, as the model names them as bare sites or
- * leaves one out.
- */
 internal object PageSources {
-    /**
-     * [text] with every page of [pages] it does not link listed under it, in the language of [request]: under the
-     * sources heading the text ends with, if it has one, else under a new one.
-     */
     fun listed(text: String, pages: List<ReadPage>, request: String): String {
         val linked = WebLinks.addressesIn(text).toSet()
 
@@ -35,8 +27,6 @@ internal object PageSources {
         return "$body\n\n## ${NoteHeadings.sources(request)}\n$lines"
     }
 
-    // Whether the text ends with a list of its sources, whatever its heading says in whatever language: under its last
-    // heading, a list each of whose items links a page or names a site ("- Rome2rio.com").
     private fun isSourcesLast(text: String): Boolean {
         val all = MarkdownCode.linesOutsideFences(text)
         val heading = all.indexOfLast { LineMarks.of(it).isSectionHeading }
@@ -59,7 +49,6 @@ internal object PageSources {
         }
     }
 
-    // The page's title when it has one, else its site; brackets dropped, as they would end the link's text.
     private fun nameOf(page: ReadPage): String {
         val title = page
             .title
@@ -74,7 +63,6 @@ internal object PageSources {
         return title.ifBlank { page.host }
     }
 
-    /** A site's name as an address writes it: "rome2rio.com", "www.cp.pt". */
     val SITE = Regex("(?<![\\p{L}\\p{N}@])[\\p{L}\\p{N}-]+${WebAddress.INNER_HOST_PARTS}\\.\\p{L}{2,}\\b")
 
     private const val MOST_TITLE = 100

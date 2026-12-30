@@ -3,10 +3,6 @@ package com.testbuddy
 import java.nio.file.Files
 import java.nio.file.Path
 
-/**
- * The file checks of [CaseScope]. Apps save in the background, so each check polls the disk through [waitFor], which
- * lets the app run between polls and answers whether the condition held in time.
- */
 internal class CaseFiles(private val folders: CaseFolders, private val waitFor: (condition: () -> Boolean) -> Boolean) {
     fun resolve(path: String): Path = folders
         .data

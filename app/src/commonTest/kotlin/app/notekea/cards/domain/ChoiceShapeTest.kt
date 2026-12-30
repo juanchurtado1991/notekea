@@ -3,7 +3,6 @@ package app.notekea.cards.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A wrong option shaped like the right answer, so it does not give the answer away. */
 class ChoiceShapeTest {
     @Test
     fun `a wrong option has a number when the answer has one and about as many words`() {

@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CardLimitsTest {
-    // The developer's review of 2026-11-27, card 36: the answer dropped "up to … each year".
     @Test
     fun `an answer that drops a limit near what it copies is caught`() {
         assertEquals(
@@ -27,9 +26,7 @@ class CardLimitsTest {
             listOf(
                 CardLimits.droppedIn("Hasta 300 USD cada año", "La póliza cubre hasta 300 USD cada año."),
                 CardLimits.droppedIn("Por transferencia", "El pago se hace por transferencia."),
-                // The developer's review, card 32: "up to" is no limit where no figure stands by it.
                 CardLimits.droppedIn("Vista do Rei viewpoint", "Drove up to the Vista do Rei viewpoint early."),
-                // A shorter limit kept inside a longer one: "máximo" of "como máximo" (the code review of 2026-12-01).
                 CardLimits.droppedIn("Máximo 300 USD", "Se puede llevar como máximo 300 USD."),
                 CardLimits.droppedIn(
                     "Lisboa",

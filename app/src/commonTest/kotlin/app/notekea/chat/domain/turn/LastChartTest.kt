@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The last answer's charts are the turn's to name, though a chart is never among the notes. */
 class LastChartTest {
     private val engine = FakeLlmEngine()
 

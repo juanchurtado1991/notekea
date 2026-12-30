@@ -5,12 +5,6 @@ import app.notekea.tree.presentation.model.VaultTreeState
 import kotlin.math.max
 import kotlin.math.min
 
-/*
- * Several entries chosen in the tree, as any file explorer does: Mod+click
- * chooses one more or leaves one out, Shift+click chooses every row from the selected one; a plain click chooses one.
- */
-
-/** [path] chosen beside the others, or left out when it was chosen; the selected entry is the one chosen last. */
 internal fun reduceToggle(state: VaultTreeState, path: RelativePath): VaultTreeState {
     val chosen = state.chosen
     if (path !in chosen) return state.copy(selectedPath = path, marked = chosen)
@@ -20,7 +14,6 @@ internal fun reduceToggle(state: VaultTreeState, path: RelativePath): VaultTreeS
     return state.copy(selectedPath = selected, marked = left - setOfNotNull(selected))
 }
 
-/** Every row from the selected one to [path] chosen; the selected one stays where the next Shift+click starts. */
 internal fun reduceExtend(state: VaultTreeState, path: RelativePath): VaultTreeState {
     val paths = state.rows.map { it.path }
     val from = paths.indexOf(state.selectedPath)

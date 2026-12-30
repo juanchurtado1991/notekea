@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Settings → AI model: the recommended size first, then what the person does with each size. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ModelManagerViewModelTest : ViewModelTestBase() {
     private val storage = FakeDownloadStorage()
@@ -175,7 +174,6 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
         assertEquals(listOf("standard.gguf"), storage.deleted)
     }
 
-    // The code review of 2026-12-20: a Use that failed turned the whole screen into "could not be read".
     @Test
     fun `a model that cannot be put in use leaves the models shown and says the change failed`() = runTest(
         testDispatcher
@@ -192,7 +190,6 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
         assertEquals(listOf(false, true, 3), listOf(state.hasLoadFailed, state.hasChangeFailed, state.models.size))
     }
 
-    // Review 2026-12-11: the download in progress had skipped the installed reranker and finished without one.
     @Test
     fun `deleting the last model while another size installs keeps the reranker`() = runTest(testDispatcher) {
         storage.installed += listOf(ModelCatalogs.small.file.fileName, "reranker.gguf")

@@ -6,7 +6,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Clipping real sites: an empty link, a wiki's many subjects, and ".." or template links are not pages. */
 class RobustClipTest {
     private fun fetcher(pages: Map<String, String>) = PageFetcher { url ->
         pages[url]?.let {
@@ -34,8 +33,6 @@ class RobustClipTest {
             )
         }
 
-    // The code review of 2026-12-11: a quoted link with an anchor was dropped whole, and a ':' anywhere after the
-    // scheme, a port's or a REST method's, was taken for a wiki's own page.
     @Test
     fun `links with anchors, a site on a port and a method's colon are pages`() = runTest {
         val html = "<a href=\"/docs/install#linux\">I</a><a href='/docs/b#x'>B</a>" +
@@ -71,7 +68,6 @@ class RobustClipTest {
         assertEquals(listOf(0, SectionLinks.MAX_PAGES, 1), counts)
     }
 
-    // The developer's decision of 2026-12-02: a short Wikipedia article pasted to clip asked about the 15 it links.
     @Test
     fun `pages only linked beside a page in the site's first folder are its other subjects`() = runTest {
         val wiki = "<a href=\"/wiki/Corn\">Corn</a><a href=\"/wiki/Cheese\">Cheese</a>"
@@ -79,8 +75,6 @@ class RobustClipTest {
         val guide = "<a href=\"/guide/install\">Install</a><a href=\"/guide/use\">Use</a>"
         val sitemap = "<urlset><url><loc>https://y.org/guide/install</loc></url></urlset>"
 
-        // An article, a manual's page deeper in the site, a page with its pages under it, one the site's index
-        // lists.
         val pages = mapOf(
             "https://x.org/wiki/Arepa" to wiki,
             "https://x.org/docs/handbook/intro.html" to handbook,
@@ -140,7 +134,6 @@ class RobustClipTest {
     @Test
     fun `the whole documentation follows every level, past what a deep clip takes, and a list of links is known`() =
         runTest {
-            // A chain five levels down, and a page that is a line for each of its six links.
             val chain = (0..5).associate { level ->
                 val page = if (level == 0) "https://x.com/docs/" else "https://x.com/docs/level-$level"
 

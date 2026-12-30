@@ -30,7 +30,6 @@ private const val OUTLINE_SHOWN = "Arepas guide"
 private const val NARROW_WIDTH = 900
 private const val NARROW_HEIGHT = 800
 
-/** The outline cases: the outline beside the note and the side panel. */
 fun SuiteBuilder.outlineCases() {
     outlineLists()
     outlineClick()
@@ -98,8 +97,7 @@ private fun SuiteBuilder.outlineInSource() {
     }
 }
 
-// Manual because, in an automated case, Mod+Shift+O does not move the keyboard from the note to the outline, while it
-// does in the app (checked by the developer, 2026-10-29).
+// Manual because in an automated case Mod+Shift+O does not move the keyboard to the outline, unlike in the app.
 private fun SuiteBuilder.outlineKeyboard() {
     manual("1.9-05", ManualReason.COSTLY) {
         prepare(PLAYGROUND)
@@ -134,11 +132,10 @@ private fun SuiteBuilder.sidePanelHides() {
         expectNoSidePanel()
         relaunch()
 
-        // The note is back before the panel is looked for: while the vault opens there is no panel at all.
+        // While the vault opens there is no panel at all, so wait for the note first.
         expectText(OUTLINE_SHOWN, true)
         expectNoSidePanel()
 
-        // The outline is beside the note, so its shortcut opens it and leaves the panel hidden.
         press(Mod + Shift + Key.O)
         expectInOutline("Ingredients")
         expectNoSidePanel()
@@ -221,7 +218,7 @@ private fun CaseScope.expectSelected(heading: String) {
     }
 }
 
-// The label itself, not its row: rows are as wide as the outline, labels start further right the deeper they are.
+// The label, not its row: rows are as wide as the outline, labels start further right the deeper they are.
 private fun CaseScope.left(text: String): Float = ui
     .onAllNodes(inOutline(text), true)
     .onFirst()

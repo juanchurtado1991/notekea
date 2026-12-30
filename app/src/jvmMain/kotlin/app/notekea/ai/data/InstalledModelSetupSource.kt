@@ -12,7 +12,6 @@ import app.notekea.core.download.domain.DownloadStorage
 import app.notekea.core.llm.domain.LlmError
 import kotlinx.coroutines.flow.first
 
-/** [ModelSetupSource] on what the model manager installed: the size in use, its file and the reranker's in [folder]. */
 class InstalledModelSetupSource(
     private val activeModelStore: ActiveModelStore,
     private val catalogSource: ModelCatalogSource,

@@ -65,10 +65,8 @@ private val LABELS: Map<ChartShape, StringResource> = mapOf(
     ChartShape.STICKY to Res.string.chart_shape_sticky
 )
 
-// The shapes drawn as tall as wide in the palette; the others are flatter, as boxes are.
 private val SQUARE = setOf(ChartShape.DIAMOND, ChartShape.ELLIPSE, ChartShape.TRIANGLE)
 
-// The palette's groups: the basic shapes, the flowchart's, and the sticky note.
 private val SHAPE_GROUPS: List<List<ChartShape>> = listOf(
     listOf(
         ChartShape.BOX,
@@ -87,19 +85,12 @@ private val SHAPE_GROUPS: List<List<ChartShape>> = listOf(
     listOf(ChartShape.STICKY)
 )
 
-// A sticky note shows as its icon: drawn, it looks like a box.
 private val ICONS: Map<ChartShape, ImageVector> = mapOf(ChartShape.STICKY to NotekeaIcons.ChartSticky)
 
-/**
- * The shapes a box can be given, in the palette and the shape menu: words alone are not one, since any shape is written
- * in with a double click; a file another app wrote with them still shows them.
- */
 internal val placedShapes: List<ChartShape> = ChartShape.entries - ChartShape.TEXT
 
-/** What [shape] is called, in the palette and the shape menu. */
 internal fun shapeLabelOf(shape: ChartShape): StringResource = LABELS.getValue(shape)
 
-// A shape dragged out of the palette: where the pointer is in the window, then null where it was let go.
 private fun Modifier.draggedOut(
     shape: ChartShape,
     drag: PaletteDrag,
@@ -120,10 +111,6 @@ private fun Modifier.draggedOut(
         )
     }
 
-/**
- * The shapes a chart is made of, on a rail floating over the canvas in three groups (the basic shapes, the flowchart's,
- * the sticky note), each drawn as it shows and named on hover: a click adds one ([onShape]), a drag places it.
- */
 @Composable
 internal fun ChartPalette(
     onShape: (ChartShape) -> Unit,
@@ -166,7 +153,6 @@ private fun ShapeButton(
     NotekeaTooltip(label, isBeside = true) { ShapeGlyph(shape, button) }
 }
 
-// The shape drawn as it shows on the chart, or its icon.
 @Composable
 private fun ShapeGlyph(shape: ChartShape, modifier: Modifier) {
     val color = MaterialTheme.colorScheme.onSurface

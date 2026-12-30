@@ -15,11 +15,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/**
- * On Wayland Java reads the clipboard through XWayland, which passes on text only or times out, so a copied
- * screenshot is read with `wl-paste` first; when it is missing (GNOME does not install it) the user is told to
- * install wl-clipboard.
- */
 class WaylandClipboardReaderTest {
     private val png = encoded("png")
     private val jpeg = encoded("jpg")

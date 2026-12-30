@@ -15,15 +15,7 @@ import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.notes.domain.templates.TemplateFiller
 import kotlin.time.Clock
 
-/**
- * Opens the daily note of `date`, today's where the user is when it is null, creating it when it does not exist yet: in
- * the folder and with the name of the vault's Daily notes settings, in the language and the digits its daily notes are
- * named in, its missing folders created too, starting from the settings' template filled in ([TemplateFiller]), or
- * empty when there is none; while the template cannot be read, none is made. A day that has its note, in whatever
- * language it is named, gets no second one; while a note may be the day's and its name cannot be read for certain, none
- * is made ([NotesError.DayUnclear]) unless a new one is wanted for that day (`newDay`): wanted before midnight, it says
- * nothing of the day after. The settings are read for it, which lists the vault, unless they were just `read`.
- */
+/** No note is made while the template is unreadable or an existing one may be the day's (unless newDay). */
 class OpenDailyNoteUseCase(
     private val vaultSettingsReader: VaultSettingsReader,
     private val noteFileOperations: NoteFileOperations,

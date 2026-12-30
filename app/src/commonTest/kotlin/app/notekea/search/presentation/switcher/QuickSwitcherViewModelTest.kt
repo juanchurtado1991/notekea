@@ -19,14 +19,12 @@ import app.notekea.search.domain.SearchNoteContentUseCase
 import app.notekea.search.domain.SearchNotesUseCase
 import app.notekea.search.domain.SearchPassagesUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The palette over the real search use cases and a content store that suspends like the disk. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class QuickSwitcherViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore().apply { suspendsLikeDisk = true }
@@ -121,7 +119,6 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
 
     @Test
     fun `a slow search never replaces the results of a newer one`() = runViewModelTest(::viewModel) {
-        // The content search for "corn" is still reading notes when Tab switches to names, which answer at once.
         store.onRead = {
             store.onRead = {}
             viewModel.onIntent(QuickSwitcherIntent.OnModeSwitch)

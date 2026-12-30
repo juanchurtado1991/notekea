@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tools.work
 
-/** What a turn is told once ([ToldOnce]): by the rules of its calls, by the loop, and by the tools that change. */
 enum class Told {
     RULE,
     FIGURES,

@@ -8,10 +8,6 @@ import app.notekea.shell.presentation.workspace.PaneContext
 import app.notekea.tree.presentation.filepreview.FileDetails
 import app.notekea.tree.presentation.filepreview.FilePreview
 
-/**
- * A file's tab: a document in its viewer, a video played ([VideoTab]), any other file as its preview with its app and
- * folder.
- */
 @Composable
 internal fun FileTab(path: RelativePath, context: PaneContext) {
     if (DocumentFormat.of(path = path) != null) {

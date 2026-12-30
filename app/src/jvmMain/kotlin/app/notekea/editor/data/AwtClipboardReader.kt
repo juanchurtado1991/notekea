@@ -15,11 +15,7 @@ import java.awt.image.BufferedImage
 import java.io.IOException
 import kotlin.time.Duration
 
-/**
- * [ClipboardReader] on the AWT system clipboard: an image is drawn into a buffer and encoded as PNG, the format
- * Obsidian saves pasted images in. A clipboard another app holds busy reads as empty; an image it offers but does not
- * give within [selectionTimeout] (when set; Java's own wait is 10 seconds) is reported as unreadable.
- */
+/** A busy clipboard reads as empty. */
 class AwtClipboardReader(
     selectionTimeout: Duration? = null,
     private val systemClipboard: () -> Clipboard = { Toolkit.getDefaultToolkit().systemClipboard }
@@ -89,7 +85,6 @@ class AwtClipboardReader(
     }
 
     companion object {
-        // How long Java's X11 clipboard waits for the owner of a selection, in milliseconds.
         private const val SELECTION_TIMEOUT_PROPERTY = "sun.awt.datatransfer.timeout"
 
         private val HTML_FLAVORS =

@@ -3,9 +3,6 @@ package app.notekea.chat.domain.tools.reading
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.OutlineFinder
 
-/**
- * A text split into the parts its headings make; each runs from its heading to the next heading of its level or above.
- */
 internal object TextOutline {
     private val finder = OutlineFinder()
     private val WORDS = Regex("[\\p{L}\\p{N}]+(['’-][\\p{L}\\p{N}]+)*+")
@@ -36,7 +33,6 @@ internal object TextOutline {
         return listOf(before).filter { it.textIn(text).isNotBlank() } + parts
     }
 
-    /** The part [section] names: its heading as written, else the first heading that holds those words. */
     fun find(parts: List<OutlinePart>, section: String): OutlinePart? {
         val asked = LineMarks.of(section.trim())
         val wanted = (if (asked.isHeading) asked.headingTitle else section.trim()).lowercase()
@@ -51,6 +47,5 @@ internal object TextOutline {
             }
     }
 
-    /** Counted here, not by the model, which gives a different count of words each time it is asked. */
     fun wordsIn(text: String): Int = WORDS.findAll(text).count()
 }

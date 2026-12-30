@@ -16,7 +16,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A web search as a tool of the loop. */
 class WebSearchToolTest {
     private val sent = mutableListOf<Pair<String, String?>>()
 
@@ -34,7 +33,6 @@ class WebSearchToolTest {
         )
     }
 
-    // #144: the query sent is the one shown, with the turn's country and nothing else; what comes back is untrusted.
     @Test
     fun `the query shown is the query sent, in the turn's country, and the pages come back as untrusted text`() =
         runTest {
@@ -55,8 +53,6 @@ class WebSearchToolTest {
             )
         }
 
-    // The developer, 2026-12-07: asked to look up Ghost Serializer, the chat waited for the pages to be approved. A
-    // new site found is read when the person asked for the web, and waits only when Settings says to ask first.
     @Test
     fun `a new site found is read at once, and waits for the person only when Settings asks first`() = runTest {
         val waits = listOf(false, true).map { asksFirst ->
@@ -102,8 +98,6 @@ class WebSearchToolTest {
         )
     }
 
-    // The web's evaluation, 2026-11-16: "buy soil moisture sensor" in Costa Rica's region brought shops in the
-    // United States. A search for where to buy names the country; a fact, or a query that names one, is sent as is.
     @Test
     fun `a search for where to buy names the turn's country, and other searches are sent as written`() = runTest {
         val shown = listOf(

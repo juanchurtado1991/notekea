@@ -8,7 +8,6 @@ import app.notekea.chat.presentation.viewmodel.changedBy
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat draws the Markdown the model writes and lists the steps an answer left. */
 class AnswerMarkdownTest {
     @Test
     fun `a citation of a source is inline content, and any other bracket, a link or code stays as written`() {
@@ -25,8 +24,6 @@ class AnswerMarkdownTest {
         )
     }
 
-    // The answer check's rule: one glued to a plain word is drawn, an index of a name written as code or one in
-    // inline code is not (code review of the replay, 2026-12-21).
     @Test
     fun `a citation glued to a word is drawn, an index of code is not`() {
         val shown = AnswerMarkdown.of(

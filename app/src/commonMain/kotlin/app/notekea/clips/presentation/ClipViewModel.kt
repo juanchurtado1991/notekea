@@ -25,11 +25,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
-/**
- * "Clip web page…" for the vault at [vaultPath]: the page is downloaded first; when it links pages under its own path
- * the dialog asks whether to clip them too ([ClipSectionUseCase]). Notes go to `Web sources/` under unused names, then
- * open; a failure writes nothing. Pages can weigh megabytes: they are read on [AppDispatchers.default].
- */
+/** Pages can weigh megabytes, so they are read on the default dispatcher. */
 class ClipViewModel(
     private val vaultPath: String,
     private val clipWebPage: ClipWebPageUseCase,
@@ -47,7 +43,6 @@ class ClipViewModel(
     private var clipping: Job? = null
 
     init {
-        // While the vault is open, the web sources are updated when their turn comes (Settings → General).
         launchGuarded(::logError) { showLastUpdate() }
 
         launchGuarded(::logError) {
@@ -119,7 +114,7 @@ class ClipViewModel(
         it.copy(update = change(it.update))
     }
 
-    // The address stays the one being clipped until the clip ends: every step of it reads it.
+    // The URL must not change during a clip: every step reads it.
     private fun changeUrl(url: String) = reduceDialog {
         if (it.isBusy) it else it.copy(url = url, error = null, hasWriteFailed = false, section = null)
     }
@@ -127,7 +122,6 @@ class ClipViewModel(
     private val url: String get() = state.value.dialog.url
         .trim()
 
-    // The page downloaded to see what it links under its path: asked about when it links some, else clipped alone.
     private fun ask() {
         if (!state.value.dialog.canClip) return
 
@@ -167,7 +161,6 @@ class ClipViewModel(
         }
     }
 
-    // The section again, the links of its pages followed too, then clipped whole.
     private fun clipDeep(levels: Int) {
         clipping = launchReading(::logError) {
             reduceDialog { it.copy(step = ClipStep.Fetching, section = null) }
@@ -183,9 +176,7 @@ class ClipViewModel(
         }
     }
 
-    // One update at a time; the automatic one never takes the place of one the person asked for.
     private fun update(path: RelativePath, isShown: Boolean) {
-        // One under way, the automatic one perhaps: asked for again, it only shows itself.
         if (updating?.isActive == true) {
             if (isShown) reduceUpdate { it.copy(isShown = true) }
             return
@@ -204,13 +195,11 @@ class ClipViewModel(
                 if (step is UpdateStep.Done) finished(step, path)
             }
 
-            // Nobody is shown the automatic update's end.
             if (!state.value.update.isShown) reduceUpdate { it.copy(step = null) }
         }
     }
 
-    // The automatic update's next turn counts from a run over every source that read at least one page: offline, it is
-    // tried again the next time it is looked at.
+    // The next automatic turn counts only from a run over every source that read a page, so offline retries.
     private suspend fun finished(done: UpdateStep.Done, target: RelativePath) {
         val isEverySource = WebSourcesFolder.isItself(target)
         if (isEverySource && (done.read > 0 || done.failed == 0)) automatic.done(vaultPath)
@@ -223,9 +212,6 @@ class ClipViewModel(
         reduceUpdate { it.copy(daysSinceLast = days) }
     }
 
-    // [levels]: how deep the section's links were followed, kept in its index for the updates to come. The code
-    // review of 2026-12-11: kept in the view model until a section was written, a deep clip that failed or was
-    // dismissed left its depth to the next ordinary one.
     private fun clipWhole(links: SectionLinks, levels: Int = 1) {
         clipping = launchReading(::logError) {
             clipSection(url = url, links = links).flowOn(dispatchers.default).collect { step ->
@@ -264,7 +250,6 @@ class ClipViewModel(
         opened(path)
     }
 
-    // The note written opened, or the dialog stays open and says the disk refused it.
     private fun opened(path: RelativePath?) {
         if (path == null) {
             return reduceDialog { it.copy(step = null, progress = null, hasWriteFailed = true) }
@@ -274,7 +259,6 @@ class ClipViewModel(
         emit(ClipEffect.Opened(path))
     }
 
-    // One browser for every page [block] reads.
     private fun launchReading(onError: (Throwable) -> Unit, block: suspend () -> Unit): Job =
         launchGuarded(onError) { pageBrowser.kept(block) }
 
@@ -283,8 +267,7 @@ class ClipViewModel(
         reduceDialog { it.copy(step = null, progress = null) }
     }
 
-    // An update that throws ends as failed: never its dialog on "Looking at the notes…" for good, nor the status bar
-    // saying it is still reading.
+    // A throwing update must end as failed, or the dialog and status bar stay stuck.
     private fun updateFailed(throwable: Throwable) {
         logger.w(throwable) { UPDATE_FAILED_MESSAGE }
         reduceUpdate { it.copy(step = null, hasFailed = true) }

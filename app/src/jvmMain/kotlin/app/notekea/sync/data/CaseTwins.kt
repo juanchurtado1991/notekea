@@ -8,17 +8,12 @@ import org.eclipse.jgit.revwalk.RevWalk
 import org.eclipse.jgit.treewalk.TreeWalk
 import java.io.File
 
-/**
- * Two files whose names differ only in case ("Ideas.md", "ideas.md"), which a repository holds and the disk of macOS
- * and Windows does not: the second would be written over the first, and the next commit would lose one of them.
- */
+/** Names differing only in case would overwrite each other on macOS and Windows, losing one on commit. */
 internal object CaseTwins {
     private const val SAME_NAME = "On this computer these names are the same, give one of them another:"
 
-    /** Asked of the disk itself: every repository has its `HEAD`. */
     fun isCaseTold(git: Git): Boolean = !File(git.repository.directory, Constants.HEAD.lowercase()).exists()
 
-    /** Stops when what [ours] and [theirs] come to once merged has two such files. */
     fun refuse(git: Git, theirs: ObjectId, ours: ObjectId?) {
         val here = filesOf(git, ours)
         val there = filesOf(git, theirs)
@@ -29,7 +24,6 @@ internal object CaseTwins {
         check(twins.isEmpty()) { "$SAME_NAME ${twins.flatten().sorted().joinToString()}" }
     }
 
-    /** The paths of [side] a merge leaves: those the [other] has too, and those made or changed since [shared]. */
     private fun kept(
         side: Map<String, ObjectId>,
         other: Map<String, ObjectId>,

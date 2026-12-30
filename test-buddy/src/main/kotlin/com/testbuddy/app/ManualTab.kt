@@ -19,11 +19,6 @@ import com.testbuddy.ManualAnswer
 import com.testbuddy.ManualCase
 import java.nio.file.Path
 
-/**
- * The manual cases, one at a time: which case of how many and why it is manual, its title, and its steps as a line;
- * Back and "Done, next step"; above them the case's test data ([TestDataCard]), and Restart the app when the case needs
- * it. After its last step comes the result ([ManualResult]). The case scrolls; its buttons stay under it.
- */
 @Composable
 internal fun ManualTab(
     appName: String,
@@ -58,7 +53,6 @@ internal fun ManualTab(
         }) {
             header()
 
-            // In full on the first step, where the vault is opened; one line after it, so the steps keep their room.
             when {
                 case.data.isEmpty() -> {}
 

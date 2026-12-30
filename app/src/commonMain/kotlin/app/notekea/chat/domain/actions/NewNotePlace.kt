@@ -6,21 +6,12 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * Where a note the chat creates goes: shown on its card and chosen there before Do it, never put at the vault's root
- * without a word about where.
- */
 object NewNotePlace {
-    /**
-     * Whether [step] creates notes whose folder can be chosen: one note, or several in one folder, moved together, so
-     * notes by topic never go to a folder the card did not ask about.
-     */
     fun isChosenFor(step: ActionStep): Boolean {
         val folders = step.content.map { it.path.folder }.distinct()
         return step.kind in ActionKind.NEW_NOTES && folders.size <= 1
     }
 
-    /** The folder [step]'s note will be created in. */
     fun of(step: ActionStep): RelativePath = step.content
         .firstOrNull()
         ?.path
@@ -28,10 +19,6 @@ object NewNotePlace {
         ?: step.folder
         ?: RelativePath.ROOT
 
-    /**
-     * [step] creating its notes in [folder] instead. Notes made from a text keep their index named as their folder
-     * ([indexIn]): "Journal/Journal" moved to Contracts is "Contracts/Contracts".
-     */
     fun placed(step: ActionStep, folder: RelativePath): ActionStep = step.copy(
         folder = folder,
         content = step.content.map { draft ->
@@ -40,17 +27,11 @@ object NewNotePlace {
         }
     )
 
-    /**
-     * [steps] with the note of the one [at] created in [folder], when it can be chosen: those that act on it or link to
-     * it follow it there, and from there to where others move it.
-     */
     fun placed(steps: List<ActionStep>, at: Int, folder: RelativePath): List<ActionStep> {
         val step = steps.getOrNull(at)?.takeIf { isChosenFor(it) } ?: return steps
         return PlanPaths.of(steps, placed = mapOf(at to placed(step, folder)))
     }
 
-    // The index of notes made from a text, the note named as the folder it is in, named and titled as [folder]; at the
-    // root, which has no name, its own. Known by its own path: the step's folder may say another.
     private fun indexIn(step: ActionStep, draft: NoteDraft, folder: RelativePath): NoteDraft? {
         val old = draft.path.parent ?: return null
 
@@ -64,7 +45,6 @@ object NewNotePlace {
         return NoteDraft(NoteFileName.indexIn(folder), retitled(draft.text, old.name, folder.name))
     }
 
-    // [text] with its first title heading that says [old] saying [new]; as it is with none.
     private fun retitled(text: String, old: String, new: String): String {
         val lines = text.split(LINE_BREAK)
 
@@ -84,10 +64,6 @@ object NewNotePlace {
 
     private const val LINE_BREAK = "\n"
 
-    /**
-     * The vault's root, then every folder that holds one of [notes] or is among [known] (the vault's folders, those
-     * holding only charts or nothing too), by path.
-     */
     fun foldersOf(notes: Collection<NoteEntry>, known: Collection<RelativePath> = emptyList()): List<RelativePath> {
         val folders = known.filterNot { it.isRoot }.mapTo(sortedSetOf()) { it.value }
 

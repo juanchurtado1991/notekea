@@ -4,17 +4,12 @@ import java.awt.GraphicsEnvironment
 import java.awt.Toolkit
 import java.util.Locale
 
-/**
- * The machine a report comes from: the system, Java, the language and the screen with its scale
- * (`Windows 11 10.0 · Java 21.0.5 · es-CO · 1920×1080 at 125%`).
- */
 public data class AppEnvironment(
     val system: String,
     val java: String,
     val language: String,
     val screen: String
 ) {
-    /** One line per fact, as reports list them. */
     public fun lines(): List<String> = listOf(
         "OS: $system",
         "Java: $java",
@@ -23,7 +18,6 @@ public data class AppEnvironment(
     )
 
     public companion object {
-        /** This process's machine; the screen says "no screen" when there is none (CI on Linux). */
         public fun current(): AppEnvironment = AppEnvironment(
             "${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")})",
             System.getProperty("java.version").orEmpty(),

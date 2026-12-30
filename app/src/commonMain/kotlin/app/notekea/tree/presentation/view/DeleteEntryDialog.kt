@@ -20,11 +20,6 @@ import app.notekea.resources.tree_delete_note_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Asks before moving [path] to the trash. A folder says how many files go with it (notes, images…), so nobody deletes a
- * folder full of them thinking it is empty; an empty folder reads like a single note, and a file that is not a note is
- * named with its extension.
- */
 @Composable
 internal fun DeleteEntryDialog(
     path: RelativePath,
@@ -72,7 +67,6 @@ internal fun DeleteEntryDialog(
     )
 }
 
-/** Asks before moving [count] entries chosen together to the trash, with what their folders hold. */
 @Composable
 internal fun DeleteEntriesDialog(
     count: Int,

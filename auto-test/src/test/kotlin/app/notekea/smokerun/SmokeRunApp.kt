@@ -7,10 +7,6 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 
-/**
- * The real app for an automated smoke run: a [CaseApp] on copies of the smoke vaults named
- * [vaults] (and what [prepare] writes into their folder), with its data in a temporary folder instead of the user's.
- */
 internal class SmokeRunApp(vaults: List<String>, prepare: (vaults: File) -> Unit = {}) : AutoCloseable {
     private val root: Path = Files.createTempDirectory(TEMP_PREFIX)
     private val app: CaseApp
@@ -39,10 +35,7 @@ internal class SmokeRunApp(vaults: List<String>, prepare: (vaults: File) -> Unit
     @Composable
     fun Content() = app.Content()
 
-    /**
-     * Stops the app. Its folder is deleted when the test process ends, not now: work the app started in the background
-     * (the note cache's database) may still be finishing, and would fail on a folder already gone.
-     */
+    /** The folder is deleted at process exit, as the app's background work may still be writing there. */
     override fun close() {
         app.close()
         root.deleteOnExit()

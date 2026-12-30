@@ -3,14 +3,9 @@ package app.notekea.core.domain.figures
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.TableRow
 
-/**
- * Figures a text may work out from those it writes: column sums of its tables or lists, and the sum or difference of
- * two on one line.
- */
 internal object WorkedFigures {
     private const val CENT = 0.005
 
-    /** What each column of [text]'s tables and lists adds up to, as far as its figures are among [held]. */
     fun sumsIn(text: String, held: List<Double>): List<Double> = blocksOf(text = text).flatMap { rows ->
         val columns = rows.maxOf { it.size }
 
@@ -23,7 +18,6 @@ internal object WorkedFigures {
         }
     }
 
-    /** Whether [value] is a column sum of [text], or the sum or difference of two of the [held] of its line. */
     fun isWorked(value: Double, line: String, text: String, held: List<Double>): Boolean {
         val own = FigureValues
             .allIn(text = line)
@@ -32,7 +26,6 @@ internal object WorkedFigures {
         return isAmong(value, ofPairs(own) + sumsIn(text, held))
     }
 
-    /** The sum and the differences of every two of [figures]. */
     fun ofPairs(figures: List<Double>): List<Double> = figures.flatMapIndexed { at, one ->
         figures
             .drop(n = at + 1)
@@ -43,9 +36,7 @@ internal object WorkedFigures {
         kotlin.math.abs(it - value) < CENT
     }
 
-    // Its tables and lists, each row its figures in the order of its columns: a cell's first one, or a line's own.
-    // A row is read by one rule, TableRow's with its closing pipe left optional (`| Rent | 870 | 12`), as a text
-    // written by a person or a model may leave it out: its cells keep their columns.
+    // The closing table pipe is optional, since people and models may leave it out.
     private fun blocksOf(text: String): List<List<List<Double?>>> {
         val blocks = mutableListOf<MutableList<List<Double?>>>(mutableListOf())
 

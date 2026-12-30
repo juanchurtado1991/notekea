@@ -18,7 +18,6 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Dp
 
-/** Compose reuses its node and only updates it when these change. */
 internal data class FocusBorderElement(
     val color: Color,
     val shape: Shape,
@@ -37,7 +36,6 @@ internal data class FocusBorderElement(
         name = INSPECTOR_NAME
     }
 
-    /** Draws the border while the focus target after it is focused by keyboard. */
     class Node(
         var color: Color,
         var shape: Shape,
@@ -62,7 +60,6 @@ internal data class FocusBorderElement(
 
         override fun ContentDrawScope.draw() {
             drawContent()
-            // Only a focus the keyboard moved is ringed: a click's stays unmarked (LocalFocusVisibility).
             val isShown = isFocused && visibility?.isKeyboard != false
             if (!isShown) return
             val stroke = width.toPx()

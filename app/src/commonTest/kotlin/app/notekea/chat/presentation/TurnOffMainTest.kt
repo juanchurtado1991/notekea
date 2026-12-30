@@ -18,7 +18,6 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A turn's work runs in the work's dispatcher, never the UI's; its steps and its history stay with the UI. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TurnOffMainTest : ViewModelTestBase() {
     private val work = Marked()
@@ -55,7 +54,6 @@ class TurnOffMainTest : ViewModelTestBase() {
         assertEquals(TurnOutcome.STOPPED to 1, entry.outcome to asked.size)
     }
 
-    // Runs on the test's scheduler, saying while it does.
     private inner class Marked : CoroutineDispatcher() {
         var isRunning = false
 

@@ -8,16 +8,12 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.atomic.AtomicBoolean
 
-/**
- * A Windows pipe between Notekea and a program it starts, for more than the three Java gives: one of its ends is the
- * program's ([isToProgram]: the one read from), which it inherits and is told by its [number]; the other is Notekea's.
- */
 internal class WindowsPipe(isToProgram: Boolean) : AutoCloseable {
     private val given: Pointer
     private val own: Pointer
     private val isGiven = AtomicBoolean()
 
-    // Read and changed under this pipe's lock, as Windows gives the number of a closed one to the next file opened.
+    // Guarded by the pipe's lock: Windows reuses a closed handle's number for the next file.
     private var isClosed = false
 
     init {
@@ -31,12 +27,10 @@ internal class WindowsPipe(isToProgram: Boolean) : AutoCloseable {
 
     val number: Long get() = Pointer.nativeValue(given)
 
-    /** Lets go of the program's end once it has it, so that the pipe ends when the program does. */
     fun give() {
         if (!isGiven.getAndSet(true)) WindowsKernel.close(given)
     }
 
-    /** What is written goes to the program. */
     fun output(): OutputStream = object : OutputStream() {
         override fun write(byte: Int) = write(byteArrayOf(byte.toByte()))
 
@@ -55,7 +49,6 @@ internal class WindowsPipe(isToProgram: Boolean) : AutoCloseable {
         override fun close() = this@WindowsPipe.close()
     }
 
-    /** What the program writes, until it ends. */
     fun input(): InputStream = object : InputStream() {
         override fun read(): Int {
             val byte = ByteArray(1)
@@ -74,7 +67,6 @@ internal class WindowsPipe(isToProgram: Boolean) : AutoCloseable {
         override fun close() = this@WindowsPipe.close()
     }
 
-    /** Closes both ends; one being written is closed once that ends. */
     @Synchronized
     override fun close() {
         give()

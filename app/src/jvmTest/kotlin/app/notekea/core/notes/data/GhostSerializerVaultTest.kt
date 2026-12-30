@@ -10,10 +10,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The Ghost Serializer vault is a repository as notes: every wiki link leads to a note of the
- * vault, every note's properties can be read, and every note of a source file explains it in the same four sections.
- */
 class GhostSerializerVaultTest {
     private val vault = File(GHOST_VAULT)
     private val notes = vault

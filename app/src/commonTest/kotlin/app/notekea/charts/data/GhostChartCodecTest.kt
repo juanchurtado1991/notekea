@@ -5,13 +5,11 @@ import app.notekea.charts.domain.ChartEdge
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartEdits
 import app.notekea.charts.domain.ChartNode
-import app.notekea.charts.domain.ChartNodeKind
 import app.notekea.charts.domain.ChartShape
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** A chart as its `.canvas` file holds it: written and read back the same, and an Obsidian canvas kept whole. */
 class GhostChartCodecTest {
     private val codec = GhostChartCodec()
 
@@ -53,7 +51,6 @@ class GhostChartCodecTest {
         assertEquals(KEPT, kept)
     }
 
-    // The code review of 2026-12-11: a node of an unknown kind lost its file, address and label on any save.
     @Test
     fun `a node of an unknown kind keeps its file, address and label after its text is edited`() {
         val json = """{"nodes":[{"id":"w","type":"widget","text":"Old","file":"a.md",""" +
@@ -74,7 +71,6 @@ class GhostChartCodecTest {
         assertEquals(members, members.filter { it in written })
     }
 
-    // Moving a box rewrote the file without what other apps and plugins write in it.
     @Test
     fun `what another app writes in a canvas stays after a box is moved and another removed`() {
         val chart = requireNotNull(codec.read(canvasOf(1, 2, ",$REMOVED")))
@@ -84,7 +80,6 @@ class GhostChartCodecTest {
         assertEquals(canvasOf(20, 30), codec.write(edited))
     }
 
-    // A box moved lost the shape another app gave it, written as a rectangle.
     @Test
     fun `a shape another app gave a box stays until the box is given another`() {
         val chart = requireNotNull(codec.read(canvasOf(1, 2).replace("rectangle", "pill")))

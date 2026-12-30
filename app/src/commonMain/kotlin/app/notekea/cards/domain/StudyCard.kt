@@ -3,11 +3,6 @@ package app.notekea.cards.domain
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * A flashcard at [line] of its [note], its schedule ([due], [interval], [ease]) in a `<!--SR:...-->` comment. [source]
- * is the sentence it was made from, [isOutdated] when the note no longer writes it. A two-way card
- * (`Question:::Answer`) is two, one per [side]: [FORWARD] asks its question, [REVERSE] its answer.
- */
 data class StudyCard(
     val note: RelativePath,
     val line: Int,
@@ -22,16 +17,13 @@ data class StudyCard(
 ) {
     val isNew: Boolean get() = due == null
 
-    /** Answered Hard often enough ([CardSchedule.STRUGGLING_EASE]) that a new wording may be remembered better. */
     val isStruggling: Boolean get() = !isNew && ease <= CardSchedule.STRUGGLING_EASE
 
     fun isDue(today: CalendarDate): Boolean = due == null || due <= today
 
     companion object {
-        /** The side whose schedule comes first in the card's comment. */
         const val FORWARD = 0
 
-        /** A two-way card's other side, its schedule second. */
         const val REVERSE = 1
     }
 }

@@ -7,11 +7,11 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The models leave memory however the process ends, since none of those ways stops Koin and the native exit aborts with
- * a model on Metal.
+ * Models leave memory however the process ends: none of those ways stops Koin, and the native exit aborts with a Metal
+ * model.
  */
 internal object ModelsAtExit {
-    // Longer than the wait for the note being typed to be saved (`WindowQuit`), which a halt here would cut.
+    // Longer than WindowQuit's wait for the note being typed to be saved, which a halt here would cut.
     private val WAIT = 6.seconds
 
     fun install(koin: Koin) {
@@ -23,8 +23,7 @@ internal object ModelsAtExit {
     }
 
     /**
-     * Frees both models, waiting [within] for a reply still being written; when one is still there, [halt] ends the
-     * process without the native library's exit, which is the only clean way left.
+     * If a reply still runs after waiting, halt the process without the native library's exit, the only clean way left.
      */
     fun release(
         engine: LlamaLlmEngine?,

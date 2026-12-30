@@ -16,9 +16,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The chat's memory compacted: a summary that fits the model, never longer than what it replaces, and safe on failure.
- */
 class ChatMemoryTest {
     private val engine = FakeLlmEngine().apply {
         reply = { "They asked about arepas and books." }
@@ -43,8 +40,6 @@ class ChatMemoryTest {
         )
     }
 
-    // The review of 2026-12-28: they were forgotten, so that a full memory was not compacted again after every reply;
-    // `CompactionOnceTest` holds that it still is not.
     @Test
     fun `a compaction that fails forgets no exchange`() = runTest {
         val memory = ConversationMemory(CompactChatUseCase(engine))
@@ -56,7 +51,6 @@ class ChatMemoryTest {
         assertEquals(chat, memory.compact(chat))
     }
 
-    // The Auto-Test on the real app, 2026-11-11: Compact chat on three short exchanges raised the ring.
     @Test
     fun `compacting a short chat never fills the memory more`() = runTest {
         engine.reply = { LONG_SUMMARY.repeat(30) }
@@ -117,9 +111,6 @@ class ChatMemoryTest {
         )
     }
 
-    // Suite3 web 5 of 2026-12-13: "add it to my garden plan" of a web answer of five tips had its first 400
-    // characters, one tip and no link; the answer before it may stay cut. The review of 2026-12-28: of a long one its
-    // first 1,500 were.
     @Test
     fun `the last answer is given whole, the ones before it cut`() {
         val memory = ConversationMemory(CompactChatUseCase(engine))

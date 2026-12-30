@@ -36,7 +36,6 @@ class WindowCloseGuardTest {
         assertEquals(listOf("after"), ran)
     }
 
-    // A save waiting for a sync's merge was given up as kept, and its text went without a word.
     @Test
     fun `one that keeps text and takes too long has not kept it, and one that only waits for work holds nothing`() =
         runTest {
@@ -48,7 +47,6 @@ class WindowCloseGuardTest {
             assertEquals(true to false, onlyWork to guard.beforeClose())
         }
 
-    // The vault's handlers shared one time: a stuck one took the others', and the answer of a note not kept.
     @Test
     fun `a part of the window keeps what each of its handlers answered, and their times`() = runTest {
         val ran = mutableListOf<String>()

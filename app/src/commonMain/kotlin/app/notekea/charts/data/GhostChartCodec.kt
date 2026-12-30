@@ -14,10 +14,6 @@ import kotlin.math.roundToInt
 
 private typealias JsonObject = Map<String, RawJson>
 
-/**
- * [ChartCodec] over Ghost, member by member: what Notekea does not edit in a canvas, its nodes and its edges is kept as
- * the file has it, a member of another app's included.
- */
 class GhostChartCodec : ChartCodec {
     override fun read(json: String): Chart? {
         if (json.isBlank()) return Chart.EMPTY
@@ -48,8 +44,6 @@ class GhostChartCodec : ChartCodec {
         val shape = ChartShape.of(written)
         val isShapeKnown = written == null || written == shape.written
 
-        // A kind Notekea does not know is edited as text and stays that kind, and a shape it does not know is drawn as
-        // a box and stays that shape; only a text's shape is Notekea's.
         val edited = NODE_MEMBERS + listOfNotNull(
             textMemberOf(kind),
             TYPE.takeIf { isKnown },
@@ -113,11 +107,10 @@ class GhostChartCodec : ChartCodec {
         ?.let { Ghost.deserialize<List<JsonObject>>(it.bytes) }
         .orEmpty()
 
-    // The members of [json] other than the [edited] ones, each as the JSON text it is.
     private fun keptOf(json: JsonObject, edited: Set<String>): Map<String, String> = (json - edited)
         .mapValues { it.value.decodeToString() }
 
-    // Not RawJson.asStringOrNull: Ghost 1.3.5's garbles the accents of a text that also has an escape.
+    // Not RawJson.asStringOrNull: Ghost 1.3.5 garbles accents in a text that also has an escape.
     private fun textOf(json: RawJson?): String? = json
         ?.takeIf { it.kind() == RawJsonKind.STRING }
         ?.let { Ghost.deserialize<String>(it.bytes) }

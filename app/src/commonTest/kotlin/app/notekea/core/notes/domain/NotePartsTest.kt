@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A long note's cards are made part by part: its sections in order, as many as fit, a long one cut at paragraphs. */
 class NotePartsTest {
     private val sections = NoteSections(OutlineFinder())
 
@@ -41,7 +40,6 @@ class NotePartsTest {
         assertTrue("## Two" in parts.first())
     }
 
-    // The review of 2026-12-11: a code block with a blank line in it was cut in two, a long table in a row's middle.
     @Test
     fun `a code block is never cut, and a long table is cut between its rows`() {
         val code = "```\nval a = 1\n\nval b = 2\n```"

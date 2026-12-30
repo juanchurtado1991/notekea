@@ -31,10 +31,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The one loop with a scripted model, some replies wrong on purpose (an unknown tool, a call cut short, a call made
- * again): the loop feeds the error back and recovers.
- */
 class RunTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -45,7 +41,6 @@ class RunTurnTest {
     private val office = RelativePath("Work/Lease.md")
     private val notes = listOf(lease, instructions).map { entry(it.value) }
 
-    // The frame a test gives its turn, as the frame's model would say it; none when a test gives none.
     private val frames = mutableListOf<TaskFrame>()
 
     private val runTurn = loopTurn(
@@ -84,7 +79,6 @@ class RunTurnTest {
         it is AgentStep.Routed
     }
 
-    // The loop's first call, after the router's.
     private fun firstCall(): String = engine
         .generated
         .first { it.isLoopCall() }
@@ -153,7 +147,7 @@ class RunTurnTest {
         engine.scriptTurn(read, read, read, """{"tool":"answer","text":"950 euros a month."}""")
         val steps = run()
 
-        // The loop's last call: the question of whether what was found answers comes after it.
+        // The loop's last call: the check of whether what was found answers comes after it.
         val last = engine
             .options
             .mapNotNull { it.jsonSchema }
@@ -277,7 +271,6 @@ class RunTurnTest {
         )
     }
 
-    // The final review (2026-12-28): held once, the same call made again went on the card with nothing said of which.
     @Test
     fun `a change to one of two notes of a name is asked about, whatever the count or with no frame`() = runTest {
         val both = listOf(lease, office)
@@ -295,7 +288,6 @@ class RunTurnTest {
         assertEquals(List(3) { listOf("Home/Lease", "Work/Lease") }, ends.map { (it as AgentStep.Asked).options })
     }
 
-    // "All of them" said by the request is proof, and so is the folder of the one it names.
     @Test
     fun `a change to notes of one name the request says goes on with no question`() = runTest {
         val both = listOf(lease, office)
@@ -321,7 +313,6 @@ class RunTurnTest {
         assertEquals(listOf(true, true), ends.map { it is AgentStep.Proposed })
     }
 
-    // Told once that the task means the other, the same call made again was added.
     @Test
     fun `a change to the namesake of the note the request says is never added`() = runTest {
         val other = """{"tool":"add_tag","notes":["Work/Lease"],"tag":"rented"}"""
@@ -345,7 +336,6 @@ class RunTurnTest {
 
         val steps = run("summarize the lease", notes + entry(office.value))
 
-        // Reading them would not say which lease "the lease" is: the question is asked at once.
         assertEquals(
             listOf(true, true),
             listOf(
@@ -372,7 +362,6 @@ class RunTurnTest {
         assertEquals(listOf(true, false), told)
     }
 
-    // The web's third run: the 4B appended to "Ideas", which two notes share, 29 times and never ended.
     @Test
     fun `a bare name two notes share asked again counts as made again, and the turn can end`() = runTest {
         val read = """{"tool":"read","note":"Lease"}"""
@@ -399,7 +388,6 @@ class RunTurnTest {
         )
     }
 
-    // The path of a note at the root is its bare name: offered it, the model called it and was told the choice again.
     @Test
     fun `a note at the root that shares its name is named by the path it was offered by`() = runTest {
         val root = RelativePath("Lease.md")

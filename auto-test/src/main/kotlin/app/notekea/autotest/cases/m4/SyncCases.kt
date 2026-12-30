@@ -33,13 +33,9 @@ private const val FIRST_STEP = "1. Make a free account at github.com."
 private const val TOO_LARGE = "Large vault for GitHub"
 private const val GITHUB_ADDRESS = "https://github.com/ana/notes.git"
 
-// A vault past GitHub's 1 GB, written as a sparse file: it takes no room on the disk.
+// Past GitHub's 1 GB, written as a sparse file that takes no room on the disk.
 private const val LARGE_BYTES = 1_100_000_000L
 
-/**
- * The Git sync cases: the Playground Vault synced with a repository on disk (a bare one made by the case, `file://`),
- * and the other computer played with a clone of it, so no account or network is needed; GitHub with a token is manual.
- */
 fun SuiteBuilder.syncCases() {
     connectAndCommit()
     conflict()
@@ -141,8 +137,6 @@ private fun SuiteBuilder.gitHub() {
     }
 }
 
-// The developer's requests of 2026-11-11: most people do not know GitHub, so Ask about Settings beside the dialog
-// shows the steps; a vault over 1 GB is warned of before GitHub only, never kept on this computer or synced elsewhere.
 private fun SuiteBuilder.helpAndSize() {
     automated(
         "4.2-04",
@@ -161,7 +155,6 @@ private fun SuiteBuilder.helpAndSize() {
 
         expectText(FIRST_STEP, true)
 
-        // Kept on this computer, with no address typed: nothing is said (local remotes are in the unit tests).
         expectNoText(TOO_LARGE)
         click(ADDRESS_HINT)
         type(GITHUB_ADDRESS)
@@ -184,13 +177,10 @@ private fun SuiteBuilder.helpAnswers() {
         type("¿qué es un token?")
         press(Key.Enter)
         awaitReply()
-        // Not GitHub, which the steps beside Sync name before anything is asked.
         expectAnyText("contraseña", "llave", "clave")
     }
 }
 
-// The developer's request of 2026-11-11: the chat opens the setting a question names and makes it blink, as an
-// intent opens a screen. Since 2026-12-18 a question is only written with a model that can answer, as in the chat.
 private fun SuiteBuilder.helpShows() {
     automated(
         "4.2-06",
@@ -214,7 +204,6 @@ private fun SuiteBuilder.helpShows() {
     }
 }
 
-// The developer, 2026-12-18: with no model that can answer, the field took a question anyway.
 private fun SuiteBuilder.helpWithoutModel() {
     automated(
         "4.2-09",
@@ -222,7 +211,6 @@ private fun SuiteBuilder.helpWithoutModel() {
     ) {
         openPlayground()
 
-        // The chat beside the notes offers Choose a model too.
         clickIcon("Minimize side panel")
         expectNoSidePanel()
         clickIcon("Settings")
@@ -233,14 +221,12 @@ private fun SuiteBuilder.helpWithoutModel() {
     }
 }
 
-/** Opens the Playground Vault and Settings → Sync. */
 private fun CaseScope.openSync() {
     openPlayground()
     clickIcon("Settings")
     click("Sync")
 }
 
-/** A bare repository [name] in the case's data folder, the remote both computers share. */
 internal fun CaseScope.bareRemote(name: String = REMOTE): File {
     val remote = file(name).toFile()
 
@@ -255,7 +241,6 @@ internal fun CaseScope.bareRemote(name: String = REMOTE): File {
     return remote
 }
 
-/** Opens the Playground Vault and connects it to [remote] in Settings → Sync. */
 internal fun CaseScope.connect(remote: File) {
     openSync()
     click(ADDRESS_HINT)
@@ -264,11 +249,9 @@ internal fun CaseScope.connect(remote: File) {
     expectText("Stop syncing")
 }
 
-/** The other computer: a clone of [remote] whose Welcome note is changed to [text] and pushed. */
 private fun CaseScope.changeOnOtherComputer(remote: File, text: String) =
     pushFromClone(remote, OTHER, NOTE, text, "other computer")
 
-/** Clones [remote] into [folder] of the case's data, writes [text] to the note at [path] there and pushes it. */
 internal fun CaseScope.pushFromClone(
     remote: File,
     folder: String,
@@ -303,7 +286,6 @@ internal fun CaseScope.pushFromClone(
         }
 }
 
-/** Waits until the file at [path] on [remote]'s branch passes [check] (its text, null while it is not there). */
 internal fun CaseScope.expectInRemote(remote: File, path: String, check: (String?) -> Boolean) {
     step("Expect “$path” in the repository")
     var last: String? = null

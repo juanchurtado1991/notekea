@@ -14,7 +14,6 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-/** [DownloadStorage] on the files of [folderOnDisk], with the SHA-256 of the JDK. */
 class NioDownloadStorage(
     private val folderOnDisk: DownloadFolder,
     private val dispatchers: AppDispatchers
@@ -23,7 +22,7 @@ class NioDownloadStorage(
 
     override val folder: String get() = folderOnDisk.root.toString()
 
-    // File.length is 0 for a file missing or unreadable, where Files.size throws.
+    // File.length is 0 for a missing or unreadable file, where Files.size throws.
     override suspend fun isInstalled(file: DownloadFile): Boolean = withContext(dispatchers.io) {
         folderOnDisk.installed(file).toFile().length() == file.sizeBytes
     }

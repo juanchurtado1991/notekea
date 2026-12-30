@@ -23,10 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A conclusion from text not read whole: the loop reads the note the search showed, or the unread note the call
- * names, and the model works it out again from it.
- */
 class UnreadConclusionTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -36,7 +32,6 @@ class UnreadConclusionTurnTest {
     private val embedder = FakeTextEmbedder()
     private val index = FakeVectorIndex()
 
-    // The E2B's dev set, 2026-11-26: the average of November's readings from the two a search result showed.
     @Test
     fun `an answer given with no note read makes the loop read the note the search showed`() = runTest {
         val body = "# Glucose\n\n## November\n- 11-02: 128\n- 11-05: 131\n- 11-09: 129"
@@ -58,8 +53,6 @@ class UnreadConclusionTurnTest {
         )
     }
 
-    // The E2B's blind pool, seed 10, 2026-11-27: it summed "Suppliers" orders it never read, and made the refused
-    // tally again.
     @Test
     fun `an answer naming a note not read makes the loop read that note first`() = runTest {
         store.texts[readings] = "# Glucose"
@@ -80,8 +73,6 @@ class UnreadConclusionTurnTest {
         )
     }
 
-    // The E2B's blind pool, seed 10, 2026-11-27: a tally of "Deposits" rows, each linking a client, had every
-    // client read and the tally refused, one by one.
     @Test
     fun `an answer naming a note only as a note read links it is not held for that note`() = runTest {
         store.texts[readings] = "# Glucose"
@@ -98,8 +89,6 @@ class UnreadConclusionTurnTest {
         assertEquals(listOf<Any?>(listOf("read"), true), listOf(movesOf(steps), steps.last() is AgentStep.Finished))
     }
 
-    // The E2B's blind pool, seed 10, 2026-11-28: Home links [[Suppliers]], with no figure, and the figures were
-    // summed from a search, Suppliers never read.
     @Test
     fun `an answer naming a note a note read only links makes the loop read that note first`() = runTest {
         store.texts[readings] = "# Glucose\n\nSee [[Suppliers]]."

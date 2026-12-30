@@ -16,11 +16,6 @@ import org.apache.tika.parser.AutoDetectParser
 import org.apache.tika.parser.ParseContext
 import java.io.File
 
-/**
- * [DocumentReader] with Apache Tika: the document's XHTML as Markdown ([MarkdownContentHandler]); plain text read as
- * it is. The last few documents read are kept while unchanged on disk, so the index, the chat and the viewer read a
- * PDF once.
- */
 class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentReader {
     private val parser by lazy {
         PdfFonts.useBundledOnly()
@@ -70,7 +65,6 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
         return Outcome.Success(read)
     }
 
-    // A scan has pages and no words: only the headings of its pages.
     private fun hasWords(read: DocumentText): Boolean {
         val headings = read.parts.map { it.range.first }.toSet()
 
@@ -96,17 +90,14 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
                 parser.parse(stream, handler, metadata, ParseContext())
             }
         } catch (exception: Exception) {
-            // The handler stops a long document at its limit: what it read so far is the document's text.
             if (!handler.isFull) throw exception
         }
 
-        // Bytes Tika does not recognize at all (a damaged file, or another kind renamed) are no document.
         check(metadata.get(CONTENT_TYPE) != UNKNOWN_TYPE) { NOT_RECOGNIZED }
 
         return handler.result()
     }
 
-    // At most MAX_CHARS of a text file, read no further.
     private fun plainText(file: File): String = file.bufferedReader().use { reader ->
         val chars = CharArray(MAX_CHARS)
         var read = 0

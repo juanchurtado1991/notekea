@@ -9,7 +9,6 @@ repositories {
     google()
 }
 
-/** The artifact of a plugin of the catalog, for the convention plugin's code to compile against. */
 fun marker(
     plugin: Provider<PluginDependency>
 ) = plugin.map { "${it.pluginId}:${it.pluginId}.gradle.plugin:${it.version}" }
@@ -42,7 +41,6 @@ ktlint {
     verbose.set(true)
     ignoreFailures.set(false)
 
-    // The accessors Gradle generates for the convention plugins are not ours to lay out.
     filter {
         exclude { it.file.path.contains("generated-sources") }
     }

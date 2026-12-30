@@ -25,13 +25,10 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 private const val REMOVED = "−"
 private const val ADDED = "+"
 
-/** The changes the card shows as a line before and after. */
 internal val LINE_CHANGES = setOf(ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE)
 
-/** [note] with the headings of the line [step] changes, when the note writes that line in several parts. */
 internal fun placeOf(note: String, step: ActionStep): String = under(note, step.section)
 
-/** The notes [step] adds its text to, each with the headings the text goes under. */
 internal fun placesOf(step: ActionStep): String = step.notes.joinToString { note ->
     val places = step.places[note].orEmpty()
     places.ifEmpty { listOf(null) }.joinToString { under(note.bare(), it) }
@@ -40,16 +37,11 @@ internal fun placesOf(step: ActionStep): String = step.notes.joinToString { note
 private fun under(note: String, section: String?): String =
     listOfNotNull(note, section?.ifEmpty { null }).joinToString(NoteEntries.UNDER)
 
-/** The line [step] changes as the note writes it, and as Do it writes it, its marks too: "- [ ]" may be the change. */
 internal fun linesOf(step: ActionStep): Pair<String, String> {
     val line = step.line.orEmpty()
     return line.trim() to LineEdit.written(line, step.text.orEmpty()).trim()
 }
 
-/**
- * A changed line on the card: the line as it is (−) and as it will be (+), each as the note writes it, the changed part
- * struck in one and marked in the other; a removed line is shown alone, struck through.
- */
 @Composable
 internal fun ChatLineChange(step: ActionStep) {
     val note = step.notes.firstOrNull() ?: return

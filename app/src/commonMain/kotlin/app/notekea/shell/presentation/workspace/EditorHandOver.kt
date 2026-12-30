@@ -5,10 +5,7 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import kotlinx.coroutines.CompletableDeferred
 
-/**
- * Waits until every editor but [editor] that still holds [path] has saved it: a tab moved to the other pane would
- * otherwise read the file before the last keystrokes reach it, and its next save would be a false conflict.
- */
+/** Moving a tab before other editors save would read stale text, and the next save would falsely conflict. */
 internal suspend fun saveInOtherEditors(
     path: RelativePath,
     editor: EditorViewModel,

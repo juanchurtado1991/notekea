@@ -18,10 +18,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/**
- * The pages a turn reads are kept as passages in a temporary index and searched as the notes are: each page's start,
- * then the parts of all closest to the task.
- */
 class PagePassagesTest {
     private val engine = FakeLlmEngine()
     private val embedder = FakeTextEmbedder()
@@ -33,7 +29,6 @@ class PagePassagesTest {
 
     private val bananas = ReadPage("https://b.org/bananas", "$START\n\n## Food\n\nBananas are rich in potassium.")
 
-    // Each part found as the model is told it: where it is, and its last line.
     private suspend fun further(): List<String> = pages
         .further(question = "How long is a marathon?", web = web)
         .map { "${it.place}: ${it.text.lines().last()}" }
@@ -60,9 +55,6 @@ class PagePassagesTest {
         )
     }
 
-    // The E2B's web exams of 2026-12-02: a shop's page given by its closest parts alone lost its start, the product
-    // and its price. The start is given whole when the page is fetched, so no part of it is found again; a page
-    // read beside the one fetched was not shown, and its start is found as any part.
     @Test
     fun `what a page fetched says in its start is not found again, and a page read beside it is all new`() = runTest {
         val short = ReadPage(marathon.address, FACT)
@@ -96,7 +88,6 @@ class PagePassagesTest {
         )
     }
 
-    // Stopped while the index took a page, the turn knew nothing of it, and the page stayed for good.
     @Test
     fun `a page put when the turn was stopped is forgotten with it, and so is one a killed run left`() = runTest {
         index.put("notekea:pages", RelativePath("old/1.md"), emptyList(), emptyList())
@@ -108,7 +99,6 @@ class PagePassagesTest {
         assertEquals(emptyMap(), index.notes["notekea:pages"].orEmpty())
     }
 
-    // The index as it is when the turn is stopped during a put: the page is in it, and the call throws.
     private class StoppedAfterPut(private val index: VectorIndex) : VectorIndex by index {
         override suspend fun put(
             vaultPath: String,
@@ -130,7 +120,7 @@ class PagePassagesTest {
     }
 
     private companion object {
-        // A page's start, longer than what the model is given whole: what the index gives lies past it.
+        // A start longer than what the model is given whole, so the index's parts lie past it.
         val START = "The club's news of the week. ".repeat(120)
         const val FACT = "A marathon is 42.195 kilometres long."
         const val UNDER_THE_GATE = -9f

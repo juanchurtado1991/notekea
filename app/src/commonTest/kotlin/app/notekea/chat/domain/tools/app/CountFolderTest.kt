@@ -11,10 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A folder matches as whole names, never as any part of a path: a last name two folders share is asked, and a path is
- * the folder at it or the one whose path ends with those names.
- */
 class CountFolderTest {
     private val count = CountTool(NoteTextCache(FakeNoteContentStore()))
 
@@ -55,8 +51,6 @@ class CountFolderTest {
         )
     }
 
-    // The replay of that review matched a folder's whole path or its last name only: "Projects/Mobile" no longer found
-    // Work/Projects/Mobile (code review of the replay, 2026-12-21).
     @Test
     fun `the last folder names of a path find their folder, as whole names only`() = runTest {
         assertEquals(

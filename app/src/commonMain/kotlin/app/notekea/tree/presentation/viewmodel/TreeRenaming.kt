@@ -16,11 +16,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * Renaming in the sidebar: the name typed in place, confirmed once even when Enter and the field losing focus both
- * confirm it. After a rename the notes that link to the entry are updated in the background, one rename's links at a
- * time and once the vault [isScanned], the bookmarks follow it, and a note made from a template is filled once named.
- */
 internal class TreeRenaming(
     private val host: TreeHost,
     private val vaultPath: String,
@@ -35,7 +30,6 @@ internal class TreeRenaming(
     private var job: Job? = null
     private var renames = 0
 
-    // The entry whose typed name is on its way to the disk.
     private var confirming: RelativePath? = null
 
     fun start(path: RelativePath?) {
@@ -45,10 +39,7 @@ internal class TreeRenaming(
         left(named)
     }
 
-    /**
-     * [named] was being given a name when another entry's took its place: it keeps the one it has, unless the one typed
-     * is on its way to the disk.
-     */
+    /** The entry being left keeps its name, unless the typed one is already on its way to the disk. */
     fun left(named: RenameDraft?) {
         val path = named?.path ?: return
         if (path == confirming || path == host.state.value.renaming
@@ -65,19 +56,13 @@ internal class TreeRenaming(
         }
     }
 
-    // Renames done on disk that a tree read before them does not show yet.
     private val pending = mutableListOf<Pair<RelativePath, RelativePath>>()
 
-    // The renames whose links are still to be updated, or being so, in the order they were made.
     private class LinkUpdate(val from: RelativePath, val to: RelativePath)
 
     private val linkUpdates = mutableListOf<LinkUpdate>()
 
-    /**
-     * [tree] with the renames it was read too early to show: a tree scanned a moment before a rename would put the
-     * old name back until the next change. A rename is forgotten once a tree holds its new name, beside which the old
-     * one is a new entry's, or no longer holds the old one.
-     */
+    /** A tree scanned just before a rename would bring the old name back until the next change. */
     fun withPending(tree: VaultTree): VaultTree {
         var current = tree
 
@@ -122,7 +107,6 @@ internal class TreeRenaming(
         }
     }
 
-    // The name being typed for [path], never the one of another entry that took its place meanwhile.
     private fun changeDraft(path: RelativePath, change: (RenameDraft) -> RenameDraft?) {
         host.reduce { state ->
             val draft = state.renaming
@@ -130,7 +114,6 @@ internal class TreeRenaming(
         }
     }
 
-    /** Renames [path] to a [name] typed outside the sidebar (a chart's, in its tab); a refusal is the tree's error. */
     fun rename(path: RelativePath, name: String) {
         host.launch {
             when (val outcome = renameEntry(vaultPath, path, name)) {
@@ -140,10 +123,6 @@ internal class TreeRenaming(
         }
     }
 
-    /**
-     * [paths] dropped on [folder], moved one after the other; one refused stops there, saying why. False, nothing
-     * moved, while a rename or another move is still going.
-     */
     fun moveInto(
         paths: List<RelativePath>,
         folder: RelativePath,
@@ -160,8 +139,6 @@ internal class TreeRenaming(
         return true
     }
 
-    // Whether [path] went into [folder] (or was there already): moved as a rename moves it, its tabs, bookmarks and
-    // the links to it following; what stops it (a name taken there) is said as the tree's error.
     private suspend fun moveOne(
         path: RelativePath,
         folder: RelativePath,
@@ -184,15 +161,10 @@ internal class TreeRenaming(
 
         moved(path, to)
 
-        // Its new place is shown, so what was dropped is seen there.
         host.updateTree { reduceReveal(it, to) }
         return true
     }
 
-    /**
-     * [from] has its new path [to] on disk, given here or by the editor's title: the tabs hear it before the tree shows
-     * it, the bookmarks and the links follow.
-     */
     fun moved(from: RelativePath, to: RelativePath): Job? {
         if (from == to) return null
 
@@ -206,12 +178,10 @@ internal class TreeRenaming(
         return links
     }
 
-    /** [from] was moved to [to] with its links, its bookmarks and its tabs: only the tree is left to follow. */
     fun followed(from: RelativePath, to: RelativePath) {
         shownAt(from, to)?.let { templates.fill(it) }
     }
 
-    // [from] shown at [to]; the new path of the entry whose name was being typed there, which it drops.
     private fun shownAt(from: RelativePath, to: RelativePath): RelativePath? {
         val named = host.state.value.renaming
             ?.path
@@ -220,13 +190,12 @@ internal class TreeRenaming(
         templates.moved(from, to)
         renames++
 
-        // An entry named back is really there again: no tree that shows it is an old one.
+        // An entry renamed back really exists again, so no tree showing it is stale.
         pending.removeAll { it.first == to }
         pending += from to to
         return named?.rebased(from, to)
     }
 
-    /** Returns once the links of the renames made so far are updated. */
     suspend fun awaitLinks() = updatingLinks.withLock { }
 
     fun cancel() {
@@ -237,7 +206,6 @@ internal class TreeRenaming(
         left(draft)
     }
 
-    /** Rewrites the links to [update]'s entry in the notes that had them; nothing when none link to it. */
     private suspend fun updateLinks(update: LinkUpdate) {
         val result = updatingLinks.withLock {
             // The tree remembered from the last run knows no attachments, and may miss notes.
@@ -259,13 +227,8 @@ internal class TreeRenaming(
         host.reduce { reduceLinksUpdated(it, result) }
     }
 
-    /**
-     * [update] made in the vault as it was then, whatever was renamed after it: the notes are read where they are now,
-     * and the later renames update the links in their turn. A rename meanwhile may have moved a note from under it, so
-     * the vault is gone through again, but for the notes already rewritten: their links lead from their new place.
-     */
+    /** Later renames may move notes mid-pass, so the vault is gone through again, skipping notes already rewritten. */
     private suspend fun linksUpdated(update: LinkUpdate): LinkUpdateResult? {
-        // The notes rewritten, by their paths before [update]: where they are now may change between passes.
         val settled = mutableSetOf<RelativePath>()
 
         while (true) {
@@ -277,7 +240,7 @@ internal class TreeRenaming(
             fun placeNow(path: RelativePath): RelativePath =
                 later.fold(path) { current, rename -> current.rebased(rename.from, rename.to) }
 
-            // The attachments too: a renamed folder of pictures takes the links into it along (A5).
+            // Attachments too: a renamed folder of pictures takes the links into it along.
             val pass = updateLinksAfterRename(
                 vaultPath,
                 before(tree.notes.keys, undone),
@@ -297,7 +260,6 @@ internal class TreeRenaming(
         }
     }
 
-    /** [paths] as they were before the renames [undone], the last one first, whether the tree shows them yet or not. */
     private fun before(paths: Collection<RelativePath>, undone: List<LinkUpdate>): Set<RelativePath> =
         paths.mapTo(mutableSetOf()) { path ->
             undone.fold(path) { current, rename -> current.rebased(rename.to, rename.from) }

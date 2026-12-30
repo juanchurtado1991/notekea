@@ -1,20 +1,17 @@
 package app.notekea.architecture
 
-/** A piece of a literal: its text, or the code of a template's expression (`${…}`, `$name`) at [start] until [end]. */
 internal sealed interface LiteralPart {
     data class Text(val text: String) : LiteralPart
 
     data class Code(val start: Int, val end: Int) : LiteralPart
 }
 
-/** A string or char literal of Kotlin source: where it is, and its parts as the program sees them. */
 internal data class SourceLiteral(
     val start: Int,
     val end: Int,
     val parts: List<LiteralPart>
 )
 
-/** A token of [KotlinSource.code]: a literal, a name, a number or a symbol, at [start] until [end]. */
 internal data class SourceToken(
     val start: Int,
     val end: Int,
@@ -25,12 +22,7 @@ internal data class SourceToken(
     val isName: Boolean get() = literal == null && (text.first().isLetter() || text.first() == '_')
 }
 
-// A literal's text is decoded (`"\\d"` and `"""\d"""` alike); a template's expression stays code, read as code.
-
-/**
- * Kotlin source read for its literals and tokens ([MarkdownGrammarTest]): [code] is the source with its comments and
- * the text of its literals blanked, every offset kept; the code of a literal's templates stays readable.
- */
+/** Comments and literal text are blanked with offsets kept; code in templates stays readable. */
 internal class KotlinSource(private val source: String) {
     private val blanked = source.toCharArray()
     private val found = mutableListOf<SourceLiteral>()
@@ -39,7 +31,6 @@ internal class KotlinSource(private val source: String) {
     val literals: List<SourceLiteral>
     private val literalAt: Map<Int, SourceLiteral>
 
-    /** The tokens of the whole source, outside the literals' templates. */
     val tokens: List<SourceToken>
 
     init {
@@ -50,10 +41,8 @@ internal class KotlinSource(private val source: String) {
         tokens = tokensOf(0, source.length)
     }
 
-    /** The line [offset] is on, counted from 1. */
     fun lineAt(offset: Int): Int = source.take(n = offset).count { it == '\n' } + 1
 
-    /** The tokens of the code from [start] until [end], a literal one token. */
     fun tokensOf(start: Int, end: Int): List<SourceToken> {
         val read = mutableListOf<SourceToken>()
         var at = start
@@ -107,7 +96,7 @@ internal class KotlinSource(private val source: String) {
         return end
     }
 
-    // A symbol that ends in a word's char ends a word there too: `!in` of `x !in y`, not of `!inside`.
+    // A symbol ending in a letter ends a word there too: `!in` in `x !in y`, not in `!inside`.
     private fun symbolLength(at: Int): Int = SYMBOLS
         .firstOrNull {
             val next = code.getOrNull(at + it.length)
@@ -120,7 +109,6 @@ internal class KotlinSource(private val source: String) {
             code.startsWith(it, at) && !isWordAfter
         }?.length ?: 1
 
-    // Code from [index] to the end, or to the `}` that closes a template's expression; the index after it.
     private fun codeFrom(index: Int, isTemplate: Boolean): Int {
         var at = index
         var depth = 0
@@ -149,7 +137,6 @@ internal class KotlinSource(private val source: String) {
                     at = character(at)
                 }
 
-                // A name in backticks may hold a quote of its own (`a line's marks`).
                 char == '`' -> {
                     at = source
                         .indexOf(char = '`', startIndex = at + 1)
@@ -182,7 +169,6 @@ internal class KotlinSource(private val source: String) {
         return end
     }
 
-    // Kotlin's block comments nest.
     private fun blockCommentEnd(start: Int): Int {
         var at = start
         var depth = 0
@@ -222,7 +208,6 @@ internal class KotlinSource(private val source: String) {
             }
         }
 
-        // `""""` ends a raw string with a quote of its own.
         while (source.startsWith("$RAW\"", at)) {
             parts.char('"', at)
             at++
@@ -237,7 +222,6 @@ internal class KotlinSource(private val source: String) {
 
     private fun isInRaw(at: Int): Boolean = at < source.length && !source.startsWith(RAW, at)
 
-    // A quoted string ends at its quote, or at the line's end when it is left open.
     private fun isInQuoted(at: Int): Boolean = at < source.length && source[at] !in QUOTED_ENDS
 
     private fun quoted(start: Int): Int {
@@ -290,7 +274,6 @@ internal class KotlinSource(private val source: String) {
         return at + 2
     }
 
-    // `${…}` or `$name`, kept as code; a `$` alone is itself.
     private fun template(at: Int, parts: Parts): Int {
         if (source.startsWith("\${", at)) {
             val end = codeFrom(at + 2, true)
@@ -331,7 +314,6 @@ internal class KotlinSource(private val source: String) {
         }
     }
 
-    // A literal's parts as they are read: its text, and where that text is written, to be blanked.
     private class Parts {
         private val read = mutableListOf<LiteralPart>()
         private val text = StringBuilder()

@@ -2,7 +2,6 @@ package app.notekea.vault.domain
 
 import app.notekea.core.domain.Outcome
 
-/** Opens the folder the user found for a missing recent vault and, if it opens, forgets the old path. */
 class LocateVaultUseCase(
     private val openVault: OpenVaultUseCase,
     private val removeRecentVault: RemoveRecentVaultUseCase

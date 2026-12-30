@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What must not change the frame: what a person writes differently, or what a note holds beside its entries. */
 class FrameInvariantsTest {
     private val note = RelativePath("Casa/Citas.md")
 

@@ -16,7 +16,6 @@ import java.nio.file.attribute.PosixFilePermissions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Notes on real files: what the disk does and the in-memory file system does not. */
 class NoteContentOnDiskTest : VaultOnDiskTestBase() {
     private val locks = NoteLocks()
     private val store = OkioNoteContentStore(
@@ -28,7 +27,6 @@ class NoteContentOnDiskTest : VaultOnDiskTestBase() {
 
     @Test
     fun `a note without read permission is there but unreadable, not gone`() = runTest(testDispatcher) {
-        // Windows has no POSIX permissions to take away.
         if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runTest
 
         val file = vault.resolve(NOTE.value).also { Files.writeString(it, TEXT) }
@@ -38,7 +36,6 @@ class NoteContentOnDiskTest : VaultOnDiskTestBase() {
         assertEquals(Outcome.Failure(NotesError.Unreadable(NOTE.value)), store.readText(vaultPath, NOTE))
     }
 
-    // "Keep mine" on a note deleted outside wrote it over the other one.
     @Test
     fun `a note that is gone is not taken for the one whose name differs in case`() = runTest(testDispatcher) {
         val other = RelativePath(NOTE.value.lowercase())

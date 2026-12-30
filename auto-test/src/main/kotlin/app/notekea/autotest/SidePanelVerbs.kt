@@ -5,13 +5,11 @@ import com.testbuddy.CaseScope
 
 private const val MINIMIZE = "Minimize side panel"
 
-/** Waits until the chat's side panel shows: its Minimize button is on screen. */
 fun CaseScope.expectSidePanel() {
     step("Expect the side panel")
     waitFor("expected the side panel to show") { isPanelShown() }
 }
 
-/** Waits until the side panel is gone. */
 fun CaseScope.expectNoSidePanel() {
     step("Expect no side panel")
 
@@ -20,7 +18,7 @@ fun CaseScope.expectNoSidePanel() {
     }
 }
 
-// A hidden panel keeps its content, squeezed to no width: what counts is whether its button has any room on screen.
+// A hidden panel keeps its content, squeezed to no width, so check whether its button has any room.
 private fun CaseScope.isPanelShown(): Boolean = ui
     .onAllNodes(matcher = hasContentDescription(MINIMIZE))
     .fetchSemanticsNodes()

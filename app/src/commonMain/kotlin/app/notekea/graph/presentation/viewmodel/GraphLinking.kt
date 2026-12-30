@@ -5,10 +5,8 @@ import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.graph.domain.LinkNotesUseCase
 import app.notekea.graph.presentation.model.GraphEffect
-import app.notekea.graph.presentation.model.GraphState
 import kotlinx.coroutines.Job
 
-/** Links the previewed note to another and undoes the last link, one at a time. */
 internal class GraphLinking(
     private val vaultPath: String,
     private val linkNotes: LinkNotesUseCase,

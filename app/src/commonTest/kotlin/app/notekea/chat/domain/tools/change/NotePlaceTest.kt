@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Two notes are compared by the names their files take, and by their folders when both are said. */
 class NotePlaceTest {
     private fun made(title: String, folder: String? = null) = NotePlace.of(
         PlannedStep(

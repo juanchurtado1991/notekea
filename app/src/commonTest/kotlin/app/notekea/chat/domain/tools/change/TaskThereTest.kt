@@ -18,7 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A task added with the text of one the note has still to do is that one, told to the model with its line. */
 class TaskThereTest {
     private val trip = entry(
         "Viagem.md",
@@ -31,14 +30,12 @@ class TaskThereTest {
         )
     )
 
-    // The turn on [task], read as one that asks for [changes].
     private fun contextOf(task: String, vararg changes: AskedChange = arrayOf(AskedChange.EDIT_TEXT)) =
         ToolContext(VAULT, listOf(trip), TurnTask(task), null, reading = Asked("", changes.toSet()))
 
     private suspend fun added(context: ToolContext, text: String, due: String = ""): String =
         replyOf(ChangeTools.addTask, context, "note" to "Viagem", "text" to text, "due" to due)
 
-    // The conversations of 2026-12-27: "push the task two weeks" added it again, and a question of another note came.
     @Test
     fun `a task the note has still to do is told with its line, in any language, whatever its date`() = runTest {
         val context = contextOf("adia a tarefa de reservar o voo para 18 de janeiro")
@@ -60,7 +57,6 @@ class TaskThereTest {
         )
     }
 
-    // The conversations of 2026-12-27: told only that no task was asked for, the model gave up.
     @Test
     fun `the line there is told before that no task is asked for`() = runTest {
         val told = listOf("Reservar o voo", "Lavar o carro").map { text ->
@@ -82,7 +78,6 @@ class TaskThereTest {
         )
     }
 
-    // The open conversations of 2026-12-28: "set find a flat for Friday" is read as a task to add, and was a second one.
     @Test
     fun `a task to add that is there with no day is told once, and one there with its day is added`() = runTest {
         val context = contextOf("航空券を予約するを金曜日に", AskedChange.ADD_TASK)

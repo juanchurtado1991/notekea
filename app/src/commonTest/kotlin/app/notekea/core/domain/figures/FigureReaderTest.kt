@@ -3,7 +3,6 @@ package app.notekea.core.domain.figures
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A figure is read as the text it is in writes its figures, with its sign and its unit. */
 class FigureReaderTest {
     private fun read(text: String): List<Triple<Double, String?, Boolean>> = FigureReader(text)
         .allIn(text)
@@ -11,7 +10,6 @@ class FigureReaderTest {
 
     private fun valuesOf(text: String): List<Double> = FigureReader(text).allIn(text).map { it.value }
 
-    // The final review of 2026-12-28: "1.234" was 1234 for a tally and 1.234 for a calculation.
     @Test
     fun `a mark for thousands or decimals is read as the other figures of the text show`() {
         assertEquals(

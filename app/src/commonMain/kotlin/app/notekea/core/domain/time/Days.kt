@@ -7,10 +7,9 @@ import kotlinx.coroutines.flow.flow
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
-// A wait counts only the time the computer is awake, so the clock is read again often: after a sleep the day is right.
+// A delay counts only awake time, so the clock is reread often to stay right after sleep.
 private val LONGEST_WAIT = 1.minutes
 
-/** Today's date, then each new one at local midnight, for as long as it is collected. */
 fun days(clock: Clock, localCalendar: LocalCalendar): Flow<CalendarDate> = flow {
     while (true) {
         val moment = localCalendar.momentOf(clock.now())

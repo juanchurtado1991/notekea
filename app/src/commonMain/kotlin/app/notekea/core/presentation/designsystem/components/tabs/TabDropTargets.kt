@@ -6,19 +6,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 
-/**
- * Where a [NotekeaTabStrip]'s row and tabs are in the window, to slide other tabs aside during a drag and to tell a
- * drop on the row from one elsewhere (another pane).
- */
 internal class TabDropTargets {
     var row: Rect = Rect.Zero
     val places = mutableMapOf<Int, Rect>()
     var drag by mutableStateOf<TabDrag?>(null)
 
-    /** The drag that still moves the tabs of [keys]; null once they took its order. */
     fun dragOf(keys: List<Any>): TabDrag? = drag?.takeIf { it.keys == keys }
 
-    /** The slot among [TabDrag.keys] the dragged tab takes if let go now (its own when off the row), or took. */
     fun slotOf(drag: TabDrag): Int {
         drag.landing?.let {
             return it
@@ -33,7 +27,6 @@ internal class TabDropTargets {
             .count { it.center.x < drag.pointer.x }
     }
 
-    /** How far sideways the tab at [index] moves to open the dragged tab's place. */
     fun shiftOf(index: Int, drag: TabDrag): Float {
         val slot = slotOf(drag)
         val width = places[drag.index]?.width ?: 0f
@@ -45,16 +38,11 @@ internal class TabDropTargets {
         }
     }
 
-    /**
-     * Where the dragged tab is drawn: following the pointer but held on the row's line while the pointer is on the row;
-     * once let go, where its glide has taken it.
-     */
     fun offsetOf(drag: TabDrag): Offset = when {
         drag.landing != null || !row.contains(drag.pointer) -> drag.travel
         else -> Offset(drag.travel.x, 0f)
     }
 
-    /** How far sideways the dragged tab goes to sit in [slot], from where it was laid out. */
     fun glideTo(slot: Int, drag: TabDrag): Float {
         val from = places[drag.index] ?: return 0f
         val to = places[slot] ?: return 0f

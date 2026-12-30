@@ -3,7 +3,6 @@ package app.notekea.chat.domain.prompt
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/** Whether an answer tells the person what they asked, or only that it is not known: read in any language. */
 internal object ToldPrompt {
     const val TOLD = "told"
 
@@ -16,7 +15,6 @@ internal object ToldPrompt {
             "there is none, that nobody has it, that it is not so, or what there is in its place; \"no\" when it " +
             "says that the thing asked is not known, not written or not found in the notes, whatever else it tells."
 
-    // An answer to a change that was not made may say it was, and settles nothing.
     private const val UNCHANGED = "\n\nThe person asked for a change, and nothing was changed in their notes: an " +
         "answer that says it was made, or is about to be, is \"no\"."
 
@@ -35,7 +33,6 @@ internal object ToldPrompt {
         Triple("quel âge a Hugo ?", "Je n'ai rien trouvé sur l'âge de Hugo.", "no")
     )
 
-    /** The question of the [answer] to [task]; [isUnchanged] when the turn changed nothing of what it was asked to. */
     fun of(task: String, answer: String, isUnchanged: Boolean = false): List<ChatMessage> {
         val shown = EXAMPLES.flatMap { (asked, given, told) ->
             listOf(askedOf(asked, given), ChatMessage(ChatRole.ASSISTANT, """{"$TOLD":"$told"}"""))

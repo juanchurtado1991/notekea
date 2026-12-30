@@ -4,10 +4,7 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
-/**
- * A property as two text columns of the note cache: its type and its value. A list joins its items with a character no
- * frontmatter item holds. A row that cannot be read as its type keeps its text: the cache is refreshed from the notes.
- */
+/** A list joins its items with a character no frontmatter item holds. */
 internal class CachedPropertyCodec {
 
     fun encode(value: PropertyValue): Pair<String, String> = when (value) {

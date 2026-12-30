@@ -34,10 +34,6 @@ import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.flow.FlowCollector
 import kotlin.time.Clock
 
-/**
- * The steps of a turn: the model is given the task and its tools, calls one, sees what it really gave back, and goes
- * on until a call ends the turn, each call checked by the [rules] before it is made and the end written by [turnEnd].
- */
 internal class StepLoop(
     private val llmEngine: LlmEngine,
     private val clock: Clock,
@@ -56,7 +52,6 @@ internal class StepLoop(
 
             read(number, MustRead.ahead(state), state)
 
-            // The pages read just now, or by the call before.
             val unread = state.turn.web.endOf(state.task.newest.pages)
             if (unread != null) return withoutPages(unread, state)
 
@@ -71,7 +66,6 @@ internal class StepLoop(
             val isDraft = written.name == AnswerTool.NAME && draft.isNotBlank()
             if (isDraft) state.drafts += draft
 
-            // Looping still on a change after it may only end: the turn ends on what it has.
             val isStopped = state.mustStop && tool?.effect != ToolEffect.ENDS
             if (isStopped) return unread(state)
 
@@ -113,7 +107,6 @@ internal class StepLoop(
                 }
             }
 
-            // New sources found on the web wait for the person, unless this turn already says which to read.
             val web = state.turn.web
             val isApproved = WebAsked.pagesOf(state.task).isNotEmpty()
 
@@ -125,28 +118,23 @@ internal class StepLoop(
         emit(turnEnd.unread(state) { emit(it) })
     }
 
-    // What the person is asked in place of [call]: whether its query may be sent, the country, or which note.
     private suspend fun askedOf(call: ToolCall, state: TurnState, tool: ChatTool?, search: Search?): AgentStep.Asked? =
         (search as? Search.Shown)?.asked
             ?: turnEnd.question.countryAskedOf(call, state)
             ?: whichNamesake.askedOf(call, state, tool)
 
-    // An end that shows no card keeps the changes the turn added: their card comes in its place ([TurnEnd.cardOr]).
     private suspend fun FlowCollector<AgentStep>.cardOr(step: AgentStep, state: TurnState) =
         emit(turnEnd.cardOr(step, state) { emit(it) })
 
-    // The turn cannot read what it needs, for [reason]: it says so, beside the card of the changes it already added.
     private suspend fun FlowCollector<AgentStep>.withoutPages(reason: PageProblem, state: TurnState) {
         val problem = ActionProblem.PageFailed(reason)
         val end = turnEnd.cardOr(AgentStep.Stopped(problem), state) { emit(it) }
         emit(if (end is AgentStep.Proposed) end.copy(leftOut = end.leftOut + problem) else end)
     }
 
-    // The turn ended on what it has: the changes it added on their card, else an answer from what it found.
     private suspend fun FlowCollector<AgentStep>.unread(state: TurnState) = emit(turnEnd.unread(state) { emit(it) })
 
-    // The reads the loop makes itself, each as the model's own call. Each names its note by its whole path, so a name
-    // that notes share is not asked about.
+    // Notes are read by whole path, so a shared name is not asked about.
     private suspend fun FlowCollector<AgentStep>.read(
         number: Int,
         calls: List<ToolCall>,
@@ -155,7 +143,6 @@ internal class StepLoop(
         state.tools[call.name]?.let { made(number, call, it, state, null) }
     }
 
-    // A call that reads or works: shown as a step, run once, and told when it is made again.
     private suspend fun FlowCollector<AgentStep>.made(
         number: Int,
         call: ToolCall,
@@ -165,7 +152,6 @@ internal class StepLoop(
     ) {
         val target = tool.targetOf(call, state.turn)
 
-        // Another call is made: a tool withheld for its refusal is offered again.
         state.withheld.clear()
 
         emit(
@@ -187,8 +173,6 @@ internal class StepLoop(
         isCut: Boolean
     ) = emit(turnEnd.stepOf(call, tool, state, isCut) { emit(it) })
 
-    // The next call, asked again once with more room when it cannot be read or the model failed; null when it
-    // cannot twice. The model is told its call could not be read only when it replied.
     private suspend fun callOf(state: TurnState, left: Int, isEnding: Boolean): ToolCall? {
         val first = asked(state, left, isEnding, CALL_TOKENS)
         if (first != null) return first
@@ -230,7 +214,6 @@ internal class StepLoop(
             return null
         }
 
-        // A reply came: an earlier failure no longer says why the turn ends.
         state.failures.clear()
 
         return modelJson
@@ -239,7 +222,6 @@ internal class StepLoop(
     }
 
     companion object {
-        /** The room of a call asked again: kept in the turn's budget as well as the work's. */
         const val RETRY_TOKENS = 1_400
         private const val CALL_TOKENS = 700
     }

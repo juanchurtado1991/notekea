@@ -12,11 +12,6 @@ import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
 import kotlinx.coroutines.Job
 
-/**
- * The charts of the vault at [vaultPath]: the list of its `.canvas` files, a new chart under the name given, and
- * each chart open in a tab, every change saved to its file a moment after the last ([SAVE_DELAY_MILLIS]). It routes
- * the intents; its files are [ChartFiles]'s and its editing [ChartEditing]'s.
- */
 class ChartsViewModel(
     private val vaultPath: String,
     private val store: NoteContentStore,

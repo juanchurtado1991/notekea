@@ -14,10 +14,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val ROW_CONTENT_TYPE = "row"
 
-/**
- * The rows of a [NotekeaPalette], scrolling within [maxHeight] and keeping the row at [selectedIndex] in view as the
- * arrows move it; [key] tells the rows apart.
- */
 @Composable
 fun <T> NotekeaPaletteList(
     rows: List<T>,

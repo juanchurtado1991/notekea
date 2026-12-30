@@ -29,14 +29,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/** Google's browser downloaded from a real server to a real folder, only where the system has none. */
 @OptIn(ExperimentalPathApi::class)
 class ChromiumInstallerTest {
     private val root = Files.createTempDirectory("notekea-browser")
     private val zip = zipOf("chrome-headless-shell-linux64/chrome-headless-shell")
     private val server = RangeFileServer(zip)
 
-    // Google's address, answered by the test's server.
     private val client = HttpClient(OkHttp) {
         engine {
             addInterceptor { chain ->
@@ -109,7 +107,6 @@ class ChromiumInstallerTest {
         )
     }
 
-    // Ubuntu's: 132 MB were offered that could never start.
     @Test
     fun `none is offered where the system does not let a downloaded one close its pages in a sandbox`() = runBlocking {
         val before = installer.state.value.isDownloadable

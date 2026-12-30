@@ -19,10 +19,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.net.UnknownHostException
 import java.time.Duration
 
-/**
- * [PageFetcher] with a Chromium browser, the only way Notekea reads a page: one browser for all that is read inside
- * the same [kept], or for one page alone.
- */
 class ChromiumPageFetcher internal constructor(
     private val launcher: BrowserLauncher,
     private val dispatchers: AppDispatchers
@@ -51,7 +47,6 @@ class ChromiumPageFetcher internal constructor(
         val address = LinkAddress.encoded(url.trim()).toHttpUrlOrNull()
             ?: return Outcome.Failure(PageProblem.BAD_ADDRESS)
 
-        // Said with no browser needed; the guard refuses it again when the browser connects.
         if (isLocal(address.host)) return Outcome.Failure(PageProblem.LOCAL_ADDRESS)
 
         return kept {
@@ -73,13 +68,11 @@ class ChromiumPageFetcher internal constructor(
         }
     }
 
-    // A page that was not moved keeps the address as it was written, which the callers know it by.
     private fun FetchedPage.askedAs(written: String, asked: HttpUrl): FetchedPage {
         val isSame = this.url == asked.newBuilder().fragment(null).toString()
         return if (isSame) copy(url = written) else this
     }
 
-    // The browser running, or one started; one that ended by itself is cleared away first.
     private suspend fun readyBrowser(): Outcome<RunningBrowser, PageProblem> = changing.withLock {
         browser?.takeUnless { it.isOver }?.let { return Outcome.Success(it) }
         closeBrowser()
@@ -94,13 +87,8 @@ class ChromiumPageFetcher internal constructor(
         browser = null
     }
 
-    /** Deletes what a Notekea that was killed left of its browser; one still held waits for the next browser started. */
     fun sweep() = launcher.sweep()
 
-    /**
-     * Ends the browser whatever is being read, in [CLOSE_LIMIT] at most; one still starting, or that takes longer, is
-     * left to end with Notekea.
-     */
     fun close() {
         Thread
             .ofPlatform()

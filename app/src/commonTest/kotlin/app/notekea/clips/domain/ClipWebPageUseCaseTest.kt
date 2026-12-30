@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A web page clipped: notes kept only where the article backs them, the article alone without a model. */
 class ClipWebPageUseCaseTest {
     private val engine = FakeLlmEngine()
     private var fetched: Outcome<FetchedPage, PageProblem> = Outcome.Success(FetchedPage(URL, "<p/>"))
@@ -55,8 +54,6 @@ class ClipWebPageUseCaseTest {
         )
     }
 
-    // The code review of 2026-12-11: a site's root asked for its ".md" copy after the host, "https://github.com.md",
-    // which is another party's domain; a page's path still gets one.
     @Test
     fun `the Markdown copy is asked for after a page's path, never after a site's host`() = runTest {
         val asked = mutableListOf<String>()

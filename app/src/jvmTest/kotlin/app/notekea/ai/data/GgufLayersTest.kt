@@ -7,7 +7,6 @@ import java.nio.ByteOrder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A model's layers read from its GGUF header, past the keys before it; a file of another kind has none. */
 class GgufLayersTest {
     @Test
     fun `the block count is read past the keys before it, and a file not GGUF has none`() {
@@ -24,7 +23,6 @@ class GgufLayersTest {
         assertEquals(listOf<Int?>(48, null), listOf(GgufLayers.of(gguf.path), GgufLayers.of(other.path)))
     }
 
-    // A GGUF header with a name, an array of numbers, then the block count, as llama.cpp writes them.
     private fun header(): ByteArray = ByteArrayOutputStream()
         .apply {
             int(0x46554747)

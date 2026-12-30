@@ -1,11 +1,6 @@
 package app.notekea.chat.domain.frame
 
-/**
- * What the frame's model is shown for one question, the notes by number (N1, N2…), the grammar that lets it name
- * only those or one of [extra], and its reply read back.
- */
 internal class FrameShown(private val notes: List<FrameCandidates.Candidate>, private val extra: List<String>) {
-    /** The notes with their first line and the lines that write the task's words. */
     val text: String = notesText()
 
     private val ids = (1..notes.size).map { "\"$NOTE_ID$it\"" }
@@ -16,7 +11,6 @@ internal class FrameShown(private val notes: List<FrameCandidates.Candidate>, pr
         return "{\"type\":\"object\",\"properties\":{\"$PICK\":{\"enum\":[$all]}},\"required\":[\"$PICK\"]}"
     }
 
-    /** Several notes, as a list: every one the task names. */
     fun listSchema(): String {
         val all = ids.joinToString(",")
 
@@ -24,7 +18,6 @@ internal class FrameShown(private val notes: List<FrameCandidates.Candidate>, pr
             "\"required\":[\"$PICKS\"]}"
     }
 
-    /** The note picked; null for one of [extra] or a reply that names none. */
     fun noteOf(fields: Map<String, String>): FrameCandidates.Candidate? = noteAt(fields[PICK].orEmpty())
 
     fun notesOf(fields: Map<String, String>): List<FrameCandidates.Candidate> = fields[PICKS]
@@ -48,7 +41,6 @@ internal class FrameShown(private val notes: List<FrameCandidates.Candidate>, pr
             "$NOTE_ID${at + 1} ${note.path.value}$talked$gist$lines"
         }.joinToString("\n") + talkedText()
 
-    // Said only when a note is marked: every other question is shown as before.
     private fun talkedText(): String = if (notes.any { it.isTalkedAbout }) {
         "\n$TALKED_ABOUT_MEANS"
     } else {

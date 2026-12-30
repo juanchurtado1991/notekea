@@ -6,30 +6,18 @@ import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * The notes a task may be about, with the entries in them: found by the code from the memory, the open
- * note, names, the search, and every namesake; the model only says which it means.
- */
 internal object FrameCandidates {
-    /**
-     * A note shown to the frame's model: its path, its first line, its [entries], the [lines]
-     * that write a word of the task, and its [title], which can tell it from a note of the same name.
-     */
     data class Candidate(
         val path: RelativePath,
         val gist: String,
         val entries: List<FrameEntry>,
         val lines: List<String> = emptyList(),
         val title: String = "",
-        // The open note, or one the chat's last answer worked on: what "that note" means when no name is said.
         val isTalkedAbout: Boolean = false,
-        // Whether it is among the few the model is shown; the code looks at every note the task names.
         val isShown: Boolean = true,
-        // Every line of its text, past its properties: where an entry chosen before is now.
         val body: List<String> = emptyList()
     )
 
-    /** The candidates of [paths], from their [texts]. */
     fun of(
         task: String,
         paths: List<RelativePath>,
@@ -47,7 +35,6 @@ internal object FrameCandidates {
         )
     }
 
-    /** How [candidate] is offered to choose: its path, with its title when that says what its name does not. */
     fun optionOf(candidate: Candidate): String {
         val path = candidate.path.bare()
 
@@ -55,13 +42,11 @@ internal object FrameCandidates {
 
         val named = FrameWords.of(candidate.path.nameWithoutExtension)
 
-        // Personal/Mantenimiento and Taller/Mantenimiento tell no one which is the van's.
         val says = FrameWords.of(text = title).any { !FrameWords.holds(named, it) }
 
         return if (says) "$path ($title)" else path
     }
 
-    // The lines of [text] that write a word of [task], headings left out: what tells a note apart from its namesake.
     private fun linesOf(task: String, text: String): List<String> {
         val words = FrameWords.of(task)
 
@@ -77,7 +62,6 @@ internal object FrameCandidates {
             .toList()
     }
 
-    /** The [notes] whose path writes a word of [task]. */
     fun namedOf(task: String, notes: Collection<NoteEntry>): List<RelativePath> {
         val words = FrameWords.of(task)
 
@@ -88,12 +72,6 @@ internal object FrameCandidates {
             }
     }
 
-    /**
-     * The paths shown, at most [MOST]: [first] (chosen, the memory's, the open note), then those named, of the day the
-     * task tells before the rest, those found, then their namesakes. Those the [request] itself names come before those
-     * only what came with it does: an answer to keep that tells a month names every day's note of it, and "add it to
-     * the trip note" lost the trip.
-     */
     fun pathsOf(
         task: String,
         notes: Collection<NoteEntry>,
@@ -121,13 +99,9 @@ internal object FrameCandidates {
             markdown.filter { it != path && FrameWords.isNamesake(it, path) }
         }
 
-        // The namesakes come after the notes picked, past their limit: the choice between them is the one the frame
-        // must see.
         return (picked + namesakes).distinct().take(MOST + NAMESAKES)
     }
 
-    // The notes named by [text], those a name it writes names first: in "add to Callum's note … office hours", note and
-    // hours name a dozen notes, and neither Callum is cut.
     private fun byNameFirst(text: String, notes: Collection<NoteEntry>): List<RelativePath> {
         val names = FrameWords
             .namesOf(text = text)
@@ -142,12 +116,10 @@ internal object FrameCandidates {
         return byName + byWord
     }
 
-    // A heading of the first level at a line's start: the note's title.
     private fun isTitle(line: String): Boolean = LineMarks.of(line = line).run {
         headingLevel == 1 && blockStart == 0
     }
 
-    /** The first line of what a note says: past its properties, not a heading, a line of tags or a rule. */
     fun gistOf(text: String): String = NoteDocument
         .fromText(text = text)
         .body

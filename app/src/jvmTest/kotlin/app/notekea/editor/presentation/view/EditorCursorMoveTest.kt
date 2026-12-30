@@ -17,18 +17,15 @@ import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The page while the cursor goes from block to block: nothing jumps, and nothing comes a frame late. */
 class EditorCursorMoveTest {
     private val clock = SceneClock(12)
 
-    // The list followed the text field's key, so the page jumped with the cursor.
     @Test
     fun `the page stays still when the cursor leaves the first block in view`() {
         val tall = (1..LINES).joinToString("\n") { "Line $it." }
         val note = "$tall\n\nLast in view.\n\n$tall"
 
         val painted = scene(note) { scene, buffer ->
-            // The field is tall enough for its first line to go above the view and the rest to stay in it.
             go(scene, buffer, 1)
 
             repeat(SCROLLS) {
@@ -55,7 +52,6 @@ class EditorCursorMoveTest {
         assertEquals(0, different(painted))
     }
 
-    // A checkbox, a file's icon, a background and a code's colors came one frame after their text.
     @Test
     fun `a block is whole in the first frame the cursor is in it, and in the first it is not`() {
         val blocks = listOf(

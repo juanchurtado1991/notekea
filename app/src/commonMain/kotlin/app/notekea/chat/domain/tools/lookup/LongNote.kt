@@ -5,15 +5,10 @@ import app.notekea.chat.domain.tools.reading.TextOutline
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * What a long note holds after the part a read shows: its headings and the paragraphs that write the task's words, so
- * an answer is not given from the first part alone.
- */
 internal object LongNote {
     fun restOf(text: String, task: String, shown: Int): String {
         val named = TextOutline.of(text = text).filter { it.level > 0 }
 
-        // The part the first characters end in, by its innermost heading, and every part that starts after them.
         val cut = named.lastOrNull {
             it.start < shown && it.end > shown
         }
@@ -39,8 +34,6 @@ internal object LongNote {
         return "$headings$found\nWhat the note says is in all of it, not only in its first part."
     }
 
-    // The paragraphs that write the task's rarest words, in the note's order. An accent the person left out is no
-    // matter ("garantia"), one they wrote is: "cuánto" is not "en cuanto".
     private fun writingOf(rest: String, task: String): List<String> {
         val words = TextFolder.WORD
             .findAll(task.lowercase())

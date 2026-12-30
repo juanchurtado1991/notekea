@@ -3,10 +3,6 @@ package app.notekea.cards.domain
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/**
- * What the model is given to say what kind of thing one card asks: the card, its sentence, its note's name and the
- * kinds to choose among ([CardKind]). It replies with one, JSON ([SCHEMA]).
- */
 object CardKindPrompt {
     val SCHEMA = "{\"type\":\"object\",\"properties\":{\"kind\":{\"enum\":[" +
         CardKind.entries.joinToString(",") { "\"${it.id}\"" } +
@@ -18,7 +14,6 @@ object CardKindPrompt {
             "these that fits what the card asks and answers:\n" +
             CardKind.entries.joinToString("\n") { "- ${it.id}: ${it.told}." }
 
-    /** [title] is the note's folders and title; [card] the card as it would be kept. */
     fun messages(title: String, card: ProposedCard): List<ChatMessage> = listOf(
         ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
         ChatMessage(

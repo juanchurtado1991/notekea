@@ -30,10 +30,6 @@ import app.notekea.core.presentation.designsystem.theme.LocalReduceMotion
 private const val CARET_BLINK_MILLIS = 530
 private const val CARET_WIDTH_DP = 2
 
-/**
- * An answer's Markdown, each `[n]` a citation chip of [sources], a wiki link as its name, and a blinking caret while
- * [isWriting].
- */
 @Composable
 internal fun ChatAnswerText(
     text: String,
@@ -70,7 +66,6 @@ internal fun ChatAnswerText(
     NotekeaMarkdown(shown, modifier, inlineContent = inline, isCompact = true)
 }
 
-/** The caret of an answer being written: a thin bar in the theme's color, blinking unless motion is reduced. */
 @Composable
 private fun caretContent(): InlineTextContent = InlineTextContent(
     Placeholder(

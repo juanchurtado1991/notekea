@@ -1,9 +1,5 @@
 package app.notekea.chat.domain.model
 
-/**
- * A small question of a text, the person's or the model's: which of its own words say each of [fields], by name, in
- * whatever language it is written. [examples] are texts with the reply to each; [about] is what the text is.
- */
 data class WordsQuestion(
     val fields: List<Pair<String, String>>,
     val examples: List<Pair<String, String>>,
@@ -21,7 +17,6 @@ data class WordsQuestion(
         "},\"required\":[" + fields.joinToString(",") { (name, _) -> "\"$name\"" } + "]}"
 
     companion object {
-        /** The longest words copied. */
         const val MOST_CHARS = 120
         private const val REQUEST = "a person's message to their notes app"
     }

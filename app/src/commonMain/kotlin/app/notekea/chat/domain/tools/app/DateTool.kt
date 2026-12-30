@@ -8,7 +8,6 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.time.CalendarDate
 
-/** The day a phrase of the request names, counted by the app rather than guessed by the model. */
 class DateTool : ChatTool {
     override val name = NAME
 
@@ -39,7 +38,6 @@ class DateTool : ChatTool {
         }
     }
 
-    // "January 15" said in December may be the last one or the one to come: both are told.
     private fun otherOf(date: CalendarDate, phrase: String, today: CalendarDate): String {
         val other = YearlessDay.otherOf(date, phrase, today) ?: return ""
         val which = if (other > today) NEXT_ONE else LAST_ONE

@@ -17,7 +17,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** Settings → Files reads and writes the vault's `.obsidian` settings. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FilesSettingsViewModelTest : ViewModelTestBase() {
     @Test
@@ -113,13 +112,10 @@ class FilesSettingsViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // The developer's smoke of 2026-11-13: free text fields nobody understood. The folders are the vault's own, and
-    // a date format shows as a date.
     @Test
     fun `the folders offered are the vault's, and each format shows a date written in it`() = runTest(testDispatcher) {
         val scanner = FakeNoteScanner()
 
-        // Media has nothing in it yet: made to hold the attachments, it can be chosen.
         scanner.folders += listOf("attachments", "Journal", "Journal/Daily", "Media").map(::RelativePath)
 
         val viewModel = FilesSettingsViewModel(

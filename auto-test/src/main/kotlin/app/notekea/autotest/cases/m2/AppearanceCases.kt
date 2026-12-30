@@ -17,7 +17,6 @@ private const val OPEN_APPEARANCE =
     "Haz clic en Ajustes (el engranaje abajo en la barra estrecha de la izquierda) y en Apariencia"
 private const val THEME = "Forest"
 
-/** The color theme cases: Settings → Appearance's mode and themes. */
 fun SuiteBuilder.appearanceCases() {
     keptChoice()
     startingChoice()
@@ -144,7 +143,6 @@ private fun SuiteBuilder.systemMode() {
     }
 }
 
-/** Waits until the card or segment showing [text] is the chosen one. */
 private fun CaseScope.expectChosen(text: String) {
     ui.waitUntil(timeoutMillis = waitMillis) {
         ui

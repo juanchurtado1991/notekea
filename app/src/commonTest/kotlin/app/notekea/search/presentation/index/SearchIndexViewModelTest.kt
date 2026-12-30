@@ -32,10 +32,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/**
- * The vault's search index while it is open: a change of its notes starts one run a moment later,
- * a busy index is tried again, Rebuild index starts over, and a large first run shows its notice.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchIndexViewModelTest : ViewModelTestBase() {
     private val contents = FakeNoteContentStore()
@@ -118,8 +114,6 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         assertEquals(2, index.puts.size)
     }
 
-    // Audit: a change of the tree cancelled Rebuild between emptying the index and forgetting the state, which went on
-    // saying every note was done: the index stayed empty.
     @Test
     fun `a change of the notes in the middle of Rebuild still leaves every note in the index`() = runTest(
         testDispatcher
@@ -247,7 +241,6 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         )
     }
 
-    /** [count] notes written to the vault, as the tree reports them. */
     private fun write(count: Int): List<NoteFile> = (1..count).map { number ->
         val path = RelativePath("Note $number.md")
         contents.texts[path] = "# Note $number\nSome words of note $number."

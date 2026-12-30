@@ -5,16 +5,7 @@ import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.CompactChatUseCase
 import app.notekea.core.domain.Outcome
 
-/**
- * What the model is given of a [Conversation], as Claude Code's context: the summary of what came before and the
- * last few exchanges after it, each with what the chat did ([TurnRecord]). It fills as the chat goes on ([usageOf])
- * and, once full, is compacted: all but the last exchanges become the summary.
- */
 class ConversationMemory(private val compactChat: CompactChatUseCase) {
-    /**
-     * What a question asked after [conversation] is given of it: the summary, the chat's first exchange (its start,
-     * for "going back to the start…"), then the last exchanges.
-     */
     fun historyOf(conversation: Conversation): List<ChatExchange> {
         val earlier = conversation.summary?.let { ChatExchange(EARLIER, it) }
         val before = remembered(conversation)
@@ -23,10 +14,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         return listOfNotNull(earlier) + exchangesOf(start + recent)
     }
 
-    /**
-     * How full the memory is, from 0 to 1 and over: the summary and every exchange since, against its budget. The
-     * last answer counts cut as the others: given whole for one turn only, it would keep a compacted memory full.
-     */
+    /** The last answer counts cut like the others: counted whole, it would keep a compacted memory full. */
     fun usageOf(conversation: Conversation): Float {
         val used = conversation
             .summary
@@ -36,10 +24,6 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         return used.toFloat() / BUDGET_CHARS
     }
 
-    /**
-     * [conversation] with all but its last exchanges written into the summary; itself when there is nothing to
-     * compact, nothing shorter to say, or the model failed: no exchange is forgotten that is not in the summary.
-     */
     suspend fun compact(conversation: Conversation): Conversation {
         val older = remembered(conversation = conversation).dropLast(KEPT)
         if (older.isEmpty()) return conversation
@@ -62,8 +46,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         )
     }
 
-    // A summary never fills the memory more than what it replaces, or compacting a short chat would raise the ring.
-    // It is cut at a sentence when longer; null when no sentence fits.
+    // A summary must never fill more memory than what it replaces.
     private fun within(text: String, chars: Int): String? {
         if (text.length <= chars) return text
         val cut = text.take(chars)
@@ -71,15 +54,11 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         return if (end > 0) cut.take(end + 1) else null
     }
 
-    // An answer, or what the chat did for a request: asked later why it wrote something, it knows what it did.
     private fun remembered(conversation: Conversation): List<ChatTurn> = conversation
         .turns
         .drop(n = conversation.compacted)
         .filter { repliedOf(it).isNotBlank() }
 
-    // What it said, and under it what it did: an agent's proposal has a summary of its own, which alone would
-    // leave out what it read and how the note's text was written. The last answer is given whole, as a follow-up
-    // may take it: "add it to my garden plan" of a web answer needs all its tips and links.
     private fun repliedOf(turn: ChatTurn, isLast: Boolean = false): String {
         val said = if (isLast) turn.answer else turn.answer.take(REPLY_CHARS)
 
@@ -91,7 +70,6 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         return listOf(said, did).filter { it.isNotBlank() }.joinToString("\n")
     }
 
-    // The exchanges of [turns], the last one's answer whole.
     private fun exchangesOf(turns: List<ChatTurn>): List<ChatExchange> = turns.mapIndexed { index, turn ->
         exchangeOf(turn, index == turns.lastIndex)
     }
@@ -104,7 +82,6 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
     private val ChatExchange.size: Int get() = question.length + reply.length
 
     companion object {
-        /** The last exchanges the model is shown as they were. */
         const val TURNS = 4
 
         private val SENTENCE_ENDS = charArrayOf('.', '!', '?')

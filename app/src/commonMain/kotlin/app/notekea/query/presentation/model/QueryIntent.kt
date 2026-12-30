@@ -30,10 +30,8 @@ sealed interface QueryIntent {
 
     data object OnNoticeDismiss : QueryIntent
 
-    /** "Describe what you want": the request in plain words becomes the query's controls, to check. */
     data class OnDescribe(val request: String) : QueryIntent
 
-    /** Stops turning a description into rules; nothing changes. */
     data object OnDescribeStop : QueryIntent
 
     data object OnModelSettingsOpen : QueryIntent
@@ -42,12 +40,9 @@ sealed interface QueryIntent {
 
     data class OnGroupChange(val property: String) : QueryIntent
 
-    /** A card dropped on the column of [value] (null for notes without it): its note gets that value. */
     data class OnCardMove(val path: RelativePath, val value: String) : QueryIntent
 
-    /** "New note" under the column of [value]: a note named after [name], with that value, opened. */
     data class OnCardAdd(val value: String, val name: String) : QueryIntent
 
-    /** The window is about to close: [done] completes once the notes and the query changed are written. */
     class OnFlushRequest(val done: CompletableDeferred<Unit>) : QueryIntent
 }

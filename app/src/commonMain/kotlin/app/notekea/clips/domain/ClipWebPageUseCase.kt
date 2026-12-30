@@ -9,21 +9,15 @@ import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/**
- * Clips a web page the user named: downloads it, takes out its article, and keeps the model's notes only where the
- * article backs them ([SupportCheck]); without a model the article is clipped alone.
- */
 class ClipWebPageUseCase(
     private val fetcher: PageFetcher,
     private val extractor: ArticleExtractor,
     private val llmEngine: LlmEngine,
     private val supportCheck: SupportCheck
 ) {
-    /** The clip of the page at [url]; without [withNotes] only its article, as an update of a clipped note needs. */
     operator fun invoke(url: String, withNotes: Boolean = true): Flow<ClipStep> = flow {
         emit(ClipStep.Fetching)
 
-        // The page's Markdown copy first (a docs site's "page.md"): its text without menus; else the page itself.
         val copy = markdownOf(url.trim())
 
         val page = copy?.first ?: when (val fetched = fetcher.fetch(url.trim())) {
@@ -52,7 +46,6 @@ class ClipWebPageUseCase(
         emit(ClipStep.Done(clipOf(page, article, notes)))
     }
 
-    // A page served as Markdown (an llms.txt entry) is read as such; a web page goes to the extractor.
     private fun extractedOf(page: FetchedPage): Outcome<Article, PageProblem> {
         if (!MarkdownArticle.isMarkdown(page.html)) return extractor.extract(page)
 
@@ -60,7 +53,6 @@ class ClipWebPageUseCase(
             ?: Outcome.Failure(PageProblem.NOT_ARTICLE)
     }
 
-    // "https://x.com/docs/a" read from "https://x.com/docs/a.md" when the site serves one; null when it does not.
     private suspend fun markdownOf(url: String): Pair<FetchedPage, Article>? {
         val isCopy = COPIED.containsMatchIn(url)
         val isFile = FILE.containsMatchIn(url.substringAfterLast('/'))
@@ -82,8 +74,7 @@ class ClipWebPageUseCase(
         return fetched.copy(url = url) to article
     }
 
-    // The code review of 2026-12-11: ".md" goes after a page's path, never after the host. A site's root
-    // ("https://github.com/") has none, and its copy "https://github.com.md" was another party's domain.
+    // ".md" goes after a page's path only: after a bare host, "github.com.md" is another party's domain.
     private fun hasPagePath(url: String): Boolean {
         val schemeEnd = url.indexOf(SCHEME_END)
         val authorityStart = if (schemeEnd < 0) 0 else schemeEnd + SCHEME_END.length
@@ -97,7 +88,6 @@ class ClipWebPageUseCase(
             .isNotEmpty()
     }
 
-    // The model's notes, or none when it failed: the article is still worth keeping.
     private suspend fun written(article: Article): String? = ModelQuestion
         .replyOf(
             llmEngine,

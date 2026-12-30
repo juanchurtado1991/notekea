@@ -4,10 +4,6 @@ import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A note split into chunks: its body only, each chunk exactly its part of the body; short sections
- * join the next ones under the same parent heading, a section that fits is one chunk.
- */
 class ChunkNoteUseCaseTest {
     private val chunkNote = ChunkNoteUseCase(NoteSections(OutlineFinder()))
 

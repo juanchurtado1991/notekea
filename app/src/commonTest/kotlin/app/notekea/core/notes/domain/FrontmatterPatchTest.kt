@@ -8,7 +8,6 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Editing one property rewrites only its lines, in the style it already had. */
 class FrontmatterPatchTest {
     private val patch = FrontmatterPatch()
     private val header =
@@ -127,7 +126,6 @@ class FrontmatterPatchTest {
         )
     }
 
-    // Bug hunt A2: an item added to a quoted scalar wrote `tags: "work", "x"`, which is no YAML.
     @Test
     fun `a value on the key's line becomes an inline list once it has two items, unless it is plain tags`() {
         val values = listOf(
@@ -155,7 +153,6 @@ class FrontmatterPatchTest {
         )
     }
 
-    // Bug hunt D10: editing a property dropped the comment at the end of its line.
     @Test
     fun `a comment at the end of a property's line stays when its value is edited`() {
         val header = "---\nstatus: draft # for now\ntags: [a] # mine\n---\n"
@@ -173,8 +170,6 @@ class FrontmatterPatchTest {
         assertEquals("---\nstatus: done # for now\ntags: [a, b] # mine\n---\n", edited)
     }
 
-    // Seen on a blind evaluation vault (2026-11-17): writing back the value a property already has rewrote
-    // `record: off` as `record: "off"`, a frontmatter changed though nothing in it did.
     @Test
     fun `a value set as it already is keeps the property as written, unquoted words included`() {
         val written = "---\nrecord: off\nstatus: yes\n---\n"
@@ -185,7 +180,6 @@ class FrontmatterPatchTest {
         assertEquals(listOf(written, written), properties.map { patch.set(written, it.key, it.value) })
     }
 
-    // The code review of 2026-12-11: an item with brackets was written bare in an inline list, no YAML.
     @Test
     fun `an item with brackets or braces added to an inline list is quoted`() {
         val header = "---\nrelated: [a]\n---\n"
@@ -200,7 +194,6 @@ class FrontmatterPatchTest {
         )
     }
 
-    // The code review of 2026-12-11: a note with a byte order mark and no frontmatter lost the mark.
     @Test
     fun `a property added to a note with a byte order mark and no frontmatter keeps the mark`() {
         assertEquals(

@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The turn's steps kept aside, so pages read first are not dropped for the note sections read after them. */
 class StepMemoryBudgetTest {
     private val engine = FakeLlmEngine()
     private val memory = FakeStepMemory()

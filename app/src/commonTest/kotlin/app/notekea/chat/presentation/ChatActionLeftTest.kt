@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A change left out of the card takes with it those that need what it makes. */
 class ChatActionLeftTest {
     private val home = RelativePath("Home.md")
     private val summary = RelativePath("Summary.md")

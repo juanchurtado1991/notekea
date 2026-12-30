@@ -60,7 +60,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 
-/** Markdown highlighting plus the find matches, read inside the transformation so they restyle at once. */
 @Composable
 private fun rememberHighlighting(page: EditorPageState, find: FindState?): MarkdownOutputTransformation {
     val colors = MaterialTheme.colorScheme
@@ -82,10 +81,6 @@ private fun rememberHighlighting(page: EditorPageState, find: FindState?): Markd
     }
 }
 
-/**
- * The note's one text field, over the blocks the cursor is in (the window), in their place in the list. It stays
- * composed while scrolled out of view, so it keeps the keyboard.
- */
 @Composable
 internal fun EditorWindow(
     page: EditorPageState,
@@ -110,10 +105,9 @@ internal fun EditorWindow(
     val currentAttachments by rememberUpdatedState(attachments)
     val currentOpenOutside by rememberUpdatedState(LocalLinkOpening.current)
     val currentOnIntent by rememberUpdatedState(onIntent)
-    // Changes only as the pointer crosses a link's edge: the hand is shown over it.
     var isOverLink by remember(page) { mutableStateOf(false) }
 
-    // On its way to a click the cursor is at its block's start for a frame, where it is not shown.
+    // While a click is pending the cursor sits at the block's start for a frame, so it is hidden.
     val isOnItsWay = page.placement != null
     val cursorColor = if (isOnItsWay) Color.Transparent else MaterialTheme.colorScheme.primary
 
@@ -149,7 +143,7 @@ internal fun EditorWindow(
                 if (page.hasFocus && !it.isFocused) onIntent(EditorIntent.OnFocusLost)
                 page.hasFocus = it.isFocused
             },
-        // Ligatures would turn what is typed into other glyphs (`->` into an arrow): the editor shows the characters.
+        // Ligatures would turn typed characters into other glyphs, such as `->` into an arrow.
         textStyle = MaterialTheme.typography.bodyLarge.copy(
             MaterialTheme.colorScheme.onSurface,
             fontFeatureSettings = NO_LIGATURES
@@ -161,10 +155,6 @@ internal fun EditorWindow(
     )
 }
 
-/**
- * The embedded files and query blocks of the window's text, drawn under the field, which shows them as written. Read
- * here, so typing recomposes only this.
- */
 @Composable
 internal fun WindowEmbeds(
     page: EditorPageState,
@@ -184,10 +174,6 @@ internal fun WindowEmbeds(
     )
 }
 
-/**
- * Exposes the note's whole text and selection to semantics, not only the window the field shows; a text set through it
- * replaces the whole note.
- */
 private fun Modifier.wholeNote(buffer: TextFieldState, label: String): Modifier = semantics {
     contentDescription = label
     editableText = AnnotatedString(buffer.text.toString())
@@ -216,7 +202,6 @@ private fun Modifier.wholeNote(buffer: TextFieldState, label: String): Modifier 
     }
 }
 
-/** Keeps the field's item composed while scrolled out of view, and drops its layout when it leaves. */
 @Composable
 private fun KeepComposed(page: EditorPageState) {
     val pinnable = LocalPinnableContainer.current
@@ -233,7 +218,6 @@ private fun KeepComposed(page: EditorPageState) {
     }
 }
 
-/** Once the field has laid out a clicked block, moves the cursor where the click was. */
 @Composable
 private fun PlaceClick(page: EditorPageState) {
     val waiting = page.placement
@@ -246,7 +230,6 @@ private fun PlaceClick(page: EditorPageState) {
     }
 }
 
-/** What the field lets through: new lines as typed, only inside what it is over, the marks it hides kept whole. */
 private fun fieldInput(page: EditorPageState): InputTransformation = OnlyNewLines
     .then(next = KeepInWindow { page.mode.range })
     .then(next = CardInput { (page.mode as? FieldMode.OnCard)?.card })

@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Text pasted with the shortcut, which the text field's own rules never see. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorPasteTest : EditorViewModelTestBase() {
     @Test
@@ -70,7 +69,6 @@ class EditorPasteTest : EditorViewModelTestBase() {
         return viewModel.buffer.text.toString()
     }
 
-    // The code review of 2026-12-11: the title went into the first copy of the embed, one whose title never came.
     @Test
     fun `a pasted YouTube link's title goes into its own embed, not an earlier untitled one`() =
         runViewModelTest(::viewModel) {

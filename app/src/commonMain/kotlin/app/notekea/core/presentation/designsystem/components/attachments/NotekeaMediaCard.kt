@@ -20,10 +20,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/**
- * A file in a note as a card: a picture ([lead]), [title] and [subtitle]; [clickLabel] names the click for screen
- * readers.
- */
 @Composable
 fun NotekeaMediaCard(
     title: String,

@@ -4,10 +4,6 @@ import app.notekea.autotest.cases.m1.PLAYGROUND
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-/**
- * A vault left in the middle of a merge when Notekea was closed during a sync. By hand: the state is made with Git in a
- * terminal, outside the app.
- */
 internal fun SuiteBuilder.repairCases() {
     manual("4.2-07", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)

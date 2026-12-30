@@ -18,7 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A link the chat proposes is made between any two notes, and none joins a note to itself. */
 class ProposalLinkTest {
     private val check = ProposalCheck(
         CheckPlanUseCase(),
@@ -34,8 +33,6 @@ class ProposalLinkTest {
         mapOf(ActionField.NOTE to note, ActionField.TARGET to target)
     )
 
-    // Until 2026-12-29 two notes far apart in the index's meaning lost their link: the card shows it, and the person
-    // leaves out the ones they do not want.
     @Test
     fun `a link between notes of any two subjects is proposed, and one of a note to itself is left out`() = runTest {
         val end = check.stepOf(

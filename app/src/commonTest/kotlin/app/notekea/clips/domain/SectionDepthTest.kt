@@ -6,7 +6,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How deep a section's links are followed. */
 class SectionDepthTest {
     private val site = mapOf(
         "https://x.com/develop" to "<a href=/develop/ui>UI</a> <a href=/develop/xr>XR</a> <a href=/studio>Studio</a>",
@@ -53,8 +52,6 @@ class SectionDepthTest {
             )
         }
 
-    // Found on 2026-12-02: the most pages beside a page (60 or 200) had taken the name of the most a deep clip
-    // takes, so a clip of two levels asked for three pages took all five.
     @Test
     fun `a deep clip takes as many pages as it is asked, and reads no level more once it has them`() = runTest {
         val found = findSectionWith(fetcher)(
@@ -96,8 +93,6 @@ class SectionDepthTest {
         return links
     }
 
-    // The developer's clip of https://wordpress.org/documentation/ (2026-11-13): the site's llms.txt lists its
-    // general pages, none of the documentation, and the clip took the ten pages of the top menu, with no levels asked.
     @Test
     fun `a site's index that lists nothing under the page gives way to the page's own links, and levels are offered`() =
         runTest {

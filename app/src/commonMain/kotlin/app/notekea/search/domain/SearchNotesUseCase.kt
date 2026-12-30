@@ -5,11 +5,6 @@ import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * The notes the quick switcher lists for `query`, best first: matched by name, alias or frontmatter title
- * ([FuzzyMatcher]), the name winning a tie; a search with a `/` also matches the path. Equal scores put shorter names
- * first, then natural order. An empty search lists the most recently modified notes.
- */
 class SearchNotesUseCase(
     private val fuzzyMatcher: FuzzyMatcher,
     private val naturalNameComparator: NaturalNameComparator
@@ -90,7 +85,6 @@ class SearchNotesUseCase(
             )
         }
 
-    /** One text of a note to match, and the points it adds so a name beats an alias that matches as well. */
     private class Candidate(
         val field: NoteMatchField,
         val text: String,

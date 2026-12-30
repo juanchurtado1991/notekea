@@ -3,7 +3,6 @@ package app.notekea.cards.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Cards come from whole lines, never from a piece of a paragraph its editor cut at the width. */
 class WholeLinesTest {
     @Test
     fun `a paragraph cut at its width is one line again, the line its writer ended stays apart`() {
@@ -63,7 +62,6 @@ class WholeLinesTest {
         assertEquals(lines, WholeLines.of(lines))
     }
 
-    // A CV's PDF, in narrow columns: the card's quote and answer stopped at "de todos los" (dogfood 2026-12-08).
     @Test
     fun `a narrow line that stops mid-sentence goes on in the next, one that ends a sentence does not`() {
         val lines = listOf(
@@ -82,7 +80,7 @@ class WholeLinesTest {
         )
     }
 
-    // The review of #198: a list written a line an item, fields and a break its writer put stay apart.
+    // Lists written a line per item, fields and deliberate breaks stay apart.
     @Test
     fun `lines that are no prose, fields or a break written on purpose stay apart`() {
         val lines = listOf(

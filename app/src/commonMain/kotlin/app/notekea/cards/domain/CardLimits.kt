@@ -1,11 +1,6 @@
 package app.notekea.cards.domain
 
-/**
- * The limits a card's answer keeps from its sentence: "300 USD" from "hasta 300 USD cada año" is wrong. A limit is a
- * word of quantity near a figure the answer copies: "drove up to the viewpoint" limits nothing.
- */
 internal object CardLimits {
-    /** The limits of [sentence], near what [answer] copies from it, that [answer] leaves out. */
     fun droppedIn(answer: String, sentence: String): List<String> {
         val said = wordsOf(sentence)
         val answered = wordsOf(answer)
@@ -18,7 +13,6 @@ internal object CardLimits {
 
         return LIMITS
             .filter { limit ->
-                // "máximo" kept is "como máximo" kept: a shorter limit inside it counts.
                 LIMITS.none { kept ->
                     " $kept " in " $limit " && " $kept " in written
                 }
@@ -27,7 +21,6 @@ internal object CardLimits {
             }
     }
 
-    // Where [limit], of one word or more, starts in [words].
     private fun startsOf(limit: String, words: List<String>): List<Int> {
         val parts = limit.split(' ')
 
@@ -46,9 +39,7 @@ internal object CardLimits {
 
     private const val NEAR = 3
 
-    // An exception to the rule of no word lists, chosen by the developer: the words of limit are a closed
-    // part of each language, not words of any task. Folded, as the words they meet; "por" limits nothing in "pago por
-    // transferencia".
+    // A chosen exception to "no word lists": limit words are a closed set per language; "por" is deliberately absent.
     private val LIMITS = listOf(
         "hasta",
         "cada",

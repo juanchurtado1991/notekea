@@ -43,10 +43,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val LOGO_SIZE_DP = 64
 private const val REPOSITORY_URL = "https://github.com/juanchurtado1991/notekea"
 
-/**
- * Settings → About: the logo, name, version and tagline, then Copy diagnostics, the privacy promise, the licenses and
- * the project on GitHub.
- */
 @Composable
 internal fun AboutSettings(
     state: AboutState,
@@ -127,7 +123,6 @@ private fun PrivacyAndLicenses() {
     )
 }
 
-/** Copy diagnostics' label, which says once it has copied them or could not. */
 private fun diagnosticsLabelOf(state: AboutState): StringResource = when {
     state.hasCopyFailed -> Res.string.about_diagnostics_failed
     state.isDiagnosticsCopied -> Res.string.about_diagnostics_copied

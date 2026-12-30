@@ -7,10 +7,6 @@ import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import kotlin.test.Test
 
-/**
- * Turns the rules of `ARCHITECTURE.md` into failing tests. Layer rules run on production code; file-structure rules run
- * on all the code of both modules, tests included. Rules pass while a category is empty.
- */
 class ArchitectureTest : ArchitectureTestBase() {
     @Test
     fun `domain does not depend on other layers or on frameworks`() {

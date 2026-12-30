@@ -20,7 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-/** A note the notes hold nothing for is no card: the turn says it found nothing and offers the web. */
 class ProposalNotInNotesTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -35,7 +34,6 @@ class ProposalNotInNotesTest {
         )
     )
 
-    // The turn's end when the writer writes [written] and is said, if asked, that the notes hold [held] of it.
     private suspend fun endOf(
         written: String,
         text: String = AREPAS,
@@ -92,15 +90,11 @@ class ProposalNotInNotesTest {
         assertIs<AgentStep.Proposed>(end)
     }
 
-    // The developer, 2026-12-14: "No se ha encontrado información sobre el origen de las especies… Las notas
-    // disponibles tratan sobre Qwen 4" was written as a note; the writer now says so in one word, whatever language.
     @Test
     fun `a note the writer says the notes hold nothing for is no card, whatever its words`() = runTest {
         assertEquals(AgentStep.Finished("", isWebOffered = true), endOf(AnswerPrompt.NOT_FOUND))
     }
 
-    // The developer, 2026-12-14: asked for a note on RAM prices, the turn read today's empty daily note and said it
-    // could read no text in it, as of a scanned PDF. A note with nothing written holds nothing: the web is offered.
     @Test
     fun `a note written from an empty note is no card, and the web is offered`() = runTest {
         val end = endOf("Prices of RAM in December 2026.", "")
@@ -116,7 +110,6 @@ class ProposalNotInNotesTest {
         assertEquals(0, drafts.size)
     }
 
-    // "anota esto: …", its text on a line of its own as the reading leaves it, and a note about something else.
     @Test
     fun `a text the person gives is the note, whatever the notes hold and however the model asks it`() = runTest {
         val texts = listOf(
@@ -136,7 +129,6 @@ class ProposalNotInNotesTest {
         }
     }
 
-    // Two addresses to write from, their pages with nothing of it, were the whole note.
     @Test
     fun `the addresses given to write from are no text of the note, and a word beside them is`() = runTest {
         val urls = "https://example.org/frogs\n- https://example.com/ranas."

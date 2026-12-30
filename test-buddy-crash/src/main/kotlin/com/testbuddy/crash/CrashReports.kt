@@ -8,11 +8,7 @@ import java.nio.file.StandardOpenOption
 import java.time.Clock
 import java.time.temporal.ChronoUnit
 
-/**
- * Writes a crash's report: the app and its version, when, the [AppEnvironment], the thread, the person's last steps
- * ([Breadcrumbs]) and the error with its causes. An error's message could carry the person's text, so every line is cut
- * at [MAX_LINE_LENGTH] characters and the report at [MAX_LINES] lines. Only the [KEPT] newest reports stay.
- */
+/** An error message could carry the person's text, so lines and report length are cut. */
 public object CrashReports {
     public const val KEPT: Int = 10
     public const val MAX_LINE_LENGTH: Int = 300
@@ -69,8 +65,7 @@ public object CrashReports {
             }
     }
 
-    // The code review of 2026-11-22: two errors in one second share a name, and the second replaced the first, the
-    // root cause. A report only goes to a file that is not there yet: "crash-….txt", then "crash-…-2.txt" and on.
+    // Two errors in one second share a name, so a report only goes to a new file, never replacing the first.
     private fun save(folder: Path, stem: String, text: String): String {
         Files.createDirectories(folder)
 

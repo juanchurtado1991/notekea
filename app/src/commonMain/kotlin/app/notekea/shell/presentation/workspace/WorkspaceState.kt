@@ -8,10 +8,6 @@ import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.tabs.TabKind
 import app.notekea.tree.presentation.filepreview.FilePreview
 
-/**
- * [workspace] is restored from the last run once [tree] has loaded ([isRestored]), without the tabs of files that are
- * gone. [previews] and [covers] hold the pictures on screen, a cover null for a card without one.
- */
 data class WorkspaceState(
     val workspace: Workspace = Workspace.EMPTY,
     val isRestored: Boolean = false,
@@ -20,7 +16,6 @@ data class WorkspaceState(
     val covers: Map<RelativePath, ImageBitmap?> = emptyMap(),
     val sidePanel: SidePanelPreferences = SidePanelPreferences.DEFAULT
 ) {
-    /** The active tab's name, a note without its extension; null without tabs. */
     val activeTabName: String?
         get() = workspace
             .activePath
@@ -30,13 +25,11 @@ data class WorkspaceState(
                 if (kindOf(path = it) == TabKind.NOTE) it.nameWithoutExtension else it.name
             }
 
-    /** The active pane's note, or the other pane's when the active tab shows no note. */
     val noteShown: RelativePath?
         get() = (listOf(workspace.activePath) + workspace.panes.map { it.activePath }).firstOrNull {
             it != null && kindOf(path = it) == TabKind.NOTE
         }
 
-    /** Where a tool's tab can write: [noteShown], or else the last note open in a tab. */
     val noteAtHand: RelativePath?
         get() = noteShown ?: workspace
             .panes

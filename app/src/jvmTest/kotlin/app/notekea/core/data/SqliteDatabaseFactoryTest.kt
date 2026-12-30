@@ -152,7 +152,6 @@ class SqliteDatabaseFactoryTest {
         assertEquals(emptyList(), cached)
     }
 
-    /** The database as the app's first version made it, with one note. */
     private fun createVersion1() {
         Files.createDirectories(appData)
 

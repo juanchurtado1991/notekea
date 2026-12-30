@@ -42,10 +42,8 @@ internal fun ASTNode.previousLeaf(): ASTNode? {
 internal fun ASTNode.isLineBreak(): Boolean =
     elementType == WHITE_SPACE && text.contains(LINE_BREAK)
 
-/** Whether nothing but indentation stands before the node on its line. */
 internal fun ASTNode.startsLine(): Boolean = firstLeaf().previousLeaf()?.isLineBreak() ?: true
 
-/** The indentation of the line the node starts on. */
 internal fun ASTNode.lineIndent(): String {
     val lineBreak = generateSequence(seed = firstLeaf().previousLeaf()) { it.previousLeaf() }
         .firstOrNull { it.isLineBreak() }
@@ -55,7 +53,6 @@ internal fun ASTNode.lineIndent(): String {
 internal fun ASTNode.isLogicalExpression(): Boolean = elementType == BINARY_EXPRESSION &&
     findChildByType(OPERATION_REFERENCE)?.firstChildNode?.elementType in logicalOperators
 
-/** The `&&` and `||` of a logical expression and of the logical expressions it is made of, in order. */
 internal fun ASTNode.logicalOperators(): List<ASTNode> = getChildren(null).flatMap { child ->
     when {
         child.elementType == OPERATION_REFERENCE -> listOf(child)
@@ -66,7 +63,6 @@ internal fun ASTNode.logicalOperators(): List<ASTNode> = getChildren(null).flatM
 
 internal fun ASTNode.fileNode(): ASTNode = generateSequence(this) { it.treeParent }.last()
 
-/** The length the node's line has up to and including the node's last character. */
 internal fun ASTNode.lineLengthUpToEnd(): Int {
     val end = startOffset + textLength
     val text = fileNode().text
@@ -80,18 +76,16 @@ internal fun ASTNode.lineLengthUpToEnd(): Int {
         )
 }
 
-/** The text that follows the node on the line it ends on. */
 internal fun ASTNode.restOfLine(): String {
     val end = startOffset + textLength
     return fileNode().text.substring(startIndex = end).substringBefore(LINE_BREAK)
 }
 
-/** Puts the node at the start of a new line indented by [indent]. */
 internal fun ASTNode.moveToNewLine(indent: String) {
     setWhiteSpaceBefore(LINE_BREAK + indent)
 }
 
-/** Puts [text] (never empty) between the node and what stands before it. */
+/** [text] is never empty. */
 internal fun ASTNode.setWhiteSpaceBefore(text: String) {
     val previous = firstLeaf().previousLeaf()
     if (previous?.elementType == WHITE_SPACE) {

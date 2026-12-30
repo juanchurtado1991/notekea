@@ -3,10 +3,6 @@ package app.notekea.chat.domain.prompt
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/**
- * What a message about the whole vault asks of it, each kind with the [instructions] of its own answer, kept apart so a
- * change to one kind's wording does not change another's answer.
- */
 enum class OverviewKind(
     val written: String,
     private val description: String,
@@ -55,7 +51,6 @@ enum class OverviewKind(
             "the root. ${OverviewRules.NOTHING_MOVES}"
     ),
 
-    /** [FOLDERS] when the message names one folder: told from that folder's notes alone, and so never asked for. */
     ONE_FOLDER(
         "folder",
         "",
@@ -70,14 +65,12 @@ enum class OverviewKind(
         private const val MOST_ASKED = 2
         private val ASKED = entries - ONE_FOLDER
 
-        /** The shape of the reply to [messagesOf]: a kind, or two, by their written names. */
         val SCHEMA: String = ASKED.joinToString(
             ",",
             "{\"type\":\"object\",\"properties\":{\"$ASKS\":{\"type\":\"array\",\"items\":{\"enum\":[",
             "]},\"minItems\":1,\"maxItems\":$MOST_ASKED}},\"required\":[\"$ASKS\"]}"
         ) { "\"${it.written}\"" }
 
-        /** Asks the model which kind [question] is. */
         fun messagesOf(question: String): List<ChatMessage> {
             val kinds = ASKED.joinToString("\n") { "- ${it.written}: ${it.description}" }
 
@@ -91,7 +84,6 @@ enum class OverviewKind(
             )
         }
 
-        /** The kinds a model's [reply] names, a short summary being one; a summary when it names none. */
         fun of(reply: String): List<OverviewKind> {
             val named = ASKED.filter {
                 "\"${it.written}\"" in reply
@@ -101,7 +93,6 @@ enum class OverviewKind(
             return kinds.ifEmpty { listOf(SUMMARY) }
         }
 
-        /** Asks the model which of the [folders] its words may name [question] asks to lay out. */
         fun folderMessagesOf(question: String, folders: List<String>): List<ChatMessage> {
             val named = folders
                 .mapIndexed { index, folder -> "${index + 1}: only the notes in the folder \"$folder\"" }
@@ -118,13 +109,11 @@ enum class OverviewKind(
             )
         }
 
-        /** The shape of the reply to [folderMessagesOf]: the number of one of the [folders], or 0 for none. */
         fun folderSchemaOf(folders: List<String>): String {
             val numbers = (0..folders.size).joinToString(",") { "\"$it\"" }
             return "{\"type\":\"object\",\"properties\":{\"$FOLDER\":{\"enum\":[$numbers]}},\"required\":[\"$FOLDER\"]}"
         }
 
-        /** The one of the [folders] a model's [reply] gives the number of; null for none. */
         fun folderOf(reply: String, folders: List<String>): String? = folders
             .filterIndexed { index, _ ->
                 "\"${index + 1}\"" in reply

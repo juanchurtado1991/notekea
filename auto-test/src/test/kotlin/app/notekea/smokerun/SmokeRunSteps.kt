@@ -32,24 +32,18 @@ private val RUN_TIMEOUT = 5.minutes
 private const val OPEN_FOLDER = "Open folder…"
 private const val SWITCH_VAULT = "Open another vault"
 
-/** Waits until something on screen shows [text] (a part of it when [substring]). */
 internal fun ComposeUiTest.waitForText(
     text: String,
     substring: Boolean = false,
     timeoutMillis: Long = WAIT_MILLIS
 ) = waitUntilAtLeastOneExists(hasText(text, substring), timeoutMillis)
 
-/** Leaves the open vault: the rail's Open another vault, then the dialog's own Open another vault. */
 internal fun ComposeUiTest.leaveVault() {
     onNode(hasContentDescription(SWITCH_VAULT)).performClick()
     waitForText("Open another vault?")
     onNode(hasText(SWITCH_VAULT)).performClick()
 }
 
-/**
- * Scrolls the list that holds [text] until it draws it: a note draws only the blocks on screen. What a block loads
- * after it is drawn (an embedded note) is looked for again until it is there.
- */
 internal fun ComposeUiTest.scrollToText(text: String) {
     val lists = onAllNodes(hasScrollToNodeAction())
 
@@ -62,7 +56,6 @@ internal fun ComposeUiTest.scrollToText(text: String) {
     }
 }
 
-/** Opens the copy of the vault [name] from the welcome screen, as Open folder… with the picker answering it. */
 internal fun ComposeUiTest.openVault(
     app: SmokeRunApp,
     name: String,
@@ -70,16 +63,15 @@ internal fun ComposeUiTest.openVault(
     timeoutMillis: Long = WAIT_MILLIS
 ) {
     app.folderPicker.nextPick = app.vaultPath(name)
-    // The welcome screen shows its actions only once it has read the recent vaults, later on a slow machine (CI).
+    // The welcome screen shows its actions only after reading the recent vaults, later on slow machines.
     waitForText(OPEN_FOLDER)
     onNodeWithText(OPEN_FOLDER).performClick()
     waitForText(shownNote, timeoutMillis = timeoutMillis)
 }
 
-/** The window's own root: a tooltip or a menu open over it is a root of its own, drawn in a popup. */
+/** A tooltip or menu open over the window is a root of its own. */
 internal fun ComposeUiTest.window() = onAllNodes(isRoot()).onFirst()
 
-/** Presses [key] with the platform's primary modifier (Cmd on macOS, Ctrl elsewhere), and Shift when [withShift]. */
 internal fun ComposeUiTest.pressShortcut(key: Key, withShift: Boolean = false) {
     val isMac = KoinPlatform
         .getKoin()
@@ -98,17 +90,12 @@ private const val FIND_NOTE = "Find a note by name or alias"
 private const val START = "start"
 private const val END = "end"
 
-/**
- * One automated smoke run named [name]: the real app on copies of [vaults] plus what [prepare] writes, its memory
- * sampled when it starts and when [block] ends ([SmokeRunReport]).
- */
 internal fun smokeRun(
     name: String,
     vaults: List<String> = listOf(SAMPLE_VAULT),
     prepare: (vaults: java.io.File) -> Unit = {},
     block: suspend ComposeUiTest.(SmokeRunApp) -> Unit
 ) = SmokeRunApp(vaults = vaults, prepare = prepare).use { app ->
-    // A run waits as long as the performance pass asks it to stay idle, on top of its own steps.
     runComposeUiTest(testTimeout = RUN_TIMEOUT + SmokeRunReport.idleSeconds.seconds * 2) {
         setContent { app.Content() }
         SmokeRunReport.sample(name, START)
@@ -118,10 +105,6 @@ internal fun smokeRun(
     }
 }
 
-/**
- * Opens the note [name] with the quick switcher (`Mod+P`), as a person who knows its name would, waiting up to
- * [timeoutMillis] for it (longer in a large vault still being read).
- */
 internal fun ComposeUiTest.openNote(
     name: String,
     shownText: String,
@@ -131,7 +114,7 @@ internal fun ComposeUiTest.openNote(
     waitForText(FIND_NOTE)
     onNode(matcher = hasSetTextAction() and hasText(FIND_NOTE)).performTextInput(name)
 
-    // The name typed is in the search field at once: wait for it outside the field, as a result, before Enter.
+    // The typed name is at once in the search field, so wait for it outside the field before Enter.
     waitUntilAtLeastOneExists(hasText(text = name) and !hasSetTextAction(), timeoutMillis)
 
     onNode(matcher = hasSetTextAction() and hasText(name)).performKeyInput {
@@ -141,16 +124,14 @@ internal fun ComposeUiTest.openNote(
     waitForText(shownText, true, timeoutMillis)
 }
 
-/** The note's text field, found by a part of its text. */
 internal fun ComposeUiTest.editor(textPart: String) = onNode(hasSetTextAction() and hasText(textPart, true))
 
-/** Waits until the file [path] of the vault copy holds [part], as an autosave writes it. */
 internal fun ComposeUiTest.waitForFile(
     app: SmokeRunApp,
     path: String,
     part: String
 ) = waitUntil(timeoutMillis = WAIT_MILLIS) {
-    // Windows refuses a read while the app is replacing the file: that is not yet, so the wait goes on.
+    // Windows refuses a read while the app replaces the file, so the wait goes on.
     File(app.vaultPath(SAMPLE_VAULT), path).let {
         it.exists() &&
             runCatching { it.readText() }.getOrDefault(defaultValue = "").contains(part)

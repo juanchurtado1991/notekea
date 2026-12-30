@@ -8,10 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What the model is told of a turn's tools and the grammar that holds its call come from the tools themselves, so a new
- * tool is one class.
- */
 class ToolRegistryTest {
     private val read = FakeTool(
         "read",
@@ -118,8 +114,6 @@ class ToolRegistryTest {
         )
     }
 
-    // Dev, 2026-11-24: a reason before each call halved the figures worked out wrong, and brought questions back; kept
-    // to the tools that work a figure out, it is written after the tool and before its figures.
     @Test
     fun `a reason is a short text the grammar asks for before the rest of the call`() {
         val figures = FakeTool(

@@ -36,10 +36,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val DIALOG_WIDTH_DP = 860
 private const val DIALOG_HEIGHT_DP = 560
 
-/**
- * A note changed in two places, both versions side by side as written (ours on the left), and what to keep: mine,
- * theirs, or both ([onChoose]). Esc or a click outside leaves it for later ([onDismiss]).
- */
 @Composable
 fun ConflictDialog(
     review: ConflictReview,

@@ -33,11 +33,6 @@ import app.notekea.tree.presentation.model.VaultTreeState
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * [content] with the menu of a vault entry, in the tree or a folder's grid: [createItems] when there are any, then
- * bookmark, rename and show in the file manager, then delete; for one of several entries chosen, only what applies to
- * them all, delete. It is built, from the latest [state], only while open.
- */
 @Composable
 internal fun EntryMenuArea(
     row: TreeRow,
@@ -104,7 +99,6 @@ private fun menuSections(
     ).filter { it.isNotEmpty() }
 }
 
-// The entries chosen together go to the trash, asked first.
 @Composable
 private fun deleteAllItem(
     count: Int,
@@ -126,7 +120,6 @@ private fun deleteAllItem(
     )
 }
 
-// Update from the web, for the Web sources folder and what it holds.
 @Composable
 private fun webSection(row: TreeRow): List<NotekeaMenuItem> {
     val update = LocalWebSourceUpdater.current ?: return emptyList()
@@ -142,7 +135,6 @@ private fun webSection(row: TreeRow): List<NotekeaMenuItem> {
     )
 }
 
-// Study cards of a note or of every note in a folder, made by the chat, which shows what it makes before writing it.
 @Composable
 private fun cardsSection(row: TreeRow): List<NotekeaMenuItem> {
     val ask = LocalChatAsker.current ?: return emptyList()
@@ -162,7 +154,6 @@ private fun cardsSection(row: TreeRow): List<NotekeaMenuItem> {
     )
 }
 
-// A note's own graph, opened around it.
 @Composable
 private fun graphItem(row: TreeRow): NotekeaMenuItem? {
     val open = LocalGraphOpener.current ?: return null
@@ -209,7 +200,6 @@ private fun editSection(
     )
 }
 
-// A copy of a note beside it; a folder or another file has none.
 @Composable
 private fun duplicateItem(row: TreeRow, onIntent: (VaultTreeIntent) -> Unit): NotekeaMenuItem? {
     val suffix = stringResource(Res.string.tree_copy_suffix)

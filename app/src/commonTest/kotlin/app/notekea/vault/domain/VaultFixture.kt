@@ -5,7 +5,6 @@ import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.domain.time.DescribeElapsedTimeUseCase
 import kotlin.time.Instant
 
-/** Real vault use cases wired to the fakes, shared by the domain and ViewModel tests. */
 class VaultFixture {
     val clock = FakeClock(Instant.fromEpochMilliseconds(NOW_MILLIS))
     val fileSystem = FakeVaultFileSystem()
@@ -31,7 +30,6 @@ class VaultFixture {
     val removeRecentVault = RemoveRecentVaultUseCase(store)
     val locateVault = LocateVaultUseCase(openVault, removeRecentVault)
 
-    /** Import from a repository over this fixture's folders, [importer] standing for the sync feature. */
     fun importVault(importer: VaultImporter): ImportVaultUseCase = ImportVaultUseCase(
         fileSystem,
         validateFileName,

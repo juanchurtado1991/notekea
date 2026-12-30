@@ -17,10 +17,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A vault's bookmarks on the real settings file: written by one run and read back by the next, in
- * order, paths with spaces, accents and folders included, and only the app's data folder written.
- */
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class BookmarksOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
@@ -52,7 +48,6 @@ class BookmarksOnDiskTest {
         )
     }
 
-    // The tree and the chat change the bookmarks each on its own: one read before the other wrote dropped its change.
     @Test
     fun `changes made at the same time from several threads are all kept`() = runBlocking {
         val store = SettingsBookmarkStore(
@@ -71,7 +66,6 @@ class BookmarksOnDiskTest {
         assertEquals(notes.toSet(), store.read(VAULT).paths.toSet())
     }
 
-    /** A store over the settings file as a new run of the app opens it. */
     private fun store(): SettingsBookmarkStore = SettingsBookmarkStore(
         PropertiesFileSettingsFactory(appData.toString()).create(),
         dispatchers

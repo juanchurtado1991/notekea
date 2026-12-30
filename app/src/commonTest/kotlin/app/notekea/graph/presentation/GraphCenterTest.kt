@@ -9,7 +9,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The note the graph goes around, kept through a rename and through notes that have not come yet. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GraphCenterTest : GraphViewModelFixture() {
     @Test

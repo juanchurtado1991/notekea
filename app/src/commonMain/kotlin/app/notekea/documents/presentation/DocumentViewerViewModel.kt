@@ -12,14 +12,9 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.designsystem.images.decodedImage
 import app.notekea.documents.domain.PdfPages
-import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 import kotlinx.coroutines.Job
 
-/**
- * A vault document in a read-only tab: a PDF as its real pages, drawn as they come into view, any other as its text; a
- * cited passage is scrolled to and marked. A document that changes on disk is read again where it was being read.
- */
 class DocumentViewerViewModel(
     private val vaultPath: String,
     private val path: RelativePath,
@@ -58,7 +53,6 @@ class DocumentViewerViewModel(
     private val isShown: Boolean
         get() = state.value.isPaged || text != null
 
-    /** Reads the document again when [seen] is not as it was. */
     private fun follow(seen: NoteFile) {
         val before = file
         file = seen
@@ -68,7 +62,6 @@ class DocumentViewerViewModel(
         loading = launchGuarded(::showLoadFailure) { load() }
     }
 
-    // The older pages stay until the new ones are drawn over them.
     private fun redraw() {
         val current = state.value
         val kept = (current.pages.keys + drawing.keys).filter { it < current.pageCount }
@@ -89,7 +82,7 @@ class DocumentViewerViewModel(
             0
         }
 
-        // Another program may be half way through writing it: what is shown stays until it can be read again.
+        // Another program may be half way through writing it: keep what is shown until it can be read.
         val isUnreadable = if (state.value.isPaged) pageCount == 0 else read is Outcome.Failure
         if (wasShown && isUnreadable) return
 
@@ -154,10 +147,7 @@ class DocumentViewerViewModel(
         }
     }
 
-    /**
-     * Draws [page], and keeps only the pages near it, drawn or being drawn: a long PDF does not fill the memory, and
-     * the pages scrolled past do not keep the one read waiting.
-     */
+    /** Keeps only pages near [page], drawn or in progress, so a long PDF does not fill memory. */
     private fun show(page: Int) {
         val near = page - KEPT_PAGES..page + KEPT_PAGES
 
@@ -188,7 +178,6 @@ class DocumentViewerViewModel(
         reduce { it.copy(pages = it.pages + (page to image)) }
     }
 
-    // A document whose reading throws shows its error, not the spinner for good; one already shown stays.
     private fun showLoadFailure(throwable: Throwable) {
         logger.w(throwable) { FAILED_MESSAGE }
         if (isShown) return

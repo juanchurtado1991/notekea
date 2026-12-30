@@ -9,11 +9,7 @@ import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import kotlin.time.Clock
 
-/**
- * Writes what the app logs (Info and above) to `notekea.log` in the `logs` folder of the app data [directory]. At
- * [LogFiles.MAX_BYTES] the file rotates and only [LogFiles.KEPT] files stay. An error's message could hold note text,
- * so it is cut at [MAX_LINE_LENGTH] characters. A file that cannot be written is skipped.
- */
+/** Lines are cut because an error's message could hold note text. */
 class FileLogWriter(private val directory: Path, private val clock: Clock) : LogWriter() {
     private val lock = Any()
 
@@ -44,7 +40,7 @@ class FileLogWriter(private val directory: Path, private val clock: Clock) : Log
                     StandardOpenOption.APPEND
                 )
             } catch (_: IOException) {
-                // The log is a help, never a reason to fail: a full disk or a locked file only loses this line.
+                // Logging never fails the app: a full disk or locked file only loses this line.
             }
         }
     }
@@ -66,7 +62,6 @@ class FileLogWriter(private val directory: Path, private val clock: Clock) : Log
     }
 
     companion object {
-        /** A long error message is cut, so the log never carries much text from a note. */
         const val MAX_LINE_LENGTH = 300
     }
 }

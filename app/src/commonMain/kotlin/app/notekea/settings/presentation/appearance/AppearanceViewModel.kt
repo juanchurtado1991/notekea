@@ -4,10 +4,6 @@ import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.appearance.domain.AppearanceStore
 import app.notekea.core.presentation.BaseViewModel
 
-/**
- * Settings → Appearance: shows the kept appearance and keeps each choice, which every window follows
- * ([AppearanceStore.observe]).
- */
 class AppearanceViewModel(
     private val appearanceStore: AppearanceStore
 ) : BaseViewModel<AppearanceState, AppearanceIntent, Nothing>(AppearanceState()) {

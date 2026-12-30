@@ -34,10 +34,6 @@ import app.notekea.resources.chat_site_search_hint
 import app.notekea.resources.chat_site_sources
 import app.notekea.resources.chat_stopped
 
-/**
- * "I couldn't find this in your notes" and what to do: search the vault's web source sites, then clip the ticked pages
- * found there and answer from them; nothing is clipped before the person says so.
- */
 @Composable
 internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val pages = entry.sitePages
@@ -52,7 +48,6 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
                 Looking(entry.progress?.found ?: 0)
             }
 
-            // The sites are read page by page.
             pages == null && entry.sites.isNotEmpty() && !LocalWebBrowser.current.state.isReady -> {
                 NotekeaMutedText(replyString(Res.string.chat_page_no_browser))
                 ChatBrowserOffer({ onIntent(ChatIntent.OnSiteSearch(entry.id)) })
@@ -85,14 +80,12 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     }
 }
 
-/** Why the web asked for gave nothing: a private person's, or a search that failed. */
 @Composable
 internal fun ChatWebLines(entry: ChatEntry) {
     if (entry.isPersonWithheld) NotekeaMutedText(replyString(Res.string.chat_person_withheld))
     entry.webProblem?.let { NotekeaMutedText(replyString(it.line)) }
 }
 
-/** A clip stopped before it answered: said so, with the pages it was clipping to clip again. */
 @Composable
 internal fun ChatStoppedClip(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
@@ -145,6 +138,5 @@ private fun Looking(found: Int) {
     }
 }
 
-// "wordpress.org", or "your web sources" when they come from several sites.
 @Composable
 private fun siteOf(sites: List<String>): String = sites.singleOrNull() ?: replyString(Res.string.chat_site_sources)

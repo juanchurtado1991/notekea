@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A turn trashes a few notes at most, the ones before it in the proposal counted too. */
 class TrashLimitTest {
     private val notes = (1..12).map { "Notes/Note $it.md" }
 
@@ -43,8 +42,6 @@ class TrashLimitTest {
         )
     }
 
-    // The review of 2026-12-19 (T5): past the limit every change to the notes trashed went, a property set on one of
-    // them too, and the model was told only of the trash.
     @Test
     fun `past the limit only the trash is taken out, the other changes to those notes kept`() = runTest {
         val context = ToolContext(

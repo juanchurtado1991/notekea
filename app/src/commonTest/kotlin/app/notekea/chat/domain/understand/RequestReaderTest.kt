@@ -11,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** What a request asks for: the model reads each message, and the code keeps only words the person wrote. */
 class RequestReaderTest {
     private val engine = FakeLlmEngine()
     private val reader = RequestReader(engine, GhostModelJson())
@@ -53,8 +52,6 @@ class RequestReaderTest {
         )
     }
 
-    // Held-out case 10: the words that ask must be the person's own. The review of 2026-12-12: not the chat's
-    // question back, and typed without their accents they are theirs still.
     @Test
     fun `words the person did not write ask for nothing`() = runTest {
         val said = listOf(
@@ -65,7 +62,6 @@ class RequestReaderTest {
             ),
             webOf("buscalo en internet: el castillo", "búscalo  en Internet"),
             webOf("schau im Internet nach", "schau im Internet nach"),
-            // Fresh web 4 (2026-12-16): the copy slipped in its last word, and the web was never searched.
             webOf("look up the hours in lisbon", "look up the hours in lis본"),
             webOf("look up the hours in lisbon", "search 본")
         )
@@ -83,7 +79,6 @@ class RequestReaderTest {
         )
     }
 
-    // The first batch's web 1 (2026-12-16): a change asked in the next message was read as the search before it.
     @Test
     fun `what the newest message leaves unsaid is taken from the one before`() = runTest {
         engine.reply = { messages ->
@@ -117,7 +112,6 @@ class RequestReaderTest {
         )
     }
 
-    // A length the message before asked was of its own answer.
     @Test
     fun `how short an answer is asked is the newest message's alone`() = runTest {
         engine.reply = { messages ->
@@ -133,7 +127,6 @@ class RequestReaderTest {
         assertEquals(listOf("en una frase", ""), said)
     }
 
-    // Suite3 27: a follow-up that names no week of its own asks for every task, and the task added keeps its day.
     @Test
     fun `the time is the newest message's, and the request's when any message names one`() = runTest {
         engine.reply = { messages ->
@@ -154,7 +147,6 @@ class RequestReaderTest {
         assertEquals(listOf("next week" to true, "" to true, "" to false), said)
     }
 
-    // The review of 2026-12-27: two days copied as one are of no message, and the request named none.
     @Test
     fun `words for the time that no message writes as they are leave it unread, not unsaid`() = runTest {
         val replies = mapOf(
@@ -177,7 +169,6 @@ class RequestReaderTest {
         assertNull(reader.of(TurnTask("what's due this week?")))
     }
 
-    // The review of 2026-12-16: what a message before asked and was never done was refused as asked by no one.
     @Test
     fun `what the messages before asked done is kept apart from the newest's`() = runTest {
         engine.reply = { messages ->

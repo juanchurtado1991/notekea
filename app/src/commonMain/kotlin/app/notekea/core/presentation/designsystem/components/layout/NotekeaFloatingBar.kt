@@ -20,7 +20,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val SHADOW_DP = 6
 
-/** A floating tool bar of [groups] separated by thin lines, vertical when [isVertical]. */
 @Composable
 fun NotekeaFloatingBar(
     groups: List<@Composable () -> Unit>,
@@ -63,7 +62,6 @@ fun NotekeaFloatingBar(
     ) { tools() }
 }
 
-// The thin line between two groups, across the bar.
 @Composable
 private fun BarDivider(isVertical: Boolean) {
     val length = NotekeaDimensions.ControlHeight - NotekeaDimensions.SpacingXs

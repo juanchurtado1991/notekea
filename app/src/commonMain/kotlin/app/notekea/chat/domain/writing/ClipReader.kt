@@ -6,9 +6,7 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
-/** What a request to clip a page says of the pages it links, read by the model in whatever language it is written. */
 internal class ClipReader(private val llmEngine: LlmEngine) {
-    /** What the person chose in the chat's question, until they say more; else the model's. Unread, it says neither. */
     suspend fun of(request: TurnTask): ClipAsked {
         val chosen = (request.choice as? TaskChoice.Clip)?.takeIf { request.after.isEmpty() }
         return chosen?.asked ?: askedOf(replyTo(request.words))

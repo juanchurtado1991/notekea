@@ -8,11 +8,6 @@ import app.notekea.core.notes.domain.templates.DailyNoteLanguages
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import kotlinx.coroutines.withContext
 
-/**
- * [settings] with the languages the vault's daily notes are named in, found by [languages] among its notes. The vault
- * is only listed when the format writes names, or to make a note, whose numbers follow the others' digits; one that
- * cannot be listed keeps the format's own.
- */
 class LanguageAwareSettingsReader(
     private val settings: VaultSettingsReader,
     private val noteScanner: NoteScanner,

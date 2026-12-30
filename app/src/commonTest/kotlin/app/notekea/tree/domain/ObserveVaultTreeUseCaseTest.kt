@@ -74,8 +74,6 @@ class ObserveVaultTreeUseCaseTest {
         }
     }
 
-    // The code review of 2026-11-13: where the disk tells no case apart, the old name still answers after a rename
-    // that only changes case, and stayed in the tree beside the new one.
     @Test
     fun `a rename that only changes case leaves the new name alone, even when the old one still answers`() =
         runTest { assertRenamed(AREPAS, AREPAS.lowercase()) }
@@ -242,7 +240,6 @@ class ObserveVaultTreeUseCaseTest {
 
             assertEquals(setOf(RelativePath("Recipes"), RelativePath("Travel")), cached.folders)
 
-            // Only the cached tree says so: it may still list files deleted while Notekea was closed.
             assertEquals(true to false, cached.isFromCache to scanned.isFromCache)
         }
     }

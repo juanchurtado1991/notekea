@@ -10,11 +10,9 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.core.notes.domain.tasks.TaskFinder
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 
-/** A vault for the suggestions' tests: its notes from their texts, on a Saturday. */
 object SuggestionFixtures {
     val TODAY = CalendarDate(2026, 12, 5)
 
-    /** Notes from their [texts], by path, each with the tasks its text has. */
     fun lookOf(texts: Map<String, String>, attachments: List<String> = emptyList()): VaultLook = VaultLook(
         texts.map { (path, text) -> entryOf(path, text) },
         texts
@@ -49,7 +47,7 @@ object SuggestionFixtures {
         return NoteFixtures.entry(path, metadata = NoteMetadata.NONE.copy(tasks = tasks, textTags = tags))
     }
 
-    // From the box's state to its text: "x] ".
+    // Offset from the box's state to the task's text, over "x] ".
     private const val TASK_TEXT_OFFSET = 3
     private const val DECK = "flashcards"
 }

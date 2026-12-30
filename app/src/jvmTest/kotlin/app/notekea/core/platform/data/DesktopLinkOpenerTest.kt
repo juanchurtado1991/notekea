@@ -8,7 +8,6 @@ import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What is handed to the system to open, and what is said when it cannot be. */
 class DesktopLinkOpenerTest {
     private val opened = mutableListOf<String>()
 

@@ -13,10 +13,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 
-/**
- * Settings → Files for the vault at [vaultPath], read from and written to its `.obsidian/` files so Obsidian and
- * Notekea agree; a choice is saved as it is made.
- */
 class FilesSettingsViewModel(
     private val reader: VaultSettingsReader,
     private val writer: VaultSettingsWriter,
@@ -26,8 +22,7 @@ class FilesSettingsViewModel(
     private val vaultPath: String?
 ) : BaseViewModel<FilesSettingsState, FilesSettingsIntent, Nothing>(FilesSettingsState(vaultPath != null)) {
 
-    // Loads and saves take turns: a load never shows an old value over a choice, and the daily note's folder and
-    // format, written together, never miss one another.
+    // Loads and saves take turns, so a load never shows an old value over a choice.
     private val filesLock = Mutex()
 
     init {
@@ -68,7 +63,6 @@ class FilesSettingsViewModel(
         launchLogged(FAILED_MESSAGE, Severity.Warn) {
             filesLock.withLock { loadSettings(vault) }
 
-            // Every folder, the empty ones too: a new folder made for the attachments can be chosen.
             val listing = noteScanner.scan(vault).valueOrNull() ?: return@launchLogged
 
             reduce { current ->

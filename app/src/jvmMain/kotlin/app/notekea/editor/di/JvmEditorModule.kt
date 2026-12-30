@@ -30,27 +30,19 @@ import org.koin.dsl.onClose
 import java.nio.file.Path
 import kotlin.time.Duration.Companion.seconds
 
-// On Wayland the owner of a copied image never answers Java, so it gives up after a second instead of ten.
+// On Wayland the owner of a copied image never answers Java, so give up sooner.
 private val WAYLAND_SELECTION_TIMEOUT = 1.seconds
 
-// The pictures of YouTube videos pasted into notes, kept so a note never asks YouTube again (#141).
 private const val YOUTUBE_FOLDER = "youtube"
 
-// FFmpeg, downloaded the first time a video needs making smaller, and the copies it makes until they are attached.
 private const val FFMPEG_FOLDER = "ffmpeg"
 private const val COMPRESSING_FOLDER = "compressing"
 
-// The last copies of text that could not be written in its vault.
 private const val UNSAVED_FOLDER = "unsaved"
 
-/**
- * Desktop implementations of the editor's ports: the file picker, the clipboard, the note's dates and YouTube's
- * details of a pasted video.
- */
 val jvmEditorModule = module {
     single<AttachmentPicker> { FileKitAttachmentPicker() }
 
-    // Closed with Koin, as the downloads' client is.
     single(qualifier = named<KtorYouTubeDetails>()) { KtorYouTubeDetails.client() } onClose {
         it?.close()
     }

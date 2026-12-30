@@ -3,7 +3,6 @@ package app.notekea.core.platform.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Addresses as notes and web pages write them, made ones the system can take. */
 class LinkAddressTest {
     @Test
     fun `what no URI may hold is encoded, and what is encoded or allowed stays`() {

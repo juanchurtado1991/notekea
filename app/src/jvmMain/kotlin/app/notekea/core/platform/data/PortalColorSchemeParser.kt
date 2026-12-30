@@ -1,10 +1,5 @@
 package app.notekea.core.platform.data
 
-/**
- * Reads the color scheme in what `gdbus` prints for the freedesktop settings portal (`org.freedesktop.appearance
- * color-scheme`): `1` asks for dark, `2` for light and `0` says nothing. It reads the answer to a call (`(<uint32
- * 1>,)`) and the `SettingChanged` line a change prints when monitored; any other line says nothing either.
- */
 class PortalColorSchemeParser {
     fun isDark(output: String): Boolean? {
         val isChange = CHANGE_MARK in output

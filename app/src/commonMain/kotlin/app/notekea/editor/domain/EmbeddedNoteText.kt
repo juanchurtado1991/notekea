@@ -7,11 +7,6 @@ import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.OutlineHeading
 
-/**
- * The part of a note an embed shows, as Obsidian does: the whole note without frontmatter, one section (`#Heading`, to
- * the next heading of the same or higher level, compared loosely) or one block (`#^id`, without its marker). Null when
- * the note has no such heading or block.
- */
 class EmbeddedNoteText {
     private val outlineFinder = OutlineFinder()
 
@@ -27,10 +22,7 @@ class EmbeddedNoteText {
         return section(body, MarkdownPatterns.headingsOfAnchor(anchor))
     }
 
-    /**
-     * The block marked `^id`, without its marker; null when no line carries it. An id alone on its line names the block
-     * above it, across one blank line at most.
-     */
+    /** An `^id` alone on its line names the block above it, across at most one blank line. */
     private fun block(body: String, id: String): String? {
         val marker = blockMarker(id)
 
@@ -62,7 +54,6 @@ class EmbeddedNoteText {
             .trim()
     }
 
-    /** ` ^id` at the end of a line, or `^id` alone on it. */
     private fun blockMarker(id: String): Regex = Regex("(^|\\s)\\^" + Regex.escape(id) + "\\s*$")
 
     private fun section(body: String, path: List<String>): String? {
@@ -82,7 +73,6 @@ class EmbeddedNoteText {
         return body.substring(start.offset, end).trim()
     }
 
-    /** Where [path] leads, each part a heading under the one before; leaving a parent's section starts over. */
     private fun indexOf(headings: List<OutlineHeading>, path: List<String>): Int? {
         if (path.isEmpty()) return null
         var part = 0
@@ -104,7 +94,6 @@ class EmbeddedNoteText {
         return null
     }
 
-    /** [heading] as links compare it: lowercase, with punctuation and runs of spaces as one space. */
     private fun normalized(heading: String): String = NOT_IN_ANCHOR
         .replace(heading, StringPatterns.SPACE)
         .trim()

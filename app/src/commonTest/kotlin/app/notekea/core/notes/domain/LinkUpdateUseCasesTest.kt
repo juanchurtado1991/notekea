@@ -84,7 +84,6 @@ class LinkUpdateUseCasesTest {
         assertEquals("[[Cooking/Arepas]] [[Arepas]] [x](Cooking/Arepas.md)", rewrites.single().updated)
     }
 
-    // Audit: the text was only searched for the name as written, so these links broke without a word.
     @Test
     fun `a link that only holds the name percent-encoded is rewritten, for a note and for a folder`() = runTest {
         val note = "Travel/My Note.md"
@@ -193,8 +192,6 @@ class LinkUpdateUseCasesTest {
         )
     }
 
-    // The code review of 2026-12-11: in angle brackets the "#" of the new name started the heading, so the link
-    // led to "C".
     @Test
     fun `an angle link to a note renamed with a hash is written encoded, its heading kept`() = runTest {
         store.texts[path(SOURCE)] =

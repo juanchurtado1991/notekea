@@ -60,10 +60,6 @@ private const val VAULT_LABEL_ZOOM = 1.6f
 private const val MAX_SEMANTIC_DOTS = 120
 private const val LABEL_BACKGROUND_ALPHA = 0.82f
 
-/**
- * The graph's map: drag to pan, scroll to zoom, click selects, double click opens, hover lights up neighbors. Farther
- * notes are smaller and fainter, and changes animate ([GraphMotion]) unless motion is reduced.
- */
 @Composable
 internal fun GraphCanvas(
     state: GraphState,
@@ -104,7 +100,6 @@ internal fun GraphCanvas(
     Box(
         modifier
             .onSizeChanged { size = it }
-            // Zoomed in or dragged, the notes stay in the map's area, never over the tabs and the bar around it.
             .clipToBounds()
             .mapGestures(
                 hit,
@@ -161,7 +156,6 @@ private fun zoomedBy(zoom: Float, scroll: Float): Float = (zoom * (1f - scroll *
     MAX_ZOOM
 )
 
-/** Moving to a note found by search also recenters the map at its usual zoom. */
 @Composable
 private fun RevealNote(
     reveals: Int,
@@ -182,7 +176,6 @@ private fun RevealNote(
     }
 }
 
-/** The scale that fits the notes, animated to a new one, except the first, before the map had a size. */
 @Composable
 private fun rememberFit(target: Float): Float {
     val fit = remember { Animatable(target) }
@@ -200,7 +193,6 @@ private fun rememberFit(target: Float): Float {
     return fit.value
 }
 
-/** The current move, a new one each time the notes change. */
 @Composable
 private fun rememberMotion(state: GraphState): GraphMotion {
     var last by remember { mutableStateOf<GraphMotion?>(null) }
@@ -218,7 +210,6 @@ private fun rememberMotion(state: GraphState): GraphMotion {
     return motion
 }
 
-/** Where each note is drawn now, leaving ones included. */
 private fun placesOf(
     dots: List<GraphDot>,
     motion: GraphMotion,
@@ -234,14 +225,12 @@ private fun placesOf(
     }
 }
 
-/** The scale that fits every note in [size], never above 1. */
 private fun fitOf(state: GraphState, size: IntSize): Float {
     val reach = state.dots.maxOfOrNull { max(kotlin.math.abs(it.x), kotlin.math.abs(it.y)) } ?: 1f
     val scaleToFit = if (reach <= 0f) 1f else min(size.width, size.height) * FIT_MARGIN / reach
     return min(scaleToFit, 1f)
 }
 
-/** The note under [point]: the topmost dot there, as [drawOrderOf] paints them. */
 internal fun noteAt(
     point: Offset,
     dots: List<GraphDot>,
@@ -303,7 +292,6 @@ private fun Map(
     }
 }
 
-/** The dots from farthest to the center, the draw order, so the center ends on top. */
 private fun drawOrderOf(dots: List<GraphDot>): List<GraphDot> = dots.sortedByDescending { it.depth }
 
 internal fun folderColor(folder: String, folders: List<String>, root: Color): Color = folders
@@ -316,7 +304,6 @@ private fun neighborhoodOf(path: RelativePath, lines: List<GraphEdge>): Set<Rela
         it.first == path || it.second == path
     }.flatMapTo(hashSetOf(path)) { listOf(it.first, it.second) }
 
-/** One accessibility target per note, in place: a canvas has no elements of its own. */
 @Composable
 private fun NoteTargets(
     state: GraphState,

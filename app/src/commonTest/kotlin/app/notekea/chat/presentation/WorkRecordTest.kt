@@ -23,7 +23,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat remembers what it did, not only what it answered. */
 class WorkRecordTest {
     private val memory = ConversationMemory(CompactChatUseCase(FakeLlmEngine()))
     private val contract = RelativePath("Contract/contract.md")
@@ -93,7 +92,6 @@ class WorkRecordTest {
         assertEquals(true, "without reading any note or document: it is my own example" in reply)
     }
 
-    // Code review, 2026-11-14: an agent's proposal carries a summary, and with one the record was left out.
     @Test
     fun `a proposal with a summary of its own is remembered with what was read and written too`() {
         val entry = acted(
@@ -125,8 +123,6 @@ class WorkRecordTest {
         assertEquals(listOf(true, false), listOf("No note was written or changed." in reply, "my own example" in reply))
     }
 
-    // "Improve the chart" made "FODA 1" (dogfood 2026-12-07): the chart is remembered by its file and by the text the
-    // chat wrote of it, not by its JSON, so it can be drawn again in its place.
     @Test
     fun `a chart is remembered by its file and its steps as written`() {
         val reply = remembered(

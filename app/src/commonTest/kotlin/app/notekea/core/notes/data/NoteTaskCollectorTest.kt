@@ -56,7 +56,6 @@ class NoteTaskCollectorTest {
         assertEquals("Call 2026-01-01", tasks.first().text)
     }
 
-    // Bug hunt K6: the Tasks plugin's other dates were read as due dates through the plain date.
     @Test
     fun `the Tasks plugin's created, start, scheduled, done and cancelled dates are no due date`() {
         val tasks = tasksOf(

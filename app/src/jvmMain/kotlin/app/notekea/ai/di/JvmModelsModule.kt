@@ -13,19 +13,13 @@ import app.notekea.core.download.domain.FileDownloader
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.platform.data.readCommand
 import app.notekea.core.platform.domain.PlatformConventions
-import io.ktor.client.engine.okhttp.OkHttp
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import java.nio.file.Path
 
-/**
- * The desktop side of the model manager: the `models` folder of the app data, downloads with Ktor on OkHttp, the
- * hardware read from the JVM and the chat model on java-llama.cpp.
- */
 val jvmModelsModule = module {
-    // The models' own folder, the only one Koin gives: what else is downloaded makes its own.
     single {
         DownloadFolder(root = Path.of(get<PlatformConventions>().appDataDirectory, MODELS_FOLDER))
     }
@@ -62,7 +56,6 @@ val jvmModelsModule = module {
         )
     }
 
-    // Closed with Koin, so the model's memory does not outlive it (the Auto-Test starts Koin once per case).
     single {
         LlamaLlmEngine(
             setupSource = get(),

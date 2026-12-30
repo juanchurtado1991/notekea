@@ -52,7 +52,6 @@ class ActiveFormatsTest {
         assertEquals(emptySet(), at("**bold**\nplain\n- list", "plain"))
     }
 
-    /** The formats with the cursor at the start of [words]. */
     @Test
     fun `a list item inside a quote marks its line too`() {
         assertEquals(

@@ -12,9 +12,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
-/** How a request is routed: its kind of work, and whether it needs the web. */
 class TurnRouterTest {
     private val engine = FakeLlmEngine()
 
@@ -26,8 +24,6 @@ class TurnRouterTest {
         assertEquals(listOf(reply), task.answersOn(offered))
     }
 
-    // Held-out 2, batch 20k: "ok ponle un total a la tabla" after two questions of the budget was routed with them as
-    // one question, and answered; the change the newest message asks is the turn's work.
     @Test
     fun `a change the newest message asks is the work of a request that went on with questions`() = runTest {
         engine.reply = { messages ->
@@ -51,7 +47,6 @@ class TurnRouterTest {
         assertEquals(listOf(WorkKind.ASK, WorkKind.ORGANIZE), kinds)
     }
 
-    // The suite of 2026-12-27: "en español" after a long answer worked the whole question again, for over six minutes.
     @Test
     fun `the last answer asked again another way is talk, a change or more of the question is not`() = runTest {
         suspend fun kindOf(newest: String, last: String, vararg changes: AskedChange): WorkKind {
@@ -81,8 +76,6 @@ class TurnRouterTest {
         )
     }
 
-    // Held-out case 10, the 12B at 3 bits: "a q hora abre el castillo de sintra?" was said to ask for the web, and
-    // searched it unasked. The words that ask must be the request's own; none, or words it does not write, is no.
     @Test
     fun `a yes without the request's own words asking for the web leaves it to the notes`() = runTest {
         val replies = listOf(ReadingReply.of(), ReadingReply.of(web = "search the web"))
@@ -109,7 +102,6 @@ class TurnRouterTest {
         )
     }
 
-    // The final review (2026-12-28): with no reading of whom it is about, the person's name went to the web.
     @Test
     fun `the web is closed when whether the request is of a private person cannot be read`() = runTest {
         engine.reply = { messages ->
@@ -124,12 +116,9 @@ class TurnRouterTest {
 
         val route = TurnRouter(engine, GhostModelJson()).route(TurnTask("cherche Claire Petit en ligne"), emptyList())
 
-        // Nor is the person told that a private one is not looked up.
         assertEquals(listOf(false, false), listOf(route.isWeb, route.isPrivate))
     }
 
-    // The first batch's web 5 (2026-12-15): the model copied the offer's long question cut short, and the notes were
-    // searched again. A private person's life is not looked up by the offer's words either.
     @Test
     fun `the web's offer taken is a search whatever the model copies, never of a private person`() = runTest {
         val routed = listOf("no", "yes").map { person ->
@@ -154,8 +143,6 @@ class TurnRouterTest {
         assertEquals(listOf(WorkKind.WEB to true, WorkKind.ASK to false), routed)
     }
 
-    // The code review of 2026-12-03: the person's question was asked only after the web's yes, and the web's work
-    // keeps the web's tools after a no: "busca el teléfono de mi vecino Carlos" went out to the web.
     @Test
     fun `a request of the web's work about a private person is left to the notes, the web said no`() = runTest {
         engine.reply = { messages ->
@@ -176,8 +163,6 @@ class TurnRouterTest {
         assertEquals(WorkKind.ASK to false, route.kind to route.isWeb)
     }
 
-    // The developer, 2026-12-07: "que es ghost serializer" searched the web though a note answers it. A request that
-    // does not ask for the web in words is the notes' work, whatever work the model said.
     @Test
     fun `a request that does not ask for the web is looked up in the notes, even of the web's work`() = runTest {
         engine.reply = { messages ->
@@ -192,8 +177,6 @@ class TurnRouterTest {
         assertEquals(WorkKind.ASK to false, route.kind to route.isWeb)
     }
 
-    // The Mac's probe of PR B: "haz tarjetas de estudio de la carpeta Biologia" went to organize, which has no
-    // make_cards, and the E4B wrote a note of cards instead.
     @Test
     fun `a skill that needs one work's tools gets that work`() = runTest {
         engine.reply = { messages ->
@@ -208,7 +191,6 @@ class TurnRouterTest {
         assertEquals(WorkKind.WRITE, route.kind)
     }
 
-    // The user suite of 2026-12-08: "mejora el gráfico" also wrote a note of the ideas it added to the chart.
     @Test
     fun `a chart's turn is given no tool that makes a new note, and keeps its chart and append`() = runTest {
         engine.reply = { messages ->
@@ -227,7 +209,6 @@ class TurnRouterTest {
         assertEquals(listOf("append", "make_chart"), given)
     }
 
-    // Held-out 12, the 12B at 4 bits (18q): "ok save that" with the whole overview under it was routed to ask.
     @Test
     fun `a long text given for a note is shown to the router by its start and its end`() = runTest {
         val given = List(size = 40) { "- Folder $it: notes about thing $it." }
@@ -259,8 +240,6 @@ class TurnRouterTest {
         )
     }
 
-    // Suite3 25 (2026-12-11): "resúmeme todas las notas de reuniones" was routed to write, and a note of the summary
-    // proposed. A summary is answered in the chat; written when the request asks for a note or gives the text kept.
     @Test
     fun `a summary is answered unless the request asks for a note`() = runTest {
         engine.reply = { messages ->
@@ -287,7 +266,6 @@ class TurnRouterTest {
         assertEquals(listOf(WorkKind.ASK) + List(4) { WorkKind.WRITE }, kinds)
     }
 
-    // Practice web of 2026-12-17: "busca en internet…y agrégalo a la nota" routed to organize never reached the web.
     @Test
     fun `a change asked with a search of the web gets it, one that asks for none does not`() = runTest {
         engine.reply = { messages ->
@@ -326,7 +304,6 @@ class TurnRouterTest {
         assertEquals(listOf(WorkKind.ORGANIZE to true, WorkKind.ORGANIZE to false), routed)
     }
 
-    // "garden plan in one line pls" (practice, 2026-12-18) wrote the note again as one line.
     @Test
     fun `an answer asked short is no note to write, one asked to be made short is`() = runTest {
         engine.reply = { messages ->

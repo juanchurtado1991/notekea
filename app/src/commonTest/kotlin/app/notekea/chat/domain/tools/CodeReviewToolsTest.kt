@@ -22,7 +22,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Edge cases of the tasks, count and digest tools, each test named by the rule it holds. */
 class CodeReviewToolsTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -51,7 +50,6 @@ class CodeReviewToolsTest {
         vararg arguments: Pair<String, String>
     ): String = replyOf(tool, context, *arguments)
 
-    // The code review of 2026-11-22: "today" and "tomorrow" were not read, and every task came back unfiltered.
     @Test
     fun `the tasks tool reads a day said in words, and says which day it cannot read`() = runTest {
         runner.found = FoundNotes(
@@ -76,8 +74,6 @@ class CodeReviewToolsTest {
         )
     }
 
-    // The user suite of 2026-12-08: "what tasks do I have pending?" asked for a year found "nothing", as the open
-    // tasks were late or undated. From today itself, late ones are kept (LateTasksTest); from another day, said so.
     @Test
     fun `a range that keeps no task says so, then lists every open task`() = runTest {
         runner.found = FoundNotes(isTasks = true, rows = listOf(row("book the flights", CalendarDate(2026, 11, 1))))
@@ -91,7 +87,6 @@ class CodeReviewToolsTest {
         )
     }
 
-    // The user suite of 2026-12-08: "how many notes do I have?" was asked where "none", and never answered.
     @Test
     fun `a place the task does not write and the vault does not hold counts the whole vault`() = runTest {
         val count = CountTool(cache)
@@ -109,7 +104,6 @@ class CodeReviewToolsTest {
         )
     }
 
-    // The code review of 2026-11-22: a model failure inside a digest was not caught, and ended the whole turn.
     @Test
     fun `a digest whose model fails says its parts were not read`() = runTest {
         store.texts[lease] = "The rent is 950 euros a month."
@@ -124,7 +118,6 @@ class CodeReviewToolsTest {
         assertEquals(true, "could not be read, as the model failed" in digest)
     }
 
-    // The code review of 2026-11-22: "keywords" holds "words", so the property was counted as the notes' words.
     @Test
     fun `a property whose name holds words or notes is summed, not counted as them`() = runTest {
         store.texts[lease] = "The rent is 950 euros a month."

@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Where a note the chat creates goes, never silently at the root. */
 class NewNotePlaceTest {
     private val notes = listOf(
         entry("Inbox.md"),
@@ -44,14 +43,10 @@ class NewNotePlaceTest {
         )
     }
 
-    // The developer's smoke of 2026-12-14, again: notes by topic of an attachment went to the open Journal folder, and
-    // their card never asked where (only create_note and write_note had the choice).
     @Test
     fun `notes made by topic from a text are placed together, as other new notes`() {
         val step = ActionStep(
             ActionKind.NOTES_FROM_TEXT,
-            // The step's folder may not be the notes' (the smoke of 2026-12-14 left "contrato/Kmp"): the index is
-            // known by its own path.
             folder = RelativePath("Kmp"),
             content = listOf("Journal/Journal.md", "Journal/Pagos.md").map {
                 val path = RelativePath(it)
@@ -118,8 +113,6 @@ class NewNotePlaceTest {
         )
     }
 
-    // The fourth review of 2026-12-20: the index was retitled by replacing "# Journal\n" anywhere, so a
-    // "## Journal" heading lost its level; only the first-level title is retitled now.
     @Test
     fun `an index placed elsewhere is retitled at its title only`() {
         val step = ActionStep(

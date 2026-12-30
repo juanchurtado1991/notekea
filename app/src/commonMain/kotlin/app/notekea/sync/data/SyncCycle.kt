@@ -4,10 +4,6 @@ import app.notekea.core.domain.Outcome
 import app.notekea.sync.domain.GitRepository
 import app.notekea.sync.domain.SyncError
 
-/**
- * One sync: commit what changed, pull, push. A push refused because the remote moved meanwhile is tried once more
- * after another pull. Returns what stopped it, or null.
- */
 internal object SyncCycle {
     private const val MESSAGE = "Notekea: notes changed"
 

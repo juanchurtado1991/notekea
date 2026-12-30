@@ -42,10 +42,6 @@ import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.getTextInNode
 
-/**
- * Markdown in the Notekea theme. An `inline:<id>` link draws [inlineContent]'s `<id>`; [isCompact] uses the interface's
- * type scale, and [isAsWritten] puts every line where the editor's field writes it.
- */
 @Composable
 fun NotekeaMarkdown(
     content: String,
@@ -62,7 +58,6 @@ fun NotekeaMarkdown(
 ) {
     val colors = MaterialTheme.colorScheme
     val isDark = colors.isDark
-    // Every clicked link goes to onLinkClick, which decides what opens (a note, or the browser).
     val open = onLinkClick ?: LocalLinkOpening.current
 
     val uriHandler = remember(open) {
@@ -122,11 +117,11 @@ private fun ThemedMarkdown(
 
     val images = remember(imagePainter) { NotekeaImageTransformer(imagePainter) }
 
-    // The text on screen stays until its change is read, in the background: an answer being written never blinks.
+    // Keeps the old text until the change is read in the background, so a streaming answer never blinks.
     val markdownState = rememberMarkdownState(content, retainState = true, immediate = true)
     val drawn by markdownState.state.collectAsState()
 
-    // Meanwhile it takes no clicks: the tasks and links it counts are not those of the new text.
+    // No clicks meanwhile: the tasks and links it counts are not those of the new text.
     val isRead by rememberUpdatedState((drawn as? State.Success)?.content == content)
 
     val linkClicks = remember(linkEditing) {
@@ -143,7 +138,6 @@ private fun ThemedMarkdown(
             colors.surfaceVariant,
             colors.surfaceVariant,
             colors.outline,
-            // As the editor marks it while it is written.
             highlightText = colors.onSecondaryContainer,
             highlightBackground = colors.secondaryContainer
         ),
@@ -169,7 +163,6 @@ private fun ThemedMarkdown(
     )
 }
 
-/** Draws text as the editor's field shows it: line breaks kept, no extra room around code. */
 @Composable
 private fun writtenAnnotator(): MarkdownAnnotator {
     val background = MaterialTheme.colorScheme.surfaceVariant
@@ -196,17 +189,13 @@ private fun codeOf(content: String, node: ASTNode): String {
     return MarkdownPatterns.codeOf(node.getTextInNode(content).toString())
 }
 
-/**
- * The editor's type scale, so a note reads the same in both modes; when [isCompact], the interface's own with bolder
- * headings.
- */
 @Composable
 private fun notekeaMarkdownTypography(isCompact: Boolean): MarkdownTypography {
     val typography = MaterialTheme.typography
     val colors = MaterialTheme.colorScheme
     val text = if (isCompact) typography.bodyMedium else typography.bodyLarge
     val heading = text.copy(fontWeight = FontWeight.SemiBold)
-    // The theme's style, loaded once: building it again would look up its font files for every segment.
+    // The theme's style, loaded once: rebuilding it looks up its font files for every segment.
     val code = LocalNotekeaCodeTextStyle.current
 
     val first = if (isCompact) typography.titleMedium else typography.displayMedium

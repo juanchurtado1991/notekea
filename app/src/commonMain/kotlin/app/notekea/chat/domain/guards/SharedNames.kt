@@ -8,13 +8,7 @@ import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * A call that names a note by a bare name several notes share (Home/Budget 2026, Work/Budget 2026): what the model is
- * told, from what the task means ([Namesakes]): the note meant, or each of them. The bare name is the whole
- * path of one at the root: called once it was offered, or when the frame means that note alone, it names it.
- */
 internal object SharedNames {
-    /** What the model is told when [call] names a note by a bare name several notes share; else null. */
     fun of(call: ToolCall, state: TurnState): ToolResult? {
         val named = listOf(call.text(NOTE)) + call.list(NOTES)
 
@@ -33,7 +27,6 @@ internal object SharedNames {
             }
     }
 
-    // Whether [name] is the path of one of the notes [offered], the only one or offered before in the turn.
     private fun isChosen(name: String, offered: List<String>, state: TurnState): Boolean {
         val path = name.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
         val named = offered.firstOrNull { nameKeyOf(it) == nameKeyOf(path) } ?: return false

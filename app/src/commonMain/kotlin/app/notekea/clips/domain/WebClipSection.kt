@@ -4,17 +4,12 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * A clipped section as the notes it becomes: the page itself at `Web sources/<title>.md` with a "## Pages" list linking
- * each linked page, and those in `Web sources/<title>/`, one note each, under names no two share.
- */
 object WebClipSection {
     const val PAGES = WebSourcesFolder.PAGES_HEADING
     private const val SKIPPED = "Not clipped (no article found):"
 
     private val SITE_SUFFIX = Regex("\\s[-|–—]\\s[^-|–—]+$")
 
-    /** A section's [clips], its index first, without the site's name after each title ("Axiom - traceloop"). */
     fun withoutSiteName(clips: List<WebClip>): List<WebClip> {
         val suffix = SITE_SUFFIX
             .find(clips.firstOrNull()?.title.orEmpty())
@@ -26,10 +21,6 @@ object WebClipSection {
         return clips.map { it.copy(title = it.title.removeSuffix(suffix)) }
     }
 
-    /**
-     * Each note's path and text; [today] is the date they were clipped (YYYY-MM-DD). The index and the folder of its
-     * pages are named [name], in [sources].
-     */
     fun notesOf(
         done: SectionStep.Done,
         today: String,
@@ -52,7 +43,6 @@ object WebClipSection {
             )
         }
 
-        // What each page is for, as the site's llms.txt says it: "Axiom: Send traces to Axiom" after its link.
         val purposes = done.pages.map { clip ->
             done
                 .about[clip.url]
@@ -66,7 +56,6 @@ object WebClipSection {
             done.summary?.let { append(it.trim()).append("\n\n") }
 
             pages.forEachIndexed { index, (_, name, _) ->
-                // Linked by the folder as it is made, in lowercase: "Intro" is in "intro".
                 append(ListedPage(folder.name, name, done.pages[index].url).line)
                 purposes[index]?.let { append(" — ").append(it) }
                 append('\n')
@@ -92,7 +81,6 @@ object WebClipSection {
         }
     }
 
-    // "Axiom", then "Axiom 2" when two pages have one title.
     internal fun uniqueName(wanted: String, taken: MutableSet<String>): String {
         var name = wanted
         var number = 1

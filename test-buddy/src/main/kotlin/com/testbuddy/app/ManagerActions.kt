@@ -2,7 +2,6 @@ package com.testbuddy.app
 
 import java.nio.file.Path
 
-/** Everything the manager's buttons do, gathered so its screens stay a picture of the state. */
 internal class ManagerActions(
     val onTab: (ManagerTab) -> Unit,
     val onStart: () -> Unit,

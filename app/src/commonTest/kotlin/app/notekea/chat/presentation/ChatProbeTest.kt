@@ -21,9 +21,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/**
- * The chat's memory fills, is compacted into a summary given to the next question, and the talk knows today's changes.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatProbeTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -89,7 +86,6 @@ class ChatProbeTest : ViewModelTestBase() {
         assertEquals(listOf(true, 0f), listOf(after < before, viewModel.state.value.contextUsage))
     }
 
-    // The developer's goal of 2026-11-11: the chat compacts itself after a while, as a new session.
     @Test
     fun `a chat left for half an hour is compacted before the next question, one asked at once is not`() =
         runTest(testDispatcher) {
@@ -114,7 +110,6 @@ class ChatProbeTest : ViewModelTestBase() {
             assertEquals(listOf(before + 1, before + 1), listOf(afterIdle, summaries()))
         }
 
-    // The chat probe of 2026-11-11: "going back to the start: how much flour was it?" after ten turns had lost it.
     @Test
     fun `the chat's first exchange is given to a question long after it`() = runTest(testDispatcher) {
         val viewModel = started()
@@ -130,8 +125,6 @@ class ChatProbeTest : ViewModelTestBase() {
         assertEquals(true, talk.any { it.text == "how much flour do the arepas take?" })
     }
 
-    // The Auto-Test on the real app, 2026-11-11: with a long chat from an earlier session, the ring stayed on
-    // Compacting after the replies.
     @Test
     fun `a long chat from an earlier session is compacted, and the ring says the memory again`() =
         runTest(testDispatcher) {
@@ -157,7 +150,6 @@ class ChatProbeTest : ViewModelTestBase() {
             assertEquals(listOf(false, true), listOf(state.isCompacting, state.contextUsage < 1f))
         }
 
-    // The comparison with Claude, 2026-11-11: "What did I change today?" was answered "I cannot access your computer".
     @Test
     fun `the talk knows the notes changed today and the last one changed`() = runTest(testDispatcher) {
         clock.currentTime = kotlin

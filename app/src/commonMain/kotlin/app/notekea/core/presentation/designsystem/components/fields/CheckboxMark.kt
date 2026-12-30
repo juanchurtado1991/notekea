@@ -31,7 +31,6 @@ private const val CHECK_SIZE_RATIO = 0.75f
 private const val CORNER_DP = 3
 private val CHECKBOX_SHAPE = RoundedCornerShape(CORNER_DP.dp)
 
-/** The square of a checkbox as it is drawn, with no click of its own: that is [checkable]'s. */
 @Composable
 internal fun CheckboxMark(checked: Boolean, modifier: Modifier = Modifier, size: Int = CHECKBOX_SIZE_DP) {
     val colors = MaterialTheme.colorScheme
@@ -58,7 +57,6 @@ internal fun CheckboxMark(checked: Boolean, modifier: Modifier = Modifier, size:
     }
 }
 
-/** Ticks and unticks by click or key, with the focus ring, read by screen readers as a checkbox with its state. */
 @Composable
 internal fun Modifier.checkable(checked: Boolean, onClick: () -> Unit): Modifier {
     val state = stringResource(if (checked) Res.string.checkbox_checked else Res.string.checkbox_unchecked)

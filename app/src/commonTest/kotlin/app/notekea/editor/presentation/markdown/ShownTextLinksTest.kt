@@ -8,9 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** A link the text field draws opens what it leads to when clicked, on the cursor's line too. */
 class ShownTextLinksTest {
-    // The developer's smoke of 2026-12-14: the links of the list the cursor was under did nothing.
     @Test
     fun `a link leads to its note or its address, a heading of this note and plain text nowhere`() {
         val note = "- [[Riesgos y Factores Críticos]]\n- [[Recipes/Arepas#Dough|the dough]]\n- [[#Top]] and text\n" +
@@ -54,7 +52,6 @@ class ShownTextLinksTest {
         )
     }
 
-    // In the cursor's block it looked like a link and a click on it did nothing.
     @Test
     fun `a file in a text is a link that opens it, and a picture is not, with each offset in its place`() {
         val note = "A ![[menu.pdf|The menu]] b ![[photo.png]]"

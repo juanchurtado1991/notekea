@@ -20,14 +20,12 @@ import app.notekea.sync.domain.SyncStatus
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Nothing for a vault that does not sync; a click opens Settings → Sync ([onClick]). */
 @Composable
 fun SyncStatusItem(status: SyncStatus, onClick: () -> Unit) {
     if (status == SyncStatus.NotConfigured) return
 
     val (icon, isProblem) = lookOf(status)
 
-    // While it syncs a ring turns in the icon's place: work shows as work.
     val isSyncing = status == SyncStatus.Syncing
 
     NotekeaStatusLabel(

@@ -51,10 +51,6 @@ private const val DONE_STATE = 'x'
 private const val MAX_CODE_AT_ONCE = 4_000
 private val NO_LINK_EDITING = LinkEditing({ false }, { _, _ -> })
 
-/**
- * How Notekea draws Markdown: code colored by language without the `>` marks of enclosing quotes, checkboxes, callouts
- * as cards and aligned tables.
- */
 internal fun notekeaMarkdownComponents(
     readingMarkdown: ReadingMarkdown,
     isDark: Boolean,
@@ -139,7 +135,6 @@ private fun List(
     }
 }
 
-/** A divider centered in a text-line-tall row, the space its `---` takes in the editor. */
 @Composable
 private fun Divider(lineHeight: TextUnit) {
     val height = with(LocalDensity.current) { lineHeight.toDp() }
@@ -157,7 +152,6 @@ private fun Title(model: MarkdownComponentModel, style: TextStyle, linkEditing: 
         EditableLinksText(
             model.content,
             model.node,
-            // The text's own line, as the editor's field writes a title in it.
             model.typography.paragraph,
             linkEditing,
             Modifier.semantics { heading() },
@@ -167,10 +161,6 @@ private fun Title(model: MarkdownComponentModel, style: TextStyle, linkEditing: 
     }
 }
 
-/**
- * A task's checkbox at the middle of its text's first line; [onClick] gets its index among the content's checkboxes and
- * their count.
- */
 @Composable
 private fun TaskBox(
     content: String,
@@ -202,9 +192,8 @@ private fun TaskBox(
 }
 
 /**
- * One code block colored by language with a builder of its own, since a shared mutable builder gives color ranges past
- * the code's end. A short editor block is colored [isAtOnce], or it loses its colors for a frame whenever the cursor
- * enters it.
+ * A shared mutable builder gives color ranges past the code's end; [isAtOnce] avoids losing colors when the cursor
+ * enters a block.
  */
 @Composable
 private fun HighlightedCode(
@@ -227,7 +216,7 @@ private fun HighlightedCode(
     )
 }
 
-/** How many quotes or callouts hold [node]: the renderer leaves that many `>` marks in a code block's lines. */
+/** The renderer leaves this many `>` marks in a code block's lines. */
 private fun quoteDepth(node: ASTNode): Int = generateSequence(seed = node.parent) {
     it.parent
 }.count {

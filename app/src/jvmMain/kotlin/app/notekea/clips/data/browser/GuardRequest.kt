@@ -2,10 +2,6 @@ package app.notekea.clips.data.browser
 
 import java.io.InputStream
 
-/**
- * The start of a request the browser sends its proxy: a tunnel to [host] and [port], or a plain one whose address
- * goes in its first line. [password] is what it was given to use the proxy with.
- */
 internal class GuardRequest private constructor(
     private val method: String,
     private val target: String,
@@ -23,10 +19,8 @@ internal class GuardRequest private constructor(
     private val address: String get() = target.substringAfter(SCHEME_END)
     private val authority: String get() = address.substringBefore('/').substringBefore('?')
 
-    // An IPv6 address holds colons of its own: `[::1]:80`.
     private val portStart: Int? get() = authority.lastIndexOf(':').takeIf { it > authority.lastIndexOf(']') }
 
-    /** The request as its site takes it: the path alone, nothing said to the proxy, one request a connection. */
     fun forSite(): ByteArray {
         val path = address.drop(authority.length)
         val rooted = if (path.startsWith(ROOT)) path else ROOT + path
@@ -40,7 +34,6 @@ internal class GuardRequest private constructor(
     private fun nameOf(header: String): String = header.substringBefore(':').trim().lowercase()
 
     companion object {
-        /** The request [input] starts with, or null when it ends before it does or is none. */
         fun read(input: InputStream): GuardRequest? {
             val head = StringBuilder()
 
@@ -67,7 +60,6 @@ internal class GuardRequest private constructor(
         private const val HTTP_PORT = 80
         private const val FIRST_LINE_PARTS = 3
 
-        // A site's cookies go in it: servers take 8 to 16 KB.
         private const val MOST_BYTES = 64 * 1024
         private val OWN_HEADERS = setOf(AUTHORIZATION, "proxy-connection", "connection")
     }

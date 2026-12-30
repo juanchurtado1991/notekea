@@ -28,9 +28,6 @@ private const val INITIAL_COLUMNS = 3
 private const val INITIAL_ROWS = 2
 private const val SELECTED_ALPHA = 0.25f
 
-/**
- * Picks a table size on a [columns] × [rows] grid, filling cells from the top left to the one under the pointer.
- */
 @Composable
 fun NotekeaGridSizePicker(
     columns: Int,

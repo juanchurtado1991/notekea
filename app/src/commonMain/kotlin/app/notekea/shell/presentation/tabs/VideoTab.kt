@@ -19,17 +19,12 @@ import app.notekea.resources.Res
 import app.notekea.resources.video_tab_cannot_play
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * A video's tab: the video at [location] over the whole tab, with volume and full screen. One that cannot be played
- * says so over its [details], which open it with its app.
- */
 @Composable
 internal fun VideoTab(path: RelativePath, location: String, details: @Composable () -> Unit) {
     val player = LocalVideoPlayer.current
     var cannotPlay by remember(location) { mutableStateOf(false) }
 
     if (player != null && !cannotPlay) {
-        // Another video in this tab's place starts its own player.
         key(path) {
             player(
                 location,

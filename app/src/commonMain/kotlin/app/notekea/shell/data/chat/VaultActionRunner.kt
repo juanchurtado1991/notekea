@@ -27,7 +27,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.LinkResolver
-import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.shell.domain.ChatVaultChanges
@@ -46,11 +45,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * The chat's [ActionRunner]: writes go through [NoteRewrite]s, which leave a note edited meanwhile alone; renames and
- * moves update links as the tree does. Every plan keeps a journal so Undo takes it back; the system's trash keeps what
- * went there.
- */
 class VaultActionRunner(
     private val noteContentStore: NoteContentStore,
     private val noteFileOperations: NoteFileOperations,
@@ -120,9 +114,8 @@ class VaultActionRunner(
             reporter
         )
 
-        // A plan is done whole or not at all: what it did before the step that failed, threw or was cancelled is
-        // taken back. A step begun is always ended, so the journal holds all it did: a plan is cancelled between two.
-        // The trash cannot give back what it took, so it goes last, after every other step succeeded (A11).
+        // All or nothing: failed or cancelled plans are undone. A step begun is always ended, so the journal is
+        // complete.
         var files = notes.map { it.file.path }
 
         try {
@@ -153,8 +146,6 @@ class VaultActionRunner(
         val id = nextId++
         journals[id] = journal
 
-        // Only the latest plans can be undone: a journal holds what the notes were, so all of them would grow with
-        // the session.
         journals
             .keys
             .sorted()
@@ -164,7 +155,6 @@ class VaultActionRunner(
         Outcome.Success(journal.plan(id))
     }
 
-    // The theme and the mode the words name, each by its own name ("dark forest" is both); naming neither is false.
     override suspend fun setTheme(theme: String): Boolean {
         val mode = ThemeMode.named(theme)
         val colors = ColorTheme.named(theme)
@@ -176,8 +166,7 @@ class VaultActionRunner(
     }
 
     override suspend fun undo(vaultPath: String, done: DonePlan): Outcome<Unit, ActionProblem> = lock.withLock {
-        // The steps are kept while the app runs: after it was closed there is nothing to take back with, and
-        // saying "undone" would be untrue.
+        // Journals live only while the app runs, so after a restart nothing can be undone.
         val journal = journals.remove(done.id)
             ?: return@withLock Outcome.Failure(ActionProblem.CannotUndo)
 
@@ -185,8 +174,7 @@ class VaultActionRunner(
         if (takenBack(journal, vaultPath)) Outcome.Success(Unit) else cannot
     }
 
-    // Each step of the journal undone, newest first, one that fails never stopping the rest; whether all of the plan
-    // was, which what went to the trash never is. Once begun it ends: half taken back, nothing could undo the rest.
+    // A failed step never stops the rest, and once begun it ends: half undone, nothing could finish it.
     private suspend fun takenBack(journal: ActionJournal, vaultPath: String): Boolean = withContext(NonCancellable) {
         val undone = journal.undoSteps.asReversed().map { step ->
             try {
@@ -218,7 +206,6 @@ class VaultActionRunner(
             writer.createDrafts(step)
         }
 
-        // A chart drawn again in its place is written over ([ChartPlace]); a new one is created.
         ActionKind.CREATE_CHART -> {
             if (step.notes.isEmpty()) {
                 writer.createDrafts(step)
@@ -236,7 +223,6 @@ class VaultActionRunner(
         }
 
         ActionKind.ADD_TASK -> {
-            // After the note's last task, where its list is: at the end, it would go under the last section.
             appended(vaultPath, step, writer, taskLine(step), TaskInserted::of)
         }
 
@@ -309,7 +295,6 @@ class VaultActionRunner(
         is Outcome.Failure -> notes
     }
 
-    /** The step's notes, or today's daily note (made if missing) when it names none. */
     private suspend fun notesOrToday(
         vaultPath: String,
         step: ActionStep,
@@ -322,8 +307,7 @@ class VaultActionRunner(
             is Outcome.Failure -> return Outcome.Failure(problemOf(opened.error))
         }
 
-        // A daily note the step had to make goes with Undo too, only while it holds what it was made with: the
-        // person may have written in it since (A3).
+        // A daily note made by the step is trashed by Undo only while unchanged.
         if (today.isNew) {
             writer.recordMade(today.path, noteContentStore.read(vaultPath, today.path).orEmpty())
         }
@@ -331,7 +315,6 @@ class VaultActionRunner(
         return Outcome.Success(listOf(today.path))
     }
 
-    // Why today's note could not be had.
     private fun problemOf(error: NotesError): ActionProblem = when (error) {
         is NotesError.DayUnclear -> ActionProblem.DayUnclear(error.day, error.notes)
         is NotesError.OperationFailed -> ActionProblem.NotWritten(error.path)
@@ -339,8 +322,6 @@ class VaultActionRunner(
         else -> ActionProblem.UnknownNote("")
     }
 
-    // One task line whatever the model wrote: its own marker ("[ ] x", "- [x] x") left out, its lines joined, and
-    // the due day only when it is a real one.
     private fun taskLine(step: ActionStep): String {
         val due = step
             .due
@@ -359,9 +340,6 @@ class VaultActionRunner(
         return MarkdownSyntax.BULLET + MarkdownSyntax.TASK_BOX + text + due
     }
 
-    // A task's words past the marks the model may write before them: a list's marker and a box, the box also alone
-    // or with no space after it ("[ ] Buy milk", "[]Buy", "- [ ]Buy milk"), and a heading's, a quote's or a table's
-    // marks, which no task's text opens with ("# Buy milk" is "Buy milk").
     private fun taskTextOf(written: String): String {
         val unmarked = LineMarks
             .of(line = written.trim(), isBoxGapNeeded = false)
@@ -373,7 +351,6 @@ class VaultActionRunner(
         return if (boxed.isCheckbox) boxed.text else unmarked
     }
 
-    // The link as the vault resolves it: a bare name two notes share led to either of them (A10).
     private suspend fun linkNotes(
         step: ActionStep,
         writer: NoteWriter,
@@ -382,10 +359,8 @@ class VaultActionRunner(
         val target = step.target ?: return Outcome.Success(Unit)
         if (step.notes.isEmpty()) return Outcome.Failure(ActionProblem.UnknownNote(""))
 
-        // A chart is put in the note as it is drawn, by its file's name: "[[name]]" would lead to a note of that name.
         if (target.isChart) return writer.append(step.notes, "![[${target.name}]]")
 
-        // Apart for each note, as the same name may lead to another one from its folder.
         val links = LinkResolver.of(files + target)
         val texts = step.notes.groupBy { links.linkTo(target, it) }
 

@@ -25,7 +25,6 @@ import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Words typed in a box and not entered are its words, however its chart is left. */
 @OptIn(ExperimentalTestApi::class)
 class ChartWordsTest {
     private val chart = ChartSamples.ORDERS
@@ -43,7 +42,6 @@ class ChartWordsTest {
     fun `the window closing says them before the chart is saved`() = runComposeUiTest {
         val saved = mutableListOf<ChartEdit>()
 
-        // Registered before the field's, as the charts' own save is.
         setWords { guard.register(false) { saved.addAll(edits) } }
         type()
         runOnIdle { runBlocking { guard.beforeClose() } }

@@ -2,8 +2,6 @@ import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginE
 import org.jetbrains.kotlin.gradle.dsl.KotlinTopLevelExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
-// What every Notekea module shares: the JDK, warnings as errors, ktlint with the project's own rules and the Compose
-// stability configuration.
 plugins {
     id("org.jlleitschuh.gradle.ktlint")
 }

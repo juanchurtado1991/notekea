@@ -9,7 +9,6 @@ import app.notekea.core.preferences.domain.WebUpdateEvery
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
 
-/** `app.*` keys; read on the first [observe] and then held, so every window sees each [update] at once. */
 class SettingsAppPreferencesStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

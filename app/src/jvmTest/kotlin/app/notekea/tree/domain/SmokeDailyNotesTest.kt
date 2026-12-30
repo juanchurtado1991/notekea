@@ -16,10 +16,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The daily notes smoke cases on the smoke data: the Playground Vault's journal under the defaults, and the Daily
- * Vault's Obsidian settings, notes and template, so the smoke guide never promises what the data does not give.
- */
 class SmokeDailyNotesTest {
     private val testDispatcher = StandardTestDispatcher()
     private val dailyNotes = DailyNotes()
@@ -83,7 +79,6 @@ class SmokeDailyNotesTest {
             )
         }
 
-    /** Every note of the vault at [folder], hidden folders left out, as the tree lists them. */
     private fun notesOf(folder: String): List<RelativePath> = File(folder)
         .walkTopDown()
         .filter {

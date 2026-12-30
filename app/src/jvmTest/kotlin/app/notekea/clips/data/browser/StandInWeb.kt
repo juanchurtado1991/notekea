@@ -20,19 +20,16 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * A web of one site, [pages], read with the browser installed here: any name that ends in `.test` leads to it by the
- * guard alone, but `internal.test`, which is local, `turns.test`, local from its second look on, and `gone.test`,
- * which is no site.
+ * `.test` names lead to the site, except `internal.test` (local), `turns.test` (local from second lookup) and
+ * `gone.test` (no site).
  */
 internal class StandInWeb(pages: Map<String, StandInSite.Page>) : AutoCloseable {
     val site = StandInSite(pages)
     val profiles: Path = Files.createTempDirectory("notekea-browsers")
 
-    /** How many browsers were started. */
     var launches = 0
         private set
 
-    // What other tests of this process left, on Windows its console.
     private val before = ProcessHandle
         .current()
         .descendants()
@@ -66,7 +63,6 @@ internal class StandInWeb(pages: Map<String, StandInSite.Page>) : AutoCloseable 
             JvmAppDispatchers()
         )
 
-    /** The text of the site's page at [path], or the name of why there is none. */
     fun read(path: String): String = outcomeOf(addressOf(path))
 
     fun outcomeOf(address: String): String = runBlocking { textOf(fetcher.fetch(address)) }
@@ -82,7 +78,6 @@ internal class StandInWeb(pages: Map<String, StandInSite.Page>) : AutoCloseable 
 
     fun onlyProfile(): Path = profiles.listDirectoryEntries().single()
 
-    /** The programs started since the test began that are still there. */
     fun running(): List<String> = ProcessHandle
         .current()
         .descendants()

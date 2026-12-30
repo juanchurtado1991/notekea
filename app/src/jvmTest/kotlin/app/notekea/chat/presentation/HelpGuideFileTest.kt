@@ -10,10 +10,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The guide shipped with the app (`files/guide/guide.md`): every shortcut it names exists, every topic has a title to
- * be found by, and each section of Settings has the topic it opens.
- */
 class HelpGuideFileTest {
     private val text = File("src/commonMain/composeResources/files/guide/guide.md").readText()
     private val guide = HelpGuide.of(text)
@@ -26,7 +22,6 @@ class HelpGuideFileTest {
             HelpShortcuts.of(conventions)
         }
 
-        // A `{name}` the app has no shortcut for is left as written.
         val unknown = Regex("\\{([a-zA-Z]+)\\}")
             .findAll(HelpGuide.filled(guide.topics.joinToString { it.text }, linux))
             .map { it.groupValues[1] }
@@ -55,7 +50,6 @@ class HelpGuideFileTest {
         )
     }
 
-    // The model picks a topic by the titles alone: "Settings: General" did not say the language is there.
     @Test
     fun `a title of Settings says what is set there`() {
         val titles = guide.topics.map { it.title }.filter { it.startsWith("Settings") }
@@ -66,7 +60,6 @@ class HelpGuideFileTest {
         assertEquals(emptyList<String>(), untold)
     }
 
-    // The conversations of 2026-12-27: asked whether it changes notes without approval, the chat did not know.
     @Test
     fun `each topic on what the chat does says that a change waits for Do it, and one says so in its title`() {
         val topics = listOf("What the chat can do", "What the chat cannot do", "How the chat works")

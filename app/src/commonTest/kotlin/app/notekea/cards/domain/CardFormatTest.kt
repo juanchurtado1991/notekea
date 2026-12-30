@@ -5,7 +5,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note's cards as Obsidian's Spaced Repetition plugin reads and writes them. */
 class CardFormatTest {
     private val note = RelativePath("Capitals.md")
 
@@ -89,7 +88,6 @@ class CardFormatTest {
         )
     }
 
-    // 1dcd38161: a card rewritten in its note lost a "* " or "1. " marker and a quote's "> " before its list.
     @Test
     fun `a card rewritten in its note keeps its indent, quote and list marker`() {
         val text = "#flashcards\n* q1::a1\n1. q2::a2\n> - q3::a3"
@@ -106,7 +104,6 @@ class CardFormatTest {
         )
     }
 
-    // The developer's Ghost note, 2026-12-07: cards one under another were read as one paragraph.
     @Test
     fun `new cards are written apart, a blank line between them`() {
         val cards = listOf("Rent?" to "650 USD", "Term?" to "3 years").map { (question, answer) ->
@@ -151,7 +148,6 @@ class CardFormatTest {
         )
     }
 
-    // The code review of 2026-11-13: a deck tagged in its properties, or "#Flashcards", had no cards.
     @Test
     fun `the deck's tag counts in any case and among the note's properties`() {
         val texts = listOf(
@@ -164,8 +160,6 @@ class CardFormatTest {
         assertEquals(listOf(1, 1, 1, 0), texts.map { CardFormat.cardsOf(note, it).size })
     }
 
-    // A card written by hand from the editor: a deck's first card brings the cards' heading and tag, a later one comes
-    // under them, and the plugin and Study find both.
     @Test
     fun `a card written by hand starts the deck once, and the next goes under it`() {
         val first = "# Lease\n\nThe rent is 650 USD."
@@ -181,7 +175,6 @@ class CardFormatTest {
         assertEquals(expected, actual)
     }
 
-    // The fifth review of 2026-12-20: a question that opens with a mark lost it when its line was read back.
     @Test
     fun `a card added by hand reads back with the question as written`() {
         val questions = listOf("1. Step one", "> quoted", "- dash")
@@ -197,7 +190,6 @@ class CardFormatTest {
         assertEquals(questions, read)
     }
 
-    // The sixth review of 2026-12-20: a card rewritten after a list's marker read a question's "[1] " as a task's box.
     @Test
     fun `a card rewritten after a marker keeps a question that opens with a box`() {
         val text = "#flashcards\n- q1::a1\n1. q2::a2\n> - q3::a3"
@@ -219,7 +211,6 @@ class CardFormatTest {
     private fun hand(text: String, question: String, answer: String): String =
         CardFormat.handAdded(text, question, answer)
 
-    // The review of the named facts (2026-12-12): "servings: 6" was found in "servings: 60" as letters run together.
     @Test
     fun `a short fact by its name is quoted only by its whole words`() {
         val notes = listOf("servings: 6", "servings: 60", "servings: 8")

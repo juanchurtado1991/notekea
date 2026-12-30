@@ -44,10 +44,6 @@ private val ANSWER_KEYS = mapOf(Key.One to CardAnswer.HARD, Key.Two to CardAnswe
 private val CHOICE_KEYS = listOf(Key.One, Key.Two, Key.Three, Key.Four)
 private val NEXT_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar)
 
-/**
- * The Study tab: the card due first ([StudyCardView]), options chosen with 1 to 4 and Enter for the next, or Show
- * answer (Space) then Hard, Good, Easy (1, 2, 3); with none due, when the next comes back or how to make some.
- */
 @Composable
 fun StudyContent(
     state: StudyState,
@@ -56,7 +52,6 @@ fun StudyContent(
 ) {
     val focus = remember { FocusRequester() }
 
-    // An option clicked takes the focus and loses it once it is disabled: the tab takes it back so Enter goes on.
     LaunchedEffect(state.current, state.shown.choices, state.shown.chosen) {
         runCatching { focus.requestFocus() }
     }
@@ -80,7 +75,6 @@ fun StudyContent(
         ) {
             Text(stringResource(Res.string.study_title), style = MaterialTheme.typography.titleLarge)
 
-            // The decks show once there are two to choose between.
             if (state.decks.size > 1) {
                 StudyDeckChips(
                     state.decks,
@@ -120,7 +114,6 @@ private fun emptyText(state: StudyState): String {
             stringResource(Res.string.study_empty)
         }
 
-        // A date as people read it, not the date's code form.
         next != null -> {
             stringResource(
                 Res.string.study_next,

@@ -16,7 +16,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A tab dragged along a strip with more tabs than fit. */
 @OptIn(ExperimentalTestApi::class)
 class TabStripScrolledDragTest {
     @Test

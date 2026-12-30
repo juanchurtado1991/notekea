@@ -1,8 +1,6 @@
 package app.notekea.architecture
 
-/** The spellings [MarkdownGrammarTest] must find, and those it must leave alone. */
 internal object GrammarSpellings {
-    // The reviews' spellings of a read, each a copy the test must find: the alias, import, `let` and set forms too.
     val COPIES = listOf(
         "Regex(\"^\\\\#{1,6}\\\\s+(.*)\")",
         "Regex(\"^\\\\s*\\\\>\\\\s?\")",
@@ -86,8 +84,6 @@ internal object GrammarSpellings {
         "t.split(MarkdownSyntax.WIKI_LINK_CLOSE)",
         "l.removeSurrounding(\"[[\", \"]]\")",
         "\"(?m)^#\".toRegex()",
-        // The seventh review: a constant of any file, a marker set as a text, a setext or dash run decoded,
-        // backreferences, an optional blank, `\A` and `\R`, the inline pairs, a row's pipe, an embed's width.
         "l.startsWith(WebClipSection.PAGES)",
         "\"-*+\".contains(l.first())",
         "l.first() in \"-*+\"",
@@ -118,8 +114,6 @@ internal object GrammarSpellings {
         "Regex(\"\\\\|\\\\s*\\\\d{1,5}(?:x\\\\d{1,5})?\\\\s*\$\")",
         "Regex(\"^(?:\\\\*\\\\*|\\\\[)*\\\\w\")",
         "Regex(\"- (\\\\w+)\").matchEntire(l)",
-        // The eighth review: a mark's character that may be there or repeat, a class judged member by member,
-        // a line's first character by index, a setext run where a line opens.
         "Regex(\"^>?\\\\s*(.*)\")",
         "Regex(\"^#?\\\\s*(.+)\")",
         "Regex(\"#?(\\\\w+)\")",
@@ -150,9 +144,6 @@ internal object GrammarSpellings {
         "l.getOrNull(0) == '|'",
         "l[0] == '#'",
         "Regex(\"(\\\\w+)==\")",
-        // The ninth review: a read with no receiver in a text's extension or scope, an `||` chain of a line's first
-        // chars, a qualified Regex, a row cut at its pipes, a link's brackets or emphasis stars trimmed. An earlier
-        // review's must-not `l.trim('*', ' ')` is here now: stars trimmed off are emphasis's.
         "fun String.isQuote() = startsWith(\"> \")",
         "fun String.isLink() = contains(\"[[\")",
         "fun CharSequence.opensItem() = startsWith(\"- \")",
@@ -168,15 +159,11 @@ internal object GrammarSpellings {
         "val bold = l.trim('*')",
         "val words = l.trim('[', ']', '*', '\"')",
         "l.trim('*', ' ')",
-        // The tenth review: an `||` chain in parentheses, an extension property, a chain in a first char's `let`, a
-        // link's alias read off its target by a pipe.
         "val m = (l.first() == '*') || (l.first() == '-')",
         "val String.isQuote: Boolean get() = startsWith(\"> \")",
         "val k = l.first().let { it == '*' || it == '-' }",
         "val ALIAS = \"|\"\nval name = target.substringBefore(delimiter = ALIAS)",
         "val label = link.substringAfter(\"|\")",
-        // The eleventh review: a row cut and a star trim on any text's name, a whole word or camelCase part of it
-        // (`row`, `cells`, `word`, `it`), and an extension property whose getter is on a line of its own.
         "val c = row.split('|')",
         "val c = lines.map { it.split('|') }",
         "val c = l.split(\"|\")",
@@ -185,7 +172,6 @@ internal object GrammarSpellings {
         "val b = word.trim('*')",
         "val String.isHash: Boolean\n    get() = startsWith(\"#\")",
         "val String.isQuote: Boolean\n    get() {\n        return startsWith(\"> \")\n    }",
-        // The twelfth review: a chain judged by its root name, a lambda's `it` by what it is called on, a header.
         "val c = line.trimStart().split('|')",
         "val c = line.substring(2).split('|')",
         "val c = lines.first().split('|')",
@@ -194,7 +180,6 @@ internal object GrammarSpellings {
         "val c = header.split('|')",
         "val c = headers.map { it.split('|') }",
         "val c = groupValues[1].split('|')",
-        // The thirteenth to seventeenth reviews' chains, found by the mark since the eighteenth, whatever they are on.
         "val c = marks.text.split('|')",
         "val c = match.groupValues[1].split('|')",
         "val c = block.line.split('|')",
@@ -217,8 +202,6 @@ internal object GrammarSpellings {
         "val b = noteTitle.trim('*')",
         "val c = match.value.split('|')",
         "val c = note.content.split('|')",
-        // The nineteenth review: no trust for core's separators, a local value, a constant of another, an alias's
-        // name; the values an `if` may take; a pipe looked for by `in`.
         "import app.notekea.core.domain.markdown.MarkdownSyntax.LINK_LABEL_SEPARATOR\n" +
             "val x = target.substringBefore(LINK_LABEL_SEPARATOR)",
         "val x = target.substringBefore(MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR)",
@@ -235,7 +218,6 @@ internal object GrammarSpellings {
         "val b = '|' in l"
     )
 
-    // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
     val NOT_COPIES = listOf(
         "Regex(\"\\\\d+\\\\.\\\\d+\")",
         "t.split(\" - \")",
@@ -255,8 +237,6 @@ internal object GrammarSpellings {
         "val text = buildString { append(\"> \"); append(\"```\") }",
         "val fence = MarkdownSyntax.FENCE + t",
         "for (c in \"#>\") println(c)",
-        // The seventh review: no quote's `>`, no line's start in a regex or a split, a web address's `#`, a
-        // shebang, a pipe that opens no line.
         "t.contains(\"=>\")",
         "t.split(\" > \")",
         "t.split(\">>\")",
@@ -267,8 +247,6 @@ internal object GrammarSpellings {
         "val url = t\nurl.substringBefore('#')",
         "t.startsWith(\"#!\")",
         "val typed = t[3]\ntyped == '|'",
-        // The eighth review: a number's sign, `==` that touches no word, a padding's `=`, a word's `_` and `-` in a
-        // class. The seventh review's `l.contains("==")` is here now: `==` alone is an operator's, no highlight.
         "val n = t.trimStart('+', '-').toIntOrNull()",
         "val signed = t.first() in \"+-\"",
         "val s = when (t.first()) { '+', '-' -> 1 else -> 0 }",
@@ -285,8 +263,6 @@ internal object GrammarSpellings {
         "Regex(\"^[\\\\w.-]+@[\\\\w.-]+\$\")",
         "Regex(\"[A-Za-z0-9_-]{11}\")",
         "Regex(\"^-?\\\\d+\$\")",
-        // The ninth review: a text extension reading no mark, a scope on no text, a sign's chars, quotes and
-        // parentheses trimmed, a comma's split, two letters tested.
         "fun String.isUrl() = startsWith(\"http\")",
         "val s = with(builder) { append(\"- \") }",
         "val sign = l.first() == '+' || l.first() == '-'",
@@ -297,11 +273,7 @@ internal object GrammarSpellings {
         "val x = l.startsWith('a') || l.startsWith('b')"
     )
 
-    /**
-     * Must-nots below that are flagged by design: a pipe given to a cut or a search, and a star or bracket given to a
-     * trim, are Markdown's whatever they are on and whatever a constant is named; a value's own pipe is kept apart by
-     * name ([MarkdownGrammarTest]).
-     */
+    /** These are flagged by design: a pipe, star or bracket counts as Markdown whatever it is on or named. */
     val FLAGGED_BY_DESIGN = listOf(
         "val host = address.trim('[', ']')",
         "val g = pattern.trim('*')",
@@ -341,7 +313,6 @@ internal object GrammarSpellings {
         "val b = frameTitle.trimEnd('*', ' ')",
         "val c = File(\"x\").readLines().map { it.split('|') }",
         "val p = Properties().apply { getProperty(\"ids\").split('|') }",
-        // The tenth to twenty-first reviews trusted these by their name.
         "object Rows {\n    const val SEPARATOR = \"|\"\n    fun cells(line: String) = line.split(SEPARATOR)\n}",
         "object Ids {\n    const val SEPARATOR = \"|\"\n    fun of(id: String) = id.split(SEPARATOR)\n}",
         "object Rows {\n    const val DELIMITER = \"|\"\n    fun cells(line: String) = line.split(DELIMITER)\n}",

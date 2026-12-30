@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.language
 
-/** The headings the code writes in a note, in the language of the request it comes from ([ReplyLanguage]). */
 internal object NoteHeadings {
     fun sources(request: String): String = when (ReplyLanguage.of(request)) {
         ReplyLanguage.ENGLISH, ReplyLanguage.FRENCH -> SOURCES_ENGLISH

@@ -15,11 +15,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The setting the real model picks for a question, where lists of words did. Run by hand, `./gradlew
- * :app:chatModelTest -PchatModels=<folder> -PchatSize=<size> --tests "*FindSettingChatModelTest"`, skipped without the
- * files.
- */
 class FindSettingChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
     private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.COMPACT

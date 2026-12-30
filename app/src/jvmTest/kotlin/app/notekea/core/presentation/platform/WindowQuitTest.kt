@@ -12,7 +12,6 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Whatever ends Notekea, what is being typed is saved first, once. */
 class WindowQuitTest {
     private val closeGuard = WindowCloseGuard()
     private val steps = CopyOnWriteArrayList<String>()

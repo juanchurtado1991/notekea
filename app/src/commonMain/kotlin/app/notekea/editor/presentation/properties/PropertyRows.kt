@@ -52,9 +52,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val HOVER_ALPHA = 0.05f
 private const val KEY_WIDTH_DP = 120
 
-/**
- * One property as a quiet line: icon and name (renamed in place), its value edited in place, and a − that removes it.
- */
 @Composable
 internal fun PropertyRow(
     property: NoteProperty,
@@ -106,7 +103,6 @@ internal fun PropertyRow(
     }
 }
 
-/** A property's row: at least a menu row high (a chip's height when [isCompact]), highlighted while [isHighlighted]. */
 @Composable
 private fun RowFrame(
     isHighlighted: Boolean,
@@ -174,7 +170,6 @@ private fun PropertyKey(
     }
 }
 
-/** "Add property" at the end of the chips; its menu offers known and custom properties, then Show source. */
 @Composable
 internal fun AddPropertyRow(
     choices: PropertyChoices,

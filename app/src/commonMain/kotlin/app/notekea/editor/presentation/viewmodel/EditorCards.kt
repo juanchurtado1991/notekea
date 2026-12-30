@@ -8,10 +8,6 @@ import app.notekea.editor.presentation.model.CardDraft
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 
-/**
- * Hand-written study cards (More › Study card): the dialog opens with the selection as the answer, and the card goes at
- * the note's end in one edit, under a cards' heading added once. A note's card is edited in the same dialog.
- */
 internal class EditorCards(
     private val host: EditorHost,
     private val textEdits: EditorTextEdits,
@@ -40,7 +36,6 @@ internal class EditorCards(
     private fun open() {
         if (!host.state.value.isEditable) return
         val selected = textEdits.selectedText()
-        // The note's own cards, selected, are no answer.
         val isDeck = NoteCard.of(text = selected, start = 0, isDeck = true) != null
         val answer = if (isDeck) "" else selected.trim()
         host.reduce { it.copy(cardDraft = CardDraft(answer)) }
@@ -54,7 +49,6 @@ internal class EditorCards(
         host.reduce { it.copy(cardDraft = draft) }
     }
 
-    /** Writes the card of [draft] again, unless its line is no longer the one the dialog opened with. */
     private fun rewrite(draft: CardDraft, question: String, answer: String) {
         val range = draft.range ?: return
 
@@ -71,7 +65,6 @@ internal class EditorCards(
 
     private fun add(question: String, answer: String) {
         val state = host.state.value
-        // A note that can no longer be edited (deleted, or changed on disk) takes no card: the dialog closes.
         if (!state.isEditable) return host.reduce { it.copy(cardDraft = null) }
         val isWritten = question.isNotBlank() && answer.isNotBlank()
         if (!isWritten) return
@@ -83,7 +76,6 @@ internal class EditorCards(
             return host.emit(EditorEffect.FocusText)
         }
 
-        // The note's properties too: a deck tagged there gets no second heading.
         val text = FrontmatterBlocks.headerOf(properties = state.propertiesSource) + host.buffer.text
 
         val added = handCards.added(text, question, answer)

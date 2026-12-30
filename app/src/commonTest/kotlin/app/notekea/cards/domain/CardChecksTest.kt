@@ -6,7 +6,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** A card names its subject and its answer says only what its sentence or subject says. */
 class CardChecksTest {
     private val checks = CardChecks(FakeLlmEngine())
 
@@ -26,8 +25,6 @@ class CardChecksTest {
         assertFalse(checks.isNamed(none))
     }
 
-    // The held-out suites of 2026-12-10: the 12B wrote the arepas' ingredients as "Arepas (Ingredients)", and every
-    // ingredient's card was left out as unnamed.
     @Test
     fun `a subject that adds its line's section is named by the rest, written as asked`() {
         val headings = listOf("Arepas", "Ingredients")
@@ -43,7 +40,6 @@ class CardChecksTest {
         )
     }
 
-    // A fresh batch's 14, batch 18v: the author's card of Deep Work, its subject "Deep Work (book)", was left out.
     @Test
     fun `the note's own name with its kind beside it is named by the note's name alone`() {
         val written = "Who is the author of Deep Work?"
@@ -57,7 +53,6 @@ class CardChecksTest {
         )
     }
 
-    // Review of the fix: a section that names the thing itself is not where in the note, but what.
     @Test
     fun `a section heading never stands for the thing an aspect is of`() {
         val rent = card("Flats: How much is the rent?", subject = "Delicias 40 rent")
@@ -78,7 +73,6 @@ class CardChecksTest {
         assertFalse(checks.isSourced(added))
     }
 
-    // The developer's review of 2026-12-02: an open question of the note was a card, its answer the question again.
     @Test
     fun `an answer that says the question again is an echo, whatever its marks`() {
         val echo = card("Is one bucket enough, or one per card too?", "is one bucket enough or one per card too")
@@ -88,8 +82,6 @@ class CardChecksTest {
         assertFalse(checks.isEcho(answered))
     }
 
-    // The developer's review of 2026-12-03: six of the 240 cards reviewed answered with the question's own words
-    // (a link's name asked and given, a sentence turned round), and none of the six was worth studying.
     @Test
     fun `an answer of the question's own words is an echo, and one that adds a word is not`() {
         val linked = card("Home: What is the renovation budget?", "Renovation budget")
@@ -106,7 +98,6 @@ class CardChecksTest {
         assertFalse(checks.isEcho(counted))
     }
 
-    // The code review of 2026-12-02: any two words sharing five letters were taken as one.
     @Test
     fun `a word that only starts as the sentence's word is another word`() {
         val other = card(answer = "la contraseña", sentence = "El contrato se firma en mayo")
@@ -139,7 +130,6 @@ class CardChecksTest {
         subject
     )
 
-    // Japanese writes no spaces: the sentence was one word, and no term of it was ever found in it.
     @Test
     fun `an answer in a language that writes no spaces says what its sentence says`() {
         assertTrue(CardWords.writes("骨はカルシウムでできています", "カルシウム"))

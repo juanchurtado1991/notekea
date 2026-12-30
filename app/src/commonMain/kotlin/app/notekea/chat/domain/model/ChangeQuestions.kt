@@ -2,10 +2,7 @@ package app.notekea.chat.domain.model
 
 import app.notekea.chat.domain.actions.ActionKind
 
-/**
- * Whether a message asks for a change of one kind, asked on its own: the reading of the whole request names the
- * changes it finds, and one it leaves out must not be refused for good ("pasa lo de A a B y borra A").
- */
+/** Asked on its own, as a change the whole-request reading misses must not be refused for good. */
 internal object ChangeQuestions {
     private const val FIELD = "asked"
 
@@ -21,7 +18,6 @@ internal object ChangeQuestions {
         ActionKind.TRASH to "that notes be deleted"
     )
 
-    // Messages of two changes or one, and the words of each.
     private val EXAMPLES = listOf(
         "mets Rome dans Archives et étiquette-la voyage" to mapOf(
             ActionKind.MOVE to "mets Rome dans Archives",
@@ -51,6 +47,5 @@ internal object ChangeQuestions {
         )
     }
 
-    /** The question of a change of [kind]; null for a kind none is refused of. */
     fun of(kind: ActionKind): WordsQuestion? = QUESTIONS[kind]
 }

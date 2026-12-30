@@ -6,11 +6,7 @@ import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.core.suggestions.domain.SuggestionKind
 
-/**
- * Something found in the person's notes, named by the note it comes from ([path]), the [line] there (1 for the note
- * as a whole) and its [place] in the note's body, to show it. Its [id] stays the same while what it says does, so a
- * "don't suggest this again" holds.
- */
+/** The `id` stays the same while what it says does, so "don't suggest again" holds. */
 sealed interface Suggestion {
     val id: String
     val kind: SuggestionKind
@@ -18,7 +14,6 @@ sealed interface Suggestion {
     val line: Int
     val place: IntRange
 
-    /** The open [tasks] of the daily note of [date], a week or less ago. */
     data class TasksLeft(
         override val path: RelativePath,
         val date: CalendarDate,
@@ -30,7 +25,6 @@ sealed interface Suggestion {
         override val kind: SuggestionKind get() = SuggestionKind.TASKS_LEFT
     }
 
-    /** A [date] written on the [line] whose text is [words], coming within a month. */
     data class DateComing(
         override val path: RelativePath,
         override val line: Int,
@@ -45,7 +39,6 @@ sealed interface Suggestion {
             private const val ID_PREFIX = "date|"
             private const val SEPARATOR = "|"
 
-            /** The date a date's [id] names; null for another kind's. */
             fun dateOf(id: String): CalendarDate? = id
                 .takeIf { it.startsWith(ID_PREFIX) }
                 ?.let { CalendarDate.ofIso(it.substringAfterLast(SEPARATOR)) }
@@ -62,7 +55,6 @@ sealed interface Suggestion {
         override val kind: SuggestionKind get() = SuggestionKind.BROKEN_LINKS
     }
 
-    /** The note at [path] writes the names of the notes [named] without linking them, each where it first does. */
     data class Mentions(
         override val path: RelativePath,
         val named: Map<RelativePath, IntRange>,
@@ -74,7 +66,6 @@ sealed interface Suggestion {
         override val kind: SuggestionKind get() = SuggestionKind.MENTIONS
     }
 
-    /** The [words] the note at [path] writes of [target], on its [line], tell a fact differently from [target]. */
     data class Contradiction(
         override val path: RelativePath,
         val target: RelativePath,
@@ -86,7 +77,6 @@ sealed interface Suggestion {
         override val kind: SuggestionKind get() = SuggestionKind.CONTRADICTIONS
     }
 
-    /** The note at [path], at the vault's root, belongs in [folder], where the notes like it are. */
     data class Folder(override val path: RelativePath, val folder: RelativePath) : Suggestion {
         override val id: String get() = "folder|${path.value}|${folder.value}"
         override val kind: SuggestionKind get() = SuggestionKind.FOLDERS
@@ -94,7 +84,6 @@ sealed interface Suggestion {
         override val place: IntRange get() = 0..0
     }
 
-    /** The note at [path] has no study cards, though most notes of its [folder] have them. */
     data class NoCards(override val path: RelativePath, val folder: RelativePath) : Suggestion {
         override val id: String get() = "cards|${path.value}"
         override val kind: SuggestionKind get() = SuggestionKind.CARDS

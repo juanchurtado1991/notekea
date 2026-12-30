@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A whole note is written again only when the person points at it. */
 class PointedRewriteTest {
     private val told = mutableListOf<String>()
 
@@ -24,13 +23,11 @@ class PointedRewriteTest {
     ): Int {
         val dune = RelativePath("Books/Dune.md")
 
-        // The frame's model guessed Dune, as in the probe: a guess is no pointing.
         val paths = listOf("Books/Dune.md", "Books/Summary of Dune.md") + others
 
         val context = ToolContext(
             VAULT,
             paths.map { entry(it) },
-            // Joined to the request it goes on with, as the router does: Dune is named there, not in the message.
             TurnTask("summarize my Dune note in a new note").goingOn("now format that note with a table"),
             null,
             frame = TaskFrame(

@@ -27,10 +27,6 @@ import org.koin.compose.viewmodel.koinViewModel
 private const val SHEET_WIDTH_DP = 460
 private const val SHEET_HEIGHT_DP = 440
 
-/**
- * The first-run welcome sheet over the window until finished or skipped; its notes step acts through the welcome
- * screen's view model, its AI step through Settings → AI model's.
- */
 @Composable
 fun OnboardingHost(viewModel: OnboardingViewModel = koinViewModel(), welcome: WelcomeViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
@@ -60,8 +56,6 @@ private fun OnboardingSteps(
     val suggestedName = stringResource(Res.string.welcome_new_vault_default_name)
     val openedVault = welcomeState.openedVault
 
-    // Also when the notes step is first reached with a vault already open (restored at startup): it has nothing to
-    // ask. Once per vault, so Back from the AI step still reaches the notes.
     var passed by remember(openedVault) { mutableStateOf(false) }
 
     LaunchedEffect(openedVault, state.step) {
@@ -74,7 +68,6 @@ private fun OnboardingSteps(
         }
     }
 
-    // The new vault form was cancelled: the sheet comes back instead of staying out of the way for good.
     val hasForm = welcomeState.panel is NewVaultForm
 
     LaunchedEffect(hasForm) {
@@ -109,7 +102,6 @@ private fun OnboardingSteps(
     ) { OnboardingSheet(state.step, actions, aiChoice) }
 }
 
-// The welcome screen's new vault form takes over until the vault opens, the sheet waiting behind it.
 private fun createVault(
     welcome: WelcomeViewModel,
     name: String,
@@ -119,7 +111,6 @@ private fun createVault(
     welcome.onIntent(WelcomeIntent.OnCreateVaultClick(name))
 }
 
-// The recommended model downloads in the background, as from Settings → AI model, and the welcome ends.
 private fun download(
     models: ModelManagerViewModel,
     size: ModelSize?,

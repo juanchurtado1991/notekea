@@ -20,7 +20,6 @@ import app.notekea.core.presentation.designsystem.components.layout.NotekeaSplit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** With reduce motion on, by the setting or the system, a panel closes at once instead of sliding. */
 class ReduceMotionScreenTest {
     @Test
     fun `motion is reduced by the setting or by the system, and otherwise not`() {
@@ -58,7 +57,6 @@ class ReduceMotionScreenTest {
         )
     }
 
-    /** Whether the content, one frame after the panel is told to close, has not reached the pane's whole width yet. */
     private fun isSlidingAfterClose(reduceMotion: Boolean): Boolean {
         var isVisible by mutableStateOf(true)
         var contentWidth = 0

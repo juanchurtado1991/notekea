@@ -31,13 +31,11 @@ import kotlinx.coroutines.delay
 private const val ALERT_ICON_DP = 48
 private const val ALERT_WIDTH_DP = 232
 
-// The longest double click the systems take by default.
 private const val DOUBLE_CLICK_MILLIS = 500L
 
 /**
- * Buttons follow the platform's order, stacked on macOS. A destructive confirm uses the error color; it and one with
- * [isCancelDefault] focus Cancel, so a quick Enter never says yes. Esc and clicking outside cancel,
- * but not the second click of a double click on what opened it.
+ * Destructive or [isCancelDefault] confirms focus Cancel; Esc and outside clicks cancel, but not the opening double
+ * click's second click.
  */
 @Composable
 fun NotekeaConfirmDialog(
@@ -55,7 +53,6 @@ fun NotekeaConfirmDialog(
     val isStacked = LocalPlatformConventions.current.stacksAlertButtons
     val align = if (isStacked) TextAlign.Center else TextAlign.Start
 
-    // macOS's alert (8A): the app's icon over a centered title, the buttons stacked across its width.
     val alertIcon: (@Composable () -> Unit)? = if (isStacked) {
         { NotekeaLogo(size = ALERT_ICON_DP.dp) }
     } else {

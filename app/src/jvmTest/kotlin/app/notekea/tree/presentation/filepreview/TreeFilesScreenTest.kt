@@ -26,10 +26,6 @@ import app.notekea.tree.presentation.view.VaultTreeContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The tree lists every file, so the attachments folder never looks empty: files that are not notes are rows of
- * their own, and a selected picture shows beside the tree with Open with its app and Show in Files.
- */
 class TreeFilesScreenTest {
     @Test
     fun `a file row selects the file, whose picture offers to open it or show it in the file manager`() {
@@ -54,10 +50,8 @@ class TreeFilesScreenTest {
             }.use { scene ->
                 scene.render(0L)
 
-                // The row by its name, wherever the sidebar's headers put it.
                 scene.clickText(MENU.name) { scene.render(FRAME_NANOS) }
 
-                // The buttons by their words, wherever the layout puts them.
                 listOf(OPEN, REVEAL).forEachIndexed { index, text ->
                     val frame = FRAME_NANOS * (index + 2)
                     scene.clickText(text) { scene.render(frame) }
@@ -79,7 +73,6 @@ class TreeFilesScreenTest {
         )
     }
 
-    /** The picture's tab beside the tree, as the tabs show a file. */
     @Composable
     private fun PlatePreview(onIntent: (VaultTreeIntent) -> Unit) {
         FileDetails(

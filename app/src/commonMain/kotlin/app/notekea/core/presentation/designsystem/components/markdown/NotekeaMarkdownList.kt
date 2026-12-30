@@ -34,10 +34,6 @@ private val ITEM_MARKS = setOf(
     MarkdownTokenTypes.WHITE_SPACE
 )
 
-/**
- * A list with each item's marks at the start of its text as the editor writes them, so no line moves when the cursor
- * enters it.
- */
 @Composable
 internal fun NotekeaMarkdownList(
     content: String,
@@ -132,7 +128,6 @@ private fun marksOf(content: String, item: ASTNode): String {
     return ListGlyphs.of(line.replaceFirst(MarkdownSyntax.QUOTE_MARKS, ""))
 }
 
-/** [marks] with a task's brackets hidden under its checkbox. */
 private fun prefixOf(marks: String, boxStart: Int?): AnnotatedString = buildAnnotatedString {
     if (boxStart == null) {
         append(marks)
@@ -141,7 +136,6 @@ private fun prefixOf(marks: String, boxStart: Int?): AnnotatedString = buildAnno
     }
 }
 
-/** The empty lines before [node], as tall as the editor's field writes them. */
 @Composable
 internal fun BlankLines(node: ASTNode, content: String, style: TextStyle) {
     val lines = blankLinesBefore(node, content)

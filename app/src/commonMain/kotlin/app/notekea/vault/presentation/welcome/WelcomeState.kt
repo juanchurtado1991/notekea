@@ -5,10 +5,6 @@ import app.notekea.vault.domain.RecentVaultStatus
 import app.notekea.vault.domain.Vault
 import app.notekea.vault.domain.VaultError
 
-/**
- * [isLoading] covers the startup restore of the last vault, so the welcome screen never flashes before it; [isBusy]
- * disables the actions while a vault opens.
- */
 data class WelcomeState(
     val platformConventions: PlatformConventions,
     val isLoading: Boolean = true,

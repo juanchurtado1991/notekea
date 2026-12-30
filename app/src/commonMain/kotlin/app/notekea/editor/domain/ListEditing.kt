@@ -10,16 +10,13 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.ListLine
 import app.notekea.core.notes.domain.TextEdit
 
-/**
- * Lists and quotes edited as other editors do, one [TextEdit] per key, or null where the key keeps its usual meaning.
- */
 class ListEditing {
     fun edit(text: String, selectionStart: Int, selectionEnd: Int, action: ListAction): TextEdit? {
         val start = minOf(selectionStart, selectionEnd).coerceIn(0..text.length)
         val end = maxOf(selectionStart, selectionEnd).coerceIn(0..text.length)
 
-        // The edit is worked out on the cursor's line first: Enter or Backspace in plain text, the usual case, never
-        // reads the rest of the note. Only an edit found is checked against the code blocks above it.
+        // Plain-text Enter or Backspace only reads the cursor's line; code blocks above are checked only for an edit
+        // found.
         val edit = when (action) {
             ListAction.NEW_ITEM -> {
                 if (start == end) {
@@ -91,7 +88,6 @@ class ListEditing {
         return TextEdit(markerStart, cursor, StringPatterns.EMPTY, markerStart, markerStart)
     }
 
-    /** Tab and Shift+Tab: every list item the selection touches moves by the step the first one takes. */
     private fun shift(text: String, start: Int, end: Int, isIndent: Boolean): TextEdit? {
         val lines = text.split(NEW_LINE_CHAR)
 
@@ -157,9 +153,6 @@ class ListEditing {
         return TextEdit(firstStart, lastEnd, replacement, newStart, newEnd)
     }
 
-    /**
-     * Where an item becomes a child: under the text of the nearest item above at its level; null when there is none.
-     */
     private fun childIndent(lines: List<String>, index: Int): Int? {
         val item = ListLine.of(lines[index])
 
@@ -168,14 +161,12 @@ class ListEditing {
         return if (above.indent == item.indent) above.indent + above.textOffset else null
     }
 
-    /** The level of the item's parent: the nearest less indented item above, or the left margin. */
     private fun parentIndent(lines: List<String>, index: Int): Int {
         val item = ListLine.of(lines[index])
 
         return itemsAbove(lines = lines, index = index).firstOrNull { it.indent < item.indent }?.indent ?: 0
     }
 
-    /** The items above [index] of the same list, nearest first; the list ends at a line that is not an item. */
     private fun itemsAbove(lines: List<String>, index: Int): List<ListLine> = (index - 1 downTo 0)
         .map { ListLine.of(lines[it]) }
         .takeWhile { it.isItem }
@@ -188,7 +179,6 @@ class ListEditing {
         return quote + item.substring(minOf(-step, removable))
     }
 
-    /** [offset] after the shift: moved with its line, never into the indentation it lost. */
     private fun mapOffset(
         text: String,
         lines: List<String>,
@@ -222,7 +212,6 @@ class ListEditing {
         it.length + 1
     }
 
-    /** Whether line [index] is inside a fenced code block, where list keys type as usual. */
     private fun isInCode(text: String, index: Int): Boolean {
         val fences = FenceTracker()
         var isInside = false

@@ -52,7 +52,6 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 
-/** Reads no document, for the tests that drop none. */
 internal object NoDocuments : DocumentReader {
     override suspend fun read(
         vaultPath: String,
@@ -61,10 +60,6 @@ internal object NoDocuments : DocumentReader {
     ): Outcome<DocumentText, DocumentError> = Outcome.Failure(DocumentError.NoText)
 }
 
-/**
- * A [ChatViewModel] of the real use cases over fakes; a whole-vault request goes to the real loop over [toolsets], in
- * [work].
- */
 internal fun chatViewModel(
     engine: FakeLlmEngine,
     store: FakeNoteContentStore = FakeNoteContentStore(),

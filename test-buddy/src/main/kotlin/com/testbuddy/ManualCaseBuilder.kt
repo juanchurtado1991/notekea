@@ -2,7 +2,6 @@ package com.testbuddy
 
 import com.testbuddy.app.TesterTexts
 
-/** Describes a [ManualCase]: what to prepare, and the texts the tester reads, plainly, in the suite's language. */
 @TestBuddyDsl
 public class ManualCaseBuilder internal constructor(
     private val id: String,
@@ -17,7 +16,6 @@ public class ManualCaseBuilder internal constructor(
     private var failLabel = TesterTexts.of(language).failed
     private val launchEnvironment = mutableMapOf<String, String>()
 
-    /** The folders of the suite's data this case needs, prepared before the tester starts it. */
     public fun prepare(vararg folders: String) {
         data.addAll(folders)
     }
@@ -34,13 +32,11 @@ public class ManualCaseBuilder internal constructor(
         expected = text
     }
 
-    /** The words of the two answers when Passed and Failed do not fit: "Nothing odd" and "I found something". */
     public fun answers(passed: String, failed: String) {
         passLabel = passed
         failLabel = failed
     }
 
-    /** A variable the "Open <app>" button sets for this case only: `launchWith("NOTES_CRASH_TEST", "1")`. */
     public fun launchWith(name: String, value: String) {
         launchEnvironment[name] = value
     }

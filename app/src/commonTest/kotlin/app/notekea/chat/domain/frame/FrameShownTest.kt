@@ -3,7 +3,6 @@ package app.notekea.chat.domain.frame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note the chat is talking about is marked to the frame's model; with none marked, nothing is. */
 class FrameShownTest {
     @Test
     fun `the note the last answer wrote is marked, and what the mark means is said once`() {

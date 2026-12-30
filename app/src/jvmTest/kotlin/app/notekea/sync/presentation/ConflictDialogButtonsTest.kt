@@ -13,7 +13,6 @@ import app.notekea.core.presentation.platform.LocalPlatformConventions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The buttons that end a dialog follow the platform: on Windows the primary button comes first. */
 @OptIn(ExperimentalTestApi::class)
 class ConflictDialogButtonsTest {
     @Test

@@ -6,11 +6,6 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 
-/**
- * Dates written in the person's notes that come after today and within a month: `2027-10-31`, or `31/10/2027` when
- * the day or the month can only be one of them (`05/06/2027` could be either). A daily note's, a task's (the Tasks
- * tab has those), and one in code, a link or an address are left out. One suggestion a date of a note.
- */
 internal class DatesComingFinder {
     fun of(look: VaultLook): List<Suggestion.DateComing> {
         val last = look.today.plusDays(MONTH_DAYS)
@@ -39,7 +34,6 @@ internal class DatesComingFinder {
             }
     }
 
-    // Each date of the text's prose lines, with its line.
     private fun datedLines(body: String): List<Pair<WrittenLine, CalendarDate>> {
         val fences = FenceTracker()
         val found = mutableListOf<Pair<WrittenLine, CalendarDate>>()
@@ -64,7 +58,6 @@ internal class DatesComingFinder {
         return (iso + slashed).toList()
     }
 
-    // Day and month told apart only when one of them is past 12.
     private fun slashedDate(match: MatchResult): CalendarDate? {
         val (first, second, year) = match.destructured.toList().map { it.toInt() }
 

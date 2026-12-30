@@ -66,7 +66,6 @@ import app.notekea.resources.chat_stopped
 private const val RISE_DP = 12f
 private const val ENTRY = "entry"
 
-/** The chat's questions and answers, oldest first, the newest kept in view while it is written. */
 @Composable
 internal fun ChatMessages(
     entries: List<ChatEntry>,
@@ -89,12 +88,10 @@ internal fun ChatMessages(
                 { _, entry -> entry.id },
                 { _, _ -> ENTRY }
             ) { index, entry ->
-                // A thin line between turns, as between a document's sections.
                 if (index > 0) TurnDivider()
 
                 ChatEntryView(entry, onIntent)
 
-                // What to ask next, under the newest answer only.
                 if (index == entries.lastIndex) {
                     ChatFollowUps(
                         entry,
@@ -107,12 +104,10 @@ internal fun ChatMessages(
     }
 }
 
-/** One question and its answer, rising into place when it is new. */
 @Composable
 private fun ChatEntryView(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val reduceMotion = LocalReduceMotion.current
 
-    // Saved with the list's items: an entry scrolled back to does not rise a second time.
     var hasRisen by rememberSaveable { mutableStateOf(!entry.isAnswering || reduceMotion) }
     val rise = remember { Animatable(if (hasRisen) 1f else 0f) }
     val spec = motionTween<Float>(NotekeaDimensions.MOTION_PANEL_MILLIS)
@@ -137,10 +132,6 @@ private fun ChatEntryView(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     }
 }
 
-/**
- * The question in a bubble at the right, the answer under it at the left across the panel, so who said what reads at a
- * glance.
- */
 @Composable
 private fun QuestionBubble(text: String) {
     Box(Modifier.fillMaxWidth().padding(start = NotekeaDimensions.SpacingXl), Alignment.CenterEnd) {
@@ -161,14 +152,12 @@ private fun QuestionBubble(text: String) {
 private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val isWriting = entry.step == ChatStep.WRITING && entry.isAnswering
 
-    // The answer reads as the note's own text under its question.
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         ChatTasks(entry, { onIntent(ChatIntent.OnMemoryForget(it)) })
 
         AnswerContent(entry, isWriting, onIntent)
 
         if (EntryFeedback.isJudged(entry)) {
-            // An answer from the notes may be kept as a note; the web's has its own offer.
             val isSavable = SavedAnswer.isSavable(entry)
             val request = replyString(Res.string.chat_answer_save_request)
 
@@ -199,7 +188,6 @@ private fun AnswerContent(
     val action = entry.action
 
     when {
-        // An answer has its tables under it.
         action != null &&
             !entry.isAnswering &&
             entry.outcome != TurnOutcome.ANSWERED -> {
@@ -221,7 +209,6 @@ private fun AnswerContent(
             ChatClipProgress(entry.progress)
         }
 
-        // Its list of tasks, above, says where it stands.
         entry.isAnswering && !isWriting -> {}
 
         entry.outcome == TurnOutcome.NOT_FOUND -> {
@@ -261,7 +248,6 @@ private fun AnswerContent(
     }
 }
 
-// The answer to a question asked beside a change, over what became of the change, and the figures nothing backs.
 @Composable
 private fun AnswerBeside(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     when {
@@ -284,8 +270,6 @@ private fun AnswerBeside(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     FiguresTold(entry)
 }
 
-// The figures of what the chat says or adds that nothing backs, and those read one of two ways, above its tables or
-// its card.
 @Composable
 private fun FiguresTold(entry: ChatEntry) {
     if (entry.unbacked.isNotEmpty()) {
@@ -375,7 +359,6 @@ private fun Written(
             )
         }
 
-        // What the web said, offered to keep as a note: every search asks.
         val isSaveOffered =
             entry.isSaveOffered &&
                 !entry.isAnswering &&
@@ -392,7 +375,6 @@ private fun Written(
     }
 }
 
-/** A turn that ended failed: why, in the person's words, and Retry. */
 @Composable
 internal fun ChatFailed(error: ChatError?, onRetry: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {

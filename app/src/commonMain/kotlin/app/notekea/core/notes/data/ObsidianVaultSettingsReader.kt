@@ -14,7 +14,6 @@ import okio.FileSystem
 import okio.IOException
 import okio.Path.Companion.toPath
 
-/** A missing or unreadable file means no setting: Notekea falls back to its defaults. */
 class ObsidianVaultSettingsReader(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers
@@ -74,13 +73,11 @@ class ObsidianVaultSettingsReader(
     override suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings =
         dailyNotes(vaultPath) ?: DailyNoteSettings.DEFAULT
 
-    // Obsidian keeps no more for it than for reading them.
     override suspend fun dailyNotesForNew(vaultPath: String): DailyNoteSettings = dailyNotesOrDefault(vaultPath)
 
     override suspend fun templatesOrDefault(vaultPath: String): TemplateSettings =
         templates(vaultPath) ?: TemplateSettings.DEFAULT
 
-    /** Null when the file is missing or unreadable. */
     private suspend fun <T> readJson(
         vaultPath: String,
         fileName: String,

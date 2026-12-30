@@ -10,7 +10,6 @@ import app.notekea.vault.domain.VaultError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The welcome screen's import panel: each problem under its own field. */
 @OptIn(ExperimentalTestApi::class)
 class ImportVaultPanelTest {
     @Test

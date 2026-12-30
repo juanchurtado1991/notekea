@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Queries over properties as people write them by hand: in any case, with `null`, with a time after the day. */
 class RunQueryWrittenTest {
     private val run = RunQueryUseCase()
 

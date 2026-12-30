@@ -24,7 +24,6 @@ import com.testbuddy.shownNodes
 
 private const val DRAG_STEPS = 12
 
-/** The tab showing [name]: of the elements showing it, the one in the tab strip. */
 internal fun CaseScope.tab(name: String): SemanticsNodeInteraction {
     var found: SemanticsNodeInteraction? = null
 
@@ -36,14 +35,12 @@ internal fun CaseScope.tab(name: String): SemanticsNodeInteraction {
     return found ?: throw CaseFailure("expected a tab \"$name\", there is none")
 }
 
-/** The tabs showing [name], from left to right. */
 internal fun CaseScope.tabsShowing(name: String): List<SemanticsNodeInteraction> {
     return ui
         .shownNodes(hasText(name) and hasAnyAncestor(hasTestTag(TestTags.TABS)))
         .sortedBy { it.left() }
 }
 
-/** Fails unless the tabs [names] are in that order from left to right. */
 internal fun CaseScope.expectTabOrder(names: List<String>) {
     val lefts = names.map { tab(it).left() }
 
@@ -68,7 +65,6 @@ internal fun CaseScope.rightClickTab(name: String) {
     tab(name = name).performMouseInput { this.rightClick() }
 }
 
-/** Clicks [node] holding the system's main modifier (Cmd on macOS, Ctrl elsewhere), as Mod+click. */
 internal fun CaseScope.modClick(node: SemanticsNodeInteraction) {
     val mod = if (system == HostSystem.MACOS) Key.MetaLeft else Key.CtrlLeft
     node.performKeyInput { keyDown(mod) }
@@ -76,7 +72,6 @@ internal fun CaseScope.modClick(node: SemanticsNodeInteraction) {
     node.performKeyInput { keyUp(mod) }
 }
 
-/** Hovers the tab [name], so its ✕ shows, and clicks the ✕. */
 internal fun CaseScope.closeTabWithX(name: String) {
     tab(name = name).performMouseInput { moveTo(center) }
 
@@ -91,7 +86,6 @@ internal fun CaseScope.closeTabWithX(name: String) {
     close.performMouseInput { this.click() }
 }
 
-/** Drags the tab [name] with the mouse by [by] pixels, slowly, as a person would, and lets it go. */
 internal fun CaseScope.dragTab(name: String, by: Offset) {
     tab(name = name).performMouseInput {
         moveTo(center)
@@ -101,7 +95,6 @@ internal fun CaseScope.dragTab(name: String, by: Offset) {
     }
 }
 
-/** The left edge of the tab [name], to drag another tab next to it. */
 internal fun CaseScope.tabLeft(name: String): Float = tab(name)
     .fetchSemanticsNode()
     .boundsInRoot
@@ -113,10 +106,6 @@ internal fun CaseScope.tabCenterX(name: String): Float = tab(name)
     .center
     .x
 
-/**
- * Opens the folder [name] of the tree without keeping its tab: a click opens a folder in a tab too, which the cases
- * about the order of tabs do not want.
- */
 internal fun CaseScope.expandInTree(name: String) {
     clickInTree(name)
     tab(name)

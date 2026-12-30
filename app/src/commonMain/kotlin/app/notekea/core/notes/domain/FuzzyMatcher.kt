@@ -2,10 +2,6 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.platform.ComposedPlaces
 
-/**
- * The search's letters must appear in order, not necessarily together (`pfag` matches "Pasta e fagioli"), ignoring
- * case, accents and spaces. Word starts and adjacent letters score higher, skipped characters lower.
- */
 class FuzzyMatcher {
     fun match(query: String, text: String): FuzzyMatch? {
         val pattern = TextFolder.fold(text = query).filterNot { it.isWhitespace() }
@@ -17,7 +13,6 @@ class FuzzyMatcher {
         return match.copy(ranges = match.ranges.map { composed.placeOf(it) })
     }
 
-    /** Dynamic programming: `scores[i][j]` is the best score with letter `i` matched at character `j`. */
     private fun bestMatch(pattern: String, target: String, text: String): FuzzyMatch {
         val scores = Array(pattern.length) {
             IntArray(target.length) { NO_MATCH }
@@ -69,7 +64,6 @@ class FuzzyMatcher {
         return FuzzyMatch(finalScores.getValue(end), runsOf(matched))
     }
 
-    /** Letter [row] of the pattern after the one before it: adjacent, or after a gap. */
     private fun fillRow(
         row: Int,
         pattern: String,
@@ -79,7 +73,6 @@ class FuzzyMatcher {
         previous: Array<IntArray>
     ) {
         val before = scores[row - 1]
-        // The best earlier match two or more characters back, offset so the gap penalty is one subtraction.
         var bestGapped = NO_MATCH
         var bestGappedAt = -1
 
@@ -113,7 +106,6 @@ class FuzzyMatcher {
         }
     }
 
-    /** Extra points for a letter that starts the text, a word (after a space, `-`, `/`…) or a camelCase hump. */
     private fun bonusAt(text: String, index: Int): Int {
         if (index == 0) return START
         val before = text[index - 1]
@@ -159,7 +151,6 @@ class FuzzyMatcher {
         private const val GAP = 2
         private const val LEADING_GAP = 1
 
-        /** Capped, so a word that starts later in a long title still beats letters inside an earlier word. */
         private const val MAX_LEADING_GAP = 8
         private const val TRAILING_GAP = 1
         private const val NO_MATCH = Int.MIN_VALUE

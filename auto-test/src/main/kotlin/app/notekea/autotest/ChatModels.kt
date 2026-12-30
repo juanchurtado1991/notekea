@@ -11,11 +11,6 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 
-/**
- * The chat models a case can use, already on this machine: those of the folder `-PchatModels` names (development), or
- * else those Notekea QA downloaded in Settings → AI model (a tester). Nothing is downloaded: without one, the cases
- * that ask the model are skipped.
- */
 object ChatModels {
     private const val FOLDER_PROPERTY = "notekea.autotest.chatModels"
     private const val QA_MODELS = "models"
@@ -25,15 +20,12 @@ object ChatModels {
         runBlocking { BundledModelCatalogSource(JvmAppDispatchers()).load() }
     }
 
-    /** What a case that asks any model needs. */
     val any = Precondition(MISSING) {
         preferred() != null
     }
 
-    /** The size a case uses: the smallest there is, as small computers get it, else a larger one. */
     fun preferred(): ModelSize? = ModelSize.entries.firstOrNull { has(it) }
 
-    /** Puts the files of [size] and the reranker in [folder], as a download would, without copying when it can. */
     fun install(size: ModelSize, folder: Path) {
         Files.createDirectories(folder)
         filesOf(size = size).forEach { link(it, folder) }
@@ -52,7 +44,6 @@ object ChatModels {
     private fun source(): Path = System.getProperty(FOLDER_PROPERTY)?.let { Path.of(it) }
         ?: QaAppData.current().resolve(QA_MODELS)
 
-    // A hard link where the file system allows it, a symbolic one where not, and a copy as the last resort.
     private fun link(file: DownloadFile, folder: Path) {
         val from = source().resolve(file.fileName)
         val to = folder.resolve(file.fileName)

@@ -18,10 +18,6 @@ import app.notekea.editor.presentation.noteinfo.NoteInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The line under a note's title: words, reading time and tasks done when it has tasks; hovering it shows all of Note
- * info.
- */
 @OptIn(ExperimentalTestApi::class)
 class NoteMetaLineScreenTest {
     @Test

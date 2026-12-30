@@ -15,9 +15,8 @@ import org.eclipse.jgit.treewalk.TreeWalk
 import java.io.File
 
 /**
- * Brings the remote's commit [theirs] into the vault: a rebase of ours on it when nothing clashes, so the history
- * stays a line; when a note changed on both sides, a merge that keeps the remote's version in the note and ours in
- * its conflict copy, both committed, so a pull never stops half done.
+ * On a clash, merges keeping the remote's version in the note and ours in a conflict copy, so a pull never stops half
+ * done.
  */
 internal class JGitMerge(
     private val git: Git,
@@ -27,7 +26,7 @@ internal class JGitMerge(
     private val repository: Repository = git.repository
 
     fun bring(theirs: ObjectId) {
-        // What was saved while the remote answered: going back to the last commit would take it away.
+        // Commit what was saved while the remote answered, or going back would drop it.
         commit(SAVED_MESSAGE)
 
         val before = repository.resolve(HEAD)
@@ -37,7 +36,6 @@ internal class JGitMerge(
         if (!isRebased(theirs)) merge(before, theirs)
     }
 
-    // Whether ours went on [theirs]; if not, stopped by a clash or by a failure, the vault is as it was.
     private fun isRebased(theirs: ObjectId): Boolean = try {
         git
             .rebase()
@@ -51,7 +49,6 @@ internal class JGitMerge(
         }
     }
 
-    // A vault with nothing committed yet (an empty folder): its branch starts at the remote's commit.
     private fun fastForward(theirs: ObjectId) {
         repository.updateRef(repository.fullBranch).apply {
             setNewObjectId(theirs)
@@ -65,8 +62,7 @@ internal class JGitMerge(
             .call()
     }
 
-    // A step that fails here would leave the vault half merged, its notes full of conflict marks, and the next sync
-    // would commit them: everything goes back to what was committed before the merge instead.
+    // A failed step would leave conflict marks the next sync would commit, so everything goes back.
     private fun merge(before: ObjectId, theirs: ObjectId) {
         try {
             mergeNow(before, theirs)
@@ -97,8 +93,7 @@ internal class JGitMerge(
         val isConflicting = result.mergeStatus == MergeResult.MergeStatus.CONFLICTING
 
         if (!isConflicting) {
-            // A merge that did not happen (a note changed meanwhile, a file Git could not write) is no pull: said
-            // with the files it stopped at, rather than the push being refused next with no cause shown.
+            // Fail with the stopped files, or the push would be refused next with no cause shown.
             check(result.mergeStatus.isSuccessful) { notMerged(result) }
             return
         }
@@ -111,28 +106,24 @@ internal class JGitMerge(
     private fun keepBothSides(clashing: Set<String>, before: ObjectId, theirs: ObjectId) {
         val clashes = clashing.map { Clash(it, blobOf(before, it), blobOf(theirs, it)) }
 
-        // Every note first and the copies after: a copy's own name may be a clashing note too ("Plan (conflict).md"),
-        // whose version is then set aside as any file there, and never written over a copy just made.
+        // All notes first, copies after: a copy's name may be a clashing note too, and must not overwrite it.
         clashes.forEach(::writeNote)
         clashes.forEach(::writeCopy)
 
-        // Staged by the commit: staged here, notes left as they were would show nothing to commit and end no merge.
+        // Staged by the commit: staged here, unchanged notes would leave nothing to commit and end no merge.
         commit("$MERGE_MESSAGE, both versions kept of ${clashing.size}")
     }
 
-    /** The remote's version in the note; ours when the remote deleted it. */
     private fun writeNote(clash: Clash) {
         val file = File(repository.workTree, clash.path)
         (clash.theirs ?: clash.ours)?.let { write(it, file) } ?: file.delete()
     }
 
-    /** Our version beside the note, when the note has the remote's. */
     private fun writeCopy(clash: Clash) {
         if (clash.theirs == null || clash.ours == null) return
         val note = RelativePath(clash.path)
         val copy = File(repository.workTree, ConflictCopies.copyOf(note).value)
 
-        // An older conflict of this note not settled yet, or a note of that name: the person's too, set aside.
         if (copy.exists()) {
             val mine = File(repository.workTree, ConflictCopies.mineOf(note).value)
             FreeFile.moveBeside(copy, mine)
@@ -141,21 +132,18 @@ internal class JGitMerge(
         write(clash.ours, copy)
     }
 
-    // Straight to the file: a video is never whole in memory, which JGit refuses past 50 MB.
+    // Streamed to the file: JGit refuses to hold past 50 MB in memory.
     private fun write(blob: ObjectId, file: File) {
         file.outputStream().use { repository.open(blob).copyTo(it) }
     }
 
-    /** A note changed on both sides, with each one's version in the repository; null where it was deleted. */
     private class Clash(
         val path: String,
         val ours: ObjectId?,
         val theirs: ObjectId?
     )
 
-    // A note on one side where the other has a folder of that name (or a link) is left unmerged with no content
-    // conflict, and a commit would keep one side only: the vault goes back to its last commit and the person renames
-    // one of them.
+    // A file against a folder has no content conflict, and a commit would keep one side only.
     private fun refuseFileAgainstFolder(clashing: Set<String>) {
         val unmerged = git.status().call().conflicting - clashing
         check(unmerged.isEmpty()) { "$FILE_AND_FOLDER ${unmerged.sorted().joinToString()}" }

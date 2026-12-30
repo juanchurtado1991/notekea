@@ -6,22 +6,16 @@ import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.web.domain.WebHost
 
-/**
- * When the notes lack an answer: the unclipped pages of the vault's web source sites closest to the question, and those
- * the person picks clipped into their sections. Never the web at large.
- */
 class WebSourceSearch(
     private val notes: WebSourceNotes,
     private val findSection: FindSectionUseCase,
     private val textEmbedder: TextEmbedder
 ) {
-    /** The sites ("wordpress.org") the vault has sections of web sources of. */
     suspend fun sites(vaultPath: String): List<String> = sectionsOf(vaultPath = vaultPath)
         .mapNotNull { it.index?.source }
         .map { WebHost.of(it) }
         .distinct()
 
-    /** At most [MOST] pages not clipped yet, the closest to [question] first; [onFound] told how many it weighs. */
     suspend fun pages(
         vaultPath: String,
         question: String,
@@ -39,7 +33,6 @@ class WebSourceSearch(
         return closest(question, candidates.distinctBy { PageAddress.keyOf(it.url) })
     }
 
-    /** [pages] clipped into their sections, without the model, each told to [onPage] first; the notes written. */
     suspend fun add(
         vaultPath: String,
         pages: List<FoundSourcePage>,
@@ -57,7 +50,6 @@ class WebSourceSearch(
             }
     }
 
-    // The sections clipped with their pages, the largest first: a page clipped alone has no site to look in.
     private suspend fun sectionsOf(vaultPath: String): List<SourceSection> = notes
         .sectionsOf(vaultPath = vaultPath, target = WebSourcesFolder.PATH)
         .filter { section ->
@@ -65,7 +57,6 @@ class WebSourceSearch(
             index != null && (section.notes.size > 1 || WebSourceNote.hasPages(index.text))
         }.sortedByDescending { it.notes.size }
 
-    // The pages the section's site has now, a level past what was clipped, that no note came from.
     private suspend fun unclipped(section: SourceSection): List<FoundSourcePage> {
         val index = section.index ?: return emptyList()
 
@@ -92,8 +83,6 @@ class WebSourceSearch(
             }
     }
 
-    // By meaning, with the model the notes are searched with; by the words they share when it cannot say. Only
-    // pages close to the best one: a page that merely exists answers nothing.
     private suspend fun closest(question: String, candidates: List<FoundSourcePage>): List<FoundSourcePage> {
         val alike = scoresOf(textEmbedder, question, candidates.map { it.about })
         val scores = alike ?: candidates.map { shared(question, it.about) }

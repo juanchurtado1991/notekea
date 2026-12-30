@@ -35,10 +35,6 @@ import kotlin.math.roundToInt
 
 private const val PERCENT = 100
 
-/**
- * Left: where the user is ([path]), a click shows it in Files; right: the first scan, the search index and, for a note,
- * the cursor, words and save state.
- */
 @Composable
 internal fun WorkspaceStatusBar(
     vaultName: String,
@@ -71,7 +67,6 @@ internal fun WorkspaceStatusBar(
     )
 }
 
-/** Each folder of [path], then its file; a click on one shows it in Files. */
 @Composable
 private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativePath) -> Unit) {
     val reveal = stringResource(Res.string.status_reveal)
@@ -109,7 +104,6 @@ private fun Chevron() {
     )
 }
 
-/** Line and column (the chat cites notes by line), words and save state; not line endings or encoding. */
 @Composable
 private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
     if (buffer != null) {
@@ -140,7 +134,6 @@ private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
     )
 }
 
-/** The window's zoom while it is not 100 %; a click resets it. */
 @Composable
 private fun ZoomFact() {
     val zoom = LocalUiZoom.current
@@ -155,9 +148,8 @@ private fun ZoomFact() {
     )
 }
 
-/** The 1-based line and column of [offset] in [text]. */
 internal fun cursorOf(text: CharSequence, offset: Int): Pair<Int, Int> {
-    // Counted in place: it runs on every keystroke and caret move, so the text before the cursor is never copied.
+    // Counted in place: it runs on every keystroke and caret move, so nothing is copied.
     val end = offset.coerceIn(0, text.length)
 
     var lines = 1

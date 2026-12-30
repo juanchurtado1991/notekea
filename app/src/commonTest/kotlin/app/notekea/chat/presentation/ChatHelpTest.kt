@@ -20,9 +20,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * "How do I create a note?" is explained, never done; "what is in my notes?" describes the vault; "en español" repeats.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatHelpTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -64,7 +61,6 @@ class ChatHelpTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = started()
 
-            // Help is the chat's own reply: nothing is proposed.
             route = RouteReply.of("help")
 
             val entry = ask(viewModel, "¿cómo creo una nota nueva?")
@@ -124,8 +120,6 @@ class ChatHelpTest : ViewModelTestBase() {
         assertEquals(expected, listOf(again.answer, talk[talk.size - 2].text, again.scope))
     }
 
-    // The code review of 2026-12-01: an answer to choose holding "…" was left in the field, as only the request a
-    // help answer offers is.
     @Test
     fun `a request that follows an answer is asked though it holds an ellipsis`() = runTest(testDispatcher) {
         val viewModel = started()

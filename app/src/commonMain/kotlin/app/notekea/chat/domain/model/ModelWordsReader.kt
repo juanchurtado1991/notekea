@@ -5,11 +5,7 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
-/**
- * The words the model copies, checked to be the text's own. Apart from the reading every request gets
- * (`RequestReader`): a field more there makes it read the others worse. One reader a turn: what it was asked once
- * is remembered.
- */
+/** Kept apart from the request reading: one more field there worsens the others. */
 internal class ModelWordsReader(private val llmEngine: LlmEngine, private val modelJson: ModelJson) : WordsReader {
     private val read = mutableMapOf<Pair<WordsQuestion, String>, Map<String, String?>?>()
 

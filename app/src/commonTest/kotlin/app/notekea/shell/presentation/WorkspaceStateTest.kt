@@ -7,7 +7,6 @@ import app.notekea.shell.presentation.workspace.WorkspaceState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the tabs say about the note being read. */
 class WorkspaceStateTest {
     @Test
     fun `the note being read may be the one beside the active tab`() {
@@ -23,7 +22,6 @@ class WorkspaceStateTest {
         assertEquals(null, WorkspaceState(workspace).noteShown)
     }
 
-    // With one pane the Query tab hides the note it is opened from, which Save in still has to offer.
     @Test
     fun `a note hidden behind a tool's tab is still at hand`() {
         val pane = EditorPane(listOf(NOTE, Workspace.QUERY), 1)

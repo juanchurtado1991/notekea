@@ -7,16 +7,9 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.app.YearlessDay
 import app.notekea.core.notes.domain.RelativePath
 
-// "A meeting note for my call with Marta, use the template" is made from the template, not written from it and
-// meetings the model picks, with no frontmatter and an agenda made up. "Summarize Dune with the Book template" names
-// its source, and is still written from it.
+// A note from a template is made as is, not written by the model, which loses its frontmatter and invents content.
 
-/**
- * A note written from the template the task asks for, and from no named note or given text, is made from that template
- * as "New note from template" does.
- */
 internal object TemplateNote {
-    /** [step] made from its template when it writes from one the task asks for ([isAsked]); as it is otherwise. */
     fun of(step: PlannedStep, context: ToolContext, isAsked: Boolean): PlannedStep {
         if (step.kind != ActionKind.WRITE_FROM_NOTES) return step
 
@@ -40,9 +33,7 @@ internal object TemplateNote {
         return PlannedStep(ActionKind.CREATE_NOTE, kept + (ActionField.TEMPLATE to template))
     }
 
-    // The template the proposal makes this same new note from: written again without it, the note would lose its
-    // headings and take other meetings' tasks. Not one of a page read, whose text the template would leave out, nor
-    // of the same title in another folder.
+    // A note the proposal already makes from the template must keep it, or rewriting loses the template's headings.
     private fun proposedOf(step: PlannedStep, context: ToolContext): String? {
         val isFromPage = context.web.pagesRead.isNotEmpty()
         if (isFromPage) return null
@@ -61,9 +52,6 @@ internal object TemplateNote {
             }?.get(field = ActionField.TEMPLATE)
     }
 
-    // A note the task names by its name or by a folder it is in: "my Dune notes" names Books/Dune, "the notes in my
-    // Books folder" Books/Dune too. A templates folder, or one named as the template is ("Journal/Daily" for the Daily
-    // template), names no source: its word is the template's.
     private fun isNamed(note: String, template: String, context: ToolContext): Boolean {
         val parts = note.split('/')
         val own = template.substringAfterLast('/')
@@ -81,10 +69,6 @@ internal object TemplateNote {
         }
     }
 
-    /**
-     * [changes] with each note from a template dated the one day the date tool read this turn from the person's words,
-     * when it is not today and no task's due date.
-     */
     fun dated(changes: List<PlannedStep>, context: ToolContext): List<PlannedStep> {
         val today = context.today ?: return changes
 

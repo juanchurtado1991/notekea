@@ -1,9 +1,5 @@
 package app.notekea.cards.domain
 
-/**
- * What a card asks. Knowledge, what was set or agreed, health and what stays true of someone or something are worth
- * studying; the rest is not. The model sorts each card (reads [told], writes [id]); the code decides by [isStudied].
- */
 enum class CardKind(val isStudied: Boolean, val told: String) {
     KNOWLEDGE(
         true,
@@ -37,11 +33,9 @@ enum class CardKind(val isStudied: Boolean, val told: String) {
     YES_OR_NO(false, "only whether something is so or not: the whole answer is a yes or a no, in any language"),
     RESTATED(false, "the answer only says again what the question says");
 
-    /** The word the model writes for it. */
     val id: String get() = name.lowercase()
 
     companion object {
-        /** The kind the model wrote as [id]; null when it is none. */
         fun ofId(id: String): CardKind? = entries.firstOrNull { it.id == id }
     }
 }

@@ -13,7 +13,6 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
-import app.notekea.core.notes.domain.templates.Templates
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -118,7 +117,6 @@ class OpenDailyNoteUseCaseTest {
         )
     }
 
-    // The empty note stayed, and the next time was opened as the day's: its template was never filled in.
     @Test
     fun `a day whose template cannot be written has no note, and gets it filled the next time`() = runTest {
         settings.dailyNotes = DailyNoteSettings("", "YYYY-MM-DD", "Day")
@@ -179,7 +177,6 @@ class OpenDailyNoteUseCaseTest {
         )
     }
 
-    // The review of the word lists: a day whose name no language would write got a second note.
     @Test
     fun `the note known to be a day's is opened, and a new one that languages fill otherwise is filled in English`() =
         runTest {

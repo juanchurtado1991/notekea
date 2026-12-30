@@ -7,7 +7,6 @@ import app.notekea.autotest.notekea
 import app.notekea.autotest.openVault
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.rightClickInTree
-import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.HostSystem
 import com.testbuddy.ManualReason
@@ -18,7 +17,6 @@ import java.nio.file.Files
 
 private const val DELETE_NOTE = "Delete note"
 
-/** The cases that change the tree: deleting, other apps, a large vault, the sidebar. */
 fun SuiteBuilder.treeChangeCases() {
     deleteNoteAndFolder()
     showInFiles()
@@ -56,7 +54,6 @@ private fun SuiteBuilder.showInFiles() {
     automated("1.4-08", "Show in Files asks the file manager for the note, from the right click and from Shift+F10") {
         openPlayground()
 
-        // Each system names its file manager (Show in Finder, Show in File Explorer).
         val reveal = when (system) {
             HostSystem.MACOS -> "Show in Finder"
             HostSystem.WINDOWS -> "Show in File Explorer"
@@ -74,7 +71,6 @@ private fun SuiteBuilder.showInFiles() {
     }
 }
 
-/** Waits until the case's file manager was asked [times] times for the Welcome note. */
 private fun CaseScope.awaitRevealed(times: Int) {
     step("Expect Welcome shown in the file manager $times time(s)")
 
@@ -168,7 +164,6 @@ private fun SuiteBuilder.noteIcons() {
     }
 }
 
-/** Deletes what the tree has selected: Cmd+Backspace on macOS, as in Finder, Delete elsewhere. */
 internal fun CaseScope.pressDelete() {
     if (system == HostSystem.MACOS) {
         press(Mod + Key.Backspace)

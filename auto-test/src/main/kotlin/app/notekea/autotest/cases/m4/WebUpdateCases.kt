@@ -12,10 +12,6 @@ private const val FOLDER = "web sources"
 private const val NOTE = "$PLAYGROUND/$FOLDER/Page 3.md"
 private const val MINE = "My own line about page 3."
 
-/**
- * Update from the web, on a site of the case's own: a clipped note whose page changed gets the page's text again, under
- * what the person wrote above it.
- */
 internal fun SuiteBuilder.webUpdateCases() {
     automated("4.4-05", "Update from the web, in the menu of web sources, rewrites a clipped note whose page changed") {
         val page = StandInDocsSite.ADDRESS.replace("intro", "page-3")
@@ -40,7 +36,6 @@ internal fun SuiteBuilder.webUpdateCases() {
     }
 }
 
-// The developer's request of 2026-11-13: the question says how deep, and the chat says how far it is.
 internal fun SuiteBuilder.clipDepthCases() {
     manual("4.4-06", ManualReason.COSTLY) {
         prepare(PLAYGROUND)

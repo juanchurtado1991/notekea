@@ -8,11 +8,7 @@ import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.tasks.TaskFinder
 import app.notekea.core.notes.domain.tasks.TaskMarker
 
-/**
- * Checks or unchecks a task from the Tasks tab, changing that one character of its note: to the opposite of what
- * [TaskRow] shows, so a second click before the list changes asks for nothing new. A note that no longer has that line
- * where the index saw it, or changes meanwhile, is left alone. Returns what was written, or null.
- */
+/** Changes only the box character; a note whose line moved or that changes meanwhile is left alone and returns null. */
 class SetTaskDoneUseCase(
     private val noteContentStore: NoteContentStore,
     private val applyLinkUpdates: ApplyLinkUpdatesUseCase
@@ -51,7 +47,6 @@ class SetTaskDoneUseCase(
         return applyLinkUpdates.ifUnchanged(vaultPath, rewrite)
     }
 
-    /** Whether the task's line still ends where the list saw it end: if not, the line was edited since. */
     private fun endsWhereListed(noteBody: String, taskInNote: TaskMarker, row: TaskRow): Boolean {
         val lineBreak = noteBody.indexOf(StringPatterns.NEW_LINE_CHAR, taskInNote.stateIndex)
 

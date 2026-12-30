@@ -7,12 +7,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * Where a new note goes when the task names no folder: the folder set for new notes, else, for a note made from a
- * template, where most notes with all its tags are.
- */
 internal object NewNoteFolder {
-    /** [step] placed, when it creates a note and names no folder; as it is otherwise. */
     fun placed(step: PlannedStep, context: ToolContext): PlannedStep {
         val isUnplaced = step.kind in ActionKind.NEW_NOTES && step[ActionField.FOLDER] == null
         if (!isUnplaced) return step
@@ -33,7 +28,6 @@ internal object NewNoteFolder {
             .orEmpty()
         if (tags.isEmpty()) return null
 
-        // The notes with every tag of the template, as written, outside the templates' folders and the root.
         val folders = context.notes.mapNotNull { note ->
             val folder = note.file.path.parent ?: return@mapNotNull null
             val isTagged = tags.all { tag -> hasTag(note, tag) }
@@ -46,7 +40,7 @@ internal object NewNoteFolder {
             folder.takeIf { isOwn }
         }
 
-        // The most notes, then the first folder by path, so a tie never depends on the order of the notes.
+        // Ties break by folder path, so the result never depends on note order.
         val counts = folders.groupingBy { it }.eachCount()
 
         return counts
@@ -55,8 +49,6 @@ internal object NewNoteFolder {
             .maxByOrNull { counts.getValue(it) }
     }
 
-    // The template the note is made from: create_note's, or the one note of a templates' folder write_note writes
-    // from ("a meeting note for my call with Marta, use the template" goes where the template's notes go).
     private fun templateOf(step: PlannedStep, context: ToolContext): RelativePath? {
         val template = step[ActionField.TEMPLATE]
 
@@ -73,7 +65,6 @@ internal object NewNoteFolder {
             .singleOrNull { context.isTemplate(it) }
     }
 
-    // The tag as written: a tag nested under it is another one.
     private fun hasTag(note: NoteEntry, tag: String): Boolean = note.allTags.any {
         it.equals(tag, true)
     }

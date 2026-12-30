@@ -10,10 +10,6 @@ import app.notekea.core.domain.toggled
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.memory.domain.SiteLine
 
-/**
- * Acts on the chat's memory and web sources: a line kept or forgotten at once, the click its approval; a source ticked
- * or trusted; the ticked ones read by asking the request again with their addresses ([asking]).
- */
 internal class ChatRemembering(
     private val vaultPath: String,
     private val actionRunner: ActionRunner,

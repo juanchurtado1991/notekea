@@ -19,7 +19,6 @@ import app.notekea.sync.presentation.SyncStatusIntent
 import app.notekea.sync.presentation.SyncStatusItem
 import app.notekea.sync.presentation.SyncStatusViewModel
 
-/** The status bar's sync entry of the open vault; a click opens Settings → Sync. */
 @Composable
 internal fun SyncStatusOf(sync: SyncStatusViewModel) {
     val state by sync.state.collectAsState()
@@ -36,10 +35,6 @@ internal fun SyncStatusOf(sync: SyncStatusViewModel) {
     SyncStatusItem(state.status, { sync.onIntent(SyncStatusIntent.OnOpenSettings) })
 }
 
-/**
- * The status bar's entries of the open vault: the web sources update, its sync, then the AI model's download and the
- * search index.
- */
 @Composable
 internal fun VaultStatusOf(
     sync: SyncStatusViewModel,
@@ -55,7 +50,6 @@ internal fun VaultStatusOf(
     AiStatusOf(searchIndex, modelDownload)
 }
 
-/** Over the workspace while notes changed in two places: the banner, and the side-by-side review of one. */
 @Composable
 internal fun SyncConflictsOf(sync: SyncStatusViewModel) {
     val state by sync.state.collectAsState()

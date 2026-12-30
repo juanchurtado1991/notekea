@@ -16,7 +16,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A find that fails says why and where else to look. */
 class FindFailureTest {
     private val runner = FakeActionRunner()
 
@@ -50,8 +49,6 @@ class FindFailureTest {
         return FindTool(runner).run(ToolCall(FindTool.NAME, mapOf(FindTool.QUERY to "songs with heard false")), context)
     }
 
-    // The conversations of 2026-12-27: told only which properties the books have, the model filtered by another, then
-    // asked the person for one.
     @Test
     fun `notes no property tells apart are given as not filtered by it, and prove no match`() = runTest {
         val given = foundNear(

@@ -5,14 +5,9 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.ListLine
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
-/**
- * A way to start a line in Markdown, which a toolbar button adds or removes; a list item style replaces another list
- * marker on the line.
- */
 sealed interface LineStyle {
     fun matches(line: String): Boolean
 
-    /** [line] starting this way, as item [number] of the lines changed together. */
     fun add(line: String, number: Int): String
 
     fun remove(line: String): String

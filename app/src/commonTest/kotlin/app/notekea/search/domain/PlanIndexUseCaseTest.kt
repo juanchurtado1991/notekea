@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** What an indexing run does: only the notes that are new, changed or of another version. */
 class PlanIndexUseCaseTest {
     private val plan = PlanIndexUseCase()
 
@@ -61,7 +60,6 @@ class PlanIndexUseCaseTest {
         assertEquals(listOf(unknown), result.read)
     }
 
-    // Audit: a skipped note left no trace, so every run read it, and embedded it, again.
     @Test
     fun `a note left out stays out until it changes, and tells why`() {
         val huge = file("Huge.md", 10)

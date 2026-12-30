@@ -26,7 +26,6 @@ class AnswerStoreTest {
         assertEquals(answers.associateBy { it.id }, answerStore(file).load())
     }
 
-    // The code review of 2026-11-22: a note pasted from a Windows file was cut at its first line when read back.
     @Test
     fun `a note with Windows line breaks survives whole`() {
         val answers = listOf(

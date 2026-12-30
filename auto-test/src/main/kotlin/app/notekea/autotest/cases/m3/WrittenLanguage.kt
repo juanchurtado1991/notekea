@@ -2,10 +2,7 @@ package app.notekea.autotest.cases.m3
 
 import app.notekea.chat.domain.language.SpokenLanguage
 
-/**
- * The language a reply is written in ("Spanish"), told clause by clause: one that only names a language ("Here it is in
- * Spanish") counts as that one's, so it takes more clauses than any other. Null when that tells none.
- */
+/** A clause only naming a language counts as that language, so it takes more clauses than any other to win. */
 internal object WrittenLanguage {
     private val CLAUSE_END = Regex("[.!?:;\\n]")
 

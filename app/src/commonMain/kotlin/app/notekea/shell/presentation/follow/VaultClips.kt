@@ -29,7 +29,6 @@ import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeState
 
-/** What the chat and the clip dialog follow while the vault is open: the chat's notes and steps, a clip's note. */
 @Composable
 internal fun FollowAssistants(
     chat: ChatViewModel,
@@ -55,8 +54,6 @@ internal fun FollowAssistants(
     )
 }
 
-// Settings → General is drawn over the window: it is told when this vault's web sources were last updated and how
-// to update them now, without the update's own dialog, which Settings would cover.
 @Composable
 private fun ReportWebSources(clip: ClipViewModel) {
     val sources = LocalWindowWebSources.current
@@ -83,7 +80,6 @@ private fun ReportWebSources(clip: ClipViewModel) {
 
 private fun updateAll(clip: ClipViewModel) = clip.onIntent(ClipIntent.OnUpdate(WebSourcesFolder.PATH, false))
 
-// The window is told once this vault's first scan ended, and that it is gone when the vault closes.
 @Composable
 private fun ReportLoaded(vaultPath: String, isLoading: Boolean) {
     val loading = LocalWindowLoading.current
@@ -99,7 +95,6 @@ private fun ReportLoaded(vaultPath: String, isLoading: Boolean) {
     }
 }
 
-/** The clip dialog over the workspace, and the clipped note opened in a tab once written. */
 @Composable
 internal fun ClipsOf(
     clip: ClipViewModel,
@@ -127,10 +122,6 @@ internal fun ClipsOf(
     ClipUpdateDialog(state.update, clip::onIntent)
 }
 
-/**
- * What [content] reads of the open vault wherever it is drawn: how its notes look, and what the tree's menu offers: the
- * web sources update ([clip]), requests to the [chat] and a note's graph.
- */
 @Composable
 internal fun WithVaultLocals(
     looks: NoteLooks,

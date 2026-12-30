@@ -36,11 +36,6 @@ import app.notekea.charts.domain.ChartEdit
 import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import kotlin.math.roundToInt
 
-/**
- * The words being written, centred in their box as they are drawn, or on a label at their arrow's middle: Enter or
- * leaving the field says them, also when its chart stops showing or the window closes; Shift+Enter starts a line,
- * Escape keeps the words they had.
- */
 @Composable
 internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit) -> Unit) {
     val id = editing.writing ?: return
@@ -51,7 +46,7 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
     val focus = remember(id) { FocusRequester() }
     var text by remember(id) { mutableStateOf(target.text) }
 
-    // The field says it has no focus when it first shows, before it takes it: only a focus lost ends the writing.
+    // The field reports no focus before first taking it; only a focus lost afterwards ends writing.
     var hasHadFocus by remember(id) { mutableStateOf(false) }
 
     val said = {
@@ -63,7 +58,7 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
 
     val currentSaid by rememberUpdatedState(said)
 
-    // A field in a window closing loses no focus.
+    // A field in a closing window loses no focus.
     KeepBeforeWindowClose {
         currentSaid()
         true
@@ -74,7 +69,6 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
 
     val padding = with(density) { (WORDS_PADDING * view.scale).toDp() }
 
-    // A box keeps showing behind its words; an arrow's label covers the line, as it does drawn.
     val behind = if (target.isBox) Color.Transparent else MaterialTheme.colorScheme.surface
 
     val corner = IntOffset(target.frame.left.roundToInt(), target.frame.top.roundToInt())

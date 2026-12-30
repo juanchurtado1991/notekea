@@ -6,10 +6,6 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ReplyText
 
-/**
- * Whether a line one note writes about another says a number, date, amount or name for something that the other
- * note says differently: the code chose the line and the note, the model only answers yes or no.
- */
 class FactCheck(private val llmEngine: LlmEngine) {
     suspend fun contradicts(line: String, title: String, excerpt: String): Boolean {
         val question = "The note \"$title\" says:\n\n$excerpt\n\n" +

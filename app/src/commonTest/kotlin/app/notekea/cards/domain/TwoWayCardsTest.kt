@@ -5,10 +5,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Two-way cards (`Question:::Answer`) as Obsidian's Spaced Repetition plugin writes them: a card per side, each with
- * its part of the schedule, and an answer that adds no second comment.
- */
 class TwoWayCardsTest {
     private val note = RelativePath("Capitals.md")
     private val first = CalendarDate(2026, 12, 1)
@@ -49,7 +45,6 @@ class TwoWayCardsTest {
         )
     }
 
-    // The plugin reads the parts in the sides' order, so the reverse side comes once the forward one has its part.
     @Test
     fun `a new two-way card asks its question first, then its answer gets the second part`() {
         val text = "#flashcards\nCapital of France:::Paris"

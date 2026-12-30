@@ -16,9 +16,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A changed page gets its new text under what was written above it, a new section page becomes a note, the rest stays.
- */
 class UpdateWebSourcesTest {
     private val engine = FakeLlmEngine().apply {
         readiness = Outcome.Failure(LlmError.NoModel)
@@ -34,11 +31,9 @@ class UpdateWebSourcesTest {
         "https://y.com/sleep" to "Sleep sorts what was learned."
     )
 
-    // "/docs/latest" answers as "/docs/axiom", as a site that redirects does.
     private val redirects = mutableMapOf<String, String>()
     private var onFetch: (String) -> Unit = {}
 
-    // The pages whose time ran out before they had loaded.
     private val stillLoading = mutableSetOf<String>()
 
     private val fetcher = PageFetcher { asked ->
@@ -134,7 +129,7 @@ class UpdateWebSourcesTest {
                     2,
                     0
                 ),
-                // The index's article first, then its list of pages.
+                // The index's article first, then its list of pages: hence the path twice.
                 listOf(RelativePath("web sources/Docs.md"), RelativePath("web sources/Docs.md")),
                 true,
                 true,
@@ -214,7 +209,6 @@ class UpdateWebSourcesTest {
             )
         }
 
-    // The review of the word lists: the extractor gave more of each page, and every clip was taken for changed.
     @Test
     fun `a page read another way is not a changed page, and its next change is`() = runTest {
         val url = "https://y.com/sleep"
@@ -248,8 +242,6 @@ class UpdateWebSourcesTest {
         )
     }
 
-    // The second review of the word lists: a page that read the same left the old mark, and its next change, months
-    // later, was taken for another way of reading it.
     @Test
     fun `an unchanged page brings an old mark up to date, so what the page adds later is a change`() = runTest {
         val path = RelativePath("web sources/Sleep.md")
@@ -299,7 +291,6 @@ class UpdateWebSourcesTest {
         )
     }
 
-    // A slow site gave 60 % of a page at the limit, which was written over the copy as its new text.
     @Test
     fun `a page that had not finished loading never takes the place of its copy, nor joins the index`() = runTest {
         note("web sources/Docs.md", "https://x.com/docs", "Intro.", "## Pages\n\n- [[docs/Axiom|Axiom]]\n\n")
@@ -393,7 +384,6 @@ class UpdateWebSourcesTest {
         )
     }
 
-    // The code review of 2026-11-13: the notes were read when the update began and written minutes later.
     @Test
     fun `what the person writes in a note while the update runs is kept`() = runTest {
         note("web sources/Sleep.md", "https://y.com/sleep", "Old text.")
@@ -445,7 +435,6 @@ class UpdateWebSourcesTest {
         )
     }
 
-    // The code review of 2026-11-13: a page the person deleted from a section came back at every update.
     @Test
     fun `a page the index lists whose note the person deleted is not clipped back`() = runTest {
         note(
@@ -470,7 +459,6 @@ class UpdateWebSourcesTest {
         assertEquals(emptyList(), done.added)
     }
 
-    // The index keeps the name as it was made then, "acme inc.", and a new page's is "Acme Inc".
     @Test
     fun `a deleted page an old index lists with a dot at its end is not clipped back`() = runTest {
         links = "<a href=/docs/axiom>Axiom</a> <a href=/docs/acme-inc.>Acme</a>"
@@ -490,7 +478,6 @@ class UpdateWebSourcesTest {
         assertEquals(emptyList(), done.added)
     }
 
-    // The page was written over what was saved between the note's reading and its writing.
     @Test
     fun `a note saved as its page is about to be written keeps what was saved`() = runTest {
         note("web sources/Sleep.md", "https://y.com/sleep", "Old text.")
@@ -573,7 +560,6 @@ class UpdateWebSourcesTest {
         )
     }
 
-    // The redundancy review of 2026-12-21: a new page's note the disk refused stayed as an empty note.
     @Test
     fun `a new page whose note cannot be written leaves no empty note`() = runTest {
         note(
@@ -593,7 +579,6 @@ class UpdateWebSourcesTest {
         assertEquals(listOf<Any>(emptyList<RelativePath>(), false), listOf(done.added, refused in operations.existing))
     }
 
-    // The words were split without folding accents: "integración" missed the address's "integracion".
     @Test
     fun `without the model a page is found by the question's words, accents aside`() = runTest {
         links = "<a href=/docs/axiom>Axiom</a> <a href=/docs/integracion-datadog>Datadog</a>"
@@ -619,7 +604,6 @@ class UpdateWebSourcesTest {
         )
     }
 
-    // A section's folder is made in lowercase, and its pages were taken for new ones: "Docs.md" and "docs/Axiom.md".
     @Test
     fun `a section's index and its folder are one section, in whatever case the folder is`() = runTest {
         val added = listOf("docs", "Docs").map { folder ->
@@ -662,7 +646,6 @@ class UpdateWebSourcesTest {
         assertEquals(listOf("web sources/docs/Caf\u00E9 2.md"), done.added.map { it.value })
     }
 
-    // A deleted page was known by its title: "Overview 2" came back at every update, as its page is called "Overview".
     @Test
     fun `a deleted page that shares its title with another stays deleted, and a new page of that title is clipped`() =
         runTest {
@@ -692,7 +675,6 @@ class UpdateWebSourcesTest {
             )
         }
 
-    // The name of a page listed with what it is for was read with it, so its note came back once deleted.
     @Test
     fun `a deleted page listed with what it is for is not clipped back`() = runTest {
         note(
@@ -707,7 +689,6 @@ class UpdateWebSourcesTest {
         assertEquals(emptyList(), addedByUpdate())
     }
 
-    // The notes an update adds, which the next one finds in the vault.
     private suspend fun addedByUpdate(): List<String> {
         val done = update("/vault", RelativePath("web sources"), "2026-12-29").toList().last() as UpdateStep.Done
         done.added.forEach { scanner.addNote(NoteFile(it, null, null)) }

@@ -9,7 +9,6 @@ import app.notekea.chat.domain.conversation.Conversation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The thumbs are kept with their turn in the vault's chat history, and read back as they were. */
 class FeedbackHistoryTest {
     private fun turn(feedback: AnswerFeedback?) = ChatTurn(
         "cuántas notas tengo?",

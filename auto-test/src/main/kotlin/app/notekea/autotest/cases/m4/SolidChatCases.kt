@@ -4,8 +4,6 @@ import app.notekea.autotest.cases.m1.PLAYGROUND
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-// The developer's smoke of 2026-11-14: a crash on a click over a citation, a note made up from a pasted contract
-// the chat never read, a note created at the root without a word, and the look of the chat and the tree.
 internal fun SuiteBuilder.solidChatCases() {
     manual("1.4-15", ManualReason.EYES) {
         prepare(PLAYGROUND)

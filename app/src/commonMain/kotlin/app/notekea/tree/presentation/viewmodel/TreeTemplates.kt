@@ -6,10 +6,6 @@ import app.notekea.tree.presentation.model.VaultTreeEffect
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlinx.coroutines.Job
 
-/**
- * New notes from a template in the sidebar: the template picker opens for the selected folder, the
- * note is made with its name ready to type and opened, and the template fills it once its name is set ([fill]).
- */
 internal class TreeTemplates(
     private val host: TreeHost,
     private val vaultPath: String,
@@ -17,10 +13,8 @@ internal class TreeTemplates(
 ) {
     private class Unfilled(var note: RelativePath, val template: RelativePath)
 
-    // The notes made from a template whose names are not set yet, each filled from its own once its name is.
     private val unfilled = mutableListOf<Unfilled>()
 
-    /** Reads where the vault keeps its templates, whose notes the tree draws as templates. */
     suspend fun loadSettings() {
         val settings = newNotes.vaultSettings.templatesOrDefault(vaultPath)
         host.reduce { it.copy(templatesFolder = settings.folder) }
@@ -30,7 +24,6 @@ internal class TreeTemplates(
         host.emit(VaultTreeEffect.ChooseTemplate(targetFolder(host.state.value)))
     }
 
-    /** Makes a note in the intent's folder with its name ready to type, opens it, and keeps its template for later. */
     fun create(intent: VaultTreeIntent.OnNoteFromTemplate) {
         val onCreated = { path: RelativePath ->
             unfilled += Unfilled(path, intent.template)
@@ -40,7 +33,6 @@ internal class TreeTemplates(
         host.create(false, onCreated) { newNotes.createNote(vaultPath, intent.folder, intent.baseName) }
     }
 
-    /** The unfilled notes inside [from] are inside [to] now. */
     fun moved(from: RelativePath, to: RelativePath) {
         unfilled.forEach { it.note = it.note.rebased(from, to) }
     }
@@ -49,10 +41,6 @@ internal class TreeTemplates(
         unfilled.removeAll { it.note.isWithin(path) }
     }
 
-    /**
-     * Fills [named], its name now set, when it was made from a template, once [links] are updated; a failure shows in
-     * the banner.
-     */
     fun fill(named: RelativePath, links: Job? = null) {
         val made = unfilled.firstOrNull { it.note == named } ?: return
 

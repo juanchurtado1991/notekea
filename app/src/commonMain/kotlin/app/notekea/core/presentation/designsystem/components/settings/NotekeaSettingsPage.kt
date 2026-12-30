@@ -24,16 +24,11 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions.Spacin
 
 private const val TITLE_ROW_DP = 32
 
-/**
- * Where a button on a [NotekeaSettingsPage]'s title row goes, from the page's top end corner: centered on the title,
- * aligned with the groups' right edge.
- */
 val NotekeaSettingsPageCorner = PaddingValues(
     top = SpacingXl + (TITLE_ROW_DP.dp - CompactControlSize) / 2,
     end = SpacingXl - (CompactControlSize - IconSize) / 2
 )
 
-/** One section of Settings; the dialog's close button sits on its title row, at [NotekeaSettingsPageCorner]. */
 @Composable
 fun NotekeaSettingsPage(
     title: String,

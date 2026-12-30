@@ -18,10 +18,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
-/**
- * What long notes or documents say about a question, read part by part in separate calls, so the turn's context gets
- * only what matters of each part.
- */
 class DigestTool(private val llmEngine: LlmEngine, noteTextCache: NoteTextCache) :
     ChatTool,
     DistinctCalls {
@@ -41,7 +37,6 @@ class DigestTool(private val llmEngine: LlmEngine, noteTextCache: NoteTextCache)
         context: ToolContext
     ): String = call.list(name = NOTES).joinToString { context.shownName(it) }
 
-    // The same notes asked another question are read again: what they say about it is another answer.
     override suspend fun sameAs(
         call: ToolCall,
         context: ToolContext
@@ -67,7 +62,6 @@ class DigestTool(private val llmEngine: LlmEngine, noteTextCache: NoteTextCache)
             }
         }
 
-        // Said, so the ones left out are not taken for read.
         val unread = asked
             .drop(MAX_NOTES)
             .takeIf { it.isNotEmpty() }
@@ -106,11 +100,8 @@ class DigestTool(private val llmEngine: LlmEngine, noteTextCache: NoteTextCache)
             read.filter { it.isNotBlank() }.joinToString("\n") + failed + unread
     }
 
-    // Its properties as written, as read gives them: "summarize all my book notes" gives each book its author and its
-    // rating, which only the properties hold.
     private fun propertiesOf(note: OpenedNote): String = NoteProperties.linesOf(note.note)
 
-    // What a part says; null when the model failed on it, so one part that fails does not end the whole turn.
     private suspend fun saidOf(note: OpenedNote, question: String, part: String): String? {
         val text = ModelQuestion.replyOf(
             llmEngine,

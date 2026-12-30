@@ -4,10 +4,6 @@ import app.notekea.chat.domain.prompt.FoundAnswerPrompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The answer's instructions carry no example figures, which small models copied into answers as sources; a page is
- * cited by its link, not "page 1", and is not called a note.
- */
 class FoundAnswerPromptTest {
     @Test
     fun `the answer is asked for with no example figures, and a page cited by its link`() {
@@ -28,8 +24,6 @@ class FoundAnswerPromptTest {
         )
     }
 
-    // The role-play of 2026-11-16: the 9B's answer began "Nota: la conclusión anterior incluye…" and listed its
-    // steps; the answer is asked for alone.
     @Test
     fun `the answer is asked for alone, with no note about the conclusion and no steps`() {
         val asked = FoundAnswerPrompt
@@ -48,8 +42,6 @@ class FoundAnswerPromptTest {
         )
     }
 
-    // Batch 12 (2026-12-12): "resumen rapido" of the October meetings, drafted with Stone & Co and each date, was
-    // written again without them; the answer keeps every fact of the conclusion the found text backs.
     @Test
     fun `the answer keeps every fact of the conclusion the found text backs`() {
         val asked = FoundAnswerPrompt
@@ -64,8 +56,6 @@ class FoundAnswerPromptTest {
         assertEquals(true, rule in asked)
     }
 
-    // Batch 15 (2026-12-12): "cuanto llevo gastado en viajes" was answered 450 without the 2000 planned beside it,
-    // and "is the kitchen still on hold" without what it waits for; the answer gives what its note writes of it.
     @Test
     fun `the answer gives what the note of the fact asked writes of it`() {
         val asked = FoundAnswerPrompt

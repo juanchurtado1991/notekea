@@ -9,10 +9,6 @@ import app.notekea.autotest.cases.m1.openPlaygroundNote
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-/**
- * The chart cases: the Charts tab and a new chart, a chart added to a note; the editor's gestures and a chart the chat
- * makes are manual.
- */
 fun SuiteBuilder.chartCases() {
     madeCharts()
     chartDelete()

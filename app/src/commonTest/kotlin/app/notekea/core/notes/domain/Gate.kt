@@ -4,11 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.yield
 
-/**
- * What a fake of the disk goes through on every call, as the real adapter switches to the IO dispatcher: [pass] always
- * suspends once, so a caller that was cancelled stops there, and it waits while a test holds the gate ([close]) until
- * [open], to act in the middle of a call. Open at first.
- */
+/** Always suspends once, as the real adapter's switch to IO does, so a cancelled caller stops there. */
 class Gate {
     private val isOpen = MutableStateFlow(true)
 

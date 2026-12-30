@@ -28,7 +28,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A change that cannot be written is left out and said under the card; the others are still proposed. */
 class ProposalLeftOutTest {
     private val clipper = object : WebPageClipper {
         override suspend fun clip(url: String): Outcome<NoteDraft, PageProblem> = if (url == DOCS) {
@@ -104,7 +103,6 @@ class ProposalLeftOutTest {
         )
     }
 
-    // The review of 2026-12-27: only the first was said.
     @Test
     fun `each change left out is said`() = runTest {
         val link = PlannedStep(ActionKind.LINK_NOTES, mapOf(ActionField.NOTE to "Ghost", ActionField.TARGET to "Ghost"))
@@ -130,7 +128,6 @@ class ProposalLeftOutTest {
         assertEquals(AgentStep.Stopped(notArticle), endOf(REPOSITORY))
     }
 
-    // A rewrite is done first: a change of a line it no longer writes would fail the whole plan at Do it.
     @Test
     fun `of a rewrite that rewords a line and a change of that line, the one written second is left out`() = runTest {
         store.texts[ghost] = "The train leaves at nine."
@@ -163,7 +160,6 @@ class ProposalLeftOutTest {
         )
     }
 
-    // The review of 2026-12-07: the model failing is no change left out; it ends the turn, whatever was written.
     @Test
     fun `the model failing ends the turn`() = runTest {
         store.texts[ghost] = "# Ghost\n\nA serializer."

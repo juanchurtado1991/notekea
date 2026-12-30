@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The panels a chat step names, shown in the window. */
 class ChatShownStepsTest : ViewModelTestBase() {
     @Test
     fun `the files and the bookmarks show the sidebar and never hide an open one`() = runTest(testDispatcher) {

@@ -5,11 +5,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
- * Resolves links as Obsidian does, by [nameKeyOf]. A wiki link with a folder matches a path or its end; a bare name
- * matches one note, the linking note's folder winning; a relative one is first the note at that very place. A Markdown
- * link is read from the linking note's folder (unless it starts with `/`), then the root. Of the attachments that share
- * a bare name, a wiki link or an embed is to the one in the note's folder, else in its [attachmentFolder], else the
- * closest to the root.
+ * Obsidian's rules: a bare name prefers the linking note's folder; attachments also the attachment folder, then the
+ * root.
  */
 class LinkResolver(
     notePaths: Collection<RelativePath>,
@@ -39,17 +36,9 @@ class LinkResolver(
         }
     }
 
-    /**
-     * The note [link] opens: [resolve]'s, or for a name several notes share, [closestWiki]'s, so following, backlinks
-     * and "Already linked" agree.
-     */
     fun closest(link: NoteLink, source: RelativePath): RelativePath? = resolve(link, source)?.target
         ?: closestWiki(target = link.target, source = source).takeIf { link.kind == LinkKind.WIKI }
 
-    /**
-     * Among notes sharing [target]'s name: the one in [source]'s folder, else the closest to the root, else the first
-     * by path; null for none. A rename leaves such a link; a move rewrites it when it would open another.
-     */
     fun closestWiki(target: String, source: RelativePath): RelativePath? {
         val name = wikiPath(target, source)?.let { nameKeyOf(it.value) } ?: return null
         relativeFile(target, name)?.takeIf { it in notes }?.let { return it }
@@ -70,7 +59,6 @@ class LinkResolver(
         return closestOf(candidates, listOf(source.folder))
     }
 
-    /** Of [candidates], one in the first of [folders] that has any, else the closest to the root. */
     private fun closestOf(candidates: List<RelativePath>, folders: List<RelativePath>): RelativePath? =
         candidates.minWithOrNull(
             compareBy<RelativePath>(
@@ -84,15 +72,11 @@ class LinkResolver(
             )
         )
 
-    /**
-     * The link of [source] to [path]: `[[name]]`, or a Markdown one when a wiki link cannot hold the name (`C# notes`).
-     */
     fun linkTo(path: RelativePath, source: RelativePath): String {
         val target = wikiTarget(path, source)
         return if (isWikiLinkable(target)) "[[$target]]" else markdownLink(path.nameWithoutExtension, path, source)
     }
 
-    /** How a wiki link of [source] names [path]: its name when nothing else in the vault has it, else [wikiPathTo]. */
     fun wikiTarget(
         path: RelativePath,
         source: RelativePath
@@ -102,20 +86,15 @@ class LinkResolver(
         wikiPathTo(path, source)
     }
 
-    /**
-     * [path] from the vault's root. A top-level note's is its bare name, which opens a note of that name in [source]'s
-     * folder: where it does not lead to it, the path is relative to that folder.
-     */
+    /** A top-level note's bare name opens a same-named note in [source]'s folder, so the path may be relative. */
     fun wikiPathTo(path: RelativePath, source: RelativePath): String {
         val fromRoot = path.bare()
         val isExact = RelativePath.SEPARATOR in fromRoot || resolveWiki(fromRoot, source) == path
         return if (isExact) fromRoot else relativeWiki(source.folder, path)
     }
 
-    /** Whether a Markdown link of a note in [folder] finds [target] there. */
     fun hasFile(folder: RelativePath, target: String): Boolean = fileAt(folder, target) != null
 
-    /** Whether a bare `[[name]]` would point to exactly one note or attachment. */
     fun isUniqueName(name: String): Boolean = named(name).size == 1
 
     private fun named(name: String): List<RelativePath> {
@@ -124,7 +103,6 @@ class LinkResolver(
     }
 
     private fun resolveMarkdown(target: String, source: RelativePath, isEmbed: Boolean): ResolvedLink? {
-        // A leading "/" starts at the vault's root, never at the linking note's folder.
         val isFromRoot = target.startsWith(RelativePath.SEPARATOR)
 
         val fromSource = if (isFromRoot) {
@@ -144,7 +122,6 @@ class LinkResolver(
         return elsewhere?.let { ResolvedLink(it, false) }
     }
 
-    /** Exactly as written, else ignoring case; else the note of that name (`[text](Note)` opens `Note.md`). */
     private fun fileAt(folder: RelativePath, target: String): RelativePath? {
         val path = resolvedFrom(folder, target) ?: return null
 
@@ -163,7 +140,6 @@ class LinkResolver(
         return relativeFile(target, name) ?: resolveWikiNote(name, source) ?: resolveWikiAttachment(name, source)
     }
 
-    /** What is at the very place a relative [target] names, whose path is [key]; null for a target of another kind. */
     private fun relativeFile(target: String, key: String): RelativePath? = if (isRelativeWiki(target)) {
         byPath[key + RelativePath.MARKDOWN_EXTENSION] ?: byPath[key]
     } else {
@@ -186,7 +162,6 @@ class LinkResolver(
         return candidates.singleOrNull() ?: candidates.singleOrNull { it.parent == source.parent }
     }
 
-    /** Its extension written: `![[pic.png]]`, `![[assets/pic.png]]`. */
     private fun resolveWikiAttachment(name: String, source: RelativePath): RelativePath? {
         if (RelativePath.SEPARATOR !in name) return sharedAttachment(name, source)
 
@@ -200,7 +175,6 @@ class LinkResolver(
         closestOf(attachmentsByName[name].orEmpty(), listOf(source.folder, attachmentFolder.folderFor(source)))
 
     companion object {
-        /** Over [files], the vault's notes and its other files: only a note is linked without its extension. */
         fun of(files: Collection<RelativePath>): LinkResolver {
             val (notes, attachments) = files.partition { it.isMarkdown }
             return LinkResolver(notes, attachments)

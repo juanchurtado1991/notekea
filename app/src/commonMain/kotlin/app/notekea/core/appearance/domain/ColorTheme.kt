@@ -1,6 +1,6 @@
 package app.notekea.core.appearance.domain
 
-/** [id] is how the choice is kept between runs, so renaming a theme never loses it. */
+/** [id] is what is persisted, so renaming a theme never loses the choice. */
 enum class ColorTheme(val id: String) {
     SKY("sky"),
     HARBOR("workspace_blue"),
@@ -13,7 +13,6 @@ enum class ColorTheme(val id: String) {
     companion object {
         val DEFAULT = SKY
 
-        /** The theme a person names ("harbor", "the sky theme"); null for none. */
         fun named(words: String): ColorTheme? {
             val named = AppearanceWords.of(words)
 
@@ -22,7 +21,6 @@ enum class ColorTheme(val id: String) {
             }
         }
 
-        /** The theme kept as [id], or [DEFAULT] when there is none or it is gone. */
         fun fromId(id: String?): ColorTheme = entries.firstOrNull { it.id == id } ?: DEFAULT
     }
 }

@@ -5,18 +5,14 @@ import app.notekea.core.notes.domain.nameKeyOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * Keeps the writes of a note one at a time, and none under way while an entry moves or goes to the trash: a save that
- * comes after finds its note gone instead of making it again. Shared by whatever writes, moves or trashes notes.
- */
+/** Writes to a note are serialized with moves and trash, so a late save finds it gone instead of recreating it. */
 class NoteLocks {
-    // A few locks for every path.
     private val locks = List(LOCKS) { Mutex() }
 
-    /** Runs [action] with no other write to [path], nor any move, under way. Never called from another action. */
+    /** Never call from inside another locked action. */
     suspend fun <T> writing(path: RelativePath, action: suspend () -> T): T = lockOf(path).withLock { action() }
 
-    /** Runs [action] with no write under way: a folder takes every note in it along. Taken always in one order. */
+    /** Takes every lock, always in one order, since a folder move affects all its notes. */
     suspend fun <T> moving(action: suspend () -> T): T = locks.foldRight(action) { lock, inner ->
         { lock.withLock { inner() } }
     }()

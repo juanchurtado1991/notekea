@@ -9,11 +9,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.notes.domain.templates.TemplateInsertion
 
-/**
- * Fills the note at `note` on disk from `template`, for a note made with "New note from template":
- * the template is filled in with the note's name as its title, then inserted ([TemplateInsertion]), so an empty note
- * becomes the template and a note with text gets it at its end.
- */
 class ApplyTemplateUseCase(
     private val fillTemplate: FillTemplateUseCase,
     private val noteContentStore: NoteContentStore

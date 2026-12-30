@@ -24,10 +24,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * What a change recomposes, counted with Compose's tracer: moving the tree's selection touches the two rows concerned,
- * not all of them, and the editor's scrolling moves the outline's highlight without recomposing the side panel.
- */
 @OptIn(InternalComposeTracingApi::class)
 class TreeRecompositionTest {
     private val clock = SceneClock()

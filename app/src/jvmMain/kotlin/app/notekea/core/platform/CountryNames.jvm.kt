@@ -2,7 +2,6 @@ package app.notekea.core.platform
 
 import java.util.Locale
 
-// Kosovo's code is in use without being one of ISO's, whose list leaves it out.
 private const val KOSOVO = "XK"
 private val countries: Set<String> = Locale.getISOCountries().toSet() + KOSOVO
 

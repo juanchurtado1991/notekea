@@ -7,7 +7,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The system's reduce-motion setting, from what each system's tool prints. */
 class CommandSystemMotionTest {
     @Test
     fun `each system's answer says reduced or not, and no answer says not`() = runTest {

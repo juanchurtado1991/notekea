@@ -9,7 +9,6 @@ import app.notekea.resources.connections_open
 import app.notekea.resources.related_open_beside
 import org.jetbrains.compose.resources.stringResource
 
-/** A note's row in Connections, with its menu: Open ([onOpen]) and Open to the side ([onOpenBeside]). */
 @Composable
 fun ConnectionMenu(onOpen: () -> Unit, onOpenBeside: () -> Unit, content: @Composable () -> Unit) {
     val open = stringResource(Res.string.connections_open)

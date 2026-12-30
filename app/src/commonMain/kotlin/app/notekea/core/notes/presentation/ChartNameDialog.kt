@@ -46,10 +46,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val DIALOG_WIDTH_DP = 420
 private const val LIST_MAX_DP = 220
 
-/**
- * Names a new chart, or renames one with its [current] name; with the vault's [charts] it is Insert chart, where one is
- * picked instead ([onPick]).
- */
 @Composable
 fun ChartNameDialog(
     charts: List<RelativePath>,
@@ -118,7 +114,6 @@ fun ChartNameDialog(
     LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
-// The vault's charts, by name and folder: a click embeds one.
 @Composable
 private fun SavedCharts(charts: List<RelativePath>, onPick: (RelativePath) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {

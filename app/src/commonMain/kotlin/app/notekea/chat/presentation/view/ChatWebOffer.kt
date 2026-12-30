@@ -7,10 +7,6 @@ import app.notekea.resources.chat_web_search
 import app.notekea.resources.chat_web_search_hint
 import app.notekea.resources.chat_web_search_request
 
-/**
- * The web offered for [question], under a question the notes did not hold or an answer from them alone, since the chat
- * goes to the web only when asked. It names its [topic], a note's subject rather than the request.
- */
 @Composable
 internal fun ChatWebOffer(question: String, onSearch: (String) -> Unit, topic: String = question) {
     val request = replyString(Res.string.chat_web_search_request, question)

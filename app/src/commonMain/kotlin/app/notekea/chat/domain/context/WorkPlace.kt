@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.context
 
-/** Where the person is in Notekea: a note, another file, a folder, one of the views, or Settings. */
 enum class WorkPlace(val said: String) {
     NOTE("the note"),
     FILE("the file"),

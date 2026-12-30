@@ -16,9 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note written from a template keeps the template's properties and makes up nothing from other notes. */
 class TemplateNoteTest {
-    // The change kept for a write_note from the template and another meeting, for [task]: its kind and template.
     private suspend fun keptFor(task: String, notes: String = "Templates/Meeting\nMeetings/Design review"): List<Any?> {
         val context = ToolContext(
             VAULT,
@@ -58,7 +56,6 @@ class TemplateNoteTest {
                 "Templates/Meeting\nBooks/Dune"
             )
 
-            // A folder named as the template is names no source: the note is still made from the template.
             val daily = keptFor(
                 "make today's daily note with the Daily template",
                 "Templates/Daily\nJournal/Daily/2026-12-10"
@@ -76,7 +73,6 @@ class TemplateNoteTest {
             )
         }
 
-    // Suite 2 (2026-12-16): the fifth write_note of one title named two meetings and no template.
     @Test
     fun `a note the proposal makes from a template stays so when written again from notes the task does not name`() =
         runTest {
@@ -122,9 +118,6 @@ class TemplateNoteTest {
             assertEquals(listOf("Templates/Meeting", null, null), kept)
         }
 
-    // Held-out 20 (2026-12-12): "my call w marta tomorrow" made from the template was dated today. The day is the
-    // one the date tool read from the person's words, whichever was called first; a phrase they did not write, a day
-    // a task is due, or today leave it now.
     @Test
     fun `a note from a template is dated the day the date tool read from the person's words`() = runTest {
         val marta = "make a meeting note for my call w marta tomorrow, use the template"
@@ -149,7 +142,6 @@ class TemplateNoteTest {
         assertEquals("2027-01-15", datedFor("make a meeting note for January 15 from the template", "January 15", true))
     }
 
-    // The DUE of the turn's note from the template, the date tool called with [phrase] before or after it.
     private suspend fun datedFor(task: String, phrase: String, isDateFirst: Boolean): String? {
         val context = ToolContext(
             VAULT,
@@ -171,7 +163,6 @@ class TemplateNoteTest {
         ChangeTools.createNote.run(note, context)
         if (!isDateFirst) DateTool().run(date, context)
 
-        // A task due the day read: "send the slides tomorrow".
         if ("slides" in task) {
             ChangeTools.addTask.run(
                 ToolCall(

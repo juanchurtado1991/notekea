@@ -8,10 +8,6 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Rules from comparing the chat's answers with Claude's on the same vault: the books' properties, notes marked with a
- * priority and the answer's language.
- */
 class ChatComparisonTest {
     @Test
     fun `books asked in Spanish give the books' properties to answer from`() {
@@ -22,7 +18,6 @@ class ChatComparisonTest {
             )
         )
 
-        // The index's passages found Dune for the question, whatever language it asks in.
         assertEquals(
             listOf("Dune — finished: true"),
             PropertyPassages
@@ -46,7 +41,6 @@ class ChatComparisonTest {
         assertEquals(true, MARKED in OverviewPrompt.mapOf(listOf(launch)))
     }
 
-    // Held-out 12 (2026-12-11): the journal said as "October 2026", not from its first day to its last.
     @Test
     fun `a folder of daily notes is mapped by its first and last date`() {
         val days = listOf("2026-10-22", "2026-10-20", "2026-10-25").map {
@@ -61,8 +55,6 @@ class ChatComparisonTest {
         )
     }
 
-    // Held-out 12 and fresh 19, batch 20e: the vault's PDF was counted as a note, and 40 notes were told as 41;
-    // counted apart, as "1 file" beside three (batch 20h), as not every file is indexed. Only notes are mapped.
     @Test
     fun `the map holds and counts only the notes, never the files that are no notes`() {
         val paths = listOf("Recipes/Arepas.md", "Recipes/Pancakes.md", "Assets/Weekly menu.pdf")

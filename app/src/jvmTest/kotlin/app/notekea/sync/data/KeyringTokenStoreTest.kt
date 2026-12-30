@@ -5,7 +5,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A computer with no keychain (Linux without a Secret Service) still syncs a private repository while the app runs. */
 class KeyringTokenStoreTest {
     private val store = KeyringTokenStore(JvmAppDispatchers()) { error("No keychain here") }
 

@@ -3,10 +3,6 @@ package app.notekea.architecture
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 
-/**
- * Turns the rules of `ARCHITECTURE.md` into failing tests. Layer rules run on production code; file-structure rules run
- * on all the code of every module, tests included. Rules pass while a category is empty.
- */
 abstract class ArchitectureTestBase {
     protected val allCodeScope = Konsist.scopeFromModule(moduleName = MODULE_NAME) +
         Konsist.scopeFromModule(KTLINT_RULES_MODULE_NAME) +
@@ -16,10 +12,8 @@ abstract class ArchitectureTestBase {
         Konsist.scopeFromModule(BUILD_SRC_MODULE_NAME)
     protected val productionScope = Konsist.scopeFromProduction(MODULE_NAME)
 
-    /** What reaches the people who use Notekea: the app and the crash reporting it ships. */
     protected val shippedScope = productionScope + Konsist.scopeFromProduction(TEST_BUDDY_CRASH_MODULE_NAME)
 
-    /** Everything that runs outside a test task, the Auto-Test and Test Buddy included. */
     protected val runningCodeScope = shippedScope +
         Konsist.scopeFromProduction(TEST_BUDDY_MODULE_NAME) +
         Konsist.scopeFromProduction(AUTO_TEST_MODULE_NAME)
@@ -88,7 +82,6 @@ abstract class ArchitectureTestBase {
         file.interfaces(false).size +
         file.objects(false).size
 
-    /** The feature a package belongs to (`vault`, `editor`…), or null for core, the app root and generated code. */
     protected fun featureOf(packageName: String?): String? {
         val segments = packageName
             ?.removePrefix(APP_PACKAGE_PREFIX)

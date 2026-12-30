@@ -35,10 +35,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val FULL_ROUND = 50
 private const val COUNT_ALPHA = 0.2f
 
-/**
- * The decks to study, one chip per top-level folder with cards and one for all of them ([allDue] due), each with
- * how many are due today; [chosen] is the deck studied, all of them when null.
- */
 @Composable
 internal fun StudyDeckChips(
     decks: List<FolderDeck>,
@@ -105,7 +101,7 @@ private fun DeckChip(
             .background(color = fill, shape = shape)
             .border(width = NotekeaDimensions.BorderWidth, color = edge, shape = shape)
             .semantics { selected = isChosen }
-            // Never the focus: the Study tab keeps it, for 1 to 4, Space and Enter.
+            // Never focusable: the Study tab keeps focus for 1 to 4, Space and Enter.
             .focusProperties { canFocus = false }
             .clickable(role = Role.Tab, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)

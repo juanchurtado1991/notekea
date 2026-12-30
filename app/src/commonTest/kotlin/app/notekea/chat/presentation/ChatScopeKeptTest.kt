@@ -24,9 +24,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A question asked of the open note keeps that note for its Retry and the requests that follow, though another is open.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatScopeKeptTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
@@ -91,7 +88,6 @@ class ChatScopeKeptTest : ViewModelTestBase() {
         )
     }
 
-    // Whether a prompt after the first [after] holds the arepas' corn: the note not asked of was searched.
     private fun readsArepas(after: Int): Boolean {
         val prompts = engine.generated.drop(after)
 
@@ -102,7 +98,6 @@ class ChatScopeKeptTest : ViewModelTestBase() {
         }
     }
 
-    // The loop of a question: routed as one, a search for flour, the beans' note read, then the answer.
     private fun looked() {
         val calls = ArrayDeque(
             listOf(
@@ -123,7 +118,6 @@ class ChatScopeKeptTest : ViewModelTestBase() {
         }
     }
 
-    // A chat of the arepas' and the beans' notes, the beans' open and This note chosen.
     private suspend fun TestScope.askedOfBeans(): ChatViewModel {
         indexed(AREPAS, AREPAS_BODY)
         indexed(BEANS, BEANS_BODY)

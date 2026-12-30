@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 
-/** The theme's colors and type a chart is drawn in: boxes on the surface, the accent for what is chosen. */
 internal class ChartPaint(
     val line: Color,
     val box: Color,

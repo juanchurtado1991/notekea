@@ -11,11 +11,9 @@ import com.testbuddy.shownNodes
 private const val OUTLINE_BUTTON = "Outline"
 private const val OUTLINE_LABEL = "Headings of this note"
 
-/** A heading's row in the outline: the note itself shows the same words. */
 fun inOutline(heading: String): SemanticsMatcher = hasText(text = heading) and
     hasAnyAncestor(hasContentDescription(OUTLINE_LABEL))
 
-/** Shows the note's outline: a click on its dashes at the page's right edge opens the headings' card. */
 fun CaseScope.showOutline() {
     waitFor("expected the outline's dashes at the page's edge") {
         hasLabel(OUTLINE_LABEL) || hasLabel(OUTLINE_BUTTON)
@@ -28,7 +26,6 @@ fun CaseScope.showOutline() {
     }
 }
 
-/** Waits until a note without headings shows no outline: no dashes and no card. */
 fun CaseScope.expectNoOutline() {
     step("Expect no outline")
 
@@ -37,7 +34,6 @@ fun CaseScope.expectNoOutline() {
     }
 }
 
-/** Shows the outline, then waits until it lists [heading]. */
 fun CaseScope.expectInOutline(heading: String) {
     showOutline()
     step("Expect “$heading” in the outline")
@@ -45,7 +41,6 @@ fun CaseScope.expectInOutline(heading: String) {
     waitFor("expected \"$heading\" in the outline, it did not appear") { shown(heading) }
 }
 
-/** Shows the outline, then clicks [heading] in it. */
 fun CaseScope.clickInOutline(heading: String) {
     showOutline()
     step("Click “$heading” in the outline")
@@ -57,7 +52,6 @@ fun CaseScope.clickInOutline(heading: String) {
     ui.onAllNodes(inOutline(heading)).onFirst().clickWhenStill()
 }
 
-/** Whether something labeled [label] for screen readers (its content description) is in the window now. */
 fun CaseScope.hasLabel(label: String): Boolean =
     ui.onAllNodes(hasContentDescription(label)).fetchSemanticsNodes().isNotEmpty()
 

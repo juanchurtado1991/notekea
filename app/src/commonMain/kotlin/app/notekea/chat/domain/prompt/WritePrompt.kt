@@ -4,22 +4,15 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/** Prompt to write a note's body for an action; the length asked for grows with the notes read ([wordsFor]). */
 object WritePrompt {
-    /** The Markdown the editor draws; the shape follows the content, never every format at once. */
     const val FORMATTING =
         "Format it with the Markdown the app draws, choosing what fits the content: ## and ### headings, **bold** " +
             "for key words, *italic*, - bulleted lists, 1. numbered lists for steps, - [ ] tasks for things to do, " +
             "> quotes, callouts like > [!note] or > [!tip] for what stands out, | tables | for comparisons and data, " +
             "[[Note name]] links to notes of the vault and #tags. Do not use every format at once."
 
-    /** The line before the part of a note the request asked for that the notes do not hold. */
     const val GENERAL_MARK = "@@general@@"
 
-    // Only for notes of the vault, never pages: notes about something else are no note of it ("el origen de las
-    // especies" is not written from notes about Qwen), what the request lists itself is its first source, and what
-    // neither holds may be the model's, marked ([GENERAL_MARK]). A page was fetched for the request: told it may
-    // refuse, the writer would refuse a page asked to be kept.
     private const val GENERAL =
         " What the request itself gives for the note (its items, its facts) is written whole, whatever the notes " +
             "say. When neither it nor the notes say anything of what the note is about, reply exactly " +
@@ -57,26 +50,19 @@ object WritePrompt {
 
     const val FIGURES = "Your text held figures the notes do not write: "
 
-    /** Said when a body's last check found a [problem], before it is written again. */
     fun again(problem: String): ChatMessage = ChatMessage(
         ChatRole.USER,
         "$problem Write it again with only what the notes above say, each point and figure taken from " +
             "them; leave out what they do not say."
     )
 
-    /** Words asked for a note written from [notes] notes of [chars] characters; grows with both, up to [MAX_WORDS]. */
     fun wordsFor(notes: Int, chars: Int = 0): Int = (BASE_WORDS + WORDS_PER_NOTE * notes + chars / CHARS_PER_WORD)
         .coerceAtMost(MAX_WORDS)
 
-    /**
-     * Caps [words] at what the sources hold ([LEAST_WORDS] at least): asked for more, the model fills the note with
-     * what no source says.
-     */
     fun askedFor(words: Int, chars: Int): Int = (chars / CHARS_A_WORD)
         .coerceAtLeast(minimumValue = LEAST_WORDS)
         .coerceAtMost(words)
 
-    /** A body written from [sources], each as the note cites it, with its text or digest. */
     fun fromNotes(
         request: TurnTask,
         what: String,
@@ -97,13 +83,11 @@ object WritePrompt {
         )
     )
 
-    /** A body written from the request alone (a note "with a simple recipe"). */
     fun fromRequest(request: String, what: String): List<ChatMessage> = listOf(
         ChatMessage(ChatRole.SYSTEM, FROM_REQUEST.replace("%d", FREE_WORDS.toString())),
         ChatMessage(ChatRole.USER, "Request: $request\nWhat to write: $what")
     )
 
-    /** A short digest of one note, when the notes together are too long to be read at once. */
     fun digest(request: String, name: String, text: String): List<ChatMessage> = listOf(
         ChatMessage(ChatRole.SYSTEM, DIGEST),
         ChatMessage(ChatRole.USER, "Request: $request\n\n### $name\n$text")

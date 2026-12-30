@@ -3,16 +3,11 @@ package app.notekea.chat.domain.tools
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.VaultNames
 
-/** The tools one turn is given; their prompt text and call grammar are generated from the tools themselves. */
 class ToolRegistry(val tools: List<ChatTool>) {
     private val byName = tools.associateBy { it.name }
 
     operator fun get(name: String): ChatTool? = byName[name]
 
-    /**
-     * What identifies a repeated call: the tool and its target, or what the tool says tells its calls apart
-     * ([DistinctCalls]).
-     */
     suspend fun keyOf(call: ToolCall, context: ToolContext): String {
         val tool = byName[call.name]
 
@@ -23,10 +18,8 @@ class ToolRegistry(val tools: List<ChatTool>) {
 
     fun ends(): ToolRegistry = ToolRegistry(tools.filter { it.effect == ToolEffect.ENDS })
 
-    /** The tools that change or end, none that looks: what a call may be once the turn has looked enough. */
     fun ending(): ToolRegistry = ToolRegistry(tools.filter { it.effect != ToolEffect.READS })
 
-    /** These tools without the one named [name]: a call made again is not offered a third time. */
     fun without(name: String): ToolRegistry = ToolRegistry(tools.filter { it.name != name })
 
     fun without(names: Collection<String>): ToolRegistry = ToolRegistry(
@@ -35,13 +28,8 @@ class ToolRegistry(val tools: List<ChatTool>) {
         }
     )
 
-    /** The one tool named [name], when these have it: a call that may only be that one. */
     fun only(name: String): ToolRegistry? = byName[name]?.let { ToolRegistry(listOf(it)) }
 
-    /**
-     * The tools as the prompt lists them: a line each, its name, its arguments and what it does, then how the open note
-     * is named when some take one.
-     */
     fun described(): String = tools.joinToString("\n") { tool ->
         val arguments = tool.arguments.joinToString { it.name }
         "- ${tool.name}${if (arguments.isEmpty()) "" else " ($arguments)"}: ${tool.description}"
@@ -52,7 +40,6 @@ class ToolRegistry(val tools: List<ChatTool>) {
         return if (takesNotes) "\n\nThe open note is named \"${VaultNames.OPEN_NOTE}\" in a call." else ""
     }
 
-    /** The JSON schema of one call: any of the tools, named in [NAMED], with its own arguments and no other. */
     fun schema(): String = tools.joinToString(
         ",",
         "{\"anyOf\":[",
@@ -87,10 +74,8 @@ class ToolRegistry(val tools: List<ChatTool>) {
     }
 
     companion object {
-        /** The field of a call that names its tool, written first. */
         const val NAMED = "tool"
 
-        /** The most items a call may list: the grammar lets it write no more. */
         const val MOST_ITEMS = 12
 
         private val NOTE_ARGUMENTS = setOf(ActionField.NOTE.written, ActionField.NOTES.written)

@@ -5,10 +5,7 @@ import app.notekea.core.platform.domain.SystemEnvironment
 import java.nio.file.Files
 import java.nio.file.Path
 
-/**
- * Chrome, Edge or Chromium where their own installers put them on [system], in that order. One from a Snap or a Flatpak
- * is not looked for: it may not use the profile Notekea makes for each run.
- */
+/** Snap and Flatpak browsers are skipped: they may not use the profile Notekea makes per run. */
 internal class InstalledBrowsers(
     private val system: OperatingSystem,
     private val environment: SystemEnvironment,
@@ -29,7 +26,6 @@ internal class InstalledBrowsers(
         const val EDGE = "Microsoft Edge"
         const val CHROMIUM = "Chromium"
 
-        // The programs themselves where a package has them, not the scripts in /usr/bin that start them.
         val LINUX = listOf(
             CHROME to "/opt/google/chrome/chrome",
             EDGE to "/opt/microsoft/msedge/msedge",

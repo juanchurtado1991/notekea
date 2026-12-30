@@ -44,7 +44,6 @@ class TemplateUseCasesTest {
         assertEquals("---\na: 1\n---\n# Untitled\n", store.texts[note])
     }
 
-    // The template was written over what was saved between the note's reading and its writing.
     @Test
     fun `a note saved as its template is about to be written keeps what was saved`() = runTest {
         val note = RelativePath("Untitled.md")
@@ -98,8 +97,6 @@ class TemplateUseCasesTest {
         )
     }
 
-    // Held-out 20 (2026-12-12): a meeting note made for tomorrow was dated today. The day the note is for fills
-    // the date; the time stays now.
     @Test
     fun `a template filled for another day is dated that day`() = runTest {
         store.texts[meeting] = "date: {{date}}\n# {{title}}\n"
@@ -179,7 +176,6 @@ class TemplateUseCasesTest {
         )
     }
 
-    // A template listed while it was still empty inserted nothing (1.12-01, about 1 run in 30 under load).
     @Test
     fun `the example never exists without its text`() = runTest {
         val example = RelativePath("templates/Meeting notes.md")
@@ -203,7 +199,6 @@ class TemplateUseCasesTest {
         )
     }
 
-    // The same template said "octubre" in the day's note and "October" in any other.
     @Test
     fun `a template is filled in the language the vault names its days in`() = runTest {
         store.texts[meeting] = "{{date:D MMMM}}\n"

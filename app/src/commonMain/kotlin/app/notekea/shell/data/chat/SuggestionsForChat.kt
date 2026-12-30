@@ -16,10 +16,6 @@ import app.notekea.suggestions.domain.VaultLook
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
-/**
- * The chat's [VaultFindings]: overdue open tasks, tasks checked unlike the note they link to, links to missing notes
- * and near-duplicate notes, a line each.
- */
 class SuggestionsForChat(
     private val findSuggestions: FindSuggestionsUseCase,
     private val vaultSettingsReader: VaultSettingsReader,
@@ -27,10 +23,6 @@ class SuggestionsForChat(
     private val clock: Clock,
     private val dispatchers: AppDispatchers
 ) : VaultFindings {
-    /**
-     * The lines found today in the [notes] of the vault at [vaultPath], the first [MOST_LINES]; overdue tasks at most
-     * half, so a broken link is still told.
-     */
     override suspend fun of(
         vaultPath: String,
         notes: Collection<NoteEntry>,
@@ -45,7 +37,7 @@ class SuggestionsForChat(
             vaultSettingsReader.templates(vaultPath)?.folder
         )
 
-        // Every note parsed, as the suggestions' screen does: off the thread the chat is collected on.
+        // Parses every note, so it runs off the thread the chat is collected on.
         val found = withContext(dispatchers.default) {
             findSuggestions(look = look, kinds = KINDS).mapNotNull { lineOf(it) }
         }
@@ -54,8 +46,6 @@ class SuggestionsForChat(
         return (past + crossedOf(look) + found).take(MOST_LINES)
     }
 
-    // A task that is only a link to a note, checked unlike that note's one checkbox property: told by the code, as
-    // the 12B asked to find such disagreements made one up between two notes that agree (fresh 25, batch 20i).
     private fun crossedOf(look: VaultLook): List<String> = CrossedTasks.of(look.written).map { crossed ->
         val state = if (crossed.isDone) "checked" else "unchecked"
         val listName = crossed.list.file.path.nameWithoutExtension
@@ -63,7 +53,6 @@ class SuggestionsForChat(
         "Task [[$name]] $state in $listName, while $name has ${crossed.property}: ${crossed.isChecked}"
     }
 
-    // The open tasks whose date has passed, the oldest first.
     private fun pastOf(look: VaultLook): List<String> {
         val past = look.written.flatMap { note ->
             val open = note.metadata.tasks.filterNot { it.isDone }

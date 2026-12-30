@@ -22,7 +22,6 @@ class FenceTrackerTest {
         assertEquals(listOf(true, true, true, false), codeLines("```", "    ```", "```\r", "after"))
     }
 
-    // Bug hunt K5: a fence in a quote or under a list item was not code, so its sample tasks counted.
     @Test
     fun `a fence inside a quote or indented under a list item opens and closes a block`() {
         assertEquals(
@@ -65,7 +64,6 @@ class FenceTrackerTest {
         return lines.map { tracker.read(it) }
     }
 
-    // A block left open in a quote took the rest of the note with it: its headings and its tasks were code.
     @Test
     fun `a block opened inside a quote ends with the quote, or with the quote inside it`() {
         assertEquals(

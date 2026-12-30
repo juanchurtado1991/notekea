@@ -7,7 +7,6 @@ import io.github.vinceglb.filekit.dialogs.FileKitDialogException
 import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.path
 
-/** [AttachmentPicker] on FileKit's native dialog. A dialog that fails to open is logged and treated as a cancel. */
 class FileKitAttachmentPicker : AttachmentPicker {
     private val logger = Logger.withTag(LOG_TAG)
 

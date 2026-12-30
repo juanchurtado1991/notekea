@@ -13,10 +13,6 @@ import app.notekea.editor.presentation.model.ChartPick
 import app.notekea.editor.presentation.model.EditorIntent
 import kotlinx.coroutines.Job
 
-/**
- * More › Chart: pick one of the vault's charts or name a new one, attached beside the note's files; its embed goes
- * where the cursor was. The selection is kept while the dialog has the keyboard.
- */
 internal class EditorCharts(
     private val host: EditorHost,
     private val attachments: EditorAttachments,
@@ -58,7 +54,6 @@ internal class EditorCharts(
         }
     }
 
-    // A name the vault cannot take, or one of the charts offered, keeps the dialog open, saying why.
     private fun create(name: String) {
         val note = host.state.value.notePath ?: return
         val pick = host.state.value.chartPick ?: return
@@ -78,7 +73,7 @@ internal class EditorCharts(
 
         val empty = AttachmentSource.Content(fileName, ChartFile.EMPTY.encodeToByteArray())
 
-        // Enter, then Create, would attach two charts.
+        // Enter followed by Create would otherwise attach two charts.
         if (creating?.isActive == true) return
 
         creating = host.launch {

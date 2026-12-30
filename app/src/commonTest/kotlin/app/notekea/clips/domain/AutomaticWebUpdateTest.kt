@@ -17,7 +17,6 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/** When the web sources are updated on their own. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AutomaticWebUpdateTest {
     private val clock = FakeClock(Instant.parse("2026-11-13T09:00:00Z"))
@@ -26,7 +25,6 @@ class AutomaticWebUpdateTest {
 
     private val log = FakeWebUpdateLog()
 
-    // Settings → General says when the web sources were last updated (2026-11-14).
     @Test
     fun `the last update is told in days ago, today being none, and never when there was none`() = runTest {
         val automatic = AutomaticWebUpdate(
@@ -58,7 +56,7 @@ class AutomaticWebUpdateTest {
         )
 
         val job = launch {
-            // The update a turn asks for reads its pages from the second turn on: the first was offline.
+            // The first turn is offline; pages are read from the second on.
             automatic.turns(vaultPath = "/vault").collect {
                 turns++
                 if (turns > 1) automatic.done("/vault")
@@ -90,7 +88,6 @@ class AutomaticWebUpdateTest {
         assertEquals(listOf(0, 1, 2, 2, 3), listOf(never, first, retried, beforeAWeek, turns))
     }
 
-    // The code review of 2026-12-20: the days were counted in UTC, so an update at 22:00 in Bogotá was tomorrow's.
     @Test
     fun `the days since the last update are the person's own days`() = runTest {
         calendar.offsetHours = -5

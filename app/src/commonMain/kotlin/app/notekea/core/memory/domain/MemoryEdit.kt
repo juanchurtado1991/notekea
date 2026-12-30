@@ -2,14 +2,10 @@ package app.notekea.core.memory.domain
 
 import app.notekea.core.domain.markdown.LineMarks
 
-/**
- * Lines put into or taken out of the memory note. What a line says of a name or a site replaces what was said of it
- * before, so two lines never disagree; the others on the older line stay.
- */
+/** What a new line says of a name or site replaces what was said before, so lines never disagree. */
 object MemoryEdit {
     const val TITLE = "# Memory"
 
-    /** [note] with [line] under [section]'s heading, made when missing, its [origin] a hidden comment. */
     fun remembered(note: String, line: String, section: MemorySection, origin: String): String {
         val written = "- ${line.trim()} <!-- $origin -->"
 
@@ -43,7 +39,6 @@ object MemoryEdit {
         return (lines.take(n = last + 1) + written + lines.drop(last + 1)).joined()
     }
 
-    /** [note] with the line of [section] starting with [prefix] set to [value], or removed when [value] is blank. */
     fun withField(
         note: String,
         section: MemorySection,
@@ -53,7 +48,6 @@ object MemoryEdit {
     ): String {
         val old = fieldLine(note, section, prefix)
 
-        // Only [section]'s line is cleared: the same words kept under another heading stay.
         val cleared = old?.let { forgotten(note, it.text, section) } ?: note
 
         if (value.isBlank()) return cleared
@@ -66,7 +60,6 @@ object MemoryEdit {
         )
     }
 
-    /** Empty when there is none. */
     fun fieldOf(note: String, section: MemorySection, prefix: String): String = fieldLine(note, section, prefix)
         ?.text
         ?.removePrefix(prefix = prefix)
@@ -78,7 +71,6 @@ object MemoryEdit {
             it.section == section && it.text.startsWith(prefix)
         }
 
-    /** [note] without the line whose text is [line], ignoring its origin, in any section or only in [section]. */
     fun forgotten(note: String, line: String, section: MemorySection? = null): String {
         val lines = note.lines()
         val sections = MemoryNote.sectionsOf(lines)
@@ -94,8 +86,6 @@ object MemoryEdit {
         return if (kept.size == lines.size) note else kept.joined()
     }
 
-    // [old] without what [new] says again: its names in People and names, its site in Sources; null when it says
-    // nothing else.
     private fun without(old: String, new: String, section: MemorySection): String? {
         val text = textOf(old) ?: return old
 

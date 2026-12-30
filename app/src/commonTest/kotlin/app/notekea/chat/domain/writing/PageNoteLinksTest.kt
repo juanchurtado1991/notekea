@@ -14,10 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A page is cited by its site, its links have room of their own, and a link wrapped as a note's is the page's link
- * alone.
- */
 class PageNoteLinksTest {
     private val engine = FakeLlmEngine()
 
@@ -71,14 +67,13 @@ class PageNoteLinksTest {
 
         compose(step, TurnTask("hazme una nota con fuentes"), VAULT, emptyList())
 
-        // Three tokens a word, and a page's links two hundred.
+        // Three tokens a word, and two hundred for a page's links.
         val words = WritePrompt.wordsFor(1, page.text.length)
         val most = engine.options.first().maxTokens
         val expected = words * 3 + 200
         assertEquals(expected, most)
     }
 
-    // The first batch's 2 (2026-12-16): five notes of a line each asked for 240 words were filled with what none says.
     @Test
     fun `a note is asked for no more words than what it is written from`() {
         assertEquals(

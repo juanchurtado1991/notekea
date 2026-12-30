@@ -7,10 +7,6 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 
-/**
- * Gives back the parts of the turn's earlier results no longer shown, about what the model asks, so it need not keep
- * them in mind.
- */
 class RecallTool : ChatTool {
     override val name = NAME
 
@@ -24,7 +20,6 @@ class RecallTool : ChatTool {
 
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String = call.text(ABOUT)
 
-    // The loop answers it from the turn's step memory; without one, nothing was kept aside.
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = ToolResult(NOTHING)
 
     companion object {

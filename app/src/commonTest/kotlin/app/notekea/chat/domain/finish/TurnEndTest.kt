@@ -43,16 +43,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * How a turn ends when it does not end on a call of its own: the steps out with changes added, an answer after a
- * refused change, and a model that failed once and then replied.
- */
 class TurnEndTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
     private val cache = NoteTextCache(store)
 
-    // Fails the first call of the loop's model, then replies as [engine] does.
     private val failingOnce = object : LlmEngine by engine {
         private var hasFailed = false
 
@@ -87,7 +82,6 @@ class TurnEndTest {
         )
     )
 
-    // The model makes [calls] in turn, then [last] for every call after them.
     private fun script(work: String, calls: List<String>, last: String, marks: String = "") {
         val left = ArrayDeque(calls)
 
@@ -150,7 +144,6 @@ class TurnEndTest {
         assertEquals(listOf("870") to emptyList<ActionProblem>(), card.unbacked to card.leftOut)
     }
 
-    // The final review (2026-12-28): the check left a note out, and nobody was told.
     @Test
     fun `a note left out of the card as not asked for is told by its path`() = runTest {
         script(
@@ -164,7 +157,6 @@ class TurnEndTest {
         assertEquals(listOf<ActionProblem>(ActionProblem.NotesUnasked(listOf("Books/Sapiens"))), card.leftOut)
     }
 
-    // The final review (2026-12-28): six of fourteen recipes tagged, on a card that looked like the whole task.
     @Test
     fun `a card of a turn cut short says it may not be all, and one the model ended does not`() = runTest {
         val dune = """{"tool":"add_tag","notes":["Dune"],"tag":"später"}"""
@@ -182,14 +174,12 @@ class TurnEndTest {
     fun `a card proposed because the calls were repeated says it may not be all`() = runTest {
         val dune = """{"tool":"add_tag","notes":["Dune"],"tag":"später"}"""
 
-        // Made once, then three times more.
         script("organize", List(4) { dune }, """{"tool":"propose","summary":""}""")
         val card = run("markiere jedes meiner Bücher mit später").last() as AgentStep.Proposed
 
         assertEquals(listOf<ActionProblem>(ActionProblem.EndedEarly), card.leftOut)
     }
 
-    // The steps out, the model is made to end: it proposes what it has.
     @Test
     fun `a card proposed because the steps ran out says it may not be all`() = runTest {
         val tags = List(RunTurnUseCase.MAX_STEPS - 1) { at ->
@@ -203,8 +193,6 @@ class TurnEndTest {
         assertEquals(listOf<Any>(tags.size, listOf(ActionProblem.EndedEarly)), listOf(card.steps.size, card.leftOut))
     }
 
-    // Held-out 20 (2026-12-12): the card's note from a template is dated the day the date tool read, though the
-    // note was proposed before the date was read.
     @Test
     fun `the card's note from a template is dated the day read, whatever the order of the calls`() = runTest {
         script(
@@ -224,7 +212,6 @@ class TurnEndTest {
         assertEquals("2026-12-02", card.steps.single().due)
     }
 
-    // The chart probe: a Spanish request's card said "The flowchart … has been created" in English.
     @Test
     fun `a card's line in another language than the person's is left out, one in theirs kept`() = runTest {
         val tagged = """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
@@ -246,8 +233,6 @@ class TurnEndTest {
         assertEquals(listOf("", summaries.last()), said)
     }
 
-    // Practice 20 and 22 (2026-12-15): "cuánta agua llevan? y cambia el reposo" showed the change alone. A task of
-    // changes alone is given no answer to fill, and a line that quotes an English note is still Spanish.
     @Test
     fun `a card says the answer to a question asked beside its changes, else its line, quotes and all`() = runTest {
         val answer = "El libro de Dune lo escribió Frank Herbert."

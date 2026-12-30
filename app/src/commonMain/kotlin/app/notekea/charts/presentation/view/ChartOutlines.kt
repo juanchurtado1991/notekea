@@ -16,7 +16,6 @@ private const val CORNER = 6f
 private const val HALF = 0.5f
 private const val BAR = 0.1f
 
-/** The outline of a box of [shape] at [topLeft], [size] on screen, as flowcharts draw it. */
 internal fun outlineOf(shape: ChartShape, topLeft: Offset, size: Size): Path {
     val box = Rect(topLeft, size)
 
@@ -80,7 +79,6 @@ private fun polygon(points: List<Offset>): Path = Path().apply {
 
 private fun diamond(box: Rect): Path = polygon(listOf(box.topCenter, box.centerRight, box.bottomCenter, box.centerLeft))
 
-// Data in or out: a parallelogram leaning right.
 private fun slanted(box: Rect): Path {
     val slant = box.height * SLANT
 
@@ -91,7 +89,6 @@ private fun slanted(box: Rect): Path {
     return polygon(listOf(topLeft, box.topRight, bottomRight, box.bottomLeft))
 }
 
-// A preparation: a box with its sides pointed.
 private fun hexagon(box: Rect): Path {
     val inset = box.height * SLANT
     val top = box.top
@@ -109,7 +106,6 @@ private fun hexagon(box: Rect): Path {
     )
 }
 
-// A document: a box whose bottom edge waves.
 private fun document(box: Rect): Path = Path().apply {
     val edge = box.top + box.height * WAVE
     val depth = box.height * WAVE_DEPTH
@@ -130,7 +126,6 @@ private fun document(box: Rect): Path = Path().apply {
     close()
 }
 
-// A database: a cylinder, its lid drawn whole.
 private fun database(box: Rect): Path = Path().apply {
     val lid = box.height * LID
 
@@ -150,7 +145,6 @@ private fun database(box: Rect): Path = Path().apply {
     addOval(Rect(box.left, box.top, box.right, box.top + lid * 2))
 }
 
-// A subprocess (a predefined process): a box with a bar inside each side.
 private fun subprocess(box: Rect): Path = Path().apply {
     addRect(box)
     val bar = box.width * BAR

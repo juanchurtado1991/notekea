@@ -3,7 +3,6 @@ package app.notekea.chat.domain.prompt
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/** A question taught by [examples], each a request and the reply to it, then asked of [said]. */
 internal object ExamplesPrompt {
     fun of(
         system: String,

@@ -9,18 +9,11 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * The open vault's note texts, one copy for everything that reads them: a note is read again when its size or date
- * differs or is unknown. The vault's tree drops the removed notes ([keepOnly]) and lets it all go when the vault
- * closes ([close]). Missing notes are read in parallel batches.
- */
 class NoteTextCache(private val contentStore: NoteContentStore) {
-    // By vault: while one window switches vaults, the next opens before the last closes.
+    // Keyed by vault: the next vault opens before the last closes.
     private val vaults = MutableStateFlow(emptyMap<String, KeptTexts>())
 
-    /** An unreadable note is left out. */
     suspend fun textsOf(vaultPath: String, notes: Collection<NoteEntry>): Map<RelativePath, NoteText> {
-        // Held for the whole read: one that ends after its vault closed writes here, where nothing looks any more.
         val kept = keptOf(vaultPath)
 
         val stale = kept.lock.withLock {
@@ -56,11 +49,9 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
         }
     }
 
-    /** The body of the one [note]; null when it cannot be read. */
     suspend fun bodyOf(vaultPath: String, note: NoteEntry): String? =
         textsOf(vaultPath, listOf(note))[note.file.path]?.body
 
-    /** The vault's notes are now [notes]: the text of any other is dropped. */
     suspend fun keepOnly(vaultPath: String, notes: Set<RelativePath>) {
         val kept = keptOf(vaultPath)
         kept.lock.withLock { kept.entries.keys.retainAll(notes) }
@@ -86,7 +77,6 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
         val entries = mutableMapOf<RelativePath, Entry>()
     }
 
-    /** [text] is null when the note could not be read, so it is retried only once it changes. */
     private class Entry(val file: NoteFile, val text: NoteText?) {
         fun isFreshFor(file: NoteFile): Boolean =
             file.size != null &&

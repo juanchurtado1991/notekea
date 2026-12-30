@@ -14,7 +14,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The pictures of the PDFs and videos a note embeds. */
 @OptIn(ExperimentalPathApi::class)
 class EmbedPostersTest {
     private val testDispatcher = StandardTestDispatcher()

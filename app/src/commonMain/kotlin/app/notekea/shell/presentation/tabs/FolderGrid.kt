@@ -41,11 +41,6 @@ private const val CARD_MIN_WIDTH_DP = 168
 private const val CARD_MAX_WIDTH_DP = CARD_MIN_WIDTH_DP * 2
 private const val CARD_RATIO = 4f / 3f
 
-/**
- * A folder in a tab: its name, its total [fileCount] and a grid of [cards] for its direct children. Note and image
- * cards show [covers], told of with [onCardShown] and [onCardHidden] as they come into view and leave it. [cardMenu]
- * wraps each card with its menu.
- */
 @Composable
 fun FolderGrid(
     folder: RelativePath,
@@ -101,7 +96,7 @@ private fun Cards(
     onCardHidden: (RelativePath) -> Unit,
     cardMenu: @Composable (TreeRow, @Composable () -> Unit) -> Unit
 ) {
-    // The largest a card is drawn, in pixels: below twice the narrowest card, or the grid would fit another column.
+    // Cards stay below twice the narrowest card, or the grid would fit another column.
     val coverSize = with(LocalDensity.current) {
         IntSize(CARD_MAX_WIDTH_DP.dp.roundToPx(), (CARD_MAX_WIDTH_DP / CARD_RATIO).dp.roundToPx())
     }

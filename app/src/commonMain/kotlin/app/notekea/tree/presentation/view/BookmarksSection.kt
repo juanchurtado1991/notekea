@@ -46,10 +46,6 @@ import app.notekea.tree.presentation.model.VaultTreeState
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
-/**
- * The vault's bookmarks above the tree, nothing while there are none; one whose entry is gone is struck through, with a
- * ✕ that removes it.
- */
 @Composable
 internal fun BookmarksSection(
     state: VaultTreeState,
@@ -137,10 +133,6 @@ private fun BookmarkRow(
     }
 }
 
-/**
- * A bookmark row follows the pointer up and down while dragged, above the others, and once let go moves to the place
- * it reached among the [count] bookmarks ([onMove] from its [index]), a row height at a time.
- */
 @Composable
 private fun Modifier.bookmarkDrag(
     index: Int,

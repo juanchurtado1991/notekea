@@ -3,10 +3,6 @@ package app.notekea.core.presentation.designsystem.components.menus
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/**
- * One menu action: [isChecked] is a choice of a set, [isCurrent] the one in use; [isHeading] makes it a section title
- * whose [onClick] is never called.
- */
 data class NotekeaMenuItem(
     val label: String,
     val onClick: () -> Unit,

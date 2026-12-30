@@ -1,6 +1,5 @@
 package app.notekea.core.notes.domain.index
 
-/** Chunk sizes in estimated tokens ([TokenEstimate]). */
 object ChunkSize {
     const val MIN = 200
     const val TARGET = 300

@@ -22,7 +22,6 @@ import app.notekea.query.domain.BoardCard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A card of the board under the pointer. */
 @OptIn(ExperimentalTestApi::class)
 class KanbanDragTest {
     private val drag = KanbanDrag()
@@ -49,7 +48,6 @@ class KanbanDragTest {
         assertEquals(drag.grab.y - above + MOVED, drag.at.y, 1.5f)
     }
 
-    // The card drawn [above] pixels over the top of what shows it, as a scrolled column does.
     private fun ComposeUiTest.show() = setContent {
         NotekeaTheme(false) {
             Box(Modifier.size(300.dp, 200.dp).clipToBounds()) {

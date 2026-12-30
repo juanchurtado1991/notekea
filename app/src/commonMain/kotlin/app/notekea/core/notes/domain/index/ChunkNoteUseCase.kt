@@ -5,10 +5,6 @@ import app.notekea.core.notes.domain.NoteSection
 import app.notekea.core.notes.domain.NoteSections
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * Splits a body into chunks by section: one shorter than [ChunkSize.MIN] joins the next under its parent heading, one
- * within [ChunkSize.MAX] is one chunk, a longer one is split ([ChunkBlocks]) and packed ([ChunkPacker]).
- */
 class ChunkNoteUseCase(private val noteSections: NoteSections) {
     operator fun invoke(note: RelativePath, text: String): List<NoteChunk> {
         val body = NoteDocument.fromText(text).body
@@ -32,7 +28,6 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
             }
     }
 
-    /** [sections] with the short ones joined to the ones after them. */
     private fun groups(body: String, sections: List<NoteSection>): List<NoteSection> {
         val groups = mutableListOf<NoteSection>()
 
@@ -52,7 +47,6 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
         return groups
     }
 
-    /** The group is short, they fit together, and [next] stays under its parent. */
     private fun joins(body: String, group: NoteSection, next: NoteSection): Boolean {
         val shared = sharedPath(group.headingPath, next.headingPath).size
 
@@ -66,7 +60,6 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
         .takeWhile { (one, other) -> one == other }
         .map { it.first }
 
-    /** The whole group when it fits, otherwise its blocks packed and overlapped. */
     private fun rangesOf(body: String, group: NoteSection): List<IntRange> {
         val whole = ChunkBlocks.trimmed(body, group.range)
 

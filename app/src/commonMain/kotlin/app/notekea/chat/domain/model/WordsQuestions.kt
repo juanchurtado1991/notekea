@@ -1,11 +1,6 @@
 package app.notekea.chat.domain.model
 
-/**
- * The small questions the chat's rules ask of a message, in place of lists of words in Spanish and English: each is
- * tried on messages in several languages its examples do not hold.
- */
 internal object WordsQuestions {
-    /** The tag a request names for notes. */
     val TAG = WordsQuestion(
         listOf(
             "tag" to
@@ -27,7 +22,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** What a request says of the note it has made: the template to make it from and what it is to hold. */
     val NEW_NOTE = WordsQuestion(
         listOf(
             "template" to
@@ -53,7 +47,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** Whether a new note is asked for, beside notes that are changed. */
     val NOTE_ASKED = WordsQuestion(
         listOf(
             "note" to
@@ -72,7 +65,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** Whether the chat itself is asked to keep a fact in mind. */
     val REMEMBER = WordsQuestion(
         listOf(
             "remember" to
@@ -94,7 +86,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** The sites a message judges: the ones to rely on, then the ones not to. */
     val SITES_JUDGED = WordsQuestion(
         listOf(
             "trusted" to
@@ -116,7 +107,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** What keeps a line out of the chat's memory: a private fact, or a guess. */
     val UNKEPT = WordsQuestion(
         listOf(
             "private" to
@@ -143,7 +133,6 @@ internal object WordsQuestions {
         "a line to remember"
     )
 
-    /** What is asked to be answered, beside what is asked to be done. */
     val QUESTION = WordsQuestion(
         listOf(
             "question" to
@@ -163,7 +152,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** Whether a search looks for where to buy something: it is made in the person's country. */
     val BUYING = WordsQuestion(
         listOf(
             "buying" to
@@ -184,7 +172,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** Whether a search looks for how to reach a person. */
     val CONTACT = WordsQuestion(
         listOf(
             "contact" to
@@ -203,7 +190,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** What is to be searched, when the words call it the person's own. */
     val OWN_SEARCHED = WordsQuestion(
         listOf(
             "mine" to
@@ -225,7 +211,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** What is to be searched, when the words do not name it: only the notes or the chat before them do. */
     val UNNAMED = WordsQuestion(
         listOf(
             "unnamed" to
@@ -247,7 +232,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** The words of a text given that name a day or a time. */
     val WHEN = WordsQuestion(
         listOf(
             "when" to
@@ -264,7 +248,6 @@ internal object WordsQuestions {
         "a list or a text"
     )
 
-    /** The words a request dictates, to be written as they are said. */
     val DICTATED = WordsQuestion(
         listOf(
             "text" to
@@ -288,7 +271,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** What the lines under a request's first say of how to write its note, beside the text to keep in it. */
     val HOW_WRITTEN = WordsQuestion(
         listOf(
             "how" to
@@ -307,7 +289,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** Whether the value of a property is left to the chat, now or when it asked for it. */
     val LEFT_TO_CHAT = WordsQuestion(
         listOf(
             "left" to
@@ -330,7 +311,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** Whether the person says yes to what the app put to them. */
     val ACCEPTED = WordsQuestion(
         listOf(
             "accepted" to
@@ -352,7 +332,6 @@ internal object WordsQuestions {
         "an app's question and the person's answer to it"
     )
 
-    /** Whether what is written is to have places left empty. */
     val BLANKS = WordsQuestion(
         listOf(
             "blanks" to

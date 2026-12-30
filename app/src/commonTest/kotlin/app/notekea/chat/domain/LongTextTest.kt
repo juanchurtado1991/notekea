@@ -10,7 +10,6 @@ import app.notekea.chat.domain.writing.ReadPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A text of the person's, of a page or of the model with no space or no end for long is read as a short one is. */
 class LongTextTest {
     @Test
     fun `numbers in a row are read however many they are`() {

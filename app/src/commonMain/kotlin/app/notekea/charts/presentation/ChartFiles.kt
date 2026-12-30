@@ -18,10 +18,6 @@ import app.notekea.core.notes.domain.links.FindLinkersUseCase
 import app.notekea.core.notes.domain.nameKeyOf
 import kotlinx.coroutines.Job
 
-/**
- * The charts as files, for [ChartsViewModel]: the list while it shows, with the notes that use each, a new chart
- * named, a rename and a copy, and a delete asked before the tree moves it to the trash.
- */
 internal class ChartFiles(
     private val host: ChartsHost,
     private val vaultPath: String,
@@ -53,7 +49,6 @@ internal class ChartFiles(
         if (isShown) list()
     }
 
-    // One reading at a time: an older one, ended last, would leave the list as it was.
     private fun list() {
         val paths = host.state.value.paths
         listing?.cancel()
@@ -87,7 +82,6 @@ internal class ChartFiles(
         targets
     )
 
-    // The notes are read again when asked: one may have been changed since the list showed.
     fun askDelete(path: RelativePath) {
         host.launchLogged(DELETE_FAILED) {
             val usedBy = usersOf(targets = setOf(path))[path].orEmpty()
@@ -96,7 +90,6 @@ internal class ChartFiles(
         }
     }
 
-    // The vault's tree moves it to the trash, as it does any file, and drops its bookmark.
     fun delete() {
         val path = host.state.value.deleting
             ?.path ?: return
@@ -104,7 +97,6 @@ internal class ChartFiles(
         host.emit(ChartsEffect.MoveToTrash(path))
     }
 
-    // In the charts' folder; a name already taken is said, not changed: the person chose it.
     fun create(name: String) {
         host.launchLogged(CREATE_FAILED) {
             val trimmed = name.trim()
@@ -118,7 +110,7 @@ internal class ChartFiles(
 
             host.reduce { current ->
                 current.copy(
-                    // The tree may have listed the new file already: listed twice, the gallery's grid fails.
+                    // The tree may already list the new file; a duplicate path crashes the gallery's grid.
                     (current.paths + path).distinct(),
                     isNaming = false,
                     nameError = null
@@ -129,7 +121,6 @@ internal class ChartFiles(
         }
     }
 
-    // The vault's charts but [own], and the file at [path] when it is there: the list may not have caught up.
     private suspend fun refusalOf(
         name: String,
         path: RelativePath,
@@ -145,8 +136,7 @@ internal class ChartFiles(
         )
     }
 
-    // Checked here, so the tree's rename, which has no field on screen for it, only meets the disk's own refusals. The
-    // chart's change waiting to be saved is written first ([saveFirst]): later, its old path would be gone.
+    // Pending chart changes are saved first ([saveFirst]): after the rename the old path is gone.
     fun rename(name: String, saveFirst: suspend (RelativePath) -> Outcome<Unit, NotesError>) {
         val path = host.state.value.renaming ?: return
 
@@ -156,8 +146,7 @@ internal class ChartFiles(
             val target = path.folder.child(fileName)
             val isSame = target == path
 
-            // Only its letters' case or how its accents are written changed: the disk of macOS and Windows finds the
-            // chart itself under the name.
+            // A case or accent-form change only: macOS and Windows disks find the chart itself under the new name.
             val isOwnName = nameKeyOf(target.value) == nameKeyOf(path.value)
 
             val taken = if (isOwnName) null else refusalOf(trimmed, target, path)
@@ -170,8 +159,7 @@ internal class ChartFiles(
         }
     }
 
-    // The copy is named as the tree names one ("Orders copy", then "Orders copy 1"), beside the chart. One drawn is
-    // copied as it shows: read from its file, the copy would lack the change not saved yet.
+    // A drawn chart is copied as shown: its file may lack changes not saved yet.
     fun duplicate(intent: ChartsIntent.OnDuplicate) {
         host.launchLogged(CREATE_FAILED) {
             val drawn = host.state.value.drawn[intent.path]

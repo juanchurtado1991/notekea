@@ -1,6 +1,5 @@
 package app.notekea.sync.domain
 
-/** The settings, in memory; while [isFull], writing throws. */
 class FakeSyncSettingsStore : SyncSettingsStore {
     var isFull = false
     val settings = mutableMapOf<String, SyncSettings>()

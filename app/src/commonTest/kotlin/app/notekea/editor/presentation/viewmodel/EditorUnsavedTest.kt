@@ -16,7 +16,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Text that could not be saved is never dropped when the note is left or the window closes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorUnsavedTest : EditorViewModelTestBase() {
     @Test
@@ -101,7 +100,6 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
             open(WELCOME)
             store.refused.clear()
 
-            // Another run of the app: nothing of the first is left but the disk.
             val reopened = fixture.create()
 
             listOf(EditorIntent.OnOpen(AREPAS), EditorIntent.OnSaveShortcut, EditorIntent.OnOpen(null)).forEach {
@@ -115,7 +113,6 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
             assertTrue(fixture.drafts.drafts.isEmpty())
         }
 
-    // Only leaving the note deleted the draft: after a crash it came back over what was written since.
     @Test
     fun `a draft saved again does not come back over newer text, the note never left`() =
         runViewModelTest(::viewModel) {
@@ -232,7 +229,6 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
             assertEquals(NotesError.OperationFailed(WELCOME.value), viewModel.state.value.loadError)
         }
 
-    // Until 2026-12-29 what was typed under the question was only in memory: a power cut took all of it.
     @Test
     fun `text typed while a conflict waits is on the disk at each autosave, and comes back asking again`() =
         runViewModelTest(::viewModel) {
@@ -314,7 +310,6 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
         )
     }
 
-    // The draft was left behind, and came back over the note once the app died.
     @Test
     fun `text the disk refuses leaves no draft once it is typed back to the saved one`() =
         runViewModelTest(::viewModel) {

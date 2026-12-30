@@ -14,10 +14,8 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The links to an entry follow it through the renames made while they were still to be updated. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RenamesInARowTest : VaultTreeViewModelTestBase() {
-    // The links of [text], in a note of the vault, once [renames] are made faster than the disk is read.
     private fun TestScope.after(text: String, vararg renames: Pair<String, String>): String? {
         listOf("F/x.md", "D.md", INDEX).forEach {
             scanner.addNote(file(it))
@@ -87,7 +85,6 @@ class RenamesInARowTest : VaultTreeViewModelTestBase() {
         )
     }
 
-    // Read again as if it had not been rewritten, its new link led one folder too far up.
     @Test
     fun `a note already updated is left as it is when another is renamed meanwhile`() = runTest(testDispatcher) {
         listOf("A/One.md", "A/Two.md", "A/index.md", "index.md").forEach {
@@ -114,7 +111,6 @@ class RenamesInARowTest : VaultTreeViewModelTestBase() {
         assertEquals("[i](../index.md)", contents.texts[path("A/B/One.md")])
     }
 
-    // The tree remembered from the last run holds no attachments: a folder of pictures renamed left its links broken.
     @Test
     fun `an entry renamed before the vault is scanned has its links updated once it is`() = runTest(testDispatcher) {
         rememberedOnly(INDEX)

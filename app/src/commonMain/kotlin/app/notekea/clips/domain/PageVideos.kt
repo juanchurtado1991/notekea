@@ -2,10 +2,6 @@ package app.notekea.clips.domain
 
 import app.notekea.core.notes.domain.YouTubeLinks
 
-/**
- * The YouTube videos a page plays, as its HTML embeds them: YouTube's player in
- * an `<iframe>`, with the title it gives it, or a `<lite-youtube>` element; at most [MAX_VIDEOS], each once.
- */
 object PageVideos {
     private const val MAX_VIDEOS = 10
     private val IFRAME = Regex("<iframe\\b[^>]*>", RegexOption.IGNORE_CASE)
@@ -39,7 +35,6 @@ object PageVideos {
             .toList()
     }
 
-    // "//www.youtube.com/embed/…" as a page writes it, whole.
     private fun addressOf(source: String): String = if (source.startsWith("//")) "https:$source" else source
 
     private fun valueOf(tag: String, attribute: Regex): String? = attribute

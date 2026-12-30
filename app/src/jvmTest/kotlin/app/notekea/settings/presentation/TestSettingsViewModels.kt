@@ -29,7 +29,6 @@ import app.notekea.settings.presentation.suggestions.SuggestionSettingsViewModel
 import kotlinx.coroutines.flow.emptyFlow
 import kotlin.time.Clock
 
-/** Settings' view models over fakes, for the screen tests that open the dialog without Koin. */
 fun testSettingsViewModels(
     appearanceStore: AppearanceStore = FakeAppearanceStore()
 ): SettingsViewModels = SettingsViewModels(

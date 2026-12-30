@@ -5,15 +5,7 @@ import app.notekea.core.domain.figures.FigureReader
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * Every line that writes a word, with its figure, and their total, gathered by the app so the model neither finds nor
- * adds them.
- */
 internal object WrittenFigures {
-    /**
-     * What count says of [word] in [texts] (each note's name and text), found in [place]; null when none writes it.
-     * The lines a word of the [task] picks out are added apart too; [vault] holds every note's folded text.
-     */
     fun of(
         word: String,
         place: String,
@@ -37,7 +29,6 @@ internal object WrittenFigures {
             ?.let { "\nThese ${it.size} figures add up to ${sumOf(it)}." }
             .orEmpty()
 
-        // The notes with none of these lines: a word many of them write too is a common one, and picks out nothing.
         val others = vault.filterNot { text -> words.all { it in text } }
 
         return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place:\n" +
@@ -57,7 +48,6 @@ internal object WrittenFigures {
         return if (left > 0) "$shown\n(and $left more)" else shown
     }
 
-    // The lines that write the word and a figure apart from it: whether it is the word's is not known, so it is said.
     private fun unreadOf(lines: List<Line>, word: String): String {
         val (added, others) = lines.partition { it.figure != null }
         val unread = others.filter { it.hasFigures }
@@ -66,8 +56,6 @@ internal object WrittenFigures {
         return "\nNot added, as their figure is not beside \"$word\":\n${listed(unread)}"
     }
 
-    // The lines each word of the task picks out, added apart: every word that some figure lines write and some do not,
-    // as the first alone could be "total", with Kyoto's sum never told.
     private fun partsOf(figures: List<Line>, asked: List<String>, others: List<String>): String = asked
         .asSequence()
         .map { word -> word to figures.filter { it.writes(word) } }
@@ -121,12 +109,11 @@ internal object WrittenFigures {
         }
     }
 
-    // The figure the word names ("Day 3 spent: 40"), else the one right before it ("10 points"), else the one right
-    // after it ("points 10"): "Homework 1 (10 points), 27 August" is 10.
+    // Prefers the figure the word names, then the one just before it, then just after: "Homework 1 (10 points)" gives
+    // 10.
     private fun figureOf(line: String, word: String, figures: List<Figure>): Figure? {
         val mentions = Regex("${Regex.escape(word)}\\w*").findAll(line).map { it.range }.toList()
 
-        // Each figure after the word, with what is written between them.
         val after = mentions.flatMap { mention ->
             figures.mapNotNull { figure ->
                 between(line, mention, figure.range)?.takeIf { it.matches(BESIDE) }?.let { it to figure }
@@ -142,7 +129,6 @@ internal object WrittenFigures {
         return named?.second ?: before ?: after.firstOrNull()?.second
     }
 
-    // What [line] writes between [one] and the [other] after it; null when nothing is, or it does not come after it.
     private fun between(line: String, one: IntRange, other: IntRange): String? =
         if (other.first > one.last + 1) line.substring(one.last + 1, other.first) else null
 
@@ -159,14 +145,12 @@ internal object WrittenFigures {
     private const val MIN_WORD = 3
     private const val MIN_TASK_WORD = 4
 
-    // A common word is written in more than one of these many notes, and in more than a few.
     private const val COMMON_SHARE = 4
     private const val FEW_NOTES = 3
     private const val MOST_LINES = 40
     private const val MOST_PARTS = 4
     private const val LINE_CHARS = 160
 
-    // What may stand between a word and the figure after it, and what makes the word that figure's name ("spent: 40").
     private val BESIDE = Regex("[^\\p{L}\\p{N}]{1,4}")
     private val NAMING = Regex("[:：=]")
 }

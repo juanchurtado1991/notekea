@@ -3,18 +3,11 @@ package app.notekea.chat.domain.model
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * The words the model copied from a text, when the text writes them; "" when it copied none, null when the text does
- * not write them: that there are some was read, which was not. Accents and case aside, as "buscalo en internet" is
- * copied "búscalo en internet". How they come back is the caller's [Copy].
- */
+/** "" when none was copied; null when the text does not write the copied words. Accents and case are ignored. */
 internal object CopiedWords {
-    /** How the words found come back, and how loosely they are looked for. */
     enum class Copy {
-        /** The text's own characters where the words are, the words found exactly as folded. */
         AS_WRITTEN,
 
-        /** Folded, with any run of spaces as one, and a copy whose last word slipped kept up to it. */
         FOLDED
     }
 
@@ -23,7 +16,7 @@ internal object CopiedWords {
         Copy.FOLDED -> foldedOf(words, text)
     }
 
-    // Folding keeps every letter in its place, so where the folded words are is where the text writes them.
+    // Folding keeps every letter in place, so the folded position is the position in the original text.
     private fun asWrittenOf(words: String, text: String): String? {
         val wanted = TextFolder.foldInPlace(words.trim())
         val at = TextFolder.foldInPlace(text).indexOf(wanted)
@@ -40,8 +33,6 @@ internal object CopiedWords {
         val written = spacedOf(text)
         if (copied in written) return copied
 
-        // A copy that slips in its last word ("… monastery in lis본" for "lisbon") is the text's words up to it. One
-        // that differs before is not theirs.
         val whole = copied.substringBeforeLast(" ", "")
         return whole.takeIf { it.isNotEmpty() && " $it " in " $written " }
     }

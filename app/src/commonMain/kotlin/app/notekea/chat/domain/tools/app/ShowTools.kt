@@ -3,12 +3,9 @@ package app.notekea.chat.domain.tools.app
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 
-/** Tools that show something in the app at once, one per kind of step; they end the turn. */
 object ShowTools {
-    /** The tool that changes the theme; only it is told the app's theme names. */
     const val SET_THEME = "set_theme"
 
-    /** The tools, [setTheme] changing the theme and saying whether it knows the one named. */
     fun of(setTheme: suspend (String) -> Boolean): List<ShowTool> = listOf(
         ShowTool(
             "open_note",

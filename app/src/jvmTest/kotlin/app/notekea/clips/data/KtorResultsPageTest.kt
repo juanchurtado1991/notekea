@@ -11,7 +11,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The list of a search, from a real server; the app's own client asks nothing of this computer. */
 class KtorResultsPageTest {
     private val site = StandInSite(
         mapOf(

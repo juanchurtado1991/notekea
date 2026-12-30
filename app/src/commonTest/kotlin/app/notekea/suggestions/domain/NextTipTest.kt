@@ -5,7 +5,6 @@ import app.notekea.suggestions.domain.SuggestionFixtures.TODAY
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The tip of a day: the basics first, the one shown kept while not learnt, at most one new a day. */
 class NextTipTest {
     @Test
     fun `the first tip is the first not learnt, from the basics up`() {

@@ -4,7 +4,6 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** A [VaultSync] whose [status] the test sets, recording what it was asked. */
 class FakeVaultSync : VaultSync {
     override val status = MutableStateFlow<SyncStatus>(SyncStatus.NotConfigured)
     override val leftOut = MutableStateFlow<List<RelativePath>>(emptyList())

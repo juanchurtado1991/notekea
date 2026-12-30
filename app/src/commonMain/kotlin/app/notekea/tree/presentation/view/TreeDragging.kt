@@ -16,11 +16,6 @@ import app.notekea.tree.domain.TreeRow
 
 private const val DRAG_START_DP = 6
 
-/**
- * A row of the tree dragged with the pointer onto a folder, a note or the empty part, and dropped there ([onDrop]:
- * what, and into which folder): how a note goes into a folder without leaving the tree. [drag] says, while it lasts,
- * which row is dragged and where it would go.
- */
 internal fun Modifier.treeDrag(
     row: TreeRow,
     rows: () -> List<TreeRow>,
@@ -28,9 +23,7 @@ internal fun Modifier.treeDrag(
     drag: TreeDragState,
     onDrop: (path: RelativePath, folder: RelativePath) -> Unit
 ): Modifier = pointerInput(row.path) {
-    // A click with the mouse always moves a little, and the mouse's own drag slop is a fraction of a pixel: until the
-    // pointer has gone [DRAG_START_DP] from where it was pressed nothing is dragged and nothing is consumed, so the
-    // row's click still happens.
+    // Nothing is consumed until the pointer passes DRAG_START_DP, so a click that moves slightly still clicks.
     val startDistance = DRAG_START_DP.dp.toPx()
     var pressedAt = 0f
     var moved = Offset.Zero
@@ -72,13 +65,12 @@ internal fun Modifier.treeDrag(
         )
     }
 
-    // Written by hand: detectDragGestures consumes the move that passes the slop, which is what cancels the click.
+    // Written by hand: detectDragGestures consumes the move that passes the slop, which cancels the click.
     awaitEachGesture {
         val down = awaitFirstDown(false)
         if (!currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
         start(down.position)
 
-        // The pointer or the row gone drops nothing; the button let go drops where it is.
         try {
             while (true) {
                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
@@ -96,7 +88,6 @@ internal fun Modifier.treeDrag(
     }
 }
 
-// Where [row] starts down the list; 0 when it is not on screen.
 private fun LazyListState.offsetOf(row: TreeRow): Int = layoutInfo
     .visibleItemsInfo
     .firstOrNull { it.key == row.path.value }

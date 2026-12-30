@@ -30,10 +30,6 @@ import app.notekea.resources.related_linked
 import app.notekea.resources.related_open_beside
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The note's Related items: notes related by meaning, or the error that hides them, then "Already linked", folded
- * unless opened; omitted when it has neither.
- */
 fun LazyListScope.relatedItems(
     state: RelatedNotesState,
     onIntent: (RelatedNotesIntent) -> Unit,

@@ -50,11 +50,6 @@ import app.notekea.editor.presentation.view.EditorContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The editor toolbar, rendered headless on the AWT event thread and clicked where a person would:
- * buttons ask for their formatting, menus offer their choices, the tabs switch modes, and the toolbar stays in reach
- * when the note is scrolled. The click positions are those of a 1200 × 900 px window at 1.5 density.
- */
 class EditorToolbarTest {
     private val clock = SceneClock(frameNanos = SceneClock.MENU_FRAME_NANOS)
 

@@ -23,10 +23,6 @@ import app.notekea.core.presentation.nodes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Tab walks what has no shortcut of its own: the rail's bottom buttons, a section header, the segments and a bookmark
- * row, each showing it has the keyboard. The rail's daily buttons and the tree's rows stay out of the way.
- */
 class KeyboardReachScreenTest {
     private val clock = SceneClock()
 
@@ -114,7 +110,6 @@ class KeyboardReachScreenTest {
 
     private fun SemanticsNode.isFocused(): Boolean = config.getOrNull(SemanticsProperties.Focused) == true
 
-    /** What the node says, from itself or the text it holds. */
     private fun SemanticsNode.name(): String? {
         val own = config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
             ?: config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text

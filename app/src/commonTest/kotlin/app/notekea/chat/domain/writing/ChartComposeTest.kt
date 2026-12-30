@@ -19,7 +19,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A chart the chat makes: its steps and arrows drawn by the app into a `.canvas` file named by its title. */
 class ChartComposeTest {
     private val codec = GhostChartCodec()
     private val store = FakeNoteContentStore()
@@ -71,8 +70,6 @@ class ChartComposeTest {
         assertEquals(missing, problem)
     }
 
-    // "Improve the chart" made "FODA 1" beside the first (dogfood 2026-12-07): the chart of that name and place is the
-    // one changed, written over only as it is now; a new chart changes none.
     @Test
     fun `a chart drawn under the name and folder of one there changes that one, as it is now`() = runTest {
         val first = (drafted(text = "Pedido -> Enviar") as Outcome.Success).value
@@ -95,8 +92,6 @@ class ChartComposeTest {
         )
     }
 
-    // A chart of that name the chat did not draw is the person's own: drawn over, it would be a change nobody asked for
-    // (review of #196). The new chart takes the next free name and changes none.
     @Test
     fun `a chart named as one the chat did not draw takes the next free name`() = runTest {
         val path = RelativePath("Tienda/Pedidos.canvas")
@@ -116,7 +111,6 @@ class ChartComposeTest {
         )
     }
 
-    // A file of the chart's name that cannot be read is no chart to change: the new one takes the next free name.
     @Test
     fun `a chart named as a file that cannot be read takes the next free name`() = runTest {
         val path = RelativePath("Tienda/Pedidos.canvas")

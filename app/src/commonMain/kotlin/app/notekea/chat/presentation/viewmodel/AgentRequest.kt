@@ -7,11 +7,6 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * [task] to work on for [entry], with the chat before it: the [lastNotes] and [lastProperties] its last answer was of,
- * what it [searched] the web for, and the steps of the card before, already [done] or still [waiting]; [scope] is the
- * notes asked of, null for all.
- */
 internal class AgentRequest(
     val entry: ChatEntry,
     val task: TurnTask,

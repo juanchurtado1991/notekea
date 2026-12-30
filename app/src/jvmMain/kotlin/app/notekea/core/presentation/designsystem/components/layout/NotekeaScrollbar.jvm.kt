@@ -46,7 +46,6 @@ actual fun NotekeaLazyScrollbar(state: LazyListState, modifier: Modifier) {
     )
 }
 
-/** A rounded thumb in the muted color, faint until hovered. */
 @Composable
 private fun style(): ScrollbarStyle {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant

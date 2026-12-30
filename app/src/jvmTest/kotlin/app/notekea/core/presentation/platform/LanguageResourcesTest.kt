@@ -11,7 +11,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A string read in a language of its own, whatever the app is in: a reply is in its question's. */
 class LanguageResourcesTest {
     @AfterTest
     fun tearDown() {
@@ -46,7 +45,6 @@ class LanguageResourcesTest {
         )
     }
 
-    // The Spanish line had the limit written in it, so a new limit would have left it wrong.
     @Test
     fun `the arguments of a string are written in every language`() = runTest {
         val lines = listOf("en", "es").map { stringIn(it, Res.string.chat_problem_many, 80, 35) }

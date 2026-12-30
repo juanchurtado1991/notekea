@@ -1,23 +1,15 @@
 package app.notekea.architecture
 
-/**
- * A regex read as the text it matches, so its tokens are found whatever the spelling ([MarkdownTokens]): escapes
- * undone, counted repeats written out (`\[{2}` is `[[`), spaces and classes of markers made one character, a line's
- * start marked as [LINE_START] and an alternative's start as [OR]; a digit is `0`, any other class or escape [OTHER].
- */
 internal object RegexText {
     const val LINE_START = '\u0004'
     const val OR = '\u0003'
     const val OTHER = '\u0005'
 
-    /** Where a group opens and closes, its alternatives apart by [OR]. */
     const val GROUP_START = '\u0007'
     const val GROUP_END = '\u000E'
 
-    /** A class or an alternation of two list markers or more: `[-*+]`, `(-|\*)`. */
     const val LIST_CLASS = '\u000F'
 
-    /** A `(?<!…#…)`: what follows starts no tag's word, as a tag's own rule says. */
     const val TAG_BOUNDARY = '\u0006'
     private const val ORDERED_END = '\u0002'
     private const val BACKSLASH = '\u0001'
@@ -41,7 +33,6 @@ internal object RegexText {
         read = withoutNegativeLooks(read)
         read = GROUP_OPEN.replace(read, "(")
 
-        // A blank that may be there (`- ?\[`) is either way; one that may repeat or not (`\s*`) is none.
         read = SPACE.replace(read) {
             val quantifier = it.groupValues[1]
 
@@ -71,11 +62,9 @@ internal object RegexText {
         return withGroupsRead(withRepeatsWritten(read))
     }
 
-    // Counted and optional repeats written out ([runOf]): `\[{2}` is `[[`, `^#?` is `#`.
     private fun withRepeatsWritten(pattern: String): String {
         var read = pattern
 
-        // A repeated group keeps its alternatives apart: `(\*|_){2}` is `**`, `*_`, `_*` or `__`.
         read = GROUP_REPEAT.replace(read) {
             val inner = it.groupValues[1]
             repeated(if ('|' in inner) "($inner)" else inner, it.groupValues[2])
@@ -93,7 +82,6 @@ internal object RegexText {
             )
         }
 
-        // A group that may be there (`(?:\*\*|\[)*`) is either way; a character that may, none, but a mark's.
         read = OPTIONAL_GROUP.replace(read) { "(${it.groupValues[1]}|)" }
 
         read = OPTIONAL.replace(read) {
@@ -117,7 +105,6 @@ internal object RegexText {
         return GROUP_QUANTIFIER.replace(read, ")")
     }
 
-    // Groups and alternatives marked ([GROUP_START], [OR]), the rest's classes and escapes read as one character.
     private fun withGroupsRead(pattern: String): String {
         var read = pattern
 
@@ -139,10 +126,6 @@ internal object RegexText {
         }
     }
 
-    /**
-     * [pattern] with its escapes undone and a class or group of one character written as it (`[=]+`, `(=)+` and
-     * `\x3d+` are `=+`), its quantifiers kept: what a run's spelling is read in.
-     */
     fun decoded(pattern: String): String {
         var read = quotedOf(pattern = pattern).replace("\\\\", BACKSLASH.toString())
 
@@ -162,12 +145,10 @@ internal object RegexText {
         }
     }
 
-    /** Whether [pattern] ends a line: a `$`, `\z` or `\Z` that is no character. */
     fun isLineEnding(pattern: String): Boolean = LINE_END.containsMatchIn(
         quotedOf(pattern = pattern).replace("\\\\", BACKSLASH.toString())
     )
 
-    // `\1` and `\k<name>` as what their group holds: `^([-*_])(?:\s*\1){2,}` is a rule's three marks.
     private fun withBackreferences(pattern: String): String {
         val groups = mutableListOf<String>()
         val named = mutableMapOf<String, String>()
@@ -212,8 +193,6 @@ internal object RegexText {
         }
     }
 
-    // What opens a capturing group's text at [open] (`(` is "", `(?<year>` is "?<year>"); null for one that captures
-    // nothing.
     private fun captureOf(pattern: String, open: Int): String? {
         val name = NAMED_GROUP
             .matchAt(pattern, open + 1)
@@ -222,7 +201,6 @@ internal object RegexText {
         return name ?: if (pattern.getOrNull(index = open + 1) == '?') null else ""
     }
 
-    // `\Q…\E`, as Regex.escape writes a text: each character of it escaped instead.
     private fun quotedOf(pattern: String): String = QUOTED.replace(pattern) { quoted ->
         quoted
             .groupValues[1]
@@ -231,7 +209,6 @@ internal object RegexText {
             }.joinToString("")
     }
 
-    // `(?!…)` and `(?<!…)` look for what is not there: what they hold is never matched text.
     private fun withoutNegativeLooks(pattern: String): String {
         val read = StringBuilder()
         var at = 0
@@ -279,7 +256,6 @@ internal object RegexText {
         return at
     }
 
-    // The last character of the class [open] starts: a `]` right after `[` or `[^` is one of its characters.
     private fun classEnd(pattern: String, open: Int): Int {
         var at = open + 1
         if (pattern.getOrNull(index = at) == '^') at++
@@ -294,7 +270,6 @@ internal object RegexText {
         return at
     }
 
-    // The character an escape names: `\x23`, `\u0023`, `\x{23}`, `\043` or `\N{NUMBER SIGN}`.
     private fun codeOf(escape: MatchResult): Char {
         val (byte, unicode, braced, octal, name) = escape.destructured
 
@@ -320,9 +295,6 @@ internal object RegexText {
 
     private fun repeated(atom: String, count: String): String = atom.repeat(count.toInt())
 
-    // A repeated [atom], [least] times or more ([isMany]): a mark's character is there at least once, twice where its
-    // pair is a token (`\**` is `**`, `\[?\[?` is `[[`, `^#?` is `#`); any other, a word's `_`, `-` and `=` too
-    // (`-?\d`), as few times as it may.
     private fun runOf(atom: String, least: Int, isMany: Boolean): String {
         val char = atom.last()
 
@@ -345,8 +317,6 @@ internal object RegexText {
         return atom.repeat(count)
     }
 
-    // A class as one character: a class of list markers is `-`, of a box's states `x`, of digits `\d`, of one
-    // character that character; one holding marks each mark or [OTHER] ([membersOf]); any other is [OTHER].
     private fun classOf(written: String): String {
         if (written.startsWith("[^")) return OTHER.toString()
 
@@ -403,14 +373,12 @@ internal object RegexText {
         }
     }
 
-    // Each of [marks] an alternative, member by member (`[#@]` is `#` or another), [OTHER] one for the rest.
     private fun membersOf(marks: Set<Char>, isOtherHeld: Boolean): String {
         val members = marks.map { "\\$it" } + listOfNotNull(OTHER.toString().takeIf { isOtherHeld })
         return members.joinToString("|", "(", ")")
     }
 
-    // The Markdown marks a class holds as written, a range's only when it holds no letter or digit (`[!-$]`, not
-    // `[ -~]`); `_`, `-` and `=` only in a class of no words (`[-=]`, not `[a-z_-]`), where they are a word's.
+    // A range counts only if it holds no letter or digit; `_`, `-` and `=` only in classes without words.
     private fun marksOf(inside: String): Set<Char> {
         val chars = charsOf(inside, false)
         val isLetter = charsOf(inside = inside).any { it.isLetterOrDigit() }
@@ -453,11 +421,9 @@ internal object RegexText {
 
     private const val LIST_MARKERS = "-*+"
 
-    // A Markdown mark's characters, and those of them whose pair is a token too (`**`, `__`, `~~`).
     private const val MARK_CHARS = "#>`[]!|~*_-="
     private const val PAIRED_CHARS = "*_~"
 
-    // A mark's characters that are a word's too: `snake_case`, `x-y`, `a=b`.
     private const val WORD_CHARS = "_-="
     private val WORD_CLASS = Regex("\\\\[wdWDpP]")
     private const val ORDERED_MARK = "1\\."

@@ -26,7 +26,6 @@ private const val HEIGHT_DP = 26
 private const val COUNT_GAP_DP = 5
 private const val EMPTY_ALPHA = 0.5f
 
-/** A compact picker whose tabs show their [counts] (none when null); a click, Tab and Enter or Space choose one. */
 @Composable
 fun NotekeaCountTabs(
     labels: List<String>,
@@ -88,7 +87,6 @@ private fun RowScope.CountTab(
     }
 }
 
-/** A tab's count, fainter when it is zero. */
 @Composable
 private fun TabCount(count: Int, isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme

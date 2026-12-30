@@ -3,7 +3,6 @@ package app.notekea.core.domain.markdown
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Which lines of a text are code: fenced ones, and those indented as CommonMark reads them. */
 class MarkdownCodeTest {
     @Test
     fun `an indented line is code unless it goes on a paragraph`() {

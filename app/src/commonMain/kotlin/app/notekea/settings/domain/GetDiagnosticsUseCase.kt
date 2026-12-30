@@ -5,10 +5,6 @@ import app.notekea.core.domain.StringPatterns.SPACE
 import app.notekea.core.logging.domain.LogStore
 import app.notekea.core.platform.domain.SystemEnvironment
 
-/**
- * What Copy diagnostics puts on the clipboard: the app, OS and Java versions, and the last [LOG_LINES] lines of the
- * app's log, which never holds note text.
- */
 class GetDiagnosticsUseCase(private val systemEnvironment: SystemEnvironment, private val logStore: LogStore) {
     suspend operator fun invoke(): String {
         val header = listOf(
@@ -25,7 +21,6 @@ class GetDiagnosticsUseCase(private val systemEnvironment: SystemEnvironment, pr
     }
 
     companion object {
-        /** Enough to see what led to a problem, small enough to paste in a chat. */
         const val LOG_LINES = 100
         private const val TITLE = "Notekea diagnostics"
         private const val VERSION_LABEL = "Version: "

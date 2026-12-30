@@ -12,10 +12,6 @@ import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.tags.TagPickerIntent
 
-/**
- * What the editor of [pane], on the note at [path], asks of the tree, the tabs, the pickers, the other editor and the
- * window's dialogs ([onDialog]).
- */
 internal fun editorCallbacksOf(
     viewModels: WorkspaceViewModels,
     pane: Int,

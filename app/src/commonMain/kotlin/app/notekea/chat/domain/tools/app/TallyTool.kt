@@ -14,11 +14,6 @@ import app.notekea.core.domain.figures.FigureReader
 import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.notes.domain.NoteTextCache
 
-/**
- * Figures from lines of the notes read, worked out by the app: the model names the lines that count and those left out
- * with why; an item whose figure its line does not write is refused. A figure is worth what its line writes, sign and
- * all, and what the tally does not count is said.
- */
 class TallyTool(private val noteTextCache: NoteTextCache) :
     ChatTool,
     DistinctCalls {
@@ -44,7 +39,7 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         context: ToolContext
     ): String = "${call.text(HOW)} of ${call.list(ITEMS).size}"
 
-    // Two sums of three lines are two calls, as is a tally made again with its figures put right.
+    // Items are part of identity: two sums, or a corrected tally, are different calls.
     override suspend fun sameAs(call: ToolCall, context: ToolContext): String =
         "${call.text(HOW)} of ${call.list(name = ITEMS).joinToString(SEPARATOR)}"
 
@@ -57,8 +52,7 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         val items = call.list(name = ITEMS).filter { it.isNotBlank() }
         if (items.isEmpty()) return ToolResult("tally: no items. Give each \"figure | line\".")
 
-        // A total less another total asked as one difference of many figures would be worked out as the first less
-        // all the rest.
+        // A difference of many figures would be computed as the first less all the rest.
         val isUnclear = how == Tally.DIFFERENCE && items.size > 2
         if (isUnclear) return ToolResult(UNCLEAR)
 
@@ -103,8 +97,6 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
     private fun listed(title: String, lines: List<String>): String? =
         if (lines.isEmpty()) null else lines.joinToString("\n", "$title:\n") { "- $it" }
 
-    // The lines of every note the turn read; with none read yet, of every note the question is asked of, as a figure
-    // may come from a search.
     private suspend fun linesOf(context: ToolContext): List<NoteLine> {
         val read = context.reads.read.toSet()
 
@@ -126,8 +118,6 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             }
     }
 
-    // A line of a note read, with the note's name: an item may name the note, not the line's own words, as
-    // "1.240 € | Pedido maderas octubre", its line a table row.
     private class NoteLine(
         val text: String,
         val note: String,
@@ -135,7 +125,6 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
     )
 
     private sealed interface Checked {
-        /** The [figure] of [line], as its note writes it: [place] says which of the lines and of its figures. */
         class Counted(
             val line: String,
             val figure: Figure,
@@ -145,9 +134,7 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         class Refused(val problem: String) : Checked
     }
 
-    // The item's figure, on the line of the notes that writes it and shares the most words with the item's line; a
-    // line already counted only when no other is as close: the first line sharing "2026" is not the one counted, or
-    // the paid sessions would be shown for the unpaid ones.
+    // A line already counted is reused only if no other is as close, or paid items are shown for unpaid ones.
     private fun checkedOf(item: String, lines: List<NoteLine>, before: List<Checked>): Checked {
         val figure = item.substringBefore(SEPARATOR)
 
@@ -174,20 +161,17 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         val line = lines[at]
         val places = placesOf(amount, lines, at)
 
-        // A price written once and paid by several counts each time it is named.
         val place = places.firstOrNull { it !in used } ?: places.first()
 
         return Checked.Counted(line.text.take(LINE), line.figures[place.second], place)
     }
 
-    // Where the line [at] writes [amount]: the line, and which of its figures.
     private fun placesOf(amount: Figure, lines: List<NoteLine>, at: Int): List<Pair<Int, Int>> = lines[at]
         .figures
         .withIndex()
         .filter { (_, figure) -> isSame(figure, amount) }
         .map { (index, _) -> at to index }
 
-    // Whether [one], as its note writes it, may be [other], as the model wrote it: "1250" is "1.250", "45" is "-45".
     private fun isSame(one: Figure, other: Figure): Boolean =
         FigureValues.isAmong(one.written, FigureValues.readingsOf(other.written))
 
@@ -199,11 +183,7 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         }
     }
 
-    private enum class Tally(
-        val written: String,
-        // Whether it works out one figure of the kind of those it is given, which are then of one unit.
-        val isOfOneUnit: Boolean = true
-    ) {
+    private enum class Tally(val written: String, val isOfOneUnit: Boolean = true) {
         SUM("sum"),
         AVERAGE("average"),
         COUNT("count", false),

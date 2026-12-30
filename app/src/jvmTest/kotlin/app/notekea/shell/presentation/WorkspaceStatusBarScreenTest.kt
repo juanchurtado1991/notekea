@@ -17,11 +17,6 @@ import app.notekea.shell.presentation.workspace.WorkspaceStatusBar
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The workspace's status bar, rendered headless: the vault and the note's folders, the scan while it
- * runs, then the cursor's place in the file (after the frontmatter's lines) and the words; a note with no count says
- * less. Neither shows its line endings or encoding.
- */
 class WorkspaceStatusBarScreenTest {
     @Test
     fun `the bar says where the note is, the scan, the cursor in the file, words and save state`() {

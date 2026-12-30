@@ -4,7 +4,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 
-/** A watcher the test drives: every [emit] reaches the collector of [watch]. */
 class FakeFileWatcher : FileWatcher {
     private val changes = Channel<VaultChange>(Channel.UNLIMITED)
 

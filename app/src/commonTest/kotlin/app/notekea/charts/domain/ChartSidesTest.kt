@@ -4,7 +4,6 @@ import app.notekea.core.domain.Point
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The four dots of a box, the magnet that snaps a dragged arrow to a box near it, and an arrow kept on its sides. */
 class ChartSidesTest {
     private val step = box("c1", 0, 0)
     private val decision = box("c2", 400, 0)

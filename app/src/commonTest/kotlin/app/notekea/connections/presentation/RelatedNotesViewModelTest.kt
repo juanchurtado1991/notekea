@@ -20,10 +20,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The Related section: it follows the open note, searches once the person pauses typing and when
- * the index ends a run, and tells a failing model apart.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RelatedNotesViewModelTest : ViewModelTestBase() {
     private val contents = FakeNoteContentStore()

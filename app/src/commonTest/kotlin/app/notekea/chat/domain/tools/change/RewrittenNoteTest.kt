@@ -6,7 +6,6 @@ import app.notekea.chat.domain.actions.PlannedStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note written again once more takes the earlier one's place; another note's is its own. */
 class RewrittenNoteTest {
     private fun rewritten(note: String, text: String) = PlannedStep(
         ActionKind.REWRITE_NOTE,

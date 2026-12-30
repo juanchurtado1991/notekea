@@ -7,16 +7,13 @@ import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.CardLine
 
-/** Reads a note's [text] line by line to tell which lines open a block of [NoteBlocks]. */
 internal class BlockReader(
     private val text: CharSequence,
     private val isDeck: Boolean,
     private val written: Int? = null
 ) {
-    // Fences as every other reader takes them: only a fence of the same character, as long, closes one.
     private val fences = FenceTracker()
 
-    /** Reads the line from [start] to [end], after the one [before] it. */
     fun read(before: LineRead, start: Int, end: Int): LineRead {
         val wasOpen = fences.isOpen
 
@@ -42,7 +39,6 @@ internal class BlockReader(
         // The fence being typed has no end yet: the rest of the note is not its code.
         if (!isFenceWritten) fences.read(text, start, end)
 
-        // A fence in a quote or a list item is part of it.
         val isFence =
             !wasOpen &&
                 fences.isOpen &&
@@ -50,7 +46,6 @@ internal class BlockReader(
 
         val isDivider = !wasOpen && isDivider(before, start, end)
 
-        // Nothing else is in the line of one of these, so what follows it is another block.
         val isWhole =
             isFile ||
                 isDivider ||
@@ -65,7 +60,6 @@ internal class BlockReader(
                 before.isAfterAlone
         )
 
-        // An indented line after a blank one goes on with the list item or the code above it.
         val opens =
             textStart == start &&
                 (isAfterText || (isAlone && start > 0)) &&
@@ -95,7 +89,7 @@ internal class BlockReader(
         return MarkdownSyntax.FENCE_LINE.containsMatchIn(line)
     }
 
-    /** Whether the line is a divider; dashes right under a paragraph line make it a setext heading instead. */
+    /** Dashes right under a paragraph line make a setext heading, not a divider. */
     private fun isDivider(before: LineRead, start: Int, end: Int): Boolean {
         val isCandidate = start < end && MarkdownBlocks.isRuleChar(text[start])
         if (!isCandidate) return false
@@ -116,13 +110,12 @@ internal class BlockReader(
         return NoteCard.isDivider(line.trimEnd())
     }
 
-    // The line that ends right before [start].
     private fun lineBefore(start: Int): String {
         val end = (start - 1).coerceAtLeast(0)
         return text.substring(text.lineStartAt(end), end)
     }
 
-    // Read on every key: only a line with the card's mark is copied to be read.
+    // Read on every key, so only a line with the card's mark is copied.
     private fun isCard(text: CharSequence, start: Int, end: Int): Boolean {
         var isMarked = text.startsWith(CardLine.SCHEDULE_OPEN, start)
         var index = start
@@ -137,7 +130,6 @@ internal class BlockReader(
         return CardLine.of(line = line) != null || CardLine.isSchedule(line)
     }
 
-    /** A line of one to six `#` and a space, as the outline reads headings; it opens a block without a blank line. */
     private fun isHeading(text: CharSequence, start: Int, end: Int): Boolean {
         val marks = LineMarks.of(text.substring(start, end))
         val isTitled = marks.textStart > marks.headingLevel

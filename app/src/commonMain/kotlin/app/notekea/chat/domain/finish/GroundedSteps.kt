@@ -5,10 +5,6 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * A proposal's note written from notes it does not name is written from those the agent read, and from the [pages] the
- * newest message writes and the turn read too when no step of the proposal names a page.
- */
 internal object GroundedSteps {
     fun of(
         proposal: AgentProposal,

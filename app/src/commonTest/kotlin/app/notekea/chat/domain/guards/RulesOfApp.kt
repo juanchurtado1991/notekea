@@ -21,7 +21,6 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
 
-/** The app's own rules, and a turn to ask them of. */
 internal object RulesOfApp {
     private const val TODAY = "2026-12-16"
 

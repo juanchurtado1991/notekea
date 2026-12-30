@@ -10,10 +10,6 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * Finds the open note's related notes after a note opens, after typing stops and when the index ends a run; a newer
- * search drops the one under way. Never writes to a note.
- */
 class RelatedNotesViewModel(
     private val vaultPath: String,
     private val findRelatedNotes: FindRelatedNotesUseCase
@@ -59,7 +55,6 @@ class RelatedNotesViewModel(
         }
     }
 
-    /** Drops the search under way and starts another [after] a delay, on the text as it is then. */
     private fun find(after: Duration) {
         val note = state.value.note ?: return
         search?.cancel()
@@ -100,7 +95,6 @@ class RelatedNotesViewModel(
     private companion object {
         const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error finding related notes"
 
-        // Another note: soon, so the section follows the tab. Typing: once the person pauses, not at every key.
         val NOTE_DELAY = 200.milliseconds
         val TYPING_DELAY = 1_500.milliseconds
     }

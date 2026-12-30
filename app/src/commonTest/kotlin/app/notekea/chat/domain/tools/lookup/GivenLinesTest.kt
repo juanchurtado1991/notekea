@@ -32,13 +32,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The lines a note read gives of the notes on its topic: which they are, and that they are no reading of them. */
 class GivenLinesTest {
     private val store = FakeNoteContentStore()
     private val cache = NoteTextCache(store)
     private val read = ReadTool(cache)
 
-    // Notes of one tag, by their path, with their text.
     private fun entriesOf(notes: Array<out Pair<String, String>>): List<NoteEntry> = notes.map { (path, text) ->
         store.texts[RelativePath("$path.md")] = text
         entry("$path.md", metadata = tags("shop"))
@@ -50,7 +48,6 @@ class GivenLinesTest {
         entriesOf(notes)
     )
 
-    // What the model is shown of the note [path], read this turn.
     private suspend fun readOf(state: TurnState, path: String): String {
         val call = ToolCall(ReadTool.NAME, mapOf(ReadTool.NOTE to path))
         val result = read.run(call, state.turn)
@@ -198,7 +195,6 @@ class GivenLinesTest {
         assertEquals(listOf(3, 1), shown.map { text -> codes.count { "$it waits" in text } })
     }
 
-    // A row given as "Weekly menu: Tuesday | …" was copied into the note's table with its heading.
     @Test
     fun `each line is given as its note writes it, its heading apart and once`() = runTest {
         val state = stateOf(

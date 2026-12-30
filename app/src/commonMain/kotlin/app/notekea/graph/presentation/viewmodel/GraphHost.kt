@@ -7,10 +7,6 @@ import app.notekea.graph.domain.NoteGraph
 import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphState
 
-/**
- * What the graph's parts share with [GraphViewModel]: the vault's [notes], the [graph] built from them, which a link
- * changes, and [change], which redraws the graph.
- */
 internal interface GraphHost : ViewModelHost<GraphState, GraphEffect> {
     val notes: Map<RelativePath, NoteEntry>
     var graph: NoteGraph?

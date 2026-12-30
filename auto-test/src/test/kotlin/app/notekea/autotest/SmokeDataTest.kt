@@ -5,13 +5,12 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A process that built the test data leaves nothing in the temp folder when it ends. */
 class SmokeDataTest {
     @Test
     fun `the test data a process built is gone when it ends`() {
         val java = File(System.getProperty("java.home"), "bin/java").path
 
-        // The classpath in a file: on Windows a command line holds 32,000 characters, fewer than it has.
+        // The classpath goes in a file: Windows limits a command line to 32,000 characters.
         val classpath = File.createTempFile("smoke-data-classpath", ".txt").apply {
             writeText("-cp \"${System.getProperty("java.class.path").replace("\\", "/")}\"")
             deleteOnExit()
@@ -24,7 +23,7 @@ class SmokeDataTest {
         val isDone = process.waitFor(BUILT_SECONDS, TimeUnit.SECONDS)
         val printed = process.inputStream.bufferedReader().readLines()
 
-        // Its folder is the one printed under the temp folder, so a line printed after it is never taken for it.
+        // The folder is the line under the temp folder, so a line printed later is never taken for it.
         val temp = File(System.getProperty("java.io.tmpdir")).canonicalPath
 
         val built = printed.last {
@@ -40,7 +39,6 @@ class SmokeDataTest {
     }
 }
 
-/** Builds the test data and prints its folder: the process [SmokeDataTest] starts. */
 object SmokeDataBuilt {
     @JvmStatic
     fun main(args: Array<String>) {

@@ -13,18 +13,12 @@ import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * The web's checks: what each finds wrong. When it is told, and how it stands with the others, is said in `ChatRules`.
- */
 internal object WebChecks {
-    // Refused every time, the note read or not: a model that read "People/Laura Castro" still searches its name
-    // with "phone number", and the pages it finds are approved and read.
     suspend fun detailsSearched(call: ToolCall, state: TurnState): String? {
         val query = call.text(WebSearchTool.QUERY)
 
         val named = noteNamedIn(folded(query), state.turn.notes.map { it.file.path }) ?: return null
 
-        // With no reading of what it looks for, it is not sent.
         val contact = state.turn.wordsFor(WordsQuestions.CONTACT, query)
         if (contact?.isEmpty() == true) return null
 
@@ -34,9 +28,7 @@ internal object WebChecks {
             "note $note, or say the notes do not hold it.)"
     }
 
-    // Refused every time, by what the search sends: "search the web for my weekly review" searches the person's own
-    // note (not "add … to my Lisbon trip note"), as "weekly review template" would be searched from it and
-    // appended. A search for anything else in the same task is sent.
+    // Refused every time: searching the web for the person's own note would send its words out.
     suspend fun ownNoteSearched(call: ToolCall, state: TurnState): String? {
         val query = folded(call.text(WebSearchTool.QUERY))
 
@@ -48,7 +40,6 @@ internal object WebChecks {
             .ifEmpty {
                 return null
             }.let { named ->
-                // With no reading of what is searched, the note named is it, and the search is not sent.
                 val own = state.turn.wordsFor(WordsQuestions.OWN_SEARCHED) ?: return@let named
                 named.filter { isNamedIn(folded(own), it) }
             }
@@ -61,13 +52,8 @@ internal object WebChecks {
             "answer from it; when two notes share its name, ask which.)"
     }
 
-    /** The pages the turn may read: those the task writes, then the trusted ones its searches found. */
     fun pagesOf(state: TurnState): List<String> = (WebAsked.pagesOf(state.task) + state.turn.web.readable).distinct()
 
-    /**
-     * Whether the web is asked for and still to search: the request writes no page to read instead, nothing was
-     * searched or read, and no search was refused.
-     */
     fun isSearchDue(state: TurnState): Boolean {
         val canSearch = state.tools[WebSearchTool.NAME] != null && Move.SEARCH_WEB !in state.banned
         val isSearched = state.hasMade(WebSearchTool.NAME) || state.hasMade(FetchTool.NAME)
@@ -78,18 +64,15 @@ internal object WebChecks {
             WebAsked.pagesOf(state.task).isEmpty()
     }
 
-    /** Whether a change only names its page ("delete the note that links to https://…"), read if the model wants it. */
     fun isOnlyNamed(state: TurnState): Boolean =
         state.kind == WorkKind.ORGANIZE &&
             !state.isWeb &&
             state.writes == Writes.NOTHING
 
-    /** Whether the turn keeps a page whole, clipped into a note: the clip reads it. */
     fun isClipped(state: TurnState): Boolean = state.turn.work.changes.any {
         it.kind == ActionKind.CLIP_URL
     }
 
-    // The note a search names by its title: two words or more, eight letters at least.
     private fun noteNamedIn(
         query: String,
         notes: List<RelativePath>
@@ -102,10 +85,8 @@ internal object WebChecks {
         return isSpecific && WholeWord.of(title).containsMatchIn(query)
     }
 
-    // Lowercase and without accents: the note "Hernan Cabrera" is the person a search writes "Hernán Cabrera".
     private fun folded(text: String): String = TextFolder.fold(text).trim()
 
-    // A title of two words or more, eight letters at least ("Laura Castro", "Weekly review"): one word alone
-    // ("Greenhouse", "Home") is too often only a word of what is searched.
+    // A one-word title ("Home") is too often just a word of what is searched.
     private const val SPECIFIC_TITLE = 8
 }

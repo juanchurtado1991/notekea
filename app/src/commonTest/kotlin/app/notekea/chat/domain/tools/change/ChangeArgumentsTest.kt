@@ -15,10 +15,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What a change tool makes of the arguments a model writes: a value written as a number, an object around it, a refusal
- * that says what is wrong, a key on the whole text and a change corrected in place of the one before.
- */
 class ChangeArgumentsTest {
     private fun contextOf(task: String, template: String = "") = ToolContext(
         VAULT,
@@ -42,7 +38,6 @@ class ChangeArgumentsTest {
         ?.values
         ?.last()
 
-    // E2: a priority could only be a string, and came out "{2}" or "}".
     @Test
     fun `a value may be a number in the grammar, and a bare number reaches the step as its text`() = runTest {
         val context = contextOf("set priority 3 on my Lisbon trip")
@@ -68,7 +63,6 @@ class ChangeArgumentsTest {
         )
     }
 
-    // E1: `{"value": 2}` became `value": 2`; E3: a refusal printed `Missing(kind=SET_PROPERTY, field=VALUE)`.
     @Test
     fun `an object around a value is its value, and braces alone are refused quoting what was written`() = runTest {
         val context = contextOf("set priority 2 on my Lisbon trip")
@@ -112,7 +106,6 @@ class ChangeArgumentsTest {
         )
     }
 
-    // The review of 2026-12-28: every mark at an end was taken off, so 6" was written as 6.
     @Test
     fun `a value keeps the marks that are its own, and loses the pair a broken call puts around it`() {
         assertEquals(
@@ -122,8 +115,6 @@ class ChangeArgumentsTest {
         )
     }
 
-    // Suite3 3, batches 18u and 18w: the person's words written as a new note's template were refused as no note,
-    // then as no template, and create_note was called again the same five times. A template no note is, is none.
     @Test
     fun `a template the vault has no note of is left out, and the note is made`() = runTest {
         val words = "anota esto: el dentista me dijo q vuelva en marzo"
@@ -140,7 +131,6 @@ class ChangeArgumentsTest {
         assertEquals(listOf("create_note: added", null), listOf(said.substringBefore("."), step[ActionField.TEMPLATE]))
     }
 
-    // Review of 693c52c83: a template the task asks for under a name no note has is refused, never dropped.
     @Test
     fun `a template the task asks for that names no note is refused`() = runTest {
         val said = said(
@@ -152,7 +142,6 @@ class ChangeArgumentsTest {
         assertEquals("create_note: not added", said.substringBefore(","))
     }
 
-    // L11, E9: two texts alike in their first 60 characters were one call, and a correction was added beside.
     @Test
     fun `the repeat key is the whole text, and a change on more notes replaces the one it corrects`() = runTest {
         val context = contextOf("set status to done on Home and my Lisbon trip")
@@ -203,8 +192,6 @@ class ChangeArgumentsTest {
         )
     }
 
-    // Third held-out batch 6 (12B at 3 bits): the arepas were drawn with a "Serve" step the recipe has not, then
-    // drawn again without it, and the first drawing was kept.
     @Test
     fun `a chart drawn again by its title replaces its first drawing, one chart kept`() = runTest {
         val context = contextOf("make a flowchart of the arepas recipe")

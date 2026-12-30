@@ -16,7 +16,6 @@ import app.notekea.resources.error_vault_repository_refused
 import app.notekea.vault.domain.VaultError
 import org.jetbrains.compose.resources.stringResource
 
-/** A [VaultError] in plain language, with its folder written the way users read paths (`~/Notes`). */
 @Composable
 internal fun vaultErrorMessage(error: VaultError, platformConventions: PlatformConventions): String {
     val shown: (String) -> String = {

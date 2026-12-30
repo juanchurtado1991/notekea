@@ -7,7 +7,6 @@ import app.notekea.core.platform.domain.Shortcut
 import app.notekea.core.platform.domain.ShortcutKey
 import app.notekea.core.platform.domain.ShortcutModifier
 
-/** Linux conventions for previews and presentation tests, so every feature shows the same shortcuts and paths. */
 object PreviewPlatformConventions {
     private const val APP_DATA = "/home/ana/.local/share/notekea"
     private const val HOME = "/home/ana"

@@ -11,17 +11,12 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val PDF_EXTENSION = "pdf"
 
-/** The icon of a file that is not a note, by its kind: a picture, a sound or a video, or anything else (a PDF too). */
 fun fileIconOf(path: RelativePath): ImageVector = when {
     AttachmentKind.of(name = path.name) == AttachmentKind.IMAGE -> NotekeaIcons.ImageFile
     KnownFiles.isMedia(path) -> NotekeaIcons.MediaFile
     else -> NotekeaIcons.OtherFile
 }
 
-/**
- * The color of a file's icon, so the kinds tell apart at a glance (pictures green, PDFs red, sounds and videos
- * violet); null for notes, folders and other files, which keep the muted icon color.
- */
 @Composable
 fun fileTintOf(path: RelativePath): Color? = when {
     path.isMarkdown -> null

@@ -18,7 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A change of a note moved or renamed before it in the same plan is made from the note where the vault has it now. */
 class MovedNoteChangesTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
@@ -82,7 +81,6 @@ class MovedNoteChangesTest {
         assertEquals(listOf(GROCERIES to null, draft.path to draft.text), carded)
     }
 
-    // "Move Ideas to Archive, make a new Ideas": a step after both finds the new one, whatever the vault has there now.
     @Test
     fun `where the plan makes a note in the place of one it took away, the old one is not read`() = runTest {
         store.texts[GROCERIES] = "1. Milk"

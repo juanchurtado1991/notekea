@@ -13,13 +13,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The open vault's sync in the status bar and the conflict banner. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncStatusViewModelTest : ViewModelTestBase() {
     private val sync = FakeVaultSync()
     private val store = FakeNoteContentStore()
 
-    // The smoke of 4.2-02: the conflict copy is itself an edit, so the vault syncs again while the banner shows.
     @Test
     fun `a conflict stays on the banner and under review while the vault syncs again`() = runTest(testDispatcher) {
         store.texts[PLAN] = "theirs"
@@ -61,7 +59,6 @@ class SyncStatusViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // The code review of 2026-11-22: the files left out of the repository for their size are named in a dialog.
     @Test
     fun `the files left out for their size show until OK, which tells the engine they were read`() =
         runTest(testDispatcher) {

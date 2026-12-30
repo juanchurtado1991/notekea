@@ -30,10 +30,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
-/**
- * No rule of the chat works against another: each contradiction once found in the app's list, by the turn that showed
- * it.
- */
 class ChatRulesTest {
     private val read = ReadTool(NoteTextCache(FakeNoteContentStore()))
     private val fetch = FetchTool({ Outcome.Success("") }, pagePassagesOf())
@@ -53,7 +49,6 @@ class ChatRulesTest {
         assertFailsWith<IllegalArgumentException> { TurnRules(listOf(reading, reading)) }
     }
 
-    // "Not searched: a person's phone is never looked up on the web", and then "nothing was searched, search first".
     @Test
     fun `a turn asked for the web is offered its end once a search was made or refused`() = runTest {
         val state = RulesOfApp.stateOf(
@@ -74,7 +69,6 @@ class ChatRulesTest {
         assertEquals(listOf(false, true), listOf(before, isEndOffered()))
     }
 
-    // A question after the note was made was told that no change was made.
     @Test
     fun `a note asked before is owed until it is made or on the card that waits`() {
         val reading = Asked("", setOf(AskedChange.NEW_NOTE), newest = emptySet())

@@ -34,7 +34,6 @@ import app.notekea.resources.sync_token_label
 import app.notekea.resources.sync_url_label
 import org.jetbrains.compose.resources.StringResource
 
-/** A setting's name on Show, as its screen labels it ("Access token"). */
 internal fun nameOf(place: SettingsPlace): StringResource = when (place) {
     SettingsPlace.CHAT_MEMORY_ON -> Res.string.settings_memory_on
     SettingsPlace.CHAT_MEMORY_FORGET_ALL -> Res.string.settings_memory_forget_all
