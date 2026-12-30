@@ -2,6 +2,7 @@ package app.notekea.feature.settings.data
 
 import app.notekea.core.common.AppDispatchers
 import app.notekea.core.common.Outcome
+import app.notekea.core.platform.domain.ProjectPages
 import app.notekea.feature.settings.domain.update.PublishedVersion
 import app.notekea.feature.settings.domain.update.ReleaseSource
 import app.notekea.feature.settings.domain.update.UpdateError
@@ -27,7 +28,9 @@ class GitHubReleaseSource(private val client: HttpClient, private val dispatcher
 
     override suspend fun newest(): Outcome<PublishedVersion?, UpdateError> = withContext(dispatchers.io) {
         try {
-            client.prepareGet(NEWEST) { header(HttpHeaders.UserAgent, USER_AGENT) }.execute(::versionOf)
+            client
+                .prepareGet(ProjectPages.NEWEST_RELEASE_API) { header(HttpHeaders.UserAgent, USER_AGENT) }
+                .execute(::versionOf)
         } catch (exception: IOException) {
             logger.w { "GitHub was not reached: ${exception::class.simpleName}" }
             Outcome.Failure(UpdateError.Offline)
@@ -63,7 +66,6 @@ class GitHubReleaseSource(private val client: HttpClient, private val dispatcher
         }
 
         private const val LOG_TAG = "GitHubReleaseSource"
-        private const val NEWEST = "https://api.github.com/repos/juanchurtado1991/notekea/releases/latest"
         private const val USER_AGENT = "Notekea"
         private const val TIMEOUT_MILLIS = 15_000L
         private const val MAX_BYTES = 1_000_000L

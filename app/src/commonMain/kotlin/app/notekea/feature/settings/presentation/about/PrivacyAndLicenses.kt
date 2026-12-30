@@ -6,6 +6,7 @@ import app.notekea.core.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.designsystem.platform.LocalLinkOpening
+import app.notekea.core.platform.domain.ProjectPages
 import app.notekea.resources.Res
 import app.notekea.resources.about_github
 import app.notekea.resources.about_licenses_failed
@@ -19,7 +20,6 @@ import app.notekea.resources.settings_about_privacy_text
 import app.notekea.resources.settings_about_source
 import org.jetbrains.compose.resources.stringResource
 
-private const val PRIVACY_URL = "$REPOSITORY_URL/blob/main/PRIVACY.md"
 
 @Composable
 internal fun PrivacyAndLicenses(state: AboutState, onIntent: (AboutIntent) -> Unit) {
@@ -34,7 +34,7 @@ internal fun PrivacyAndLicenses(state: AboutState, onIntent: (AboutIntent) -> Un
                     stringResource(Res.string.settings_about_privacy),
                     stringResource(Res.string.about_privacy_open),
                     stringResource(Res.string.settings_about_privacy_text)
-                ) { openLink(PRIVACY_URL) }
+                ) { openLink(ProjectPages.PRIVACY) }
             },
             {
                 AboutRow(
@@ -48,7 +48,7 @@ internal fun PrivacyAndLicenses(state: AboutState, onIntent: (AboutIntent) -> Un
                     stringResource(Res.string.settings_about_source),
                     stringResource(Res.string.about_github),
                     null
-                ) { openLink(REPOSITORY_URL) }
+                ) { openLink(ProjectPages.HOME) }
             }
         )
     )
