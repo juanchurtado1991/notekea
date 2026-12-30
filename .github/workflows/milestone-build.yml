@@ -2,7 +2,7 @@ name: Milestone build
 
 # A milestone's release candidate for its QA run: a tag `m<N>-rc<k>` (`m1-rc1`) packages Notekea and
 # Notekea QA on Windows, macOS and Linux and publishes them as a GitHub pre-release.
-# The installers are not signed until ROADMAP.md 5.3. A pull request that changes this workflow builds the installers
+# The installers are not signed (ROADMAP.md 5.3). A pull request that changes this workflow builds the installers
 # without publishing them, so the workflow is checked before a tag needs it.
 on:
   push:
@@ -42,6 +42,7 @@ jobs:
       - name: Download the installers
         uses: actions/download-artifact@v8
         with:
+          pattern: installers-*
           path: installers
           merge-multiple: true
 
@@ -49,6 +50,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          guides="https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/qa"
           cat > notes.md <<EOF
           Release candidate **${GITHUB_REF_NAME}** for the milestone's QA run. Testers install **Notekea QA** for their
           system: Notekea with its tests and the manager, which walks them through and ends with a report to send back.
@@ -59,8 +61,12 @@ jobs:
           | macOS | \`Notekea.QA-*.dmg\` | \`Notekea-*.dmg\` |
           | Linux (Debian, Ubuntu, Pop!_OS) | \`notekea-qa_*.deb\` | \`notekea_*.deb\` |
 
-          The installers are not signed yet: your system may ask to confirm that you want to open them (the guide
-          shows how).
+          How to install and test, step by step (in Spanish): [Windows](${guides}/GUIDE_WINDOWS.md),
+          [macOS](${guides}/GUIDE_MACOS.md), [Linux](${guides}/GUIDE_LINUX.md). The installers are not signed, so the
+          first time your system asks to confirm that you want to open them: the guide shows where to click.
+
+          **With m1-rc1 installed, uninstall it first:** its number is higher than this one's. Your notes stay where
+          they are. From this candidate on, each one installs over the last, and 1.0.0 over all of them.
           EOF
           gh release create "${GITHUB_REF_NAME}" installers/* --prerelease --title "Notekea ${GITHUB_REF_NAME}" \
             --notes-file notes.md
