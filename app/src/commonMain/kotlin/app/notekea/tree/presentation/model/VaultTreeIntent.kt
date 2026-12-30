@@ -31,9 +31,9 @@ sealed interface VaultTreeIntent {
 
     data class OnMovedByChat(val from: RelativePath, val to: RelativePath) : VaultTreeIntent
 
-    /** done completes once the preferences and every rename's links are saved. */
     data class OnTrashedByChat(val path: RelativePath) : VaultTreeIntent
 
+    /** [done] completes once the preferences and every rename's links are saved. */
     data class OnFlushRequest(val done: CompletableDeferred<Unit>) : VaultTreeIntent
 
     data object OnErrorDismiss : VaultTreeIntent

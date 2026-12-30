@@ -30,6 +30,7 @@ internal class RunningBrowser private constructor(private val process: BrowserPr
         val events = Channel<DevToolsEvent>(Channel.UNLIMITED)
 
         try {
+            // Per context: without its id it applies only to the browser's default one.
             devTools.call(TAKE_DOWNLOADS, BEHAVIOR to DENIED, context)
             val tab = devTools.call(CREATE_TAB, PageLoad.ADDRESS to PageLoad.BLANK, context).text(TARGET)
             val frame = requireNotNull(tab)

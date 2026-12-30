@@ -303,7 +303,7 @@ object SpokenLanguage {
             language?.takeUnless { isAbout }
         }
 
-    // A text of only shared words, few among many, is in a language not known here.
+    // Only shared words: the first language that has them, or none when they are few among the text's.
     private fun writtenIn(text: String): String? {
         val words = WORD
             .findAll(input = text)

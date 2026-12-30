@@ -8,6 +8,7 @@ import java.io.File
 class JvmSystemTrash(private val operatingSystem: OperatingSystem, private val runCommand: (List<String>) -> Int?) {
     fun moveToTrash(absolutePath: String): Boolean = when (operatingSystem) {
         OperatingSystem.LINUX -> {
+            // "--" ends the options, so a name starting with "-" is not read as one.
             runCommand(listOf(GIO, GIO_TRASH, END_OF_OPTIONS, absolutePath)) ==
                 SUCCESS
         }

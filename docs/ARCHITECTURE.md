@@ -300,10 +300,12 @@ themselves.
   file imports the icon library (Lucide, `LIBRARIES.md` §2). Enforced by Konsist.
 - **Missing piece? Add it to the design system**, not to the feature: a new file in `core.presentation.designsystem.components`
   named `Notekea<Element>` (or a descriptive name such as `EmptyState`), colors and sizes from the theme, optional
-  parts as nullable slots, and a sample in the gallery in the same pull request, in the components/ folder of its kind. Example still to come: snackbars.
-- **Enforced by Konsist:** outside `core.presentation.designsystem.components` and `core.presentation.designsystem.theme`, importing a
-  Material 3 component (`Button`, `OutlinedTextField`, `Tab`, `TabRow`, `Badge`, `AlertDialog`, `Card`, chips,
-  `Checkbox`, `Switch`, `DropdownMenu`, `Snackbar`… or `androidx.compose.material3.*`) fails the build.
+  parts as nullable slots, and a sample in the gallery in the same pull request, in the components/ folder of its
+  kind. Example still to come: snackbars.
+- **Enforced by Konsist:** outside `core.presentation.designsystem.components` and
+  `core.presentation.designsystem.theme`, importing a Material 3 component (`Button`, `OutlinedTextField`, `Tab`,
+  `TabRow`, `Badge`, `AlertDialog`, `Card`, chips, `Checkbox`, `Switch`, `DropdownMenu`, `Snackbar`… or
+  `androidx.compose.material3.*`) fails the build.
 - Layout primitives and plain content stay allowed everywhere: `Text`, `Surface`, `Icon`, `MaterialTheme`, and the
   foundation layouts (`Row`, `Column`, `Box`, lazy lists).
 

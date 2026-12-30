@@ -39,6 +39,7 @@ class DesktopLinkOpener(
     }
 
     private fun failed(): Outcome<Unit, LinkProblem> {
+        // The address is the person's: never logged.
         logger.w { FAILED_MESSAGE }
         return Outcome.Failure(LinkProblem.FAILED)
     }

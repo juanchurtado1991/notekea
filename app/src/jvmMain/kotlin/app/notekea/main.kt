@@ -77,6 +77,7 @@ fun runNotekea(modules: List<Module> = desktopModules, extraWindows: @Composable
 
     val environment = koin.get<AppEnvironment>()
 
+    // Blocking on purpose, as the appearance below: the first window never opens in the default language or theme.
     val keptPreferences = runBlocking { environment.preferencesStore.observe().first() }
     AppLocale.apply(keptPreferences.language)
 

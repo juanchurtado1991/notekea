@@ -165,8 +165,8 @@ private suspend fun EditorPageState.show(offset: Int, top: Float, isAnimated: Bo
     }
 }
 
-/** A list cannot be scrolled while it measures, and callers follow state written then, so wait a frame. */
 private suspend fun EditorPageState.showCursor(margin: Float) {
+    // A list cannot be scrolled while it measures, and callers follow state written then.
     withFrameNanos {}
 
     val window = items.window
