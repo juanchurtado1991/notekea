@@ -1,10 +1,14 @@
 package app.notekea.core.ui.shortcuts
 
 import androidx.compose.ui.input.key.Key
+import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.Shortcut
 import app.notekea.core.platform.domain.ShortcutKey
 import app.notekea.core.platform.domain.ShortcutModifier
+import app.notekea.core.platform.domain.zoomInShortcut
+import app.notekea.core.platform.domain.zoomOutShortcut
+import app.notekea.core.platform.domain.zoomResetShortcut
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -77,6 +81,29 @@ class ShortcutPresentationTest {
             listOf("Enter", "Win+Backspace", "Delete", "Win+\\", "F2"),
             shortcuts.map { it.label(OperatingSystem.WINDOWS) }
         )
+    }
+
+    @Test
+    fun `the zoom answers to the keys that zoom on US, Spanish, German and French keyboards and on the number pad`() {
+        val control = setOf(ShortcutModifier.CONTROL)
+        val conventions = PreviewPlatformConventions.linux
+
+        val zoomsIn = listOf(
+            Key.Plus to control,
+            Key.Equals to control,
+            Key.Equals to control + ShortcutModifier.SHIFT,
+            Key.NumPadAdd to control,
+            Key.Equals to emptySet()
+        ).map { (key, modifiers) -> conventions.zoomInShortcut.matches(key, modifiers) }
+
+        val others = listOf(
+            conventions.zoomOutShortcut.matches(Key.NumPadSubtract, control),
+            conventions.zoomResetShortcut.matches(Key.NumPad0, control)
+        )
+
+        assertEquals(listOf(true, true, true, true, false), zoomsIn)
+        assertEquals(listOf(true, true), others)
+        assertEquals("Ctrl++", conventions.zoomInShortcut.label(OperatingSystem.LINUX))
     }
 
     @Test

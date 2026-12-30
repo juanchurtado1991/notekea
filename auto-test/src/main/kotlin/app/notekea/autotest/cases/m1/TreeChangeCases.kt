@@ -102,9 +102,9 @@ private fun SuiteBuilder.largeVault() {
 private fun SuiteBuilder.sidebarHides() {
     automated("1.4-11", "The sidebar hides and shows, and stays as it was left") {
         openPlayground()
-        press(Mod + Key.Backslash)
+        press(Mod + Shift + Key.E)
         expectNoText("Recipes")
-        press(Mod + Key.Backslash)
+        press(Mod + Shift + Key.E)
         expectText("Recipes")
         clickIcon("Minimize sidebar")
         expectNoText("Recipes")

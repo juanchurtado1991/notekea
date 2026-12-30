@@ -51,7 +51,7 @@ private fun SuiteBuilder.chatPanel() {
         openPlaygroundNote(WELCOME, WELCOME_TEXT)
         expectSidePanel()
         expectNoText("Inspector")
-        press(Mod + Shift + Key.Backslash)
+        press(Mod + Shift + Key.L)
         expectNoSidePanel()
         press(Mod + Key.L)
         expectSidePanel()
@@ -96,7 +96,7 @@ private fun SuiteBuilder.workspaceDetails() {
 
         click("Editor")
         expectText("Broken properties")
-        press(Mod + Key.Backslash)
+        press(Mod + Shift + Key.E)
         expectNotInTree("Recipes")
         press(Mod + Key.Equals)
         click("110 %")
