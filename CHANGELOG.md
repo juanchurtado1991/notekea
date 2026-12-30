@@ -206,7 +206,7 @@ Everything done so far, in detail.
 ### Fixed
 
 - The Linux installer installs on Ubuntu 22.04, Pop!_OS 22.04 and Debian 12, the oldest systems supported. It asked for
-  packages that only newer ones have.
+  packages that only the system it was built on has.
 - With a graphics card the AI cannot use, as on a Linux older than Ubuntu 24.04, Notekea says that it runs on the
   processor and suggests a model for it. It counted on the card.
 - A crash report holds no error's message, which could name a note or your home folder: only what failed and where.

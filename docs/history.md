@@ -1128,13 +1128,14 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
 
 `fix/review-build`, from the review of the whole project before the tag m5-rc1.
 
-- **The `.deb` did not install on the systems the README named.** jpackage asks for the packages that hold the libraries on
-  the machine that builds it, and `ubuntu-latest` had become 26.04, where two have new names (`libasound2t64`,
-  `libpng16-16t64`). Ubuntu 22.04 and Debian 12 have neither. Under the old names, the newer systems give them too: read
-  in the package lists of Ubuntu 22.04, 24.04 and 26.04 and Debian 12 and 13. The nightly only installed it where it had
-  been built.
-- **m1-rc1 was built the same way,** so the nightly's upgrade stays on the newest Ubuntu, with the installer built on the
-  oldest in a job of its own.
+- **The `.deb` did not install on the systems the README named.** jpackage asks `ldd` for every library the app loads,
+  those loaded by others too, and writes the packages that hold them on the machine that builds. Built on 26.04 it asked
+  for names that Ubuntu 22.04 and Debian 12 lack (`libasound2t64`). Building on 22.04 only moved the fault: the nightly
+  then found `libpcre3`, which GLib needs there and 26.04 lacks. The names had been checked only from a package built on
+  a newer system. Now `DebDependencies` reads what the app's own files name (`DT_NEEDED`) and writes those packages, with
+  both names where one was renamed; each package brings what it needs itself. The newer name goes first because the old
+  one is there only a virtual package, which others give too.
+- **The nightly installed it only where it had been built.** It now installs and starts it on five systems.
 - **The card the AI could not use.** The hardware was read from the driver (`nvidia-smi`, `/sys`), which does not know
   whether llama.cpp's library opens. It does not on a glibc before 2.38: the model then ran on the processor, set up for
   a card and with no notice that it would be slow. The engine lists what it can use, and it is asked now.

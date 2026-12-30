@@ -3,17 +3,17 @@
 **2026-12-30, what the review found in the packages (`fix/review-build`, before the tag m5-rc1):** the causes are in
 `docs/history.md`, "The review of what ships". To know:
 
-- **The `.deb` is built on `ubuntu-22.04`, which GitHub takes away on 2027-04-17** and fails on purpose on 23 and 30 March
-  and 6 and 13 April. Before then, build it in a container of the oldest system supported, or support only Ubuntu 24.04
-  and Debian 13 on.
+- **`DebDependencies` (`buildSrc`) says what the `.deb` asks for,** from the libraries that the installed files name. A new
+  library fails the package until it has its package there, under a name that every system supported has. The system
+  that packages does not matter: nothing is compiled there.
 - **`ci.yml` keeps the `-latest` machines:** `main` requires its checks by those names, so naming versions there means
   changing GitHub's rule at the same time.
 - **On Linux the chat's graphics library needs glibc 2.38** (Ubuntu 24.04, Debian 13). `LlamaDevices` asks the engine what
   it can use, so any card it cannot use, on Windows too, counts as none.
 - **A crash report has no messages.** A failure told only by its words is told by its place: throw a type of its own
   when that is not enough.
-- **Not run yet:** the nightly's new jobs (`linux-installer`, and the installs in containers) and the package on 22.04 can
-  only run on GitHub.
+- **Seen on GitHub (run 52753236020):** the package built on 22.04 did not install on 26.04. The mended one was resolved with
+  apt against the five systems' lists; the real installs are the nightly's.
 
 **2026-12-29, the app says what it needs (`feat/says-what-it-needs`, one of the release's four pull requests):** what
 changed is in `CHANGELOG.md` and why in `docs/history.md`. To know: with no model in use, a computer none fits gets
