@@ -92,6 +92,10 @@ internal object JGitErrors {
                 SyncError.LeftByGit
             }
 
+            throwable is LinkedCopyException -> {
+                SyncError.LinkedCopy
+            }
+
             throwable is AnotherNotekeaException -> {
                 SyncError.AnotherNotekea
             }

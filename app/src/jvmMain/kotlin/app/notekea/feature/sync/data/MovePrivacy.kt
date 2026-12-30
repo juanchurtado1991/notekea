@@ -1,10 +1,7 @@
 package app.notekea.feature.sync.data
 
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.LinkOption
 import org.eclipse.jgit.api.Git
-import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.ObjectId
 
 /**
@@ -12,7 +9,11 @@ import org.eclipse.jgit.lib.ObjectId
  * is left out now and would no longer be with the `.gitignore` the commit brings. Written down before the move starts,
  * as the rules change with it.
  */
-internal class MovePrivacy(private val git: Git, private val after: Map<String, GitFile>, changed: Set<String>) {
+internal class MovePrivacy(
+    private val git: Git,
+    private val after: Map<String, GitFile>,
+    private val changed: Set<String>
+) {
     private val repository = git.repository
     private val vault: File = repository.workTree
     private val never = NeverShared(git)
@@ -21,21 +22,17 @@ internal class MovePrivacy(private val git: Git, private val after: Map<String, 
     private val names = VaultNames(vault)
 
     /** By the name each one has here, which a disk that does not tell capitals apart may spell otherwise. */
-    val crossed: Map<String, String> = crossedOf(changed)
-
-    private val uncovered by lazy {
-        if (changed.any(IgnoreRules::isGitignore)) uncovered(changed) else emptyList()
-    }
+    val crossed: Map<String, String> = crossedOf()
 
     fun begin() {
-        JGitExclude.keepPrivate(git, crossed.keys + uncovered)
-        PathNotice.KEPT_HERE.add(repository.directory, uncovered)
+        JGitExclude.keepPrivate(git, crossed.keys)
+        if (changed.any(IgnoreRules::isGitignore)) SeenRules(git).keepUncovered(rules, rulesAfter(), after.keys)
     }
 
     // From now on Git knows them as shared.
     fun end() = JGitExclude.release(git, crossed.keys)
 
-    private fun crossedOf(changed: Set<String>): Map<String, String> {
+    private fun crossedOf(): Map<String, String> {
         val index = repository.readDirCache()
 
         return changed
@@ -51,42 +48,11 @@ internal class MovePrivacy(private val git: Git, private val after: Map<String, 
 
     private fun isPrivate(path: String): Boolean = never.has(path) || rules.isIgnored(path)
 
-    private fun uncovered(changed: Set<String>): List<String> {
-        val next = IgnoreRules(repository) { path ->
-            if (path in changed) after[path]?.let { textOf(it.blob) } else fileOf(path)
-        }
-
-        return ignoredIn(vault)
-            .filter { file ->
-                val path = pathOf(file)
-                path !in after && !never.has(path) && path !in leftOut && isUncovered(file, next)
-            }.map(::pathOf)
+    private fun rulesAfter() = IgnoreRules(repository) { path ->
+        if (path in changed) after[path]?.let { textOf(it.blob) } else fileOf(path)
     }
-
-    private fun isUncovered(file: File, next: IgnoreRules): Boolean = when {
-        next.isIgnored(pathOf(file), isFolder(file)) -> false
-        isFolder(file) -> childrenOf(file).any { isUncovered(it, next) }
-        else -> true
-    }
-
-    private fun ignoredIn(folder: File): List<File> = childrenOf(folder).flatMap {
-        when {
-            rules.isIgnored(pathOf(it), isFolder(it)) -> listOf(it)
-            isFolder(it) -> ignoredIn(it)
-            else -> emptyList()
-        }
-    }
-
-    private fun childrenOf(folder: File): List<File> {
-        val children = folder.listFiles() ?: throw FolderUnreadable(pathOf(folder))
-        return children.filter { it.name != Constants.DOT_GIT }
-    }
-
-    private fun isFolder(file: File): Boolean = Files.isDirectory(file.toPath(), LinkOption.NOFOLLOW_LINKS)
 
     private fun fileOf(path: String) = File(vault, path).takeIf { it.isFile }?.inputStream()
 
     private fun textOf(blob: ObjectId) = repository.open(blob).bytes.inputStream()
-
-    private fun pathOf(file: File): String = file.relativeTo(vault).invariantSeparatorsPath
 }
