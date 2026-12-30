@@ -44,15 +44,14 @@ fun JvmApplication.notekeaDesktopApp(project: Project) {
                 .toTypedArray()
         )
     }
+    val classpath = if (project.name == "app") "jvmRuntimeClasspath" else "runtimeClasspath"
     val modelResources = EmbeddingModel.appResources(project)
-    val videoNatives = VideoPlayerNatives.appResources(
-        project,
-        if (project.name == "app") "jvmRuntimeClasspath" else "runtimeClasspath"
-    )
+    val videoNatives = VideoPlayerNatives.appResources(project, classpath)
+    val licenses = Licenses.appResources(project, classpath)
     project.tasks
         .matching {
             it.name == "prepareAppResources"
-        }.configureEach { dependsOn(modelResources, videoNatives) }
+        }.configureEach { dependsOn(modelResources, videoNatives, licenses) }
     registerRuntimeCheck(project)
 }
 
