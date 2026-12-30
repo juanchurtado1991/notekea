@@ -180,7 +180,8 @@ first number of 0: there a candidate has 1.0.0, which does not matter, as the ap
 
 **To release:** write the version's section in `CHANGELOG.md` (what people notice, short), which becomes the release's
 notes; push the tag; read the draft and try its three installers; publish it from GitHub. "Check for updates" sees it
-only then.
+only then. When a job ends because GitHub had no machine for it ("not acquired by Runner"), nothing is published: open
+the run and click **Re-run failed jobs**, which keeps the installers already built. It is the same for a candidate.
 
 ## 9. Format before every commit
 

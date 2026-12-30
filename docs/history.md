@@ -1123,3 +1123,23 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
 - **Issue #103**, tabs hard to drag on macOS with several open: each tab was measured by the part of it in view, so with
   more tabs than fit, those out of view counted as passed and the tab landed far from where it was let go. Fixed on
   22 December for another report (659d2c584, `TabStripScrolledDragTest`), and nobody had tied it to the issue.
+
+### The review of what ships 2026-12-30
+
+`fix/review-build`, from the review of the whole project before the tag m5-rc1.
+
+- **The `.deb` did not install on the systems the README named.** jpackage asks for the packages that hold the libraries on
+  the machine that builds it, and `ubuntu-latest` had become 26.04, where two have new names (`libasound2t64`,
+  `libpng16-16t64`). Ubuntu 22.04 and Debian 12 have neither. Under the old names, the newer systems give them too: read
+  in the package lists of Ubuntu 22.04, 24.04 and 26.04 and Debian 12 and 13. The nightly only installed it where it had
+  been built.
+- **m1-rc1 was built the same way,** so the nightly's upgrade stays on the newest Ubuntu, with the installer built on the
+  oldest in a job of its own.
+- **The card the AI could not use.** The hardware was read from the driver (`nvidia-smi`, `/sys`), which does not know
+  whether llama.cpp's library opens. It does not on a glibc before 2.38: the model then ran on the processor, set up for
+  a card and with no notice that it would be slow. The engine lists what it can use, and it is asked now.
+- **Crash reports** cut long lines because a message could hold the person's text, which left the start of it, and the
+  issue form said there was none. Messages are left out. `Throwable.stackTraceToString` has no way to do so, so
+  `ErrorTrace` writes the same lines.
+- **"The report could not be saved"** was said of one that was: deleting an older one shared its `try`.
+- **The crash form's label** did not exist on GitHub, which drops it without a word. It uses `bug`.

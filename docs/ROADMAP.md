@@ -361,7 +361,10 @@ Release with checksums. Since 2026-12-29 (`chore/ready-to-release`):
 - the release is a draft, with its section of `CHANGELOG.md` as notes, until the developer publishes it;
 - Settings > About has "Check for updates", which asks GitHub only when it is clicked;
 - the nightly also installs over the oldest version published (m1-rc1), checks that the new one is what
-  is installed, that its vault and settings are there, and that the licenses are in the installed app.
+  is installed, that its vault and settings are there, and that the licenses are in the installed app;
+- since 2026-12-30 (`fix/review-build`) the `.deb` is built on Ubuntu 22.04, so that it installs from there and from
+  Debian 12 on, and the nightly installs and starts it on both, on Ubuntu 24.04 and on Debian 13. The machines of
+  GitHub are named by version, never `latest`, but in `ci.yml`.
 
 - **Unsigned builds:** the MVP is not code-signed, to keep it free of paid certificates (an Apple Developer account
   and a Windows code-signing certificate cost about 300 USD a year together). Linux needs no signature.
