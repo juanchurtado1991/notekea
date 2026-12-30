@@ -87,6 +87,28 @@ class FilesSettingsViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `a choice that could not be saved shows what the vault still has`() = runTest(testDispatcher) {
+        val reader = FakeVaultSettingsReader("Assets")
+        val writer = FakeVaultSettingsWriter(reader)
+
+        val viewModel = FilesSettingsViewModel(
+            reader,
+            writer,
+            FakeNoteScanner(),
+            FakeLocalCalendar(),
+            Clock.System,
+            "/home/ana/Notes"
+        )
+
+        advanceUntilIdle()
+        writer.fails = true
+        viewModel.onIntent(FilesSettingsIntent.OnAttachmentsChange("files"))
+        advanceUntilIdle()
+
+        assertEquals("Assets" to true, viewModel.state.value.attachments to viewModel.state.value.hasFailed)
+    }
+
+    @Test
     fun `a folder chosen while the settings are read again stays`() = runTest(testDispatcher) {
         val reader = FakeVaultSettingsReader("Assets")
         val writer = FakeVaultSettingsWriter(reader)

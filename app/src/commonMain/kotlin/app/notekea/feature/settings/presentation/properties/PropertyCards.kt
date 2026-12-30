@@ -7,6 +7,7 @@ import app.notekea.core.designsystem.components.NotekeaMutedText
 import app.notekea.core.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyType
+import app.notekea.core.notes.domain.frontmatter.YamlValues
 import app.notekea.core.notes.domain.properties.CustomProperty
 import app.notekea.core.notes.domain.properties.PropertyPreferences
 import app.notekea.core.ui.notes.PropertyLabels
@@ -84,7 +85,7 @@ internal fun CustomPropertyCard(
                 {
                     property.type != PropertyType.NUMBER ||
                         it.isBlank() ||
-                        it.toDoubleOrNull() != null
+                        YamlValues.NUMBER.matches(it)
                 }
             )
         }
