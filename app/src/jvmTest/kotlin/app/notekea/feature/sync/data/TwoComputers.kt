@@ -13,7 +13,8 @@ import org.eclipse.jgit.attributes.FilterCommandRegistry
 import org.eclipse.jgit.lib.RepositoryState
 
 abstract class TwoComputers(name: String) {
-    protected val root: File = Files.createTempDirectory(name).toFile()
+    // The real one, as Git names it: on macOS the system's temporary folder is a link.
+    protected val root: File = Files.createTempDirectory(name).toRealPath().toFile()
     protected val remote = File(root, "remote.git")
     protected val laptop = File(root, "Laptop")
     protected val desktop = File(root, "Desktop")
