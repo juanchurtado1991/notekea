@@ -1436,7 +1436,7 @@ note, before 1.0.0.
   minutes, because the engine keeps each sound it read, up to 8 GB, in case it comes again. None does, so it keeps none
   (`setCacheRamMib(0)`), and memory stays level at 2.3 GB. Of its 22,401 words, 3 % were written otherwise (2 % without
   counting accents), no more at the end than at the start, and nothing was left out. It took 31 minutes on a mini PC's
-  processor.
+  processor, before anything was heard again.
 - **What is written of a noise is heard again.** In those two hours the model wrote two things nobody said, both over
   the keys of a keyboard: a "嗯" and "Ou seja, a gente tem que ter uma visão de tudo". Given the same sound with half a
   second of silence before it, and then after it, it writes a voice's words again and something else of a noise. So a
@@ -1445,9 +1445,19 @@ note, before 1.0.0.
   of a room and a keyboard, and 30 low voices under them: of 28 noises with words one was kept, and three voices of less
   than a second, already wrong, were not. Then tried with 300 noises of other kinds (a fan, a hum, breath, paper,
   knocks, ticks), which nothing was set with: of 59 with words, eight were kept, all of one syllable ("The.", "嗯"), and
-  so were all of 28 low voices. Of the two hours, only the noise of that sentence is among the 361. Leaving the quiet out again would have lost the low voices.
+  so were all of 28 low voices. Of the two hours, only the noise of that sentence is among the 361.
+  Leaving the quiet out again would have lost the low voices.
   As the words taken out may be somebody's, the note says at their minute that something was not understood, once for
-  what comes in a row.
+  what comes in a row. Written once more with this, the two hours have those marks at the three places where something
+  was made up (one "嗯" had not been seen before), nothing made up, and every other word as it was.
+- **Hearing again doubles the time of a hard recording.** Twenty minutes of that meeting, with nothing else running on
+  the mini PC, took 9 min 38 s, 5 of them hearing again, so two hours would take about one. Two thirds of the time of
+  its turns are in doubt: all of who speaks low, who is as quiet as a noise, and the microphone's turns, half of them
+  noise between phrases. A loud voice with few pauses is hardly heard again. One hearing instead of two is not enough:
+  of the 59 noises with words it kept 19 instead of eight, one of them a whole sentence.
+- **The progress was full while it heard again,** a quarter of an hour in the two hours: it counted the first reading
+  only. `WritingProgress` counts from the start all that may have to be heard, three times each turn, and takes off what
+  turns out not to need it. So it never goes back, it jumps ahead at times, and it is full only when the note is saved.
 - **Two tracks instead of a model that tells voices apart:** the computer's sound and the microphone are different
   devices, and that says who speaks for free. The price is that without headphones the microphone hears the others too,
   and they are written twice.

@@ -476,8 +476,8 @@ asked about as any note.
 - **Writing:** Qwen3-ASR 0.6B (1.0 GB, 30 languages, which it tells apart itself), on the processor, with the engine the
   app already ships. All that sounds is read, however low, and what has no words writes nothing. The model makes words
   up of some noises, so what may be one is heard again, shifted, and what it does not repeat is left as
-  "[12:34, not understood]". A heading every five minutes keeps a long meeting in parts that search and the chat can
-  find.
+  "[12:34, not understood]". The progress counts what may be heard again, so it is full only at the end. A heading
+  every five minutes keeps a long meeting in parts that search and the chat can find.
 - **Memory:** recording needs no model. Where the chat's model and this one do not fit at once, they take turns
   (`ModelTurn`): the chat goes first, the meeting says "Waiting for the chat" and goes on alone.
 - **Why that model:** `docs/history.md`, "Recording meetings". **Not in it:** choosing the language, telling several
