@@ -1369,6 +1369,9 @@ the screen reads from another thread.
   languages and the turn's. English and the turn's alone were tried first: a day in Spanish in an English turn was lost.
 - **Reasons of a change not done.** The next answer was given the name of a class.
 - **The model's JSON.** Some readers cut it by its marks, so a name with a bracket or a quote was broken.
+  Measured, the one reader lost 3 of 314 conversations: the model at times ends before the last brace, and
+  `{"holds": "nothing"` was then no reply, so what the notes did not hold was written anyway. A reply that lacks only
+  its end is now read, when all that was asked is in it.
 
 ### What keeps the person's data 2026-12-30
 
