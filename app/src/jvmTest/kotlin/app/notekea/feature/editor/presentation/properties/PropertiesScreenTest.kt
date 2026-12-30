@@ -1,6 +1,9 @@
 package app.notekea.feature.editor.presentation.properties
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
@@ -122,6 +125,30 @@ class PropertiesScreenTest {
     }
 
     @Test
+    fun `a chip's row is used from the keyboard, its status and its remove button too`() = runComposeUiTest {
+        showProperties("---\nstatus: doing\n---\n")
+        onNodeWithText("status").performClick()
+
+        val reached = List(TAB_STOPS) {
+            onAllNodes(isFocused()).onLast().performKeyInput { pressKey(Key.Tab) }
+            waitForIdle()
+
+            onAllNodes(isFocused())
+                .fetchSemanticsNodes()
+                .last()
+                .config
+        }
+
+        assertEquals(
+            listOf(true, true),
+            listOf(
+                reached.any { it.getOrNull(SemanticsProperties.Role) == Role.DropdownList },
+                reached.any { it.getOrNull(SemanticsProperties.ContentDescription) == listOf("Remove property") }
+            )
+        )
+    }
+
+    @Test
     fun `a date chip's calendar picks a day`() = runComposeUiTest {
         showProperties()
 
@@ -169,6 +196,7 @@ class PropertiesScreenTest {
         const val HEADER_TEXT = "---\ntags: [recipe, venezuelan]\ncourse: Tested\nservings: 4\nfavorite: true\n" +
             "cooked: 2026-10-27\nsource:\n  book: Abuela\n---\n"
         const val NOTE = "Recipes/Arepas.md"
+        const val TAB_STOPS = 4
         const val TYPED = "!"
         val COOKED_TODAY = CalendarDate(2026, 10, 27)
     }

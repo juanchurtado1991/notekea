@@ -2,7 +2,6 @@ package app.notekea.feature.graph.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,6 +33,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -59,6 +60,7 @@ import app.notekea.resources.editor_find_none
 import app.notekea.resources.graph_empty_message
 import app.notekea.resources.graph_empty_title
 import app.notekea.resources.graph_find
+import app.notekea.resources.graph_hidden_message
 import app.notekea.resources.graph_index_not_ready
 import app.notekea.resources.graph_no_note_message
 import app.notekea.resources.graph_no_note_title
@@ -80,7 +82,7 @@ fun GraphContent(
 ) {
     val focus = remember { FocusRequester() }
 
-    LaunchedEffect(focus, state.isSearching, state.selected) {
+    LaunchedEffect(focus, state.isSearching) {
         if (!state.isSearching) focus.requestFocus()
     }
 
@@ -103,7 +105,10 @@ fun GraphContent(
 
         MapArea(
             state,
-            onIntent,
+            { intent ->
+                if (intent is GraphIntent.OnNoteSelect) focus.requestFocus()
+                onIntent(intent)
+            },
             Modifier.weight(1f).fillMaxWidth()
         )
 
@@ -125,9 +130,11 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
         }
 
         if (state.isEmpty) {
+            val message = if (state.hidesFolders) Res.string.graph_hidden_message else Res.string.graph_empty_message
+
             EmptyState(
                 stringResource(Res.string.graph_empty_title),
-                stringResource(Res.string.graph_empty_message),
+                stringResource(message),
                 Modifier
                     .align(alignment = Alignment.Center)
                     .offset(y = NotekeaDimensions.SpacingXxl * 3)
@@ -283,7 +290,9 @@ private fun LegendItem(
     val color = folderColor(folder, folders, MaterialTheme.colorScheme.onSurfaceVariant)
 
     Row(
-        Modifier.clickable(onClick = onClick).pointerHoverIcon(PointerIcon.Hand),
+        Modifier
+            .toggleable(!isExcluded, role = Role.Checkbox, onValueChange = { onClick() })
+            .pointerHoverIcon(PointerIcon.Hand),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
