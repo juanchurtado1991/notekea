@@ -9,14 +9,16 @@ object ListGlyphs {
     const val INDENT = '\u2002'
     private const val BULLETS = "-*+"
     private const val BOX_START = '['
+    private val STATE_IN_BOX = 1..1
 
+    /** Every box is laid out as an empty one, so a checked task's text stands where the others' does. */
     fun of(line: String): String {
         val item = MarkdownSyntax.LIST_ITEM.find(line) ?: return ""
         val (indent, mark, gap, box) = item.destructured
         val start = INDENT.toString().repeat(indent.length)
 
         return when {
-            box.isNotEmpty() -> start + box.replace('X', 'x')
+            box.isNotEmpty() -> start + box.replaceRange(STATE_IN_BOX, MarkdownSyntax.TASK_OPEN_STATE.toString())
             mark in BULLETS -> start + BULLET + gap
             else -> start + mark + gap
         }
