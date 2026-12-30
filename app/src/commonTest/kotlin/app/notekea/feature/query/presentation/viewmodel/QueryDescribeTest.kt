@@ -128,6 +128,20 @@ internal class QueryDescribeTest : QueryViewModelTestBase() {
     }
 
     @Test
+    fun `a model that does not fit is not told as rules it could not write`() = runTest(testDispatcher) {
+        show()
+
+        val failures = listOf(LlmError.NotEnoughMemory, LlmError.ModelTooLarge).map {
+            engine.failure = it
+            viewModel.onIntent(QueryIntent.OnDescribe("books I rated 4 or more"))
+            advanceUntilIdle()
+            failureOf(viewModel.state.value.notice)
+        }
+
+        assertEquals(listOf(QueryTranslation.NotEnoughMemory, QueryTranslation.ModelTooLarge), failures)
+    }
+
+    @Test
     fun `while the model cannot answer nothing is described, and Choose a model opens its settings`() =
         runTest(testDispatcher) {
             readiness.readiness.value = ModelReadiness.NOT_ENOUGH_MEMORY

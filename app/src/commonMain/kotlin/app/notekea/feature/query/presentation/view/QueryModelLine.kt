@@ -31,7 +31,7 @@ internal fun QueryModelLine(
     val colors = MaterialTheme.colorScheme
 
     val reason = when (readiness) {
-        ModelReadiness.NOT_ENOUGH_MEMORY, ModelReadiness.FAILED -> {
+        ModelReadiness.NOT_ENOUGH_MEMORY, ModelReadiness.MODEL_TOO_LARGE, ModelReadiness.FAILED -> {
             modelNoticeTitle(readiness)
         }
 

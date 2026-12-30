@@ -58,6 +58,22 @@ class SettingsHelpFromGuideTest {
         )
     }
 
+    @Test
+    fun `a model that does not fit is not told as one that failed`() = runTest {
+        val errors = listOf(LlmError.NotEnoughMemory, LlmError.ModelTooLarge).map {
+            engine.failure = it
+            helper.answer("what is a token?", SettingsTopic.SYNC, emptyList()).toList().last()
+        }
+
+        assertEquals(
+            listOf<SettingsHelpStep>(
+                SettingsHelpStep.Failed(SettingsHelpError.NotEnoughMemory),
+                SettingsHelpStep.Failed(SettingsHelpError.ModelTooLarge)
+            ),
+            errors
+        )
+    }
+
     private companion object {
         const val SETUP_STEP = "Make a free account at github.com."
         const val OTHER_TOPIC = "Bold text"

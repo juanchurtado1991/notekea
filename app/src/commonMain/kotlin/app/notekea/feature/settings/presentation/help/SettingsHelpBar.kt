@@ -30,6 +30,8 @@ import app.notekea.feature.settings.domain.SettingsHelpExchange
 import app.notekea.resources.Res
 import app.notekea.resources.chat_send
 import app.notekea.resources.chat_stop
+import app.notekea.resources.model_memory_message
+import app.notekea.resources.model_too_large_message
 import app.notekea.resources.settings_help_failed
 import app.notekea.resources.settings_help_hint
 import app.notekea.resources.settings_help_intro
@@ -157,6 +159,8 @@ private fun Reply(text: String) {
 private fun Problem(error: SettingsHelpError) {
     val message = when (error) {
         SettingsHelpError.NoModel -> Res.string.settings_help_no_model
+        SettingsHelpError.NotEnoughMemory -> Res.string.model_memory_message
+        SettingsHelpError.ModelTooLarge -> Res.string.model_too_large_message
         SettingsHelpError.ModelFailed -> Res.string.settings_help_failed
     }
 
