@@ -1,6 +1,7 @@
 package app.notekea.autotest.cases.m5
 
 import androidx.compose.ui.input.key.Key
+import app.notekea.autotest.CaseApp
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.WELCOME
 import app.notekea.autotest.cases.m1.openPlayground
@@ -31,6 +32,7 @@ fun SuiteBuilder.settingsCases() {
     webUpdateSettingCases()
     licensesAndPrivacy()
     reportProblem()
+    checkForUpdates()
 }
 
 private fun SuiteBuilder.licensesAndPrivacy() {
@@ -64,6 +66,26 @@ private fun SuiteBuilder.reportProblem() {
                     .clipboard.copied
                     .orEmpty()
                     .startsWith("Version: ")
+        }
+    }
+}
+
+private fun SuiteBuilder.checkForUpdates() {
+    automated(
+        "5.2-12",
+        "Check for updates, in Settings → About, says there is a new version and opens its page"
+    ) {
+        openPlayground()
+        press(Mod + Key.Comma)
+        clickLast("About")
+        expectText("Updates")
+        expectNoText("is out", true)
+        click("Check for updates")
+        expectText("Version ${CaseApp.NEWEST_VERSION} is out")
+        click("Open the download page")
+
+        ui.waitUntil(timeoutMillis = waitMillis) {
+            notekea().linkOpener.opened == listOf("https://github.com/juanchurtado1991/notekea/releases/latest")
         }
     }
 }

@@ -19,6 +19,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import app.notekea.NotekeaAppLocals
 import app.notekea.NotekeaRoot
 import app.notekea.core.appearance.domain.Appearance
+import app.notekea.core.common.Outcome
 import app.notekea.core.designsystem.platform.WindowCloseGuard
 import app.notekea.core.download.data.DownloadFolder
 import app.notekea.core.embedding.data.LlamaTextEmbedder
@@ -46,6 +47,8 @@ import app.notekea.feature.clips.data.ChromiumPageFetcher
 import app.notekea.feature.clips.data.browser.ChromiumInstaller
 import app.notekea.feature.clips.domain.article.PageFetcher
 import app.notekea.feature.editor.domain.attachments.AttachmentPicker
+import app.notekea.feature.settings.domain.update.PublishedVersion
+import app.notekea.feature.settings.domain.update.ReleaseSource
 import app.notekea.feature.sync.domain.VaultSync
 import app.notekea.feature.sync.domain.VaultSyncs
 import app.notekea.feature.tree.data.VaultFolderTrash
@@ -198,6 +201,7 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
         single<LinkOpener> { linkOpener }
         single<FileRevealer> { fileRevealer }
         single<TextClipboard> { clipboard }
+        single<ReleaseSource> { ReleaseSource { Outcome.Success(NEWEST_VERSION) } }
         single {
             StandInBrowser(real = get<ChromiumInstaller>(), dispatchers = get())
         } onClose { it?.close() } bind BrowserInstaller::class
@@ -227,10 +231,12 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
         return Files.isRegularFile(Path.of(resources, LlamaTextEmbedder.MODEL_FOLDER, LlamaTextEmbedder.MODEL_FILE))
     }
 
-    private companion object {
-        const val HOME = "home"
-        const val WELCOME_MARKER = "welcome-seen-by-default"
-        const val DOCUMENTS = "Documents"
-        const val RESOURCES_PROPERTY = "compose.application.resources.dir"
+    companion object {
+        // Above any version under test, and never asked of GitHub.
+        internal val NEWEST_VERSION = PublishedVersion(99, 0, 0)
+        private const val HOME = "home"
+        private const val WELCOME_MARKER = "welcome-seen-by-default"
+        private const val DOCUMENTS = "Documents"
+        private const val RESOURCES_PROPERTY = "compose.application.resources.dir"
     }
 }

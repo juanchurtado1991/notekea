@@ -41,10 +41,13 @@ internal fun AboutSettings(
     state: AboutState,
     onIntent: (AboutIntent) -> Unit,
     spotlight: SettingsSpotlight?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    updates: @Composable () -> Unit
 ) {
     NotekeaSettingsPage(stringResource(Res.string.settings_section_about), modifier) {
         NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.ABOUT_VERSION)) { Identity() }
+
+        updates()
 
         NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.ABOUT_DIAGNOSTICS)) {
             NotekeaSettingsGroup(
