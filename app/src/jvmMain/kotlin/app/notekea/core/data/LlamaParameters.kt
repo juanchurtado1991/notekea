@@ -14,6 +14,7 @@ object LlamaParameters {
         return if (isOnGpu) parameters else parameters.setDevices(NO_DEVICES)
     }
 
+    /** Call before a model loads. */
     fun extractTo(nativeFolder: String) {
         System.setProperty(NATIVE_FOLDER_PROPERTY, Files.createDirectories(Path.of(nativeFolder)).toString())
     }

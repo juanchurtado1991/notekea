@@ -259,22 +259,28 @@ registerModelTest("chatModelTest", chatModelTestPattern) {
     systemProperty("notekea.chat.probes", providers.gradleProperty("chatProbes").getOrElse(""))
     systemProperty("notekea.chat.vault", providers.gradleProperty("chatVault").getOrElse(""))
     systemProperty("notekea.chat.web", providers.gradleProperty("chatWeb").getOrElse(""))
+    // Only the tasks that hold one of these words, comma separated; or those a file lists, one a line.
     systemProperty("notekea.chat.tasks", providers.gradleProperty("chatTasks").getOrElse(""))
     systemProperty("notekea.chat.taskFile", providers.gradleProperty("chatTaskFile").getOrElse(""))
+    // sample, all or sealed: sealed only for the final number (docs/eval.md).
     systemProperty("notekea.chat.pool", providers.gradleProperty("chatPool").getOrElse("sample"))
     systemProperty("notekea.cards.judged", providers.gradleProperty("cardsJudged").getOrElse(""))
     systemProperty("notekea.chat.poolSeed", providers.gradleProperty("chatPoolSeed").getOrElse("1"))
     systemProperty("notekea.chat.poolExams", providers.gradleProperty("chatPoolExams").getOrElse("10"))
+    // sample, all or sealed, as the pool.
     systemProperty("notekea.web.exams", providers.gradleProperty("webExams").getOrElse("sample"))
     systemProperty("notekea.web.examsSeed", providers.gradleProperty("webExamsSeed").getOrElse("1"))
+    // The folder of a web run whose where-to-buy answers are judged, and the one that keeps the pages downloaded.
     systemProperty("notekea.web.shops", providers.gradleProperty("webShops").getOrElse(""))
     systemProperty("notekea.web.pages", providers.gradleProperty("webPages").getOrElse(""))
+    // No call reaches the model or the web, and one with no kept reply fails: it proves the prompts are as they were.
     val isReplayOnly = providers
         .gradleProperty("chatReplayOnly")
         .orElse(providers.environmentVariable("NOTEKEA_REPLAY_ONLY"))
         .map { it == "true" || it == "1" }
         .getOrElse(false)
     systemProperty("notekea.web.replay", providers.gradleProperty("webReplay").getOrElse(isReplayOnly.toString()))
+    // The folder the model's replies are kept in and read from.
     systemProperty("notekea.chat.replies", providers.gradleProperty("chatReplies").getOrElse(""))
     systemProperty("notekea.chat.replayOnly", isReplayOnly.toString())
     systemProperty("notekea.roleplay", providers.gradleProperty("rolePlay").getOrElse(""))

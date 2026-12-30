@@ -2,10 +2,7 @@ package app.notekea.ai.data
 
 import app.notekea.core.domain.markdown.MarkdownBlocks
 
-/**
- * Gemma 4 wraps schema JSON in a ```json fence after an empty-able `<|channel>thought<channel|>`; Qwen3.5 writes it
- * bare.
- */
+/** Gemma 4 writes schema JSON in a ```json fence, after a thought that may be empty; Qwen3.5 writes it bare. */
 internal class JsonFence {
     private val held = StringBuilder()
     private var isOpen = false

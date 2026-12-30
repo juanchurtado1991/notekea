@@ -5,7 +5,7 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 
-/** Text pasted by the field's own menu or Shift+Insert keeps `\r`, so a save would write `\r\r\n`. */
+/** Drops the `\r` of text pasted by the field's own menu or Shift+Insert: a save would write `\r\r\n`. */
 @OptIn(ExperimentalFoundationApi::class)
 internal object OnlyNewLines : InputTransformation {
     private const val CARRIAGE_RETURN = '\r'

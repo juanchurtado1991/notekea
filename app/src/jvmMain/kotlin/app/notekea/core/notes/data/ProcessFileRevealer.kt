@@ -38,6 +38,7 @@ class ProcessFileRevealer(
             }
 
             OperatingSystem.WINDOWS -> {
+                // explorer exits with 1 even when it worked, so starting it counts as success.
                 runCommand(listOf(EXPLORER, EXPLORER_SELECT + entry.toString())) != null
             }
         }

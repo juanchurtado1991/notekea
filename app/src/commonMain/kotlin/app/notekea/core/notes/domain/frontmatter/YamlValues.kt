@@ -49,6 +49,7 @@ internal object YamlValues {
                     char == APOSTROPHE &&
                     text.getOrNull(index = index + 1) == APOSTROPHE
 
+            // Only double quotes have escapes: read otherwise, 'C:\' never closes.
             val isEscape = quote == QUOTE && char == ESCAPE
 
             when {

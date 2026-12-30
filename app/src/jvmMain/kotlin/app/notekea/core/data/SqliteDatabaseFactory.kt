@@ -9,6 +9,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.sql.SQLException
 
+/** Holds only what can be rebuilt from the vaults: a corrupt file is deleted. */
 class SqliteDatabaseFactory(private val appDataDirectory: String) {
     private val logger = Logger.withTag(LOG_TAG)
 
