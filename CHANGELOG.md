@@ -289,6 +289,8 @@ Everything done so far, in detail.
     repository's version. Before, it could be written over or deleted.
   - Keeping your version of a conflict always reaches your other devices. When both versions had the same length and
     were written at the same instant, it stayed on this computer and the next sync took it away.
+  - Bringing back missing notes goes on later if it is cut short. Before, a note not yet back could be deleted from your
+    other devices.
   - Repairing a sync left half way keeps what was added to Git meanwhile. A private file is no longer shared when a sync
     sets it aside under another name, and a first connection that fails puts the files Git ignores back.
   - A sync no longer stays stuck because of a file too large to sync that was renamed, a note whose name is now an empty

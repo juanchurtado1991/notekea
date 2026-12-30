@@ -1020,6 +1020,10 @@ vaults and a remote that failed.
     after the start of the attempt was taken for the remote's, and was lost with it (`JGitStart.saved`).
   - A repair set aside only what Git called modified, so what the person had staged went with the reset.
   - A file left out for its size kept its old name in the repository for good, also when no other device had it.
+  - Bringing back missing notes, cut short by a full disk or a kill, left the last one looking like a deletion of the
+    person's, and the next sync took it from every device. `refs/notekea/returning` now remembers the answer.
+  - "Keep mine" copied the other version to the trash and then wrote over it, losing what was saved between the two. The
+    note itself now goes to the trash.
 - **Settling a conflict** moved or deleted before it committed, so edits of the last seconds were gone.
 - **Sync now ran in the Settings screen's scope**, so closing Settings cancelled it and the earlier status came back.
   The Auto-Test's case 4.2-10 found it, failing on a busy Mac. It and Stop syncing now run in the engine's scope.
