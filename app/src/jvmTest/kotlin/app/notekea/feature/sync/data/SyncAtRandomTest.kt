@@ -12,20 +12,23 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
+import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Repository
 
 /**
  * Two computers used at random, some syncs killed where Git moves a ref or writes its index. Every text is written
- * once, so a text that nobody replaced or deleted and that is in no vault was lost by a sync.
+ * once, so a text that nobody replaced or deleted and that is in no vault was lost by a sync. The desktop has a diary its
+ * rules keep out, and the laptop changes the rules.
  */
 class SyncAtRandomTest : TwoComputers("notekea-random") {
     private val vaults = listOf(laptop, desktop)
     private val connected = mutableSetOf<File>()
     private val living = mutableSetOf<String>()
     private var written = 0
+    private var secret: String? = null
 
     @Test
-    fun `whatever two people do and wherever a sync is killed, no text nobody deleted is lost`() {
+    fun `whatever two people do and wherever a sync is killed, no text is lost and no private one is shared`() {
         val lost = SEEDS.mapNotNull { seed ->
             vaults.forEach { it.deleteRecursively() }
             remote.deleteRecursively()
@@ -33,9 +36,12 @@ class SyncAtRandomTest : TwoComputers("notekea-random") {
             val random = Random(seed)
             repeat(STEPS) { step(vaults.random(random), random) }
             repeat(ROUNDS) { vaults.forEach { sync(it, random) } }
-            val texts = vaults.map { it.texts() }
+            val texts = vaults.map { it.texts() - DIARY }
             val missing = living.filterNot { text -> texts.all { text in it.values } }
-            if (missing.isEmpty() && texts[0] == texts[1]) null else "seed $seed: $missing of ${texts.joinToString()}"
+            val isPrivate = desktop.read(DIARY) == secret && everShared().none { it.startsWith(SECRET) }
+            val isRight =
+                missing.isEmpty() && texts[0] == texts[1] && isPrivate
+            if (isRight) null else "seed $seed: $missing, private $isPrivate, of ${texts.joinToString()}"
         }
 
         assertEquals(emptyList(), lost)
@@ -69,21 +75,24 @@ class SyncAtRandomTest : TwoComputers("notekea-random") {
 
     private fun startOver() {
         makeRemote()
-        vaults.forEach { it.mkdirs() }
+        vaults.forEach { it.write(IGNORE, RULES.first()) }
+        secret = null
         connected.clear()
         living.clear()
     }
 
     private fun step(vault: File, random: Random) {
-        val note = vault.texts().keys.randomOrNull(random)
+        val note = (vault.texts().keys - DIARY - IGNORE).randomOrNull(random)
 
-        when (random.nextInt(10)) {
+        when (random.nextInt(12)) {
             in 0..3 -> save(vault, PATHS.random(random))
             4 -> note?.let { delete(vault, it) }
             5 -> note?.let { rename(vault, it, PATHS.random(random)) }
             6 -> killed(vault, random)
             7 -> if (vault in connected) runBlocking { git.commitAll(vault.path, "left half way") }
             8 -> settle(vault, random)
+            9 -> laptop.write(IGNORE, RULES.random(random))
+            10 -> writeDiary()
             else -> sync(vault, random)
         }
     }
@@ -93,6 +102,24 @@ class SyncAtRandomTest : TwoComputers("notekea-random") {
         val text = "Text ${++written}"
         living += text
         vault.write(path, text)
+    }
+
+    private fun writeDiary() {
+        val isKeptOut = PRIVATE in desktop.read(IGNORE).orEmpty() || desktop.read(DIARY) != null
+        if (!isKeptOut) return
+        secret = "$SECRET ${++written}".also { desktop.write(DIARY, it) }
+    }
+
+    private fun everShared(): Set<String> = Git.open(remote).use { bare ->
+        val repository = bare.repository
+        val main = repository.resolve("refs/heads/main") ?: return emptySet()
+
+        bare
+            .log()
+            .add(main)
+            .call()
+            .flatMap { GitTree.filesOf(repository, it).values }
+            .mapTo(mutableSetOf()) { repository.open(it.blob).bytes.decodeToString() }
     }
 
     private fun delete(vault: File, path: String) {
@@ -162,7 +189,6 @@ class SyncAtRandomTest : TwoComputers("notekea-random") {
         }
 
         left.deleteRecursively()
-        File(vault, ".git/index.lock").delete()
         if (!isConnected) connected -= vault
         runBlocking { git.takeBack(vault.path, url.takeIf { isConnected }) }
     }
@@ -183,6 +209,11 @@ class SyncAtRandomTest : TwoComputers("notekea-random") {
         const val STEPS = 30
         const val ROUNDS = 4
         const val INSTANTS = 8
+        const val IGNORE = ".gitignore"
+        const val PRIVATE = "Private/"
+        const val DIARY = "Private/Diary.md"
+        const val SECRET = "Secret"
+        val RULES = listOf("$PRIVATE\n", "\n", "*.log\n$PRIVATE\n", "*\n!*/\n!*.md\n!.gitignore\n")
         val PATHS = listOf("Plan.md", "Diary.md", "Trips/Lima.md", "Trips/Rome.md", "Plan (conflict).md")
     }
 }
