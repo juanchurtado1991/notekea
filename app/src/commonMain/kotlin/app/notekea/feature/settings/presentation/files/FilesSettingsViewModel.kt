@@ -98,7 +98,11 @@ class FilesSettingsViewModel(
             filesLock.withLock {
                 reduce { transform(it).copy(hasFailed = false) }
                 val saved = save(vault, state.value)
-                if (saved is Outcome.Failure) reduce { it.copy(hasFailed = true) }
+
+                if (saved is Outcome.Failure) {
+                    loadSettings(vault)
+                    reduce { it.copy(hasFailed = true) }
+                }
             }
         }
     }
