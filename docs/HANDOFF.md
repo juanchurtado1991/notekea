@@ -158,6 +158,18 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   with the real model: the answer in the one prepared was written by hand. And a screen reader tried on Windows with the
   installed app.
 
+**2026-12-30, `chore/ready-to-release` (one pull request into `main`):** the version comes from the tag, a release is a
+draft with its section of `CHANGELOG.md`, Settings > About checks for updates when asked, the nightly installs over
+m1-rc1, the testers' guides are back (`docs/qa/`) and so is `GUIDELINES.md` §8. The causes of the red nights are in
+`docs/history.md`, "Ready to release". Left open:
+
+- **`RetrievalEvalRealModelTest`** can fail on a Windows machine: the search finds one question less since 28 December.
+  To mend it, find which of 62d53588b, 771d6adcc, e96f45275 and b349da211 lost it (`:app:modelTest`), and measure the
+  chat against main, as it changes what the chat reads.
+- **Never run yet:** the publishing half of `release.yml`, and the nightly's upgrade, whose Windows and macOS halves can
+  only run on GitHub. Start the nightly by hand once this is merged.
+- **When m5-rc1 is published,** the nightly's `OLDEST_RELEASE` can stay m1-rc1, the oldest data there is.
+
 **2026-12-29, `chore/less-lines` (one pull request into `main`, for the developer to review):** the same app in fewer
 lines. Nothing it does changes, so the chat is not measured. To know to go on:
 
@@ -1530,8 +1542,8 @@ pasted documentation page asks its question in the chat again.
 1. **No `m1-rc2`:** the developer decided to go straight to M2. The macOS run's fixes (#104: 1.3-09, 1.4-13, 1.8-05,
    the case text of 1.4-08, the cut-off buttons of #101, the report's last steps and the cases not run) are on
    `main` and assumed to work; the release run checks them again with every M1 case.
-2. **Issue #103** (1.11-16, dragging a tab is unreliable with several tabs) is the only open issue, deferred to M2:
-   reproduce it on macOS at 200% before fixing, as the issue says.
+2. **Issue #103** (1.11-16, dragging a tab is unreliable with several tabs): its cause is mended since 2026-12-22
+   (`docs/history.md`, "Ready to release"). The release run's 1.11-16 on macOS closes it.
 3. **A generated `MVP_SMOKE_TEST.md`** is 🟡: `MVP_SMOKE_TEST.md` is still edited by hand; making it generated from the
    Auto-Test's cases (`./gradlew :auto-test:smokeCases`) is still to do. Until then, every case
    change goes both in `:auto-test` and in `MVP_SMOKE_TEST.md`.
@@ -1539,9 +1551,8 @@ pasted documentation page asks its question in the chat again.
    left as a product decision, and the editor toolbar's submenus (Callout, Code block, More) are still mouse-only:
    `ROADMAP.md` decided the toolbar takes no focus.
 5. **After 2.9:** check on the nightly that the fork loads on Windows and macOS, then measure memory there.
-6. **Intermittent Auto-Test failures on CI:** Windows failed once each in 1.1-07 and 1.4-05, and Ubuntu in
-   1.14-09; none is explained yet. 1.13-04 is (2026-12-29, `docs/history.md`, "Tests that check"). 1.12-01
-   (a real bug) and 1.17-04 are fixed.
+6. **Intermittent Auto-Test failures on CI:** the known ones have their cause (`docs/history.md`, "Tests that check" and
+   "Ready to release"). Not explained: 1.1-07 and 1.4-05 on Windows and 1.14-09 on Ubuntu, once each, none since.
 7. **The 3.0 bench** (a Java server and Python scripts, outside the repository) is in the developer's
    `~/.cache/notekea-spike`, with every model and result; 3.4 can reuse its 30 actions and its unanswerable questions,
    the answer quality spike's expected facts and trap questions (`bench/facts.json`) and manual grades
