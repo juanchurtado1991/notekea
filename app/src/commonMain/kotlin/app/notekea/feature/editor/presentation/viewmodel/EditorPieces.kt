@@ -29,6 +29,8 @@ internal class EditorPieces(
     private val textEdits: EditorTextEdits,
     private val videos: EditorVideos
 ) {
+    private var place: KeptPlace? = null
+
     fun on(intent: EditorIntent.Piece) {
         if (intent == EditorIntent.OnPieceClose) return close(true)
         if (!host.state.value.isEditable) return close(true)
@@ -117,6 +119,8 @@ internal class EditorPieces(
     private fun open(draft: PieceDraft) {
         if (!host.state.value.isEditable) return
         textEdits.keepSelectionForPicker()
+        textEdits.release(place)
+        place = draft.range?.let(textEdits::hold)
         host.reduce { it.copy(pieceDraft = draft) }
     }
 
@@ -142,9 +146,8 @@ internal class EditorPieces(
 
     private fun save(content: PieceContent) {
         val draft = host.state.value.pieceDraft ?: return
-        val range = draft.range
 
-        if (range == null) {
+        if (draft.range == null) {
             host.reduce { it.copy(pieceDraft = null) }
             val video = videoOf(content)
             if (video != null) return videos.add(video)
@@ -165,6 +168,7 @@ internal class EditorPieces(
         val isOpenFence = isCode && NoteCard.of(text = draft.written, start = 0) == null
         if (isAsItWas && !isOpenFence) return close(false)
 
+        val range = textEdits.rangeOf(place) ?: return tellGone(draft.copy(content))
         val isInTable = isInTable(host.buffer.text.toString(), range.first)
 
         textEdits.replaceIfStill(
@@ -243,10 +247,8 @@ internal class EditorPieces(
         val draft = host.state.value.pieceDraft ?: return
         val link = draft.content as? PieceContent.Link ?: return
 
-        draft.range?.let {
-            textEdits.replaceIfStill(it, draft.written, link.text)
-        }
-
+        val range = textEdits.rangeOf(place) ?: return tellGone(draft)
+        textEdits.replaceIfStill(range, draft.written, link.text)
         close(false)
     }
 
@@ -273,7 +275,11 @@ internal class EditorPieces(
         host.emit(EditorEffect.FocusText)
     }
 
+    private fun tellGone(draft: PieceDraft) = host.reduce { it.copy(pieceDraft = draft.copy(isGone = true)) }
+
     private fun close(isCancelled: Boolean) {
+        textEdits.release(place)
+        place = null
         if (host.state.value.pieceDraft == null) return
         host.reduce { it.copy(pieceDraft = null) }
         textEdits.releasePickerSelection(isCancelled)

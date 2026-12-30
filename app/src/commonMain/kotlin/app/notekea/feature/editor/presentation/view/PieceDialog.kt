@@ -30,6 +30,7 @@ import app.notekea.core.designsystem.components.NotekeaButton
 import app.notekea.core.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.designsystem.components.NotekeaDialogButtons
 import app.notekea.core.designsystem.components.NotekeaFormDialog
+import app.notekea.core.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.designsystem.components.fields.NotekeaFieldLabel
 import app.notekea.core.designsystem.components.fields.NotekeaLabeledTextField
 import app.notekea.core.designsystem.components.menus.NotekeaMenuItem
@@ -50,6 +51,7 @@ import app.notekea.resources.piece_edit_code
 import app.notekea.resources.piece_edit_link
 import app.notekea.resources.piece_edit_query
 import app.notekea.resources.piece_edit_title
+import app.notekea.resources.piece_gone
 import app.notekea.resources.piece_language
 import app.notekea.resources.piece_query
 import app.notekea.resources.piece_query_hint
@@ -122,6 +124,8 @@ internal fun PieceDialog(
             isAddressFirst,
             focus
         )
+
+        if (draft.isGone) ErrorBanner(stringResource(Res.string.piece_gone))
 
         PieceButtons(
             onRemoveLink = onRemoveLink.takeIf {
