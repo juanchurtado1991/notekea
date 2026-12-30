@@ -320,8 +320,8 @@ internal class VaultMove(private val git: Git) {
 
             checkout.checkout(entry, metadata, walk.objectReader, room.freshPath)
 
-            val isKeptOut = path in here && isPersons(path) && isStaying(path)
-            if (isKeptOut || !isEntered(path)) persons.trashOf(path)?.let { room.setFreshAside(File(it, path)) }
+            val isPersonsHere = path in here && isPersons(path)
+            if ((isPersonsHere && isStaying(path)) || !isEntered(path)) persons.trashOf(path)?.let { room.setFreshAside(File(it, path)) }
             room.letGo(path)
         }
 

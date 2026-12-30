@@ -138,6 +138,25 @@ class RepairAfterOwnGitTest : TwoComputers("notekea-own-git") {
     }
 
     @Test
+    fun `going back to the repository, killed half way, puts in the trash also what was committed here alone`() {
+        startAgain()
+        changeThere("Bern.md")
+        desktop.write("Alps.md", "# Mine, not sent")
+        commit()
+
+        Git.open(desktop).use {
+            it.repository.config.setString("notekea-repairing", null, "trash", ".trash/Sync repair")
+            it.repository.config.save()
+            MoveRoom(it, isReplacing = true).take("Alps.md")
+        }
+
+        runBlocking { git.takeBack(desktop.path, null) }
+
+        val trashed = desktop.texts().filterKeys { it.startsWith(".trash/") }.values.toList()
+        assertEquals("# Before" to listOf("# Mine, not sent"), desktop.read("Alps.md") to trashed)
+    }
+
+    @Test
     fun `what Notekea does not know how to finish is left as it is, and said`() {
         val left = mapOf<String, () -> Unit>(
             "bisect" to { desktop.git("bisect", "start") },
@@ -151,6 +170,10 @@ class RepairAfterOwnGitTest : TwoComputers("notekea-own-git") {
                 commit()
                 desktop.git("fetch", remote.path, "main")
                 desktop.git("cherry-pick", "FETCH_HEAD~1", "FETCH_HEAD")
+            },
+            "a merge whose stash is gone" to {
+                stopMerge()
+                desktop.write(".git/MERGE_AUTOSTASH", "1".repeat(40))
             },
             "a stash that clashed" to {
                 desktop.write("Bern.md", "# Stashed")

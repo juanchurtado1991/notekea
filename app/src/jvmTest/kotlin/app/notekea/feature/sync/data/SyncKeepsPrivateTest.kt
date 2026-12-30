@@ -157,6 +157,29 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
     }
 
     @Test
+    fun `a list a stopped rebase brought, and the person shortened, keeps here what it covered`() {
+        laptop.write("Plan.md", "# Before")
+        connect(laptop)
+        connect(desktop)
+        laptop.write("Plan.md", "# Theirs")
+        laptop.write(".gitignore", "Private/\n")
+        sync(laptop)
+        desktop.write("Plan.md", "# Mine")
+        runBlocking { git.commitAll(desktop.path, "mine") }
+        desktop.git("pull", "--rebase", remote.path, "main")
+        desktop.write("Private/Diary.md", SECRET)
+        File(desktop, ".gitignore").delete()
+
+        runBlocking {
+            git.repair(desktop.path, RepairChoice.KEEP_MINE)
+            git.commitAll(desktop.path, "after")
+        }
+
+        val isPrivate = runBlocking { git.keptHere(desktop.path) }.map { it.value }
+        assertEquals(listOf("Private/Diary.md"), isPrivate)
+    }
+
+    @Test
     fun `a private note where a repair brings back one of its name goes beside it`() {
         laptop.write("Plan.md", "# Before")
         laptop.write("Draft.md", "# Shared before")

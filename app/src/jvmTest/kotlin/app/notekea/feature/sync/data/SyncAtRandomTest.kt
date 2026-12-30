@@ -131,7 +131,12 @@ class SyncAtRandomTest : TwoComputers("notekea-random") {
     private fun pullOwn(vault: File, random: Random) {
         if (vault !in connected || vault.state() != RepositoryState.SAFE) return
         runBlocking { git.commitAll(vault.path, "before the person's own pull") }
-        vault.texts().keys.randomOrNull(random)?.takeIf { it != DIARY && it != IGNORE }?.let { save(vault, it) }
+        vault
+            .texts()
+            .keys
+            .randomOrNull(random)
+            ?.takeIf { it != DIARY && it != IGNORE }
+            ?.let { save(vault, it) }
         vault.git("fetch", remote.path, "+main:refs/remotes/origin/main")
         val how = listOf("--rebase", "--no-rebase").random(random)
         vault.git("pull", how, "--autostash", remote.path, "main")
@@ -140,7 +145,11 @@ class SyncAtRandomTest : TwoComputers("notekea-random") {
     private fun settleOwn(vault: File) {
         if (vault !in connected) return
         val note = clashing(vault).firstOrNull() ?: return
-        val sides = vault.read(note).orEmpty().lines().filter { it.startsWith("Text") }
+        val sides = vault
+            .read(note)
+            .orEmpty()
+            .lines()
+            .filter { it.startsWith("Text") }
         File(vault, note).setWritable(true)
         vault.write(note, sides.joinToString("\n"))
     }
@@ -284,7 +293,14 @@ class SyncAtRandomTest : TwoComputers("notekea-random") {
         const val PRIVATE = "Private/"
         const val DIARY = "Private/Diary.md"
         const val SECRET = "Secret"
-        val RULES = listOf("$PRIVATE\n", "\n", "*.log\n$PRIVATE\n", "*\n!*/\n!*.md\n!.gitignore\n", "private/\n", "\uFEFF$PRIVATE\n")
+        val RULES = listOf(
+            "$PRIVATE\n",
+            "\n",
+            "*.log\n$PRIVATE\n",
+            "*\n!*/\n!*.md\n!.gitignore\n",
+            "private/\n",
+            "\uFEFF$PRIVATE\n"
+        )
         val PATHS = listOf("Plan.md", "Diary.md", "Trips/Lima.md", "Trips/Rome.md", "Plan (conflict).md")
     }
 }
