@@ -751,4 +751,4 @@ Run on the Playground Vault.
 
 | ID | Steps | Expected | Testable from | Checked by | Automated | Win | macOS | Linux |
 |---|---|---|---|---|---|---|---|---|
-| 5.3-01 | Open the Playground Vault; press Mod+, ; click About, then Open licenses, then Read more beside Privacy | Open licenses opens `LICENSES.txt`, which comes with the app, in the system's text editor, with the licenses of the libraries, the fonts, the icons and the models; Read more opens the privacy page in the browser | 5.3 | Auto-Test | 5.3-01, `AboutViewModelTest`, `LicensesTaskTest` | | | |
+| 5.3-01 | Open the Playground Vault; press Mod+, ; click About, then Open licenses, then Read the privacy page | Open licenses opens `LICENSES.txt`, which comes with the app, in the system's text editor, with the licenses of the libraries, the fonts, the icons and the models; Read the privacy page opens it in the browser | 5.3 | Auto-Test | 5.3-01, `AboutViewModelTest`, `LicensesTaskTest` | | | |
