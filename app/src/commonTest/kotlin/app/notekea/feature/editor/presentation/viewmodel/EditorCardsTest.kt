@@ -95,6 +95,41 @@ class EditorCardsTest : ViewModelTestBase() {
         )
     }
 
+    @Test
+    fun `a card moved while its dialog is open is saved where it is, and one that is gone keeps the dialog`() =
+        runViewModelTest(::viewModel) {
+            fixture.store.texts[DECK] = DECK_TEXT + SCHEDULED
+            send(EditorIntent.OnOpen(DECK))
+            val line = SCHEDULED.lines().first()
+
+            fun edit() {
+                val text = viewModel.buffer.text.toString()
+                val card = text.lines().first { "::" in it }
+                val start = text.indexOf(card)
+                send(EditorIntent.OnCardEdit(start until start + card.length))
+            }
+
+            edit()
+            viewModel.buffer.edit { replace(0, 0, "Above\n\n") }
+            send(EditorIntent.OnCardAdd("Rent now?", "700 USD"))
+            val moved = viewModel.buffer.text.toString()
+
+            edit()
+            viewModel.buffer.edit { replace(0, length, "Nothing left") }
+            send(EditorIntent.OnCardAdd("Rent?", "800 USD"))
+
+            assertEquals(
+                listOf(true, false, "Nothing left", true),
+                listOf(
+                    moved.startsWith("Above") && "Rent now?::700 USD" in moved,
+                    line in moved,
+                    viewModel.buffer.text.toString(),
+                    viewModel.state.value.cardDraft
+                        ?.isGone
+                )
+            )
+        }
+
     private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent, SETTLE_MILLIS)
 
     companion object {
