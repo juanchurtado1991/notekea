@@ -11,8 +11,10 @@ of a long meeting". **Not measured yet.** To know:
   (`AnswerFromPagesUseCase`) and a talk do not look at it.
 - **A template is known by its folder's name,** so "la plantilla Reunión" in a vault whose folder is `Templates` does
   not settle that note; the chat can still search and read it, and a new note from a template goes by its own question.
-- **`LongNote` gives the same as before where up to five paragraphs write the words and fit in 2,000 characters,** and
-  it is only for the notes that a read does not show whole.
+- **Tried, measured and taken out (`f01d6aff9`):** of the paragraphs of a long note that tie on the task's words
+  (`LongNote`), taking some from all over it instead of the first ones. With the real model over the note of the
+  meeting, the price of the insurance was found at once (2 steps, not 10), but a question that followed another was led
+  to the wrong part. One gain and one loss, so the first ones still win, and what a meeting changes late can be missed.
 
 **2026-12-30, recording meetings (`feature/meeting-recording-2`, `ROADMAP.md` 5.6, asked for before 1.0.0):** built, not
 merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". To know:

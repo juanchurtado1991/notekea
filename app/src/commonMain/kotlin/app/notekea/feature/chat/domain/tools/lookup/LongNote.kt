@@ -57,18 +57,18 @@ internal object LongNote {
             }
         }
 
-        val tied = RarestWords.tiedOf(written)
+        val best = RarestWords
+            .rankedOf(written)
+            .take(n = PARAGRAPHS)
+            .sorted()
 
-        return (PARAGRAPHS downTo 1)
-            .asSequence()
-            .map { most -> bestOf(tied, most).sorted().map { paragraphs[it].take(PARAGRAPH_CHARS) } }
-            .first { best -> best.sumOf { it.length } <= CHARS }
-    }
+        var left = CHARS
 
-    // Of those that tie and do not all fit, some from all over the note: the first ones would hide what it says later.
-    private fun bestOf(tied: List<List<Int>>, most: Int): List<Int> = tied.fold(emptyList()) { best, ties ->
-        val left = most - best.size
-        best + if (ties.size <= left) ties else List(left) { ties[(2 * it + 1) * ties.size / (2 * left)] }
+        return best.mapNotNull { index ->
+            val paragraph = paragraphs[index].take(PARAGRAPH_CHARS)
+            left -= paragraph.length
+            paragraph.takeIf { left >= 0 }
+        }
     }
 
     private const val HEADINGS = 40
