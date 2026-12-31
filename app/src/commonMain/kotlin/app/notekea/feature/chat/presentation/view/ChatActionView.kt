@@ -65,6 +65,7 @@ import app.notekea.resources.chat_problem_not_backed
 import app.notekea.resources.chat_problem_not_in_notes
 import app.notekea.resources.chat_problem_not_kept
 import app.notekea.resources.chat_problem_not_trashed
+import app.notekea.resources.chat_problem_not_made
 import app.notekea.resources.chat_problem_not_written
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_changed
@@ -390,6 +391,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     is ActionProblem.NotWritten -> {
         replyString(Res.string.chat_problem_not_written, problem.name)
+    }
+
+    is ActionProblem.NotMade -> {
+        replyString(Res.string.chat_problem_not_made, problem.name)
     }
 
     is ActionProblem.TagsUnreadable -> {

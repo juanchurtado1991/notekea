@@ -42,6 +42,7 @@ internal object ProblemRecord {
         is ActionProblem.NotTrashed -> "\"${problem.name}\" could not be put in the trash"
         ActionProblem.VaultUnread -> "the notes could not be read"
         is ActionProblem.NotWritten -> "\"${problem.name}\" could not be saved"
+        is ActionProblem.NotMade -> "the note \"${problem.name}\" could not be made"
         is ActionProblem.TagsUnreadable -> "the tags of \"${problem.name}\" could not be read"
         ActionProblem.CannotUndo -> "not all of it could be undone"
         ActionProblem.Broken -> "something in the app broke, and nothing was changed"

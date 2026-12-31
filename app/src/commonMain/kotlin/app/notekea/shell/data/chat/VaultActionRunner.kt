@@ -332,8 +332,8 @@ class VaultActionRunner(
 
     private fun problemOf(error: NotesError): ActionProblem = when (error) {
         is NotesError.DayUnclear -> ActionProblem.DayUnclear(error.day, error.notes)
-        is NotesError.OperationFailed -> ActionProblem.NotWritten(error.path)
-        is NotesError.PermissionDenied -> ActionProblem.NotWritten(error.path)
+        is NotesError.OperationFailed -> ActionProblem.NotMade(RelativePath(error.path).bare())
+        is NotesError.PermissionDenied -> ActionProblem.NotMade(RelativePath(error.path).bare())
         else -> ActionProblem.UnknownNote("")
     }
 

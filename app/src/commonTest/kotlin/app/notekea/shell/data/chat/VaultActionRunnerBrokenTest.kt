@@ -99,11 +99,17 @@ class VaultActionRunnerBrokenTest {
         fixture.operations.existing += archive
 
         assertEquals(
-            listOf("Last", "Last", "Plan").map { Outcome.Failure(ActionProblem.NotWritten(it)) },
+            listOf(
+                ActionProblem.NotWritten("Last"),
+                ActionProblem.NotWritten("Last"),
+                ActionProblem.NotMade("Plan"),
+                ActionProblem.NotMade("Last")
+            ).map { Outcome.Failure(it) },
             listOf(
                 ActionStep(ActionKind.MOVE, listOf(LAST), target = archive),
                 ActionStep(ActionKind.RENAME, listOf(LAST), title = "First"),
-                ActionStep(ActionKind.CREATE_NOTE, title = "Plan")
+                ActionStep(ActionKind.CREATE_NOTE, title = "Plan"),
+                ActionStep(ActionKind.APPEND_TEXT, text = "More.")
             ).map { fixture.run(listOf(entry(LAST.value)), it) }
         )
     }

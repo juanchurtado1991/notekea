@@ -1329,6 +1329,7 @@
     <string name="chat_problem_note_changed">%1$s changed since I wrote it again, so I left it as it is: ask me again to write it from what it says now.</string>
     <string name="chat_problem_property_changed">%1$s of %2$s changed since I showed it to you, so I left it as it is: ask me again to see what it says now.</string>
     <string name="chat_problem_not_written">I could not save %1$s, so it is as it was: check that its file can be written, then ask me again.</string>
+    <string name="chat_problem_not_made">I could not make the note %1$s: check that its folder can be written to, then ask me again.</string>
     <string name="chat_problem_tags_unreadable">I cannot read how %1$s writes its tags, so I left it as it is: write them as a list, one tag to a line, then ask me again.</string>
     <string name="chat_problem_not_kept">I could not write the note again with all it holds as it was (its figures, links and images), so I left it as it is.</string>
     <string name="chat_problem_not_backed">I could not write it from what your notes say alone, so I wrote nothing rather than fill it with examples.</string>

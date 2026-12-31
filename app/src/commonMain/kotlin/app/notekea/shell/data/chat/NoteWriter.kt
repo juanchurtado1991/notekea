@@ -113,7 +113,7 @@ internal class NoteWriter(
 
         val written = noteContentStore.write(vaultPath, path, text)
 
-        if (written is Outcome.Failure) return Outcome.Failure(ActionProblem.NotWritten(path.bare()))
+        if (written is Outcome.Failure) return Outcome.Failure(ActionProblem.NotMade(path.bare()))
 
         recordMade(path, text)
 
