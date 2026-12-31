@@ -205,4 +205,19 @@ private fun SuiteBuilder.placed() {
                 "su enlace."
         )
     }
+    manual("4.7-21", ManualReason.COSTLY) {
+        prepare(PLAYGROUND)
+        title("Una tarjeta nueva dice qué tenía la que reemplaza")
+
+        steps(
+            "1. Con el modelo Mediano, abre la Playground Vault y crea una nota Shopping.\n2. Pide en el chat: add " +
+                "the line milk to the note Shopping\n3. Sin presionar Do it, pide: make it whole milk instead\n4. " +
+                "Presiona Do it en la tarjeta nueva."
+        )
+
+        expected(
+            "La segunda tarjeta reemplaza a la primera y añade whole milk. Debajo, una línea dice Only on the card " +
+                "this one replaces: Add text · Shopping · milk. La nota Shopping queda solo con whole milk."
+        )
+    }
 }
