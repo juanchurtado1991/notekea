@@ -87,6 +87,12 @@ class TemplateMeantTest {
         assertEquals(both, offeredFor("borra la agenda de la plantilla Meeting"))
     }
 
+    @Test
+    fun `a request that could not be read may be a change, so no template is left out`() = runTest {
+        engine.reply = { "not read" }
+        assertEquals(both, offeredFor("borra la agenda de la plantilla Meeting"))
+    }
+
     private companion object {
         const val MEETING = "Meetings/Meeting 2026-12-29 16.30.md"
         const val TEMPLATE = "Templates/Meeting.md"
