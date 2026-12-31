@@ -1,19 +1,19 @@
 # Handoff — where Notekea stands
 
 **2026-12-30, the chat over long notes (`fix/chat-long-notes`):** causes in `docs/history.md`, "The chat over the note
-of a long meeting". What was mended first was measured with the real
-model over that note; the commits after `f01d6aff9` were not. To know:
+of a long meeting". What was mended first was measured with the real model over that note; the commits after `f01d6aff9`
+were not. To know:
 
 - **`TurnState.short` is not the reader's word as it is:** the reader still calls "Resúmela" short, and the router still
   uses that to know that no note is asked for. **Left:** where the reader copies only a part ("Resume" of "Resume esta
   nota"), the answer is still a short one.
 - **`ReplyEnd` tells that a reply had no more room.** The chat's answer from the notes and the web asks for it, alone or
   beside a card; one from the pages of a saved site (`AnswerFromPagesUseCase`) and a talk do not look at it.
-  Cut text ends at its last whole sentence (`WholeText`, the marks of `GoneLines`), so an abbreviation can end it early,
-  and one with no sentence or line that ended stays as it is.
-- **A new note that was cut says so on its card** (`ActionStep.isCut`). **Left:** a digest of a long source, a note
-  written again and the notes made of a pasted text do not look at `ReplyEnd`; the last two have checks of their own for
-  what is missing.
+  Cut text ends at its last whole sentence (`WholeText`, the marks of `GoneLines`), so an abbreviation can end it early.
+  Its last line stays as it is where only headings or the head of a table are before it.
+- **A new note that was cut says so on its card** (`ActionStep.isCut`). **Left:** a digest of a long source, the
+  rewriting of a note that exists (`NoteRewriter`) and the notes made of a pasted text do not look at `ReplyEnd`; the
+  last two have checks of their own for what is missing.
 - **Only a question leaves the templates out** (`TurnRoute.isOnlyAsked`), never a request that could not be
   read. **Left:** one on "la plantilla Reunión" in a vault whose folder is `Templates` does not settle that note, as a
   template is known by its folder's name; the chat can still search and read it.

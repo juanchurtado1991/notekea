@@ -292,8 +292,7 @@ internal class NotesWriter(
 
     private fun whole(text: String): String {
         val last = text.substringAfterLast('\n').trim()
-        if (!TableRow.isCut(last)) return text
-        return text.substringBeforeLast('\n').trimEnd()
+        return if (TableRow.isCut(last)) WholeText.of(text) else text
     }
 
     private suspend fun digested(

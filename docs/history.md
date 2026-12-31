@@ -1442,6 +1442,7 @@ These causes were mended (`fix/chat-long-notes`):
 - **An answer cut by its limit was shown broken** ("16. **Tú"). The engine knows why it stopped and nobody asked it:
   it now says so in the context of the reply (`ReplyEnd`), and `AnswerStream` ends the text at its last whole
   sentence or line (`WholeText`): by lines alone, an answer of one paragraph still ended in the middle of a word.
+  What it cuts is never all that stood under a title.
   Going on writing was left out: it can be cut again, so the person would have to be told all the same. An answer
   beside a card, or beside a question back, says it too.
 - **A new note could lose its end in silence.** What the model writes for it has a limit too (`NotesWriter`, and a note
