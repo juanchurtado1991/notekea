@@ -1082,6 +1082,24 @@ vaults and a remote that failed.
 - **Closing** waited for the preferences and the links, not for the bookmarks. **A token the keychain refused** lived in
   memory, and Settings said it was saved.
 
+### Git settings half read 2026-12-30
+
+`PersonalGitSettingsTest` failed once on GitHub's Linux: the second commit of a computer was not in the shared repository.
+
+- **The cause.** `JGitSettings` gives JGit a copy of the person's settings with only what a sync needs. Loading it again
+  emptied the copy and filled it name by name, while other threads read it. JGit loads a file again at each request when
+  it was read within 2.5 s of its last change, and asks for it from the sync and from its own threads: the clean-up after
+  a fetch, still at work in the next steps, and the other side of a remote that is a folder.
+- **What was seen:** a push alone that failed with "URI not supported: notes:", the address the settings translate,
+  which leaves what CI saw; and commits signed "Notekea". With a thread asking for the settings all the time, 66 of 304
+  runs of the test failed, and none of 274 after the mend. With only JGit's threads, one of them paused while it filled
+  the copy, 2 of 161. In 1500 with nothing but load, none: it needs a thread stopped at that point.
+- **The first loading had it too,** with no change to the settings: the files looked up to date before the copy was
+  filled, so a second thread took it empty.
+- **What it could do to a person.** A step that fails is told and tried again, and the note stays committed. The wrong
+  name was not told. A file only `core.excludesFile` keeps out was not shared in 600 commits, as two readings decide it.
+- **The test threw away what the sync returned.** It now checks each step.
+
 ### Text kept right 2026-12-29
 
 Points 13 to 32 of a review that looked for fragile code in the whole app. Each was first shown by a test that failed.

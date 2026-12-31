@@ -215,6 +215,8 @@ Everything done so far, in detail.
   moment. Those browsers also leave no copy of themselves among the system's temporary files.
 - Closing the browser that reads web pages also ends the programs it had started and still held, on Linux and on a Mac
   too. If it dies, Notekea knows at once and no longer waits for its answer.
+- A sync no longer fails now and then, or signs a commit as "Notekea" instead of you, when your Git settings
+  (`~/.gitconfig`) had just been changed. For an instant they could be read empty.
 - An automated case of Notekea QA no longer fails now and then with "Index 5, size 5" while it clicks or drags. The fault
   was in how the case moved the mouse, not in Notekea.
 - Reading a page on Windows no longer leaves the temporary files of its browser on the disk until you close Notekea.

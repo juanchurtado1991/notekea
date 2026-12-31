@@ -14,29 +14,42 @@ internal class JGitSettings private constructor(computer: SystemReader) : System
     override fun openSystemConfig(parent: Config?, fs: FS): FileBasedConfig =
         NeededConfig(listOfNotNull(parent as? FileBasedConfig, super.openSystemConfig(null, fs)), fs)
 
+    /**
+     * JGit gives the same one to the sync and to threads of its own, and any of them may load it again. So what it holds
+     * changes at once, and who asks while it is being loaded waits: its sources look up to date before it is.
+     */
     private class NeededConfig(
         private val sources: List<FileBasedConfig>,
         fs: FS,
         base: Config? = null
     ) : FileBasedConfig(base, sources.last().file, fs) {
+        @Synchronized
         override fun load() {
             sources.forEach { it.load() }
-            clear()
+            val needed = Config()
 
             for (source in sources) {
                 NEEDED_SECTIONS.forEach { section ->
-                    (source.getSubsections(section) + null).forEach { copy(source, section, it, isNeeded = { true }) }
+                    (source.getSubsections(section) + null).forEach { needed.copy(source, section, it) { true } }
                 }
 
-                copy(source, CORE, null) { it.lowercase() in NEEDED_OF_CORE }
+                needed.copy(source, CORE, null) { it.lowercase() in NEEDED_OF_CORE }
             }
+
+            fromText(needed.toText())
         }
 
+        @Synchronized
         override fun isOutdated(): Boolean = sources.any { it.isOutdated }
 
         override fun save() = Unit
 
-        private fun copy(source: Config, section: String, subsection: String?, isNeeded: (String) -> Boolean) {
+        private fun Config.copy(
+            source: Config,
+            section: String,
+            subsection: String?,
+            isNeeded: (String) -> Boolean
+        ) {
             // Inherited too: ~/.config/git/config is inherited by JGit's ~/.gitconfig.
             source.getNames(section, subsection, true).filter(isNeeded).forEach { name ->
                 setStringList(section, subsection, name, source.getStringList(section, subsection, name).toList())

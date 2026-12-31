@@ -311,6 +311,15 @@ changes. To know to go on:
   now stable for Compose, as the others were. No domain class holds a `var` (Konsist), so nothing seen changes.
 - The evaluations (`eval/`) keep their packages, which `scripts/loop-eval/measure.sh` names; only their imports change.
 
+**2026-12-30, `fix/sync-second-commit` (one pull request into `main`):** a sync test that failed once on CI, by a fault
+of the app. The cause: `docs/history.md`, "Git settings half read 2026-12-30". To know to go on:
+
+- **JGit reads the settings from threads of its own** (its clean-up after each fetch, `JGit-WorkQueue`), through the
+  same object as the sync. What `JGitSettings` gives it changes at once (`fromText`), and `load` and `isOutdated` share
+  a lock, as the sources look up to date before the copy is.
+- **Left open:** `JGitRepository.pendingChanges` answers 0 when it cannot read the vault, so the status then says up to
+  date (`SyncEngine.settled`). Seen in the code, not in a run, and not part of this failure.
+
 **2026-12-29, `chore/ghost-1.3.6` (one pull request into `main`):** Ghost, plugin and runtime together. A member's
 text is `RawJson.asStringOrNull` or `asDisplayString`; the ways round 1.3.5's accents are gone. Nothing left open.
 
