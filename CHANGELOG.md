@@ -125,6 +125,8 @@ Everything done so far, in detail.
 
 ### Changed
 
+- When an answer of the chat comes from a long note of which it read only parts, a line under the answer names the note
+  and says that what was not read may change it. Copy chat has it too.
 - The README says in plain words what Notekea does, what computer it needs, what of Obsidian it does not do, how to get
   past the warning of an unknown developer, and how to uninstall it with its data. The chat is presented as a beta.
 - The code is about 42,000 lines shorter and does the same.

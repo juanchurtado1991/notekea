@@ -722,6 +722,9 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       A new note cut the same way says so on its card.
       A digest or an outline cited is told as its note's name.
       A template is no note a question means unless something points at it; a change may be of any note.
+      **Revised 2026-12-31** (`fix/chat-says-what-it-read`): when an answer rests on a note of which the model was given
+      only parts, and never all of it by reads or a digest, a line under the answer names the note and says that the
+      rest may change it. Told by code; the model neither writes nor reads it (case 4.7-22).
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.
