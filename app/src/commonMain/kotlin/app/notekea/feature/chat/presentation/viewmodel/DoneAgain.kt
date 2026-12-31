@@ -14,6 +14,7 @@ internal object DoneAgain {
     }
 
     private fun asAsked(step: ActionStep): ActionStep = step.copy(
+        unmarked = null,
         line = step.line.takeUnless { step.kind.isComposed },
         pages = emptyList(),
         content = emptyList(),

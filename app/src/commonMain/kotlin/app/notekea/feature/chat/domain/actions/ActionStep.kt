@@ -36,7 +36,9 @@ data class ActionStep(
     // The headings its text goes under in each of its [notes], one for each part that goes apart, shown on the card.
     val places: Map<RelativePath, List<String>> = emptyMap(),
     val overwritten: Map<RelativePath, String> = emptyMap(),
-    val newDay: CalendarDate? = null
+    val newDay: CalendarDate? = null,
+    // Its text before the app gave it the mark of the list it goes on.
+    val unmarked: String? = null
 ) {
     val isForToday: Boolean
         get() = notes.isEmpty() && kind in ActionKind.INTO_TODAY
