@@ -213,8 +213,8 @@ Everything done so far, in detail.
 
 - On a Mac, reading a web page no longer fails now and then when another browser that Notekea started closes at that
   moment. Those browsers also leave no copy of themselves among the system's temporary files.
-- Closing the browser that reads web pages also ends every program it had started, on Linux and on a Mac too. If it dies,
-  Notekea knows at once and no longer waits for its answer.
+- Closing the browser that reads web pages also ends the programs it had started and still held, on Linux and on a Mac
+  too. If it dies, Notekea knows at once and no longer waits for its answer.
 - An automated case of Notekea QA no longer fails now and then with "Index 5, size 5" while it clicks or drags. The fault
   was in how the case moved the mouse, not in Notekea.
 - Reading a page on Windows no longer leaves the temporary files of its browser on the disk until you close Notekea.

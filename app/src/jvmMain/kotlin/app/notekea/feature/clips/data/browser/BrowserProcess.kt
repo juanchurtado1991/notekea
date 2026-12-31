@@ -40,7 +40,7 @@ internal class BrowserProcess private constructor(
 
     override fun close() {
         // Taken while it runs: once it ends, what it started is no longer its own.
-        val started = process.descendants().toList()
+        val started = startedByIt().toMutableList()
 
         // Closed on another thread: a browser that stopped reading blocks the write until it is ended.
         Thread.ofPlatform().daemon().start {
@@ -51,13 +51,21 @@ internal class BrowserProcess private constructor(
             }
         }
 
-        if (!process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)) process.destroyForcibly()
+        if (!process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)) {
+            started += startedByIt()
+            process.destroyForcibly()
+        }
+
         started.forEach { it.destroyForcibly() }
         job?.close()
         process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)
 
         profile.delete()
     }
+
+    // Once it ended, another program may have its number, and what that one started is not to be touched.
+    private fun startedByIt(): List<ProcessHandle> =
+        if (process.isAlive) process.descendants().toList() else emptyList()
 
     companion object {
         private const val LOG_TAG = "BrowserProcess"
