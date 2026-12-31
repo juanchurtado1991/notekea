@@ -9,6 +9,7 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 
@@ -33,7 +34,7 @@ class PageBehaviourTest {
 
     @Test
     fun `a page that asks the person something goes on, answered no`() {
-        assertEquals(true, "answered false null" in web.read("/asking"))
+        assertContains(web.read("/asking"), "answered false null")
     }
 
     @Test
