@@ -1288,6 +1288,8 @@ in the system's own code (`xpc_atfork_child`), with its dead browser's pipes ope
 test; the times of that check were gone. With a stand-in program, on Linux and on a Mac, two faults came out of it.
 Closing a browser left what it had started running for ever, and the thread that reads the replies waiting with it. A
 browser that died while a child held its pipe was not known to be gone, so each order waited its whole limit.
+What it started is asked for only while it runs: once it ended, the system may give its number to another program, whose
+own children would be ended (proved in the review with a program given the number of one that had left).
 
 ### The final review of the screens 2026-12-30
 
