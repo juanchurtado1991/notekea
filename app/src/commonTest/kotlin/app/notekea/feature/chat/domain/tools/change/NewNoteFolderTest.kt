@@ -7,6 +7,7 @@ import app.notekea.core.notes.domain.files.NoteFixtures.tags
 import app.notekea.feature.chat.domain.actions.ActionField
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.actions.CheckPlanUseCase
 import app.notekea.feature.chat.domain.model.SaidWords
 import app.notekea.feature.chat.domain.model.WordsQuestions
 import app.notekea.feature.chat.domain.tools.ToolCall
@@ -68,27 +69,38 @@ class NewNoteFolderTest {
         }
 
     @Test
-    fun `a note written again with no folder keeps the one it had on the card that waits`() = runTest {
-        suspend fun folderOf(title: String): String? {
-            val waiting = ActionStep(ActionKind.CREATE_NOTE, title = "Pupusas", folder = RelativePath("Cooking"))
-
+    fun `a note written again with no folder keeps the one of its card, the vault itself too`() = runTest {
+        suspend fun folderOf(title: String, onCard: RelativePath?): String? {
             val context = ToolContext(
                 VAULT,
                 notes,
                 TurnTask("make the note $title longer"),
-                null,
+                RelativePath("Ideas/A.md"),
                 newNotes = "Inbox",
-                waiting = listOf(waiting)
+                waiting = listOf(ActionStep(ActionKind.CREATE_NOTE, title = "Pupusas", folder = onCard))
             )
 
             ChangeTools.createNote.run(ToolCall(ChangeTools.createNote.name, mapOf("title" to title)), context)
 
-            return context.work.changes
-                .singleOrNull()
-                ?.get(ActionField.FOLDER)
+            return CheckPlanUseCase()(context.work.changes, notes, context.openNote)
+                .valueOrNull()
+                ?.single()
+                ?.folder
+                ?.value
+                ?.lowercase()
         }
 
-        assertEquals(listOf("Cooking", "Inbox"), listOf(folderOf("Pupusas"), folderOf("Tamales")))
+        val cooking = RelativePath("Cooking")
+
+        assertEquals(
+            listOf("cooking", "", "inbox", "inbox"),
+            listOf(
+                folderOf("Pupusas", cooking),
+                folderOf("Pupusas", RelativePath.ROOT),
+                folderOf("Pupusas", null),
+                folderOf("Tamales", cooking)
+            )
+        )
     }
 
     private suspend fun writtenFolderOf(sources: List<String>): String? {

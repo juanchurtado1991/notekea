@@ -6,6 +6,9 @@ import app.notekea.core.notes.domain.files.NoteEntry
 import app.notekea.core.notes.domain.files.TextFolder
 
 internal object NamedFolders {
+    /** The vault itself, as the folder of a new note. */
+    const val VAULT = "/"
+
     fun of(name: String, folders: Collection<RelativePath>): List<RelativePath> {
         val wanted = name.trim().trim('/')
         if (wanted.isEmpty()) return emptyList()
