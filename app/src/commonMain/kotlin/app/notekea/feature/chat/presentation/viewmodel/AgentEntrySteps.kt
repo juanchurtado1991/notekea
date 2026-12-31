@@ -45,6 +45,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
             ),
             unbacked = step.unbacked,
             isAnswered = step.isAnswer,
+            isCut = step.isCut,
             webProblem = step.webProblem
         )
     }
@@ -57,6 +58,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
         ended(outcome = TurnOutcome.ANSWERED).copy(
             answer = listOf(step.beside, step.question).filter { it.isNotEmpty() }.joinToString("\n\n"),
             unbacked = step.unbacked,
+            isCut = step.isCut,
             options = step.options,
             choices = step.choices,
             remembering = step.remembering,
@@ -95,6 +97,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
             answer = step.beside,
             isAnswered = step.beside.isNotEmpty(),
             unbacked = step.unbacked,
+            isCut = step.isCut,
             canSearchWeb = step.isWebOffered,
             webTopic = step.webTopic,
             isPersonWithheld = step.isPersonWithheld,
@@ -125,7 +128,13 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
 
 private fun ChatEntry.stopped(step: AgentStep.Stopped): ChatEntry {
     val section = (step.problem as? ActionProblem.SectionAsked)?.section
-    val told = copy(answer = step.beside, isAnswered = step.beside.isNotEmpty(), unbacked = step.unbacked)
+
+    val told = copy(
+        answer = step.beside,
+        isAnswered = step.beside.isNotEmpty(),
+        unbacked = step.unbacked,
+        isCut = step.isCut
+    )
 
     if (section != null) {
         return told.ended(outcome = TurnOutcome.ANSWERED).copy(action = null, sectionAsked = section)

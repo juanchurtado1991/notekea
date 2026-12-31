@@ -19,8 +19,11 @@ import app.notekea.feature.chat.domain.guards.WhichOpen
 import app.notekea.feature.chat.domain.language.FakeReplyLines
 import app.notekea.feature.chat.domain.prompt.AnswerPrompt
 import app.notekea.feature.chat.domain.tools.ToolCall
+import app.notekea.feature.chat.domain.tools.ToolResult
 import app.notekea.feature.chat.domain.tools.change.ProposeTool
 import app.notekea.feature.chat.domain.turn.AgentStep
+import app.notekea.feature.chat.domain.turn.Found
+import app.notekea.feature.chat.domain.turn.FoundOrigin
 import app.notekea.feature.chat.domain.writing.ComposeNotesUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,12 +46,13 @@ class AnswerBesideTest {
         openOf = { _, _ -> doubt?.let { WhichOpen(it.choices, it.isCut) } }
     )
 
-    private suspend fun stepOf(doubt: TaskFrame?): AgentStep {
+    private suspend fun stepOf(doubt: TaskFrame?, again: String? = null): AgentStep {
         NOTES.forEach { store.texts[it] = "# Dune\n\nEin Buch von Frank Herbert." }
 
         engine.reply = { messages ->
+            val held = if (again == null) "nothing" else "all"
             val isHeld = messages.first().text.startsWith("Say how much")
-            if (isHeld) """{"holds":"nothing"}""" else AnswerPrompt.NOT_FOUND
+            if (isHeld) """{"holds":"$held"}""" else again ?: AnswerPrompt.NOT_FOUND
         }
 
         val propose = ProposeTool(true)
@@ -59,6 +63,8 @@ class AnswerBesideTest {
             NOTES.map { entry(it.value) },
             doubt
         )
+
+        if (again != null) state.found += Found(ToolResult(SUM, worked = SUM), FoundOrigin.RESULT)
 
         state.turn.work.change(
             PlannedStep(
@@ -83,7 +89,16 @@ class AnswerBesideTest {
         assertEquals(listOf(SAID, listOf("470"), 2), listOf(step.beside, step.unbacked, step.options.size))
     }
 
+    @Test
+    fun `one written again with no room left says it was cut`() = runTest {
+        engine.cutsReplies = true
+        val step = stepOf(open, "Ana bringt die Stühle. ".repeat(300)) as AgentStep.Asked
+
+        assertEquals(listOf(true, true), listOf(step.isCut, step.beside.endsWith("Stühle.")))
+    }
+
     private companion object {
+        const val SUM = "400 + 12 = 412"
         const val SAID = "Dune hat 470 Seiten."
         val NOTES = listOf(RelativePath("Bücher/Dune.md"), RelativePath("Filme/Dune.md"))
     }

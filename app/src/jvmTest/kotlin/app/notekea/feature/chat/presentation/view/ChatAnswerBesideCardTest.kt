@@ -33,6 +33,13 @@ class ChatAnswerBesideCardTest {
     }
 
     @Test
+    fun `an answer that was cut says so over the card`() = runComposeUiTest {
+        show(answered.copy(isCut = true))
+        onNodeWithText(CUT).assertExists()
+        onNodeWithText(DO_IT).assertExists()
+    }
+
+    @Test
     fun `the answer is there when the chat is opened again`() = runComposeUiTest {
         show(ChatEntry.of(answered.toTurn(), answered.id))
         onNodeWithText(SAID).assertExists()
@@ -67,6 +74,7 @@ class ChatAnswerBesideCardTest {
     }
 
     private companion object {
+        const val CUT = "This answer was too long and ends here. Ask about one part to get the rest."
         const val SAID = "Frank Herbert hat Dune geschrieben."
         const val DO_IT = "Do it"
         const val NOT_FOUND = "I couldn't find this in your notes."

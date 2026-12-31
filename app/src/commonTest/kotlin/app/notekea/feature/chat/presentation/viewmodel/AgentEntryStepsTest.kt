@@ -92,6 +92,18 @@ class AgentEntryStepsTest {
     }
 
     @Test
+    fun `an answer beside a card, a question or nothing made says that it was cut`() {
+        val ends = listOf(
+            AgentStep.Proposed(emptyList(), "1. Ana", isAnswer = true, isCut = true),
+            AgentStep.Asked("Which one?", listOf("Dune"), beside = "1. Ana", isCut = true),
+            AgentStep.Finished("", beside = "1. Ana", isCut = true),
+            AgentStep.Stopped(ActionProblem.NoCards, "1. Ana", isCut = true)
+        )
+
+        assertEquals(ends.map { true }, ends.map { asked.after(it).isCut })
+    }
+
+    @Test
     fun `the figures nothing backs reach the chat with the answer`() {
         val answered = asked.after(AgentStep.Finished("It cost 470.", unbacked = listOf("470")))
         val proposed = asked.after(AgentStep.Proposed(emptyList(), "It cost 470.", unbacked = listOf("470")))

@@ -268,11 +268,13 @@ private fun AnswerBeside(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
         }
     }
 
-    FiguresTold(entry)
+    ToldUnder(entry)
 }
 
 @Composable
-private fun FiguresTold(entry: ChatEntry) {
+private fun ToldUnder(entry: ChatEntry) {
+    if (entry.isCut) ChatWarningLine(replyString(Res.string.chat_answer_cut))
+
     if (entry.unbacked.isNotEmpty()) {
         ChatWarningLine(replyString(Res.string.chat_figures_unbacked, entry.unbacked.joinToString()))
     }
@@ -306,8 +308,7 @@ private fun Written(
             onSourceClick
         )
 
-        if (entry.isCut) ChatWarningLine(replyString(Res.string.chat_answer_cut))
-        FiguresTold(entry)
+        ToldUnder(entry)
 
         if (!entry.isAnswering) {
             entry.action?.let { ChatActionView(entry.id, it, onIntent) }

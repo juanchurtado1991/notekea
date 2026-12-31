@@ -39,7 +39,7 @@ internal class EndCard(
         val beside = answerBeside.of(state, answer, report)
 
         val said = when {
-            beside.isNotEmpty() -> beside
+            beside.text.isNotEmpty() -> beside.text
             unasked.isNotEmpty() -> ""
             else -> ToolTraces.ofChange(summary).takeUnless { isOtherLanguage(it, state) }.orEmpty()
         }
