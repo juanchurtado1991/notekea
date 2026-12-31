@@ -1441,7 +1441,8 @@ These causes were mended (`fix/chat-long-notes`):
   The person's answer to "which one?" is no part of the request: counted as one, it made the summary short again.
 - **An answer cut by its limit was shown broken** ("16. **Tú"). The engine knows why it stopped and nobody asked it:
   it now says so in the context of the reply (`ReplyEnd`), and `AnswerStream` ends the text at its last whole line.
-  Going on writing was left out: it can be cut again, so the person would have to be told all the same.
+  Going on writing was left out: it can be cut again, so the person would have to be told all the same. An answer
+  beside a card, or beside a question back, says it too.
 - **"The library meeting" was `Templates/Meeting`,** a note with nothing in it, so a true answer was refused as not from
   it and an invented one came out. What a template holds answers nothing, so a question that changes nothing is not
   offered the notes of the templates' folder as what it means, unless something points at one: a word that names the

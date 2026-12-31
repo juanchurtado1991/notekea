@@ -6,9 +6,8 @@ of a long meeting". **Not measured yet.** To know:
 - **`TurnState.short` is not the reader's word as it is:** the reader still calls "Resúmela" short, and the router still
   uses that to know that no note is asked for. **Left:** where the reader copies only a part ("Resume" of "Resume esta
   nota"), the answer is still a short one.
-- **`ReplyEnd` tells that a reply had no more room.** Only the chat's answer from the notes and the web asks for it: an
-  answer beside a card ends at a whole line too, but does not say it was cut; one from the pages of a saved site
-  (`AnswerFromPagesUseCase`) and a talk do not look at it.
+- **`ReplyEnd` tells that a reply had no more room.** The chat's answer from the notes and the web asks for it, alone or
+  beside a card; one from the pages of a saved site (`AnswerFromPagesUseCase`) and a talk do not look at it.
 - **Only a question leaves the templates out** (`TurnRoute.isOnlyAsked`). **Left:** one on "la plantilla Reunión" in a
   vault whose folder is `Templates` does not settle that note, as a template is known by its folder's name; the chat can
   still search and read it.

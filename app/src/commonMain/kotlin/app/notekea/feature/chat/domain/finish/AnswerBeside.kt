@@ -13,25 +13,22 @@ internal class AnswerBeside(private val endAnswer: EndAnswer) {
         state: TurnState,
         answer: String,
         report: suspend (AgentStep) -> Unit
-    ): String {
-        if (answer.isBlank()) return ""
+    ): FoundAnswer {
+        if (answer.isBlank()) return FoundAnswer("")
         val isMadeUp = AnswerFigures.workedFor(answer, state) != null
 
         val again = if (isMadeUp) {
-            endAnswer.written(state, answer, report).text
+            endAnswer.written(state, answer, report).takeIf { it.text.isNotEmpty() }
         } else {
-            ""
+            null
         }
 
-        val text = again
-            .ifEmpty { ToolTraces.without(answer) }
-            .ifEmpty { answer }
-
-        return AnswerCited.inAnswer(text, state.turn.web.pagesRead, state.links)
+        val told = again ?: FoundAnswer(ToolTraces.without(answer).ifEmpty { answer })
+        return told.copy(AnswerCited.inAnswer(told.text, state.turn.web.pagesRead, state.links))
     }
 
-    fun on(end: AgentStep, beside: String, state: TurnState): AgentStep {
-        val figures = AnswerFigures.madeUpIn(beside, state).distinct()
+    fun on(end: AgentStep, beside: FoundAnswer, state: TurnState): AgentStep {
+        val figures = AnswerFigures.madeUpIn(beside.text, state).distinct()
 
         return when (end) {
             is AgentStep.Proposed -> {
@@ -40,19 +37,23 @@ internal class AnswerBeside(private val endAnswer: EndAnswer) {
                     .mapNotNull { it[ActionField.TEXT] }
                     .flatMap { AnswerFigures.madeUpIn(it, state) }
 
-                end.copy(unbacked = (figures + added).distinct(), isAnswer = beside.isNotEmpty())
+                end.copy(
+                    unbacked = (figures + added).distinct(),
+                    isAnswer = beside.text.isNotEmpty(),
+                    isCut = beside.isCut
+                )
             }
 
             is AgentStep.Asked -> {
-                end.copy(beside = beside, unbacked = figures)
+                end.copy(beside = beside.text, unbacked = figures, isCut = beside.isCut)
             }
 
             is AgentStep.Finished -> {
-                end.copy(beside = beside, unbacked = figures)
+                end.copy(beside = beside.text, unbacked = figures, isCut = beside.isCut)
             }
 
             is AgentStep.Stopped -> {
-                end.copy(beside = beside, unbacked = figures)
+                end.copy(beside = beside.text, unbacked = figures, isCut = beside.isCut)
             }
 
             else -> {
