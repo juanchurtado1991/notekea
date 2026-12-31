@@ -718,7 +718,7 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       **Revised 2026-12-30** (`fix/chat-long-notes`), after a trial over the note of a one-hour meeting: words that are
       the whole of a first request, without the answers to what was asked back, are what it asks for, never how
       short to be.
-      An answer with no room left ends at its last whole line and says so.
+      An answer with no room left ends at its last whole sentence or line and says so.
       A template is no note a question means unless something points at it; a change may be of any note.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those

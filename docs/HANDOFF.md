@@ -8,6 +8,8 @@ of a long meeting". **Not measured yet.** To know:
   nota"), the answer is still a short one.
 - **`ReplyEnd` tells that a reply had no more room.** The chat's answer from the notes and the web asks for it, alone or
   beside a card; one from the pages of a saved site (`AnswerFromPagesUseCase`) and a talk do not look at it.
+  Cut text ends at its last whole sentence (`WholeText`, the marks of `GoneLines`), so an abbreviation can end it early,
+  and one with no sentence or line that ended stays as it is.
 - **Only a question leaves the templates out** (`TurnRoute.isOnlyAsked`). **Left:** one on "la plantilla Reunión" in a
   vault whose folder is `Templates` does not settle that note, as a template is known by its folder's name; the chat can
   still search and read it.

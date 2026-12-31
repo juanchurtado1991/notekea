@@ -6,9 +6,10 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ReplyEnd
 import app.notekea.core.llm.domain.ReplyText
 import app.notekea.feature.chat.domain.prompt.AnswerPrompt
+import app.notekea.feature.chat.domain.writing.WholeText
 import kotlinx.coroutines.flow.flowOn
 
-/** The texts written for one answer, shown as they come. One with no room left ends at its last whole line. */
+/** The texts written for one answer, shown as they come. One with no room left ends where it is whole. */
 internal class AnswerStream(
     private val llmEngine: LlmEngine,
     private val room: Int,
@@ -39,7 +40,7 @@ internal class AnswerStream(
         val text = written.toString()
         if (!isCut) return text
 
-        val whole = text.trim().substringBeforeLast('\n').trimEnd()
+        val whole = WholeText.of(text)
         cut += whole
         onText(whole)
         return whole
