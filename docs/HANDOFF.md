@@ -1,5 +1,25 @@
 # Handoff — where Notekea stands
 
+**2026-12-31, the chat says which notes it read only in part (`fix/chat-says-what-it-read`):** why, in
+`docs/history.md`, "What the chat read only in part". To know:
+
+- **`TurnReads.inPart` knows it from what the model was given** (`GivenText`: the start, the sections and the paragraphs
+  of `read`, the parts that `digest` did read), never from how many calls there were. A tool that gives a note's text
+  must tell `TurnReads.give`, or the note counts as not read.
+- **The line names the notes under the answer's sources;** where the answer is "not found" and has none, all those read
+  in part. An answer that shows no source has no line either. The model never reads it, so nothing it is asked changed.
+- **Left:** a note known only by a search, never opened, is not named, nor is anything where a follow-up is answered
+  from the chat's memory alone. A card that changes a note from what was read in part says nothing; a new note made from
+  notes reads them whole.
+- **A check of what a meeting changed later: tried on 2026-12-30, not built.** The 12B was asked if a later line changes
+  a fact of the answer. Over 12 easy pairs it was right in 10 to 12, by how it was asked. Over ten real drafts (62
+  facts, 9 of them changed later) one call with the lines that share words found 5 of the 9 and was wrong on 16 of the
+  52 that had not changed (80 s in all); one call with the whole note, 5 and 14 (95 s); one call for each fact, 6 and 3
+  (128 s). Of the 4 changes said less plainly they found 0, 0 and 2. It would spoil right answers to mend few.
+- **Possible, for the developer to decide: looking again over the whole note before saying "not found".** Over 18
+  questions it found 8 of the 9 answers that were there, and said "none" in 8 of the 9 that were not (one got the price
+  of another thing), in 5 to 16 s for the note of an hour. It would mend 2 of the 16 questions of the trial.
+
 **2026-12-30, the chat over long notes (`fix/chat-long-notes`):** causes in `docs/history.md`, "The chat over the note
 of a long meeting". Measured with the real model. To know:
 

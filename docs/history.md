@@ -1459,6 +1459,14 @@ These causes were mended (`fix/chat-long-notes`):
 What was tried and taken out, two other ways to choose the paragraphs given of a long note, is in `docs/HANDOFF.md`
 with what it measured.
 
+### What the chat read only in part 2026-12-31
+
+Over a long meeting the chat gave as final what was decided first and changed later, with nothing to show that it had
+not read the rest. Asking the model to look for what changed was measured and not built (`docs/HANDOFF.md`). What code
+knows for certain is which text of a note the model was given, so it says that (`fix/chat-says-what-it-read`).
+The chat already had a line for an open note or a page cut to fit; it is now the same line, kept with the chat, and
+"I answered from the start alone" went, as a note can be read by its parts.
+
 ### What keeps the person's data 2026-12-30
 
 `fix/review-data`, from a review of every path that saves, moves or deletes. The causes:
