@@ -1454,8 +1454,12 @@ These causes were mended (`fix/chat-long-notes`):
   offered the notes of the templates' folder as what it means, unless something points at one: a word that names the
   folder, the note open or chosen, the last answer, the memory (`TurnSetup.askedAmong`). It was first so for every
   task, and "borra la agenda de la plantilla Reunión" could then only end on the wrong note.
+- **Of a long note, the best paragraph could be left out.** The five with the rarest words are chosen, but they were
+  taken in the order of the note until 2,000 characters were full, so the last ones went, however rare their words.
+  They are now taken from the rarest on (`LongNote`). Found with the change below, and it stands without it: where all
+  tie, what is given is the same as before.
 
-What was tried for a fifth fault and taken out, the paragraphs of a long note that tie taken from all over it, is in
+What was tried for another fault and taken out, the paragraphs of a long note that tie taken from all over it, is in
 `docs/HANDOFF.md` with what it measured.
 
 ### What keeps the person's data 2026-12-30
