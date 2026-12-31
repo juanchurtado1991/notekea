@@ -269,6 +269,8 @@ Everything done so far, in detail.
   too, as it was before. The text the chat writes itself (of a new note, a note written again or study cards) is not
   compared, as it is other each time. A new note of the same title keeps the folder it had on the card, also when you
   picked the vault itself.
+- Asked only to "Summarize it", the chat gives the whole summary. It took those words for a wish for a short answer, and
+  gave two sentences.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.
