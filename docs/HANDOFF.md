@@ -10,6 +10,9 @@ of a long meeting". **Not measured yet.** To know:
   beside a card; one from the pages of a saved site (`AnswerFromPagesUseCase`) and a talk do not look at it.
   Cut text ends at its last whole sentence (`WholeText`, the marks of `GoneLines`), so an abbreviation can end it early,
   and one with no sentence or line that ended stays as it is.
+- **A new note that was cut says so on its card** (`ActionStep.isCut`). **Left:** a digest of a long source, a note
+  written again and the notes made of a pasted text do not look at `ReplyEnd`; the last two have checks of their own for
+  what is missing.
 - **Only a question leaves the templates out** (`TurnRoute.isOnlyAsked`). **Left:** one on "la plantilla Reunión" in a
   vault whose folder is `Templates` does not settle that note, as a template is known by its folder's name; the chat can
   still search and read it.

@@ -1021,6 +1021,7 @@
     <string name="chat_action_fewer_lines">Tenía %1$d líneas y tendrá %2$d.</string>
     <string name="chat_action_left_out">No está en las notas: %1$s</string>
     <string name="chat_action_unsaid">Escrito otra vez sin lo que decía su primer texto: %1$s</string>
+    <string name="chat_action_cut">Esta nota era muy larga y no la escribí entera: le falta el final. Pide una más corta, o solo una parte.</string>
     <string name="chat_action_unbacked">No está en lo que leí para escribirla: %1$s</string>
     <string name="chat_draft_whole">Leer todo</string>
     <string name="chat_draft_less">Mostrar menos</string>

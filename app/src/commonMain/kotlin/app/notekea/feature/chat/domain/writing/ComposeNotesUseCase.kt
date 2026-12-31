@@ -166,7 +166,8 @@ class ComposeNotesUseCase(
             content = written,
             isGiven = drafted.isGiven,
             dropped = drafted.dropped,
-            unbacked = drafted.unbacked
+            unbacked = drafted.unbacked,
+            isCut = drafted.isCut
         )
     }
 
@@ -378,17 +379,17 @@ class ComposeNotesUseCase(
 
         if (what == null) return Drafted(emptyList())
 
-        val written = WrittenReply.of(
+        val written = WrittenReply.bodyOf(
             llmEngine,
             WritePrompt.fromRequest(request.text, what),
             FREE_TOKENS
         )
 
-        val body = links.knowing(step.pages, listOf(request.text)).kept(written)
+        val body = links.knowing(step.pages, listOf(request.text)).kept(written.text)
 
         val draft = NoteDraft(NoteFileName.pathIn(title, step.folder), "# $title\n\n$body\n")
 
-        return Drafted(listOf(draft))
+        return Drafted(listOf(draft), isCut = written.isCut)
     }
 
     private suspend fun fromText(
@@ -447,7 +448,8 @@ class ComposeNotesUseCase(
             listOf(draft),
             isKept,
             isKept || dictated != null,
-            unbacked = written.unbacked
+            unbacked = written.unbacked,
+            isCut = written.isCut
         )
     }
 
@@ -491,7 +493,8 @@ class ComposeNotesUseCase(
         val isKept: Boolean = false,
         val isGiven: Boolean = false,
         val dropped: List<String> = emptyList(),
-        val unbacked: List<String> = emptyList()
+        val unbacked: List<String> = emptyList(),
+        val isCut: Boolean = false
     )
 
     private companion object {

@@ -70,6 +70,7 @@ internal object ReplacedCard {
         isReplaced = false,
         unsaid = emptyList(),
         unbacked = emptyList(),
+        isCut = false,
         places = emptyMap(),
         overwritten = emptyMap()
     )

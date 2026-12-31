@@ -31,6 +31,7 @@ data class ActionStep(
     val isReplaced: Boolean = false,
     val unsaid: List<String> = emptyList(),
     val unbacked: List<String> = emptyList(),
+    val isCut: Boolean = false,
     val isGiven: Boolean = false,
     val section: String? = null,
     // The headings its text goes under in each of its [notes], one for each part that goes apart, shown on the card.
