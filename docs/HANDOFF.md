@@ -1,8 +1,7 @@
 # Handoff — where Notekea stands
 
 **2026-12-30, the chat over long notes (`fix/chat-long-notes`):** causes in `docs/history.md`, "The chat over the note
-of a long meeting". What was mended first was measured with the real model over that note; the commits after `f01d6aff9`
-were not. To know:
+of a long meeting". Measured with the real model. To know:
 
 - **`TurnState.short` is not the reader's word as it is:** the reader still calls "Resúmela" short, and the router still
   uses that to know that no note is asked for. **Left:** where the reader copies only a part ("Resume" of "Resume esta
@@ -23,6 +22,11 @@ were not. To know:
   (`LongNote`), taking some from all over it instead of the first ones. With the real model over the note of the
   meeting, the price of the insurance was found at once (2 steps, not 10), but a question that followed another was led
   to the wrong part. One gain and one loss, so the first ones still win, and what a meeting changes late can be missed.
+- **Tried and taken out too:** giving room first to the paragraphs with the rarest words, where the five chosen do not all
+  fit in 2,000 characters. It gained nothing over that note, and the question on its dates went from "not said" to the
+  dates the meeting later changed.
+- **What the chat still gets wrong over a long meeting:** 6 of 16 questions right, as before. It tells as final what was
+  decided first and changed later, gives up after a few parts, and refuses a figure the note says in words.
 
 **2026-12-30, recording meetings (`feature/meeting-recording-2`, `ROADMAP.md` 5.6, asked for before 1.0.0):** built, not
 merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". To know:
