@@ -1433,7 +1433,7 @@ the screen reads from another thread.
 ### The chat over the note of a long meeting 2026-12-30
 
 Sixteen conversations over the invented note of an hour gave 5 right answers, 8 in part, 2 refused and one made up.
-Four causes were mended (`fix/chat-long-notes`):
+These causes were mended (`fix/chat-long-notes`):
 
 - **"Resúmela" was read as a wish for a short answer,** so a good summary already written was thrown away for two
   sentences. How short to be is said of something: when those words are the whole request, with none before it, they
@@ -1444,10 +1444,9 @@ Four causes were mended (`fix/chat-long-notes`):
 - **"The library meeting" was `Templates/Meeting`,** a note with nothing in it, so a true answer was refused as not from
   it and an invented one came out. The notes of the templates' folder are no longer offered as what a task means, unless
   a word of it names that folder, it is asked over one, or one was chosen (`TurnSetup.meantAmong`).
-- **Of a long note, only the first paragraphs that write the task's words were given.** Many tie in an hour of talk, the
-  earliest won, and the limit of characters dropped the last of those chosen. Those that tie and do not fit are now
-  taken from equal parts of the note, and when the chosen ones are too long together, fewer are given whole
-  (`LongNote`).
+
+What was tried for a fifth fault and taken out, the paragraphs of a long note that tie taken from all over it, is in
+`docs/HANDOFF.md` with what it measured.
 
 ### What keeps the person's data 2026-12-30
 

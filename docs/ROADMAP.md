@@ -719,7 +719,6 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       the whole of a first request are what it asks for, never how short to be.
       An answer with no room left ends at its last whole line and says so.
       A template is no note the task means unless the task names its folder.
-      The paragraphs given from the rest of a long note come from all over it when many write the task's words.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.
