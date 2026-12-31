@@ -434,6 +434,7 @@ The chat works on every request step by step, with any model, listing each step 
 looked at the tasks); there are no modes to choose. The model in use shows at the bottom right of the question field.
 A question about the open note or its folder (the scope above the chat) looks only there. An answer lists the notes it
 comes from; the notes or tasks it found show as a table, each row opening its note. A change ends on the usual card:
-nothing changes until you press Do it. Help, what the notes
+nothing changes until you press Do it. If you ask for more while a card waits, a new card takes its place and says under
+it what the old one had that it does not have as it was. Help, what the notes
 are about and talk are answered as usual. It reads a web page only when your request writes its address, and stops
 after 30 steps or 10 minutes.

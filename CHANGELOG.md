@@ -255,10 +255,10 @@ Everything done so far, in detail.
 - A change of the chat that breaks half way says so on its card, instead of "doing it" for ever with no button: that
   nothing was changed, or why it stopped and which notes stayed changed or in the trash when it could not all be taken
   back.
-- Before the chat puts a new card in the place of one waiting, it is reminded once of what the new one lacks, but for
-  what you unticked: a move, a new name, a link, a line or a new note too. Before, only properties, tags, tasks and
-  added text were looked at. A new note of the same title keeps the folder it had on the card, also when you picked the
-  vault itself.
+- When a new card of the chat takes the place of one waiting, it says under it each change the old one had that it does
+  not hold as it was, but for what you unticked. Such a change went away without a word. One you had corrected is said
+  too, as it was before. A new note of the same title keeps the folder it had on the card, also when you picked the vault
+  itself.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.
