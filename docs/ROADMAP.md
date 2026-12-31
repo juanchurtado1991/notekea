@@ -322,8 +322,9 @@ Built in #142:
   so lists, tables and data stay. The list of a web search is still asked for without it. When none of the pages
   ticked in the chat can be read, the app says why and offers the sources left. Cases 4.4-09, 4.4-10, 4.7-20, 5.2-10.
   The chat's boxes show what they tick (`NotekeaLabeledCheckbox`).
-  Since 2026-12-30 (`fix/page-dialog-now-and-then`) those browsers make no copy of themselves on a Mac: one that ended
-  could take down another that was starting, and the page was told as failed.
+  Since 2026-12-30 (`fix/browser-start-on-mac`) those browsers make no copy of themselves on a Mac: one that ended
+  could take down another that was starting, and the page was told as failed. Closing one also ends the programs it had
+  started, and one that dies is known at once.
 - **Every web link the chat writes is checked (2026-12-29, `fix/cited-links`):** an address copied wrong into a note led
   nowhere, and links seen inside a page stood as its sources. The code holds each link of an answer, a new note, a text
   added, a task, a changed line, a property or a study card to the addresses the turn knows (`WebLinks`): what it opened

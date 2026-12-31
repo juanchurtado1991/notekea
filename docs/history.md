@@ -1283,6 +1283,12 @@ find its libraries there. Notekea's browsers live for a few pages and need no co
 1,000 readings with 10 at once had no failure, where 4 in 600 had failed. That the first failure was this one is likely,
 not proven, as what it read was not kept.
 
+That check also left a process on the Mac: a child that Chrome had forked and that never got to run its program, stuck
+in the system's own code (`xpc_atfork_child`), with its dead browser's pipes open. It may as well be what failed the
+test; the times of that check were gone. With a stand-in program, on Linux and on a Mac, two faults came out of it.
+Closing a browser left what it had started running for ever, and the thread that reads the replies waiting with it. A
+browser that died while a child held its pipe was not known to be gone, so each order waited its whole limit.
+
 ### The final review of the screens 2026-12-30
 
 `fix/review-screens`: a review of the editor, the settings and the shell before m5-rc1.

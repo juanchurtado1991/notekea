@@ -147,6 +147,7 @@ internal class RunningBrowser private constructor(private val process: BrowserPr
         suspend fun open(process: BrowserProcess, guard: PageGuard): RunningBrowser {
             val browser = RunningBrowser(process, guard)
             browser.devTools.start()
+            process.onEnd(browser.devTools::end)
             browser.devTools.call(HOLD, WITH_PASSWORDS to true, PATTERNS to HELD)
             return browser
         }
