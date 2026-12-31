@@ -40,7 +40,7 @@ internal class AnswerStream(
         val text = written.toString()
         if (!isCut) return text
 
-        val whole = WholeText.of(text)
+        val whole = WholeText.of(text.trim())
         cut += whole
         onText(whole)
         return whole
