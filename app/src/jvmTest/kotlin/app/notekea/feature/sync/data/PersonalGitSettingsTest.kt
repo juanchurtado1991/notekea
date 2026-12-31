@@ -127,10 +127,9 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         desktop.write("Ideas.draft", "not yet\n")
         val beside = runBlocking { git.connect(desktop.path, "notes:", null) }
         laptop.write("Plan.md", "second\n")
-        runBlocking { synced(laptop) }
+        val synced = runBlocking { synced(laptop) }
 
-        assertEquals(listOf(Outcome.Success(Unit), Outcome.Success(Unit)), listOf(alone, beside))
-
+        assertEquals(List(5) { Outcome.Success(Unit) }, listOf(alone, beside) + synced)
         assertEquals(listOf("Ana at work <ana@example.com>: Plan.md", "Ana <ana@example.com>: Plan.md"), sharedBy())
     }
 
