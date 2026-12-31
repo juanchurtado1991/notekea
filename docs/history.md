@@ -1268,6 +1268,21 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   December, `ChromiumPageFetcherTest`: a profile left after 60 s of readings, each of which makes one of its own), not
   a proven one: the test did not say whose profile it was. It says it now, with the files held and the browsers running.
 
+### A browser that died as it started 2026-12-30
+
+`PageBehaviourTest`'s page that asks something failed once in a whole check on a Mac, without saying what it had read. It
+says it now. Looked for with 160 readings one by one, most of them with the processor full, and 280 with 4 or 10
+browsers at once: the slowest took 6.7 s of the 20 allowed, and every dialog was answered. One reading in the 280 failed,
+and 3 of 800 more, all with 10 browsers at once, because Chrome had died before it was asked for any page:
+`dyld: Library not loaded`, with the path of another Chrome's copy.
+
+On a Mac, Chrome makes a copy of its app in a temporary folder as it starts (`MacAppCodeSignClone`), so that an update
+does not break the signature of the one running, and deletes it as it ends. The program in the copy is a hard link to
+the installed one. The system's loader took a Chrome that was starting for the one in a copy being deleted, and did not
+find its libraries there. Notekea's browsers live for a few pages and need no copy: with it turned off none is made, and
+1,000 readings with 10 at once had no failure, where 4 in 600 had failed. That the first failure was this one is likely,
+not proven, as what it read was not kept.
+
 ### The final review of the screens 2026-12-30
 
 `fix/review-screens`: a review of the editor, the settings and the shell before m5-rc1.

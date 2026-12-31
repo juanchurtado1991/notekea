@@ -22,6 +22,13 @@ merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". 
   for word. **Not tried:** Windows, at all; the microphone on a Mac, and its sound again since `MacTrack` reads only what
   waits; a real call anywhere; the packaged app.
 
+**2026-12-30, a browser that died as it started on a Mac (`fix/page-dialog-now-and-then`):** the cause is in
+`docs/history.md`, "A browser that died as it started 2026-12-30". To know: `BrowserLauncher` turns off
+`MacAppCodeSignClone`, the copy of itself that Chrome makes on a Mac, and a new Chrome could give that switch another
+name: `ChromiumPageFetcherTest` fails on a Mac if a copy is made again. **Left:** the person's own Chrome still makes its
+copy, so a page read just as they quit it might still fail (not seen, nor tried); the app's log does not say what a
+browser that died had written.
+
 **2026-12-30, what the review found in the packages (`fix/review-build`, before the tag m5-rc1, and
 `fix/review-build-2`):** the causes are in `docs/history.md`, "The review of what ships". To know:
 

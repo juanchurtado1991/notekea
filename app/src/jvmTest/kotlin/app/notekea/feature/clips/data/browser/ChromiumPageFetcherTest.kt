@@ -21,6 +21,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 
 class ChromiumPageFetcherTest {
     private val web = StandInWeb(PAGES)
@@ -156,6 +157,21 @@ class ChromiumPageFetcherTest {
     }
 
     @Test
+    fun `on a Mac a browser makes no copy of itself, whose end would take down another one starting`() {
+        assumeTrue("Only a Mac's browser makes one", RealBrowser.system == OperatingSystem.MACOS)
+        val before = copies()
+
+        val during = runBlocking {
+            web.fetcher.kept {
+                web.fetcher.fetch("http://site.test/notes.md")
+                copies()
+            }
+        }
+
+        assertEquals(emptySet(), during - before)
+    }
+
+    @Test
     fun `what was reading is cancelled, and its browser goes`() = runBlocking {
         val isReading = CompletableDeferred<Unit>()
 
@@ -288,6 +304,16 @@ class ChromiumPageFetcherTest {
 
         assertEquals(PageProblem.LOCAL_ADDRESS, refused.errorOrNull())
     }
+
+    // Beside the temporary folder, not in it.
+    private fun copies(): Set<String> = Path
+        .of(System.getProperty("java.io.tmpdir"))
+        .resolveSibling("X")
+        .toFile()
+        .listFiles { folder -> folder.name.endsWith(".code_sign_clone") }
+        .orEmpty()
+        .flatMap { it.list().orEmpty().toList() }
+        .toSet()
 
     private companion object {
         const val ENDS_SECONDS = 15L
