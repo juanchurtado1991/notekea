@@ -7,10 +7,12 @@ import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.templates.Templates
 import app.notekea.feature.chat.domain.actions.ActionContext
 import app.notekea.feature.chat.domain.context.StepMemory
 import app.notekea.feature.chat.domain.frame.FrameReason
 import app.notekea.feature.chat.domain.frame.FrameSource
+import app.notekea.feature.chat.domain.frame.FrameWords
 import app.notekea.feature.chat.domain.frame.TaskFrame
 import app.notekea.feature.chat.domain.loop.QuestionBeside
 import app.notekea.feature.chat.domain.loop.StepRecall
@@ -36,6 +38,22 @@ internal object TurnSetup {
     fun namedOf(context: ActionContext, tools: ToolRegistry): ActionContext {
         val setsTheme = tools[ShowTools.SET_THEME] != null
         return if (setsTheme) context else context.copy(themes = emptyList())
+    }
+
+    /** Without the notes of the [templates] folder, unless the task names it, is asked over one or chose one. */
+    fun meantAmong(
+        notes: Collection<NoteEntry>,
+        task: TurnTask,
+        templates: String?,
+        openNote: RelativePath?
+    ): Collection<NoteEntry> {
+        val folder = templates ?: return notes
+        val said = FrameWords.of(task.own)
+        val isNamed = FrameWords.of(folder.substringAfterLast('/')).any { FrameWords.holds(said, it) }
+        if (isNamed) return notes
+
+        val pointed = task.choices.mapNotNull { it.chosen?.note } + listOfNotNull(openNote)
+        return notes.filter { it.file.path in pointed || !Templates().isTemplate(it.file.path, folder) }
     }
 
     suspend fun toolsOf(

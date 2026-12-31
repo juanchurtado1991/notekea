@@ -1441,6 +1441,9 @@ Four causes were mended (`fix/chat-long-notes`):
 - **An answer cut by its limit was shown broken** ("16. **Tú"). The engine knows why it stopped and nobody asked it:
   it now says so in the context of the reply (`ReplyEnd`), and `AnswerStream` ends the text at its last whole line.
   Going on writing was left out: it can be cut again, so the person would have to be told all the same.
+- **"The library meeting" was `Templates/Meeting`,** a note with nothing in it, so a true answer was refused as not from
+  it and an invented one came out. The notes of the templates' folder are no longer offered as what a task means, unless
+  a word of it names that folder, it is asked over one, or one was chosen (`TurnSetup.meantAmong`).
 
 ### What keeps the person's data 2026-12-30
 
