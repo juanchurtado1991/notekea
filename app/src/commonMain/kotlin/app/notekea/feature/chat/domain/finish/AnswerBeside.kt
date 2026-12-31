@@ -24,7 +24,8 @@ internal class AnswerBeside(private val endAnswer: EndAnswer) {
         }
 
         val told = again ?: FoundAnswer(ToolTraces.without(answer).ifEmpty { answer })
-        return told.copy(AnswerCited.inAnswer(told.text, state.turn.web.pagesRead, state.links))
+        val cited = told.copy(AnswerCited.inAnswer(told.text, state.turn.web.pagesRead, state.links))
+        return cited.copy(readInPart = endAnswer.readInPart(cited, state))
     }
 
     fun on(end: AgentStep, beside: FoundAnswer, state: TurnState): AgentStep {
@@ -40,20 +41,36 @@ internal class AnswerBeside(private val endAnswer: EndAnswer) {
                 end.copy(
                     unbacked = (figures + added).distinct(),
                     isAnswer = beside.text.isNotEmpty(),
-                    isCut = beside.isCut
+                    isCut = beside.isCut,
+                    readInPart = beside.readInPart
                 )
             }
 
             is AgentStep.Asked -> {
-                end.copy(beside = beside.text, unbacked = figures, isCut = beside.isCut)
+                end.copy(
+                    beside = beside.text,
+                    unbacked = figures,
+                    isCut = beside.isCut,
+                    readInPart = beside.readInPart
+                )
             }
 
             is AgentStep.Finished -> {
-                end.copy(beside = beside.text, unbacked = figures, isCut = beside.isCut)
+                end.copy(
+                    beside = beside.text,
+                    unbacked = figures,
+                    isCut = beside.isCut,
+                    readInPart = (end.readInPart + beside.readInPart).distinct()
+                )
             }
 
             is AgentStep.Stopped -> {
-                end.copy(beside = beside.text, unbacked = figures, isCut = beside.isCut)
+                end.copy(
+                    beside = beside.text,
+                    unbacked = figures,
+                    isCut = beside.isCut,
+                    readInPart = beside.readInPart
+                )
             }
 
             else -> {

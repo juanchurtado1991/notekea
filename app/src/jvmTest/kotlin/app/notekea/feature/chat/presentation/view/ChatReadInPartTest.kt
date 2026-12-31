@@ -33,6 +33,9 @@ class ChatReadInPartTest {
         val notFound = onNodeWithText(NOT_FOUND).getUnclippedBoundsInRoot()
         assertTrue(onNodeWithText(TOLD).getUnclippedBoundsInRoot().top >= notFound.bottom)
 
+        entry = entry.copy(answer = "1. Ana", isAnswered = true, outcome = TurnOutcome.ACTED)
+        onNodeWithText(TOLD).assertExists()
+
         entry = whole
         onNodeWithText(TOLD).assertDoesNotExist()
     }

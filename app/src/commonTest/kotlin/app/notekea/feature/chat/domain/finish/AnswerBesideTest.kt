@@ -97,6 +97,41 @@ class AnswerBesideTest {
         assertEquals(listOf(true, true), listOf(step.isCut, step.beside.endsWith("Stühle.")))
     }
 
+    @Test
+    fun `it names the notes it is from that were read in part, whatever it stands beside, and a card alone does not`() =
+        runTest {
+            val state = RulesOfApp.stateOf("Wie viele Seiten hat Dune?", emptyList())
+            state.turn.reads.add(NOTES.first(), "Ein Buch.")
+            state.turn.reads.add(RelativePath("Frösche.md"), "Grün.")
+            val beside =
+                AnswerBeside(EndAnswer(AgentFinalAnswer(engine, GhostModelJson()), WebOffer({ false }, { null })))
+
+            val told = listOf(SAID, "").map { said ->
+                listOf(
+                    AgentStep.Proposed(emptyList(), said),
+                    AgentStep.Asked("Which one?", emptyList()),
+                    AgentStep.Finished("", readInPart = listOf("Frösche")),
+                    AgentStep.Stopped(null)
+                ).map { readInPartOf(beside.on(it, beside.of(state, said) {}, state)) }
+            }
+
+            assertEquals(
+                listOf(
+                    listOf(listOf("Dune"), listOf("Dune"), listOf("Frösche", "Dune"), listOf("Dune")),
+                    listOf(emptyList(), emptyList(), listOf("Frösche"), emptyList())
+                ),
+                told
+            )
+        }
+
+    private fun readInPartOf(step: AgentStep): List<String>? = when (step) {
+        is AgentStep.Proposed -> step.readInPart
+        is AgentStep.Asked -> step.readInPart
+        is AgentStep.Finished -> step.readInPart
+        is AgentStep.Stopped -> step.readInPart
+        else -> null
+    }
+
     private companion object {
         const val SUM = "400 + 12 = 412"
         const val SAID = "Dune hat 470 Seiten."

@@ -46,6 +46,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
             unbacked = step.unbacked,
             isAnswered = step.isAnswer,
             isCut = step.isCut,
+            readInPart = step.readInPart,
             webProblem = step.webProblem
         )
     }
@@ -59,6 +60,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
             answer = listOf(step.beside, step.question).filter { it.isNotEmpty() }.joinToString("\n\n"),
             unbacked = step.unbacked,
             isCut = step.isCut,
+            readInPart = step.readInPart,
             options = step.options,
             choices = step.choices,
             remembering = step.remembering,
@@ -135,7 +137,8 @@ private fun ChatEntry.stopped(step: AgentStep.Stopped): ChatEntry {
         answer = step.beside,
         isAnswered = step.beside.isNotEmpty(),
         unbacked = step.unbacked,
-        isCut = step.isCut
+        isCut = step.isCut,
+        readInPart = step.readInPart
     )
 
     if (section != null) {

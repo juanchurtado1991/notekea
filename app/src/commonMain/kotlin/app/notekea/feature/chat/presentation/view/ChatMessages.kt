@@ -269,6 +269,7 @@ private fun AnswerBeside(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     }
 
     ToldUnder(entry)
+    if (entry.outcome != TurnOutcome.NOT_FOUND) ReadInPart(entry)
 }
 
 @Composable

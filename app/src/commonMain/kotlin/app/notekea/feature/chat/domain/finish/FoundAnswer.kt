@@ -6,5 +6,6 @@ internal data class FoundAnswer(
     val text: String,
     val held: Held? = null,
     val failure: LlmError? = null,
-    val isCut: Boolean = false
+    val isCut: Boolean = false,
+    val readInPart: List<String> = emptyList()
 )
