@@ -3,14 +3,26 @@ package app.notekea.feature.chat.domain.prompt
 import app.notekea.core.common.WholeWord
 import app.notekea.core.common.markdown.MarkdownPatterns
 import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.tools.reading.DigestTool
+import app.notekea.feature.chat.domain.tools.reading.OutlineTool
 
 internal object ToolTraces {
-    fun without(answer: String): String = answer
+    fun without(answer: String): String = digestsNamed(answer)
         .replace(regex = READ, replacement = "$1")
         .replace(regex = LISTED, replacement = "")
         .replace(FROM, "")
 
     fun ofChange(summary: String): String = if (CALL.containsMatchIn(summary)) "" else summary
+
+    // Where every mark is of one note, its name once is enough.
+    private fun digestsNamed(answer: String): String {
+        val marks = DIGESTED.findAll(answer).toList()
+        val isOfOne = marks.distinctBy { it.groupValues[1] }.size == 1
+
+        return DIGESTED.replace(answer) { mark ->
+            if (isOfOne && mark.range != marks.first().range) "" else " (${mark.groupValues[1]})"
+        }
+    }
 
     private val CALL = ActionKind
         .entries
@@ -23,6 +35,11 @@ internal object ToolTraces {
         }
 
     private val READ = Regex(MarkdownPatterns.plainOrCode("\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)"))
+
+    private val DIGESTED = listOf(DigestTool.NAME, OutlineTool.NAME)
+        .joinToString("|", "(?i:", ")")
+        .let { MarkdownPatterns.plainOrCode("$it \"([^\"\\n]+)\"(?: \\(\\d+ [\\p{L} ]+\\))?") }
+        .let { Regex("[ \\t]*\\((?:\\p{L}+: ?)?$it\\)") }
 
     private val FOUND = listOf(ActionKind.FIND_NOTES, ActionKind.SHOW_TASKS)
         .joinToString(separator = "|", prefix = "(?:", postfix = ") \"[^\"\\n]*\"") { it.written }
