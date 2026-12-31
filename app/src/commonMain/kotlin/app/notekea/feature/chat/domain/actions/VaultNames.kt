@@ -34,7 +34,7 @@ internal class VaultNames(
             ActionKind.CREATE_NOTE,
             ActionKind.NOTES_FROM_TEXT,
             ActionKind.CREATE_CHART -> StepTargets(
-                folder = folderName?.let { movedTo(it) } ?: openNote?.parent?.takeIf {
+                folder = folderName?.let { rootOf(kind, it) ?: movedTo(it) } ?: openNote?.parent?.takeIf {
                     kind == ActionKind.CREATE_NOTE && !it.isRoot
                 },
                 template = step[ActionField.TEMPLATE]?.let { noteOf(it) }
@@ -107,7 +107,7 @@ internal class VaultNames(
         val targets = StepTargets(
             selected(step.copy(notes = names, fields = step.fields - ActionField.FOLDER), read.isEmpty() && isAllNamed),
             read,
-            folderName?.let { folderOf(it) }
+            folderName?.let { rootOf(step.kind, it) ?: folderOf(it) }
         )
 
         written(step, targets.folder ?: ActionStep.besideOf(targets.notes))
@@ -270,6 +270,9 @@ internal class VaultNames(
 
         throw ProblemFound(shared)
     }
+
+    private fun rootOf(kind: ActionKind, name: String): RelativePath? =
+        RelativePath.ROOT.takeIf { kind in ActionKind.ONE_NEW_NOTE && name == NamedFolders.VAULT }
 
     private fun movedTo(name: String): RelativePath = runCatching { folderOf(name) }
         .getOrElse {

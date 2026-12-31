@@ -4,6 +4,7 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.files.NoteEntry
 import app.notekea.feature.chat.domain.actions.ActionField
 import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.NamedFolders
 import app.notekea.feature.chat.domain.actions.PlannedStep
 import app.notekea.feature.chat.domain.tools.ToolContext
 
@@ -12,7 +13,7 @@ internal object NewNoteFolder {
         val isUnplaced = step.kind in ActionKind.NEW_NOTES && step[ActionField.FOLDER] == null
         if (!isUnplaced) return step
 
-        val folder = waitingFolderOf(step, context)?.value
+        val folder = waitingFolderOf(step, context)
             ?: context.newNotes
             ?: templateFolderOf(step, context)?.value
             ?: return step
@@ -21,13 +22,13 @@ internal object NewNoteFolder {
     }
 
     // The person may have picked it on the card.
-    private fun waitingFolderOf(step: PlannedStep, context: ToolContext): RelativePath? {
+    private fun waitingFolderOf(step: PlannedStep, context: ToolContext): String? {
         val name = NotePlace.of(step).name
 
         return context.waiting
             .firstOrNull { it.kind in ActionKind.ONE_NEW_NOTE && NotePlace.nameOf(it.title.orEmpty()) == name }
             ?.folder
-            ?.takeUnless { it.isRoot }
+            ?.let { if (it.isRoot) NamedFolders.VAULT else it.value }
     }
 
     private fun templateFolderOf(step: PlannedStep, context: ToolContext): RelativePath? {
