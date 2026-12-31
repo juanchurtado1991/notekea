@@ -12,11 +12,11 @@ class HearAgainUseCase(private val store: MeetingStore, private val speechReader
         id: String,
         track: FloatArray,
         read: List<TurnWords>,
-        progress: WritingProgress
+        onStep: suspend ((WritingProgress) -> WritingProgress) -> Unit
     ): Outcome<List<TurnWords>, MeetingError> {
         val kept = read.toMutableList()
         val doubtful = doubtfulIn(track, read).filter { read[it].text.isNotEmpty() }
-        progress.settled((read.indices - doubtful.toSet()).map { read[it].turn })
+        onStep { progress -> progress.settled((read.indices - doubtful.toSet()).map { read[it].turn }) }
 
         for ((before, after) in SHIFTS) {
             val left = doubtful.filterNot { kept[it].isDoubtful }
@@ -25,15 +25,15 @@ class HearAgainUseCase(private val store: MeetingStore, private val speechReader
             val again = speechReader.read(
                 left.size,
                 { store.soundOf(id, read[left[it]].turn, before, after) },
-                progress::waiting
+                { onStep(WritingProgress::waiting) }
             ) { index, text ->
                 val (turn, first) = read[left[index]]
 
                 if (SaidAgain.isSame(first, text)) {
-                    progress.heard(turn)
+                    onStep { it.heard(turn) }
                 } else {
                     kept[left[index]] = TurnWords(turn, "", true)
-                    progress.settled(listOf(turn))
+                    onStep { it.settled(listOf(turn)) }
                 }
             }
 

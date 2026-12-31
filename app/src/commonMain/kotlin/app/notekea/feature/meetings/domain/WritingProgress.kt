@@ -4,36 +4,33 @@ package app.notekea.feature.meetings.domain
  * How much of a meeting is heard. Any turn may have to be heard [HEARINGS] times, so all of them are work left until it
  * is known that a turn needs no more: the work never grows, and it ends when there is nothing left to hear.
  */
-class WritingProgress(
+data class WritingProgress(
     private val energies: Map<MeetingVoice, FloatArray>,
-    private val send: suspend (WritingStep) -> Unit
+    private val hearings: Map<SpeechTurn, Int> = emptyMap(),
+    private val isPaused: Boolean = false
 ) {
-    private val total = energies.values.sumOf { track -> track.count { it > 0 } } * HEARINGS
-    private val hearings = mutableMapOf<SpeechTurn, Int>()
-    private var done = 0
+    // The frames with sound are the same ones wherever a track is cut.
+    val step: WritingStep.Writing
+        get() = WritingStep.Writing(
+            hearings.entries.sumOf { (turn, times) -> times * soundIn(turn.voice, turn.frames) },
+            energies.entries.sumOf { (voice, track) -> HEARINGS * soundIn(voice, track.indices) },
+            isPaused
+        )
 
-    suspend fun heard(turn: SpeechTurn) {
-        count(turn, hearings.getOrElse(turn) { 0 } + 1)
-        tell(false)
-    }
+    fun heard(turn: SpeechTurn): WritingProgress =
+        copy(hearings = hearings + (turn to hearings.getOrElse(turn) { 0 } + 1), isPaused = false)
 
     /** None of [turns] has to be heard any more. */
-    suspend fun settled(turns: List<SpeechTurn>) {
-        if (turns.isEmpty()) return
-        turns.forEach { count(it, HEARINGS) }
-        tell(false)
-    }
+    fun settled(turns: List<SpeechTurn>): WritingProgress =
+        copy(hearings = hearings + turns.associateWith { HEARINGS }, isPaused = false)
 
     /** The chat has the memory now. */
-    suspend fun waiting() = tell(true)
+    fun waiting(): WritingProgress = copy(isPaused = true)
 
-    /** Counts the frames with sound: they are the same ones wherever a track is cut. */
-    private fun count(turn: SpeechTurn, times: Int) {
-        val track = energies.getValue(turn.voice)
-        done += (times - (hearings.put(turn, times) ?: 0)) * turn.frames.count { track[it] > 0 }
+    private fun soundIn(voice: MeetingVoice, frames: IntRange): Int {
+        val track = energies.getValue(voice)
+        return frames.count { track[it] > 0 }
     }
-
-    private suspend fun tell(isPaused: Boolean) = send(WritingStep.Writing(done, total, isPaused))
 
     private companion object {
         const val HEARINGS = 1 + HearAgainUseCase.TIMES

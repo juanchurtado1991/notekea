@@ -40,7 +40,7 @@ class HearAgainUseCaseTest {
     @Test
     fun `a wait ends when the model reads again`() = runTest {
         heard(FakeSpeechReader(listOf("Yes", "Yes"), waitsAt = 1), "Yes")
-        assertEquals(listOf(false, true, false), waits)
+        assertEquals(listOf(false, false, true, false), waits)
     }
 
     @Test
@@ -60,10 +60,12 @@ class HearAgainUseCaseTest {
         store.append(meeting.id, MeetingVoice.YOU, ByteArray(2 * texts.size * SoundFrames.BYTES_PER_SECOND))
 
         val track = FloatArray(2 * texts.size * SECOND) { if (it / SECOND % 2 == 0) 1_000f else 1f }
-        val progress = WritingProgress(mapOf(MeetingVoice.YOU to track)) {
-            waits += (it as WritingStep.Writing).isPaused
+        var progress = WritingProgress(mapOf(MeetingVoice.YOU to track))
+
+        return HearAgainUseCase(store, reader)(meeting.id, track, turns(*texts)) { next ->
+            progress = next(progress)
+            waits += progress.step.isPaused
         }
-        return HearAgainUseCase(store, reader)(meeting.id, track, turns(*texts), progress)
     }
 
     private fun turns(vararg texts: String) = texts.mapIndexed { index, text ->
