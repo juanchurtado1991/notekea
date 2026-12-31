@@ -1,6 +1,5 @@
 package app.notekea.feature.chat.domain.guards
 
-import app.notekea.core.common.WholeWord
 import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.chat.domain.actions.ActionField
 import app.notekea.feature.chat.domain.actions.ActionKind
@@ -20,18 +19,6 @@ internal data class WaitingChange(
             at?.value.orEmpty()
         )
 
-    /** Said again in [other]: by what names it, never by where or when alone. */
-    fun isSameAs(other: WaitingChange): Boolean {
-        val field = namingOf(kind) ?: return true
-        val name = fields[field]
-        val said = other.fields[field]
-
-        // Text added that holds all of this one's loses nothing of it.
-        val isWithin =
-            kind == ActionKind.APPEND_TEXT && name != null && said != null && WholeWord.isIn(said, name)
-        return said == name || isWithin
-    }
-
     fun likenessTo(other: WaitingChange): Int = fields.count { (field, value) -> other.fields[field] == value }
 
     companion object {
@@ -42,26 +29,6 @@ internal data class WaitingChange(
             ActionField.SECTION,
             ActionField.TEXT,
             ActionField.DUE
-        )
-
-        // Null when a note holds only one: its name, its folder, its text, a value of a property.
-        private fun namingOf(kind: ActionKind): ActionField? = when (kind) {
-            in ActionKind.ONE_NEW_FILE -> ActionField.TITLE
-            ActionKind.NOTES_FROM_TEXT, ActionKind.CREATE_FOLDER -> ActionField.FOLDER
-            ActionKind.CLIP_URL -> ActionField.URL
-            ActionKind.ADD_TAG -> ActionField.TAG
-            ActionKind.LINK_NOTES -> ActionField.TARGET
-            ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> ActionField.LINE
-            in TEXTS -> ActionField.TEXT
-            else -> null
-        }
-
-        private val TEXTS = setOf(
-            ActionKind.APPEND_TEXT,
-            ActionKind.ADD_TASK,
-            ActionKind.COMPLETE_TASK,
-            ActionKind.REMEMBER,
-            ActionKind.FORGET
         )
 
         fun allOf(steps: List<ActionStep>): List<WaitingChange> = steps
