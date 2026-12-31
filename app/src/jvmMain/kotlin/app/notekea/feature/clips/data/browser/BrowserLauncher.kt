@@ -67,6 +67,9 @@ internal class BrowserLauncher(
             "PreconnectToSearch"
         )
 
+        // On a Mac a browser runs with a copy of itself it deletes as it ends, and one starting then may die of it.
+        const val OWN_COPY = "MacAppCodeSignClone"
+
         val ARGUMENTS = listOf(
             // No port, which any program on the computer could send orders to: pipes only Notekea holds.
             "--remote-debugging-pipe",
@@ -75,7 +78,7 @@ internal class BrowserLauncher(
             "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
             "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
             "--deny-permission-prompts",
-            "--disable-features=${OWN_REQUESTS.joinToString(",")}",
+            "--disable-features=${(OWN_REQUESTS + OWN_COPY).joinToString(",")}",
             "--disable-background-networking",
             "--disable-component-update",
             "--disable-sync",
