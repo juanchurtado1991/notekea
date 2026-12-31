@@ -25,7 +25,7 @@ class SyncUnknownTest : TwoComputers("notekea-unknown") {
 
         val engine = SyncEngine(laptop.path, git, FakeTokenStore(), settings, { emptyFlow() }, this, 1.milliseconds)
         engine.start()
-        engine.status.first { it != SyncStatus.NotConfigured }.also { engine.stop() }
+        engine.status.first { it != SyncStatus.NotConfigured && it != SyncStatus.Syncing }.also { engine.stop() }
     }
 
     @Test
