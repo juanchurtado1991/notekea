@@ -1430,6 +1430,15 @@ the screen reads from another thread.
   `{"holds": "nothing"` was then no reply, so what the notes did not hold was written anyway. A reply that lacks only
   its end is now read, when all that was asked is in it.
 
+### The chat over the note of a long meeting 2026-12-30
+
+Sixteen conversations over the invented note of an hour gave 5 right answers, 8 in part, 2 refused and one made up.
+Four causes were mended (`fix/chat-long-notes`):
+
+- **"Resúmela" was read as a wish for a short answer,** so a good summary already written was thrown away for two
+  sentences. How short to be is said of something: when those words are the whole request, with none before it, they
+  are what it asks for (`TurnState.short`). A message on an earlier one may still ask only that ("in one line").
+
 ### What keeps the person's data 2026-12-30
 
 `fix/review-data`, from a review of every path that saves, moves or deletes. The causes:

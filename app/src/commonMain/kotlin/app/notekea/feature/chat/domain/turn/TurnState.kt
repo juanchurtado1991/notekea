@@ -2,6 +2,7 @@ package app.notekea.feature.chat.domain.turn
 
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.notes.domain.files.TextFolder
 import app.notekea.feature.chat.domain.actions.ActionContext
 import app.notekea.feature.chat.domain.actions.PlannedStep
 import app.notekea.feature.chat.domain.context.ContextBudget
@@ -37,7 +38,12 @@ internal class TurnState(
     val kind: WorkKind? get() = turn.routed
     val reading: Asked? get() = turn.reading
     val writes: Writes? = reading?.writes
-    val short: String = reading?.short.orEmpty()
+
+    // How short to be is said of something: words that are the whole request are what it asks for.
+    val short: String = reading
+        ?.short
+        ?.takeUnless { task.earlier == null && TextFolder.words(it) == TextFolder.words(task.newest.words) }
+        .orEmpty()
 
     val person = listOfNotNull(aboutPerson).toMutableList()
 

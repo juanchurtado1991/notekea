@@ -1,5 +1,12 @@
 # Handoff — where Notekea stands
 
+**2026-12-30, the chat over long notes (`fix/chat-long-notes`):** causes in `docs/history.md`, "The chat over the note
+of a long meeting". **Not measured yet.** To know:
+
+- **`TurnState.short` is not the reader's word as it is:** the reader still calls "Resúmela" short, and the router still
+  uses that to know that no note is asked for. **Left:** where the reader copies only a part ("Resume" of "Resume esta
+  nota"), the answer is still a short one.
+
 **2026-12-30, recording meetings (`feature/meeting-recording-2`, `ROADMAP.md` 5.6, asked for before 1.0.0):** built, not
 merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". To know:
 
