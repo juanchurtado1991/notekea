@@ -42,7 +42,8 @@ internal object TurnItemMappers {
                 unbacked = item.unbacked,
                 webProblem = item.webProblem?.name,
                 isBeside = item.isBeside,
-                assumed = item.assumed
+                assumed = item.assumed,
+                isCut = item.isCut
             )
         }
 
@@ -80,7 +81,8 @@ internal object TurnItemMappers {
                 stored.unbacked,
                 WebSearchProblem.entries.firstOrNull { it.name == stored.webProblem },
                 stored.isBeside,
-                stored.assumed
+                stored.assumed,
+                stored.isCut
             )
         }
 

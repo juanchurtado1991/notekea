@@ -44,6 +44,11 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
                 appendLine(ASSUMED + entry.assumed.joinToString())
             }
 
+            if (entry.isCut) {
+                appendLine()
+                appendLine(CUT)
+            }
+
             if (entry.outcome == TurnOutcome.NOT_FOUND) {
                 appendLine()
                 appendLine(SHOWN + replyLines.notFound(entry.language))
@@ -160,6 +165,7 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
         const val SNIPPET_CHARS = 200
         const val SHOWN = "Shown: "
         const val REPLACED = "Only on the card replaced: "
+        const val CUT = "Cut here: no room left for the rest of the answer."
         const val UNBACKED = "Figures nothing backs: "
         const val ASSUMED = "Figures read one of two ways: "
     }

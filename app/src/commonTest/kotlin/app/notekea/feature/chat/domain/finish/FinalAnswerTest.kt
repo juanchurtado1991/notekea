@@ -44,6 +44,31 @@ class FinalAnswerTest {
         }
 
     @Test
+    fun `an answer with no room left ends at its last whole line and says it was cut, one that ended does not`() =
+        runTest {
+            val lines = List(200) { "$it. Ana brings the chairs." }
+            engine.cutsReplies = true
+            val shown = mutableListOf<String>()
+
+            val answers = listOf(lines, lines.take(3)).map { written ->
+                engine.reply = { written.joinToString("\n") }
+
+                finalAnswer.written(
+                    TurnTask("who does what?"),
+                    foundOf("read Meeting:\nAna brings the chairs."),
+                    SUMMARY,
+                    emptyList(),
+                    { shown += it }
+                )
+            }
+
+            val cut = answers.first()
+            assertEquals(listOf(true, false), answers.map { it.isCut })
+            assertEquals(lines.take(cut.text.lines().size), cut.text.lines())
+            assertEquals(true, cut.text in shown)
+        }
+
+    @Test
     fun `only a result its tool says is empty is nothing found, whatever a note writes`() = runTest {
         engine.reply = { "The dig: nothing found in trench 2." }
 

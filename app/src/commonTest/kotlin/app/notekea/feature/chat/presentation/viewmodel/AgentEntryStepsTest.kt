@@ -78,14 +78,17 @@ class AgentEntryStepsTest {
     fun `what is told under a reply is still told when the chat is opened again`() {
         val ends = listOf(
             AgentStep.Finished("It cost 470.", unbacked = listOf("470"), assumed = listOf("1.250 = 1250")),
+            AgentStep.Finished("1. Ana", isCut = true),
             AgentStep.Finished("", webProblem = WebSearchProblem.OFFLINE),
             AgentStep.Proposed(emptyList(), "", unbacked = listOf("470"), webProblem = WebSearchProblem.BLOCKED)
         ).map { asked.after(it) }
 
         assertEquals(
-            ends.map { listOf(it.unbacked, it.assumed, it.webProblem) },
-            ends.map { ChatEntry.of(it.toTurn(), 2) }.map { listOf(it.unbacked, it.assumed, it.webProblem) }
+            ends.map { listOf(it.unbacked, it.assumed, it.webProblem, it.isCut) },
+            ends.map { ChatEntry.of(it.toTurn(), 2) }.map { listOf(it.unbacked, it.assumed, it.webProblem, it.isCut) }
         )
+
+        assertEquals(listOf(false, true, false, false), ends.map { it.isCut })
     }
 
     @Test

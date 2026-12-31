@@ -18,7 +18,8 @@ sealed interface TurnItem {
         val unbacked: List<String> = emptyList(),
         val webProblem: WebSearchProblem? = null,
         val isBeside: Boolean = false,
-        val assumed: List<String> = emptyList()
+        val assumed: List<String> = emptyList(),
+        val isCut: Boolean = false
     ) : TurnItem
 
     data class Proposal(

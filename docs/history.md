@@ -1438,6 +1438,9 @@ Four causes were mended (`fix/chat-long-notes`):
 - **"Resúmela" was read as a wish for a short answer,** so a good summary already written was thrown away for two
   sentences. How short to be is said of something: when those words are the whole request, with none before it, they
   are what it asks for (`TurnState.short`). A message on an earlier one may still ask only that ("in one line").
+- **An answer cut by its limit was shown broken** ("16. **Tú"). The engine knows why it stopped and nobody asked it:
+  it now says so in the context of the reply (`ReplyEnd`), and `AnswerStream` ends the text at its last whole line.
+  Going on writing was left out: it can be cut again, so the person would have to be told all the same.
 
 ### What keeps the person's data 2026-12-30
 

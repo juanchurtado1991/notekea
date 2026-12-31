@@ -17,5 +17,6 @@ data class StoredTurnItem(
     val unbacked: List<String> = emptyList(),
     val webProblem: String? = null,
     val isBeside: Boolean = false,
-    val assumed: List<String> = emptyList()
+    val assumed: List<String> = emptyList(),
+    val isCut: Boolean = false
 )

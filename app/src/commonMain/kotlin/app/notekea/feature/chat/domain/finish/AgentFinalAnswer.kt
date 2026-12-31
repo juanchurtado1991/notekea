@@ -1,11 +1,9 @@
 package app.notekea.feature.chat.domain.finish
 
 import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 import app.notekea.feature.chat.domain.model.ModelJson
 import app.notekea.feature.chat.domain.prompt.AnswerPrompt
 import app.notekea.feature.chat.domain.prompt.FoundAnswerPrompt
@@ -47,19 +45,19 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine, modelJson: Mod
             short
         )
 
-        val room = if (isFromWeb) WEB_ANSWER_TOKENS else ANSWER_TOKENS
+        val stream = AnswerStream(llmEngine, if (isFromWeb) WEB_ANSWER_TOKENS else ANSWER_TOKENS, onText)
 
         val names = mutableMapOf<String, List<String>>()
 
         val written = try {
-            streamed(messages, room, onText)
+            stream.of(messages)
         } catch (failed: LlmException) {
             return failedOf(summary, failed.error, held)
         }
 
         val isSlip = AnswerPrompt.isNotFoundReply(written) && isStanding(task, summary, found, held)
 
-        if (isSlip) onText(summary)
+        if (isSlip) stream.show(summary)
         val first = if (isSlip) summary else written
 
         val isBrief = short.isNotEmpty()
@@ -75,9 +73,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine, modelJson: Mod
                 if (held != Held.ALL && isOfNoNote) "" else conclusion,
                 looked,
                 isBrief,
-                room,
-                names,
-                onText
+                stream,
+                names
             )
         }
 
@@ -86,7 +83,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine, modelJson: Mod
                 !isLeft &&
                 isShortOfNotes(task, told, summary, looked)
 
-        if (isShort) onText(summary)
+        if (isShort) stream.show(summary)
         val kept = if (isShort) summary else told
 
         val isBacked =
@@ -97,10 +94,10 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine, modelJson: Mod
         val text = if (isBacked) {
             kept
         } else {
-            backedOf(task, kept, summary, messages, looked, room, names.values.flatten(), onText, madeUpIn)
+            backedOf(task, kept, summary, messages, looked, stream, names.values.flatten(), madeUpIn)
         }
 
-        return FoundAnswer(ToolTraces.without(text).ifEmpty { summary }, held)
+        return FoundAnswer(ToolTraces.without(text).ifEmpty { summary }, held, isCut = stream.isCut(text))
     }
 
     private suspend fun isStanding(task: TurnTask, summary: String, found: List<String>, held: Held?): Boolean = when {
@@ -115,13 +112,12 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine, modelJson: Mod
         summary: String,
         messages: List<ChatMessage>,
         looked: List<Found>,
-        room: Int,
+        stream: AnswerStream,
         names: List<String>,
-        onText: suspend (String) -> Unit,
         madeUpIn: (String) -> List<String>
     ): String {
         val again = try {
-            streamed(messages + FoundAnswerPrompt.without(answer, madeUpIn(answer)), room, onText)
+            stream.of(messages + FoundAnswerPrompt.without(answer, madeUpIn(answer)))
         } catch (_: LlmException) {
             ""
         }
@@ -138,7 +134,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine, modelJson: Mod
             lost.distinct().size + names.count { !AnswerFacts.isNameIn(it, text) }
         }
 
-        onText(kept)
+        stream.show(kept)
         return kept
     }
 
@@ -173,32 +169,27 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine, modelJson: Mod
         conclusion: String,
         looked: List<Found>,
         isBrief: Boolean,
-        room: Int,
-        names: MutableMap<String, List<String>>,
-        onText: suspend (String) -> Unit
+        stream: AnswerStream,
+        names: MutableMap<String, List<String>>
     ): String {
         val lost = lostOf(task, first, conclusion, looked, isBrief, names)
         if (lost.isEmpty()) return first
 
         val second = try {
-            streamed(
-                messages + FoundAnswerPrompt.again(first, lost),
-                room,
-                onText
-            )
+            stream.of(messages + FoundAnswerPrompt.again(first, lost))
         } catch (_: LlmException) {
             null
         }
 
         if (second == null) {
-            onText(first)
+            stream.show(first)
             return first
         }
 
         val isBetter = !AnswerPrompt.isNotFoundReply(second) &&
             lostOf(task, second, conclusion, looked, isBrief, names).size < lost.size
 
-        if (!isBetter) onText(first)
+        if (!isBetter) stream.show(first)
         return if (isBetter) second else first
     }
 
@@ -219,27 +210,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine, modelJson: Mod
 
         val written = names.getOrPut(conclusion) { answerNames.of(task.text, conclusion)?.gives.orEmpty() }
         return figures + capitals.filter { word -> written.any { AnswerFacts.isNameIn(word, it) } }
-    }
-
-    private suspend fun streamed(
-        messages: List<ChatMessage>,
-        room: Int,
-        onText: suspend (String) -> Unit
-    ): String {
-        val written = StringBuilder()
-
-        ReplyText
-            .piecesOf(llmEngine, messages, GenerationOptions(room, 0f))
-            .collect { piece ->
-                written.append(piece)
-
-                // The not-found reply must never be shown while it streams.
-                val text = written.toString()
-                val isMark = AnswerPrompt.NOT_FOUND.startsWith(text.trim()) || AnswerPrompt.opensNotFound(text)
-                if (!isMark) onText(text)
-            }
-
-        return written.toString()
     }
 
     private suspend fun heldOf(

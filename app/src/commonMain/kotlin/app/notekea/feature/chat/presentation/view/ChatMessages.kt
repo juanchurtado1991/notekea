@@ -50,6 +50,7 @@ import app.notekea.feature.chat.presentation.model.ChatStep
 import app.notekea.feature.chat.presentation.viewmodel.EntryFeedback
 import app.notekea.feature.chat.presentation.viewmodel.SavedAnswer
 import app.notekea.resources.Res
+import app.notekea.resources.chat_answer_cut
 import app.notekea.resources.chat_answer_save_request
 import app.notekea.resources.chat_do_it_for_me
 import app.notekea.resources.chat_failed
@@ -305,6 +306,7 @@ private fun Written(
             onSourceClick
         )
 
+        if (entry.isCut) ChatWarningLine(replyString(Res.string.chat_answer_cut))
         FiguresTold(entry)
 
         if (!entry.isAnswering) {

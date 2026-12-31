@@ -10,6 +10,7 @@ import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.LlmModelInfo
 import app.notekea.core.llm.domain.ModelTurn
+import app.notekea.core.llm.domain.ReplyEnd
 import app.notekea.feature.ai.domain.ModelSetup
 import app.notekea.feature.ai.domain.ModelSetupSource
 import co.touchlab.kermit.Logger
@@ -36,6 +37,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import net.ladenthin.llama.LlamaModel
+import net.ladenthin.llama.value.StopReason
 
 class LlamaLlmEngine(
     private val setupSource: ModelSetupSource,
@@ -83,8 +85,9 @@ class LlamaLlmEngine(
             try {
                 while (pieces.hasNext()) {
                     coroutineContext.ensureActive()
-                    val piece = pieces.next().text
-                    val text = fence?.taken(piece) ?: piece
+                    val piece = pieces.next()
+                    val text = fence?.taken(piece.text) ?: piece.text
+                    if (piece.stopReason == StopReason.MAX_TOKENS) coroutineContext[ReplyEnd]?.cut()
                     if (text.isNotEmpty()) send(text)
                 }
 
