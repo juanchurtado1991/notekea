@@ -47,11 +47,13 @@ of a long meeting". Measured with the real model. To know:
 - **Tried and taken out too:** giving room first to the paragraphs with the rarest words, where the five chosen do not all
   fit in 2,000 characters. It gained nothing over that note, and the question on its dates went from "not said" to the
   dates the meeting later changed.
-- **What the chat still gets wrong over a long meeting:** 7 of 16 questions right, 7 in part and 2 refused though the note
-  answers them (`main` had 6, 7 and 2, and one made up). It tells as final what was decided first and changed later, gives up after a few parts, and refuses a figure the note says in words.
+- **The chat is not to be trusted over a long meeting.** Of 16 questions about 7 come out right and 7 in part, and which
+  ones they are is much by chance: with another date told to the model nearly every answer changes, and one that is made
+  up comes and goes. So one answer more or less in this trial says nothing. It tells as final what was decided first and
+  changed later, gives up after a few parts, and refuses a figure the note says in words.
 
-**2026-12-30, recording meetings (`feature/meeting-recording-2`, `ROADMAP.md` 5.6, asked for before 1.0.0):** built, not
-merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". To know:
+**2026-12-30, recording meetings (`feature/meeting-recording-2`, `ROADMAP.md` 5.6, asked for before 1.0.0):** merged
+(#478); why each piece is as it is, in `docs/history.md`, "Recording meetings". To know:
 
 - **`feature/meetings` has one `SoundSystem` for each operating system,** and `DeviceSound` does what they share:
   following the device in use and saying why there is no sound. All of it is JNA and Java's own sound, no new library.
