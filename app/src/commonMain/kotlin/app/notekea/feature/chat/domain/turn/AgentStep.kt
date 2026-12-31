@@ -32,7 +32,8 @@ sealed interface AgentStep {
         val unbacked: List<String> = emptyList(),
         val isAnswer: Boolean = false,
         val webProblem: WebSearchProblem? = null,
-        val isCut: Boolean = false
+        val isCut: Boolean = false,
+        val readInPart: List<String> = emptyList()
     ) : AgentStep
 
     data class Finished(
@@ -58,7 +59,8 @@ sealed interface AgentStep {
         val choices: Map<String, Chosen> = emptyMap(),
         val beside: String = "",
         val unbacked: List<String> = emptyList(),
-        val isCut: Boolean = false
+        val isCut: Boolean = false,
+        val readInPart: List<String> = emptyList()
     ) : AgentStep
 
     data class SourcesFound(val sources: List<FoundSource>, val omitted: Int) : AgentStep
@@ -73,6 +75,7 @@ sealed interface AgentStep {
         val problem: ActionProblem?,
         val beside: String = "",
         val unbacked: List<String> = emptyList(),
-        val isCut: Boolean = false
+        val isCut: Boolean = false,
+        val readInPart: List<String> = emptyList()
     ) : AgentStep
 }

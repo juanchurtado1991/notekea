@@ -6,11 +6,13 @@
 - **`TurnReads.inPart` knows it from what the model was given** (`GivenText`: the start, the sections and the paragraphs
   of `read`, the parts that `digest` did read), never from how many calls there were. A tool that gives a note's text
   must tell `TurnReads.give`, or the note counts as not read.
-- **The line names the notes under the answer's sources;** where the answer is "not found" and has none, all those read
-  in part. An answer that shows no source has no line either. The model never reads it, so nothing it is asked changed.
+- **The line names the notes that are the answer's sources;** where the answer is "not found", all those read in part. An
+  answer beside a card, a question back or a stopped turn has it too. One that shows no source has no line. The model
+  never reads it, so nothing it is asked changed.
+- **Left:** a result cut or dropped later for lack of room (`ContextBudget.keptOf`) still counts as given; it is rare.
 - **Left:** a note known only by a search, never opened, is not named, nor is anything where a follow-up is answered
-  from the chat's memory alone. A card that changes a note from what was read in part says nothing; a new note made from
-  notes reads them whole.
+  from the chat's memory alone. A card alone that changes a note from what was read in part says nothing; a new note
+  made from notes reads them whole.
 - **A check of what a meeting changed later: tried on 2026-12-30, not built.** The 12B was asked if a later line changes
   a fact of the answer. Over 12 easy pairs it was right in 10 to 12, by how it was asked. Over ten real drafts (62
   facts, 9 of them changed later) one call with the lines that share words found 5 of the 9 and was wrong on 16 of the

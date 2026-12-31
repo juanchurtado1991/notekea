@@ -97,15 +97,18 @@ class AgentEntryStepsTest {
     }
 
     @Test
-    fun `an answer beside a card, a question or nothing made says that it was cut`() {
+    fun `an answer beside a card, a question or nothing made says that it was cut, and what was read in part`() {
+        val party = listOf("Party")
+
         val ends = listOf(
-            AgentStep.Proposed(emptyList(), "1. Ana", isAnswer = true, isCut = true),
-            AgentStep.Asked("Which one?", listOf("Dune"), beside = "1. Ana", isCut = true),
-            AgentStep.Finished("", beside = "1. Ana", isCut = true),
-            AgentStep.Stopped(ActionProblem.NoCards, "1. Ana", isCut = true)
+            AgentStep.Proposed(emptyList(), "1. Ana", isAnswer = true, isCut = true, readInPart = party),
+            AgentStep.Asked("Which one?", listOf("Dune"), beside = "1. Ana", isCut = true, readInPart = party),
+            AgentStep.Finished("", beside = "1. Ana", isCut = true, readInPart = party),
+            AgentStep.Stopped(ActionProblem.NoCards, "1. Ana", isCut = true, readInPart = party)
         )
 
-        assertEquals(ends.map { true }, ends.map { asked.after(it).isCut })
+        val told = ends.map { asked.after(it) }
+        assertEquals(ends.map { true to party }, told.map { it.isCut to it.readInPart })
     }
 
     @Test

@@ -20,21 +20,9 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
         val written = written(state, summary, report, found, isUnchanged)
         if (written.failure != null) return AgentStep.Failed(written.failure)
         val text = AnswerCited.inAnswer(written.text, state.turn.web.pagesRead, state.links)
-
-        val isLacked = isLacked(written.copy(text), state)
-
+        val told = written.copy(text)
         val pages = TurnSources.pagesOf(text, state.turn.web.pagesRead)
-
-        val sources = TurnSources.of(
-            text,
-            state.turn.passages,
-            state.turn.reads.read,
-            state.short.isNotEmpty() && !isLacked,
-            state.turn.reads.related,
-            state.frame?.meant.takeIf { pages.isEmpty() && isMeantRead(state) }
-        )
-
-        val isLacking = pages.isEmpty() && isLacked
+        val isLacking = pages.isEmpty() && isLacked(told, state)
         val offered = offer.under(state, isLacking)
 
         return AgentStep.Finished(
@@ -44,7 +32,7 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
                 state.turn.tables,
                 state.frame?.takeUnless { it.isGuessed }?.meant
             ),
-            sources,
+            sourcesOf(told, state),
             pages,
             offered.isMade,
             state.isPrivate,
@@ -53,17 +41,30 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
             state.turn.web.problem,
             assumed = state.found.flatMap { it.result.assumed }.distinct(),
             isCut = written.isCut,
-            readInPart = readInPart(sources, isLacking, state)
+            readInPart = readInPart(told, state)
         )
     }
 
-    // A "not said" that names no note rests on all that was read.
-    private fun readInPart(sources: List<AnswerSource>, isLacking: Boolean, state: TurnState): List<String> {
+    // A "not found" rests on all that was read, whichever note was meant.
+    fun readInPart(answer: FoundAnswer, state: TurnState): List<String> {
         val inPart = state.turn.reads.inPart
-        val isOfAll = isLacking && sources.isEmpty()
-        val restsOn = if (isOfAll) inPart else sources.map { it.note }.filter { it in inPart }
+        val sources = sourcesOf(answer, state).map { it.note }
+        val restsOn = if (AnswerPrompt.isNotFoundReply(answer.text)) inPart else sources.filter { it in inPart }
 
         return restsOn.map { it.nameWithoutExtension }.distinct()
+    }
+
+    private fun sourcesOf(answer: FoundAnswer, state: TurnState): List<AnswerSource> {
+        val pages = TurnSources.pagesOf(answer.text, state.turn.web.pagesRead)
+
+        return TurnSources.of(
+            answer.text,
+            state.turn.passages,
+            state.turn.reads.read,
+            state.short.isNotEmpty() && !isLacked(answer, state),
+            state.turn.reads.related,
+            state.frame?.meant.takeIf { pages.isEmpty() && isMeantRead(state) }
+        )
     }
 
     suspend fun written(
