@@ -64,6 +64,8 @@ data class TurnTask(
 
     val newest: TurnTask get() = messages.last()
 
+    val withoutAnswers: TurnTask get() = newest.copy(after = emptyList())
+
     val earlier: TurnTask?
         get() = after
             .indexOfLast { it is TaskPart.GoesOn }

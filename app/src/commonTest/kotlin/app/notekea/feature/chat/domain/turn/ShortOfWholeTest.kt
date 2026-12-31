@@ -22,6 +22,13 @@ class ShortOfWholeTest {
     }
 
     @Test
+    fun `it is so too once the person has said which note was meant`() {
+        val note = "Reuniones/Reunión A"
+        val asked = TurnTask("Resúmela").answered("¿Cuál?", note, listOf(note, "Reuniones/Reunión B"))
+        assertEquals("", shortOf(asked, "Resúmela"))
+    }
+
+    @Test
     fun `a message on an earlier one may ask only to be shorter`() {
         val task = TurnTask("What was decided?", after = listOf(TaskPart.GoesOn("in one line")))
         assertEquals("in one line", shortOf(task, "in one line"))

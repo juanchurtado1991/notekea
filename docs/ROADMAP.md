@@ -716,7 +716,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       written alone is read in the turn's language too, not only in the app's; a change not done, or not all undone,
       is told to the next answer in words; and the model's JSON has one reader.
       **Revised 2026-12-30** (`fix/chat-long-notes`), after a trial over the note of a one-hour meeting: words that are
-      the whole of a first request are what it asks for, never how short to be.
+      the whole of a first request, without the answers to what was asked back, are what it asks for, never how
+      short to be.
       An answer with no room left ends at its last whole line and says so.
       A template is no note the task means unless the task names its folder.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read

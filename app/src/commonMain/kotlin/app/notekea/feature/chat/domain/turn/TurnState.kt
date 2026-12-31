@@ -42,7 +42,7 @@ internal class TurnState(
     // How short to be is said of something: words that are the whole request are what it asks for.
     val short: String = reading
         ?.short
-        ?.takeUnless { task.earlier == null && TextFolder.words(it) == TextFolder.words(task.newest.words) }
+        ?.takeUnless { task.earlier == null && TextFolder.words(it) == TextFolder.words(task.withoutAnswers.words) }
         .orEmpty()
 
     val person = listOfNotNull(aboutPerson).toMutableList()
