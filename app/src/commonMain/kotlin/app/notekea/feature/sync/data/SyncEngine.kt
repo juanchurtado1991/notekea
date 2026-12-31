@@ -50,6 +50,7 @@ class SyncEngine(
     private val notice = Mutex()
 
     private var running: Job? = null
+    private var secondLook: Job? = null
 
     override val status: StateFlow<SyncStatus> = mutableStatus.asStateFlow()
 
@@ -108,6 +109,7 @@ class SyncEngine(
     override fun stop() {
         running?.cancel()
         running = null
+        secondLook?.cancel()
     }
 
     private fun restartIfOpen() {
@@ -130,15 +132,16 @@ class SyncEngine(
             }
 
             val before = mutableStatus.value
+            var found: SyncStatus? = null
             mutableStatus.value = SyncStatus.Syncing
 
             try {
                 if (isInterrupted()) return
                 val token = tokens.read(settings.remoteUrl)
                 val error = SyncCycle.run(repository, vaultPath, token)
-                mutableStatus.value = error?.let { statusOf(it) } ?: settled()
+                found = error?.let { statusOf(it) } ?: looked(before)
             } finally {
-                if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
+                if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = found ?: before
                 readNotices()
             }
         }
@@ -151,6 +154,7 @@ class SyncEngine(
     ): Outcome<Unit, SyncError> = cycle
         .withLock {
             val before = mutableStatus.value
+            var found: SyncStatus? = null
             mutableStatus.value = SyncStatus.Syncing
             val earlier = tokens.read(remote.url)
             var isConnected = false
@@ -171,7 +175,7 @@ class SyncEngine(
                 when (connected) {
                     is Outcome.Success -> {
                         mutableTokenUnkept.value = tokens.isUnkept(remote.url)
-                        mutableStatus.value = settled()
+                        found = looked(before)
                         Outcome.Success(Unit)
                     }
 
@@ -184,7 +188,7 @@ class SyncEngine(
                     }
                 }
             } finally {
-                if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
+                if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = found ?: before
 
                 // A typed token is proven only once it connected; until then the saved one stays.
                 val isUnproven = remote.secret != null && !isConnected
@@ -265,7 +269,7 @@ class SyncEngine(
         while (scope.isActive) {
             val settings = settingsStore.read(vaultPath) ?: return
             delay(settings.intervalMinutes.minutes)
-            if (settings.isAuto) sync() else lookAgain()
+            if (settings.isAuto) sync() else if (isUnread(mutableStatus.value)) readStatus()
         }
     }
 
@@ -273,14 +277,10 @@ class SyncEngine(
         if (settingsStore.read(vaultPath)?.isAuto == true) sync() else readStatus()
     }
 
-    private suspend fun lookAgain() {
-        if (mutableStatus.value is SyncStatus.Unknown) readStatus()
-    }
-
     private suspend fun readStatus() = cycle.withLock {
         // Read once its turn comes: the vault may have been disconnected while it waited.
         val isConfigured = settingsStore.read(vaultPath) != null
-        mutableStatus.value = if (isConfigured) settled() else NOT_SET
+        mutableStatus.value = if (isConfigured) looked(mutableStatus.value) else NOT_SET
         if (isConfigured) readNotices()
     }
 
@@ -290,6 +290,32 @@ class SyncEngine(
         mutableStatus.value = SyncStatus.Interrupted(unfinished.changedHere)
         return true
     }
+
+    /**
+     * A file being saved is there an instant later, so what could not be read is told once a second look fails too. It
+     * shows as syncing until then: neither up to date nor an alarm.
+     */
+    private suspend fun looked(before: SyncStatus): SyncStatus {
+        val found = settled()
+        if (!isUnread(found) || isUnread(before)) return found
+
+        secondLook?.cancel()
+
+        // Outside the cycle, which a click on Sync now or an edit may need meanwhile.
+        secondLook = scope.launch {
+            delay(commitAfter)
+
+            // Under the lock nothing syncs, so it is still in doubt: a sync made meanwhile left another status.
+            cycle.withLock {
+                if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = settled()
+            }
+        }
+
+        return SyncStatus.Syncing
+    }
+
+    private fun isUnread(status: SyncStatus): Boolean =
+        status is SyncStatus.Unknown || status is SyncStatus.FolderUnreadable
 
     private suspend fun settled(): SyncStatus {
         repository.unfinished(vaultPath)?.let {
@@ -302,19 +328,10 @@ class SyncEngine(
         val unread = repository.unread(vaultPath)
         if (unread.isNotEmpty()) return SyncStatus.FilesUnread(unread)
 
-        return when (val pending = pendingChanges()) {
+        return when (val pending = repository.pendingChanges(vaultPath)) {
             is Outcome.Success -> if (pending.value > 0) SyncStatus.Pending(pending.value) else SyncStatus.UpToDate
             is Outcome.Failure -> unknownBy(pending.error)
         }
-    }
-
-    // A file being saved or a lock of another program is gone by the time an edit is committed: only what lasts is told.
-    private suspend fun pendingChanges(): Outcome<Int, SyncError> {
-        val first = repository.pendingChanges(vaultPath)
-        if (first is Outcome.Success) return first
-
-        delay(commitAfter)
-        return repository.pendingChanges(vaultPath)
     }
 
     private suspend fun unknownBy(error: SyncError): SyncStatus {

@@ -34,6 +34,19 @@ class MissingNotesTest : TwoComputers("notekea-missing") {
     }
 
     @Test
+    fun `the notes of a folder that cannot be read are not counted as changes`() {
+        if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return
+        connected("Trips/Lima.md", "Home.md")
+        val folder = File(laptop, "Trips").toPath()
+        Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("---------"))
+
+        val counted = runBlocking { git.pendingChanges(laptop.path) }
+
+        Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("rwxr-xr-x"))
+        assertEquals(Outcome.Failure(SyncError.FolderUnreadable(RelativePath("Trips"))), counted)
+    }
+
+    @Test
     fun `several notes gone without the app are asked about, and brought back as they were`() {
         connected("Trips/Lima.md", "Trips/Rome.md", "Home.md")
         File(laptop, "Trips").deleteRecursively()

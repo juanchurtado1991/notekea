@@ -20,15 +20,8 @@ internal object JGitPending {
         val told = JGitExclude.leftOut(git) + PathNotice.UNREAD.waiting(git.repository.directory)
 
         return (uncommitted(git) - told).filterNot { path ->
-            !File(vault, path).exists() && isInCloud(names, path)
+            !File(vault, path).exists() && names.presenceOf(path) == NotePresence.IN_CLOUD
         }
-    }
-
-    private fun isInCloud(names: VaultNames, path: String): Boolean = try {
-        names.presenceOf(path) == NotePresence.IN_CLOUD
-    } catch (_: FolderUnreadable) {
-        // Counted; the next sync names the folder.
-        false
     }
 
     fun namesOf(git: Git, branch: String = git.repository.branch): Set<String> =

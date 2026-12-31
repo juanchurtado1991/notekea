@@ -170,7 +170,7 @@ class SyncEngineTest {
     }
 
     @Test
-    fun `a vault that could not be read for an instant is looked at again, with nothing told`() = runTest {
+    fun `a vault that could not be read for an instant is looked at again, with no alarm`() = runTest {
         settings.settings[VAULT] = SyncSettings(URL, false)
         repository.pending = 2
         repository.pendingErrors += SyncError.Busy
@@ -182,7 +182,7 @@ class SyncEngineTest {
         advanceTimeBy(11.seconds)
         settle()
 
-        assertEquals(listOf(SyncStatus.NotConfigured, SyncStatus.Pending(changes = 2)), told)
+        assertEquals(listOf(SyncStatus.NotConfigured, SyncStatus.Syncing, SyncStatus.Pending(changes = 2)), told)
     }
 
     @Test
@@ -208,16 +208,100 @@ class SyncEngineTest {
     @Test
     fun `a sync that ended well does not say up to date when the vault cannot be read after it`() = runTest {
         settings.settings[VAULT] = SyncSettings(URL)
-        val folder = SyncError.FolderUnreadable(RelativePath("Trips"))
+        repository.pendingErrors += List(2) { SyncError.Busy }
         val engine = engine()
 
-        val told = listOf(SyncError.Busy, folder).map { error ->
-            repository.pendingErrors += List(2) { error }
-            engine.syncNow()
-            engine.status.value
-        }
+        engine.syncNow()
+        val inDoubt = engine.status.value
+        advanceTimeBy(11.seconds)
+        settle()
 
-        assertEquals(listOf(SyncStatus.Unknown(SyncError.Busy), SyncStatus.FolderUnreadable(folder.folder)), told)
+        assertEquals(
+            listOf(SyncStatus.Syncing, SyncStatus.Unknown(SyncError.Busy)),
+            listOf(inDoubt, engine.status.value)
+        )
+    }
+
+    @Test
+    fun `Sync now starts at once while the vault waits to be looked at again, and that look is not made`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, false)
+        repository.pendingErrors += SyncError.Busy
+        val engine = engine()
+        engine.start()
+        settle()
+
+        backgroundScope.launch { engine.syncNow() }
+        settle()
+        val synced = repository.calls.toList() to engine.status.value
+        repository.pendingErrors += SyncError.Busy
+        advanceTimeBy(11.seconds)
+        settle()
+
+        assertEquals(
+            listOf<Any>(listOf("commit", "pull null", "push") to UP_TO_DATE, UP_TO_DATE, 1),
+            listOf(synced, engine.status.value, repository.pendingErrors.size)
+        )
+    }
+
+    @Test
+    fun `an edit is committed on time while the vault waits to be looked at again`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL)
+        val engine = engine()
+        engine.start()
+        settle()
+
+        edits.emit(Unit)
+        advanceTimeBy(5.seconds)
+        repository.pendingErrors += SyncError.Busy
+        backgroundScope.launch { engine.syncNow() }
+        settle()
+        repository.calls.clear()
+        advanceTimeBy(5.seconds)
+        settle()
+
+        assertEquals(listOf("commit", "pull null", "push"), repository.calls)
+    }
+
+    @Test
+    fun `a sync that breaks while the vault waits to be looked at again does not leave it in doubt`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, false)
+        repository.pendingErrors += SyncError.Busy
+        repository.pending = 2
+        val engine = engine()
+        engine.start()
+        settle()
+
+        val stopped = launch { engine.connect(RemoteAddress(URL, TOKEN)) }
+        runCurrent()
+        stopped.cancelAndJoin()
+        advanceTimeBy(11.seconds)
+        settle()
+
+        assertEquals(SyncStatus.Pending(changes = 2), engine.status.value)
+    }
+
+    @Test
+    fun `with auto-sync off, a folder that could not be read is said until it can be`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, false, intervalMinutes = 1)
+        val folder = SyncError.FolderUnreadable(RelativePath("Trips"))
+        val engine = engine()
+        engine.start()
+        settle()
+        repository.commitError = folder
+        engine.syncNow()
+        repository.pending = 2
+        repository.pendingErrors += folder
+
+        advanceTimeBy(1.minutes)
+        settle()
+        val stillUnread = engine.status.value
+        advanceTimeBy(1.minutes)
+        settle()
+
+        assertEquals(
+            listOf(SyncStatus.FolderUnreadable(folder.folder), SyncStatus.Pending(changes = 2)),
+            listOf(stillUnread, engine.status.value)
+        )
     }
 
     @Test

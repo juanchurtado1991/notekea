@@ -1104,7 +1104,8 @@ vaults and a remote that failed.
   name was not told. A file only `core.excludesFile` keeps out was not shared in 600 commits, as two readings decide it.
 - **The test threw away what the sync returned.** It now checks each step.
 - **Found on the way:** a vault whose repository could not be read counted as one with no changes pending, so the status
-  said "Up to date" with a note uncommitted, above all in a vault that syncs by hand, where no commit fails first.
+  said "Up to date" with a note uncommitted, above all in a vault that syncs by hand, where no commit fails first. Its
+  second look first waited inside the cycle's lock, and held a click on Sync now and the next commit for 10 seconds.
 
 ### Text kept right 2026-12-29
 
