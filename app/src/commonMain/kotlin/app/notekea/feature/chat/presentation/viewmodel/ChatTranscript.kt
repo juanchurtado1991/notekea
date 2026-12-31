@@ -2,6 +2,7 @@ package app.notekea.feature.chat.presentation.viewmodel
 
 import app.notekea.feature.chat.domain.TurnOutcome
 import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionProblem
 import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.answer.AnswerSource
 import app.notekea.feature.chat.domain.language.ReplyLines
@@ -100,7 +101,11 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
     private fun StringBuilder.action(action: ChatAction) {
         appendLine()
         appendLine("Action: ${action.status.name.lowercase()}")
-        (action.leftOut + listOfNotNull(action.problem)).forEach { appendLine("Problem: $it") }
+
+        (action.leftOut + listOfNotNull(action.problem)).forEach { problem ->
+            val said = if (problem is ActionProblem.NotCarried) REPLACED + stepOf(problem.step) else "Problem: $problem"
+            appendLine(said)
+        }
 
         (action.shown + action.steps).forEach { appendLine("- ${stepOf(it)}") }
 
@@ -154,6 +159,7 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
     private companion object {
         const val SNIPPET_CHARS = 200
         const val SHOWN = "Shown: "
+        const val REPLACED = "Only on the card replaced: "
         const val UNBACKED = "Figures nothing backs: "
         const val ASSUMED = "Figures read one of two ways: "
     }

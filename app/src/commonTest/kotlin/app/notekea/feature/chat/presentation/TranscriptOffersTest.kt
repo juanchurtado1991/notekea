@@ -1,5 +1,6 @@
 package app.notekea.feature.chat.presentation
 
+import app.notekea.feature.chat.domain.actions.ActionProblem
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.feature.chat.domain.ChatScope
@@ -41,6 +42,37 @@ class TranscriptOffersTest {
 
         val offered = "Offered: search the web; keep what the web said as a note"
         assertTrue(offered in written)
+    }
+
+    @Test
+    fun `the transcript writes a change of the card replaced as it writes those of a card`() = runTest {
+        val step = ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Dune.md")), tag = "scifi")
+
+        val action = ChatAction(
+            ActionStatus.PROPOSED,
+            steps = listOf(step.copy(tag = "later")),
+            leftOut = listOf(ActionProblem.NotCarried(step))
+        )
+
+        val entry = ChatEntry(
+            1,
+            "and with later",
+            ChatScope.VAULT,
+            ChatStep.WRITING,
+            "",
+            emptyList(),
+            null,
+            TurnOutcome.ACTED,
+            null,
+            action = action
+        )
+
+        val lines = transcript
+            .of(ChatState(listOf(entry)))
+            .lines()
+            .filter { "Dune.md" in it }
+
+        assertEquals(listOf("Only on the card replaced: add_tag Dune.md #scifi", "- add_tag Dune.md #later"), lines)
     }
 
     @Test
