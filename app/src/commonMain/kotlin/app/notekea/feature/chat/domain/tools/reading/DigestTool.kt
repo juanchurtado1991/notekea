@@ -7,11 +7,13 @@ import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.feature.chat.domain.prompt.WritePrompt
 import app.notekea.feature.chat.domain.tools.ChatTool
 import app.notekea.feature.chat.domain.tools.DistinctCalls
+import app.notekea.feature.chat.domain.tools.GivenText
 import app.notekea.feature.chat.domain.tools.ToolArgument
 import app.notekea.feature.chat.domain.tools.ToolCall
 import app.notekea.feature.chat.domain.tools.ToolContext
 import app.notekea.feature.chat.domain.tools.ToolEffect
 import app.notekea.feature.chat.domain.tools.ToolResult
+import app.notekea.feature.chat.domain.tools.TurnReads
 import app.notekea.feature.chat.domain.writing.NoteProperties
 import app.notekea.feature.chat.domain.writing.TextParts
 import kotlinx.coroutines.async
@@ -58,7 +60,7 @@ class DigestTool(private val llmEngine: LlmEngine, noteTextCache: NoteTextCache)
             when {
                 note == null -> "digest \"$name\": ${context.unseenOf(name)}"
                 note.read.text.isBlank() -> "digest \"${note.shown}\": it holds no text.\n${propertiesOf(note)}"
-                else -> digestOf(note, question, parts)
+                else -> digestOf(note, question, parts, context.reads)
             }
         }
 
@@ -74,7 +76,8 @@ class DigestTool(private val llmEngine: LlmEngine, noteTextCache: NoteTextCache)
     private suspend fun digestOf(
         note: OpenedNote,
         question: String,
-        parts: Int
+        parts: Int,
+        reads: TurnReads
     ): String = coroutineScope {
         val all = TextParts.of(note.read.text)
 
@@ -83,6 +86,10 @@ class DigestTool(private val llmEngine: LlmEngine, noteTextCache: NoteTextCache)
             .map { part ->
                 async { saidOf(note, question, part) }
             }.awaitAll()
+
+        GivenText.placesOf(note.read.text, all).zip(said) { places, digest ->
+            if (digest != null) places.forEach { reads.give(note.note.file.path, it) }
+        }
 
         val read = said.filterNotNull()
 

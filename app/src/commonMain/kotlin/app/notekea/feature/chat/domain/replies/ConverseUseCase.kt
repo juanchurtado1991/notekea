@@ -35,7 +35,7 @@ class ConverseUseCase(private val llmEngine: LlmEngine, private val noteTextCach
         val source = note?.let { sourceOf(it, vaultPath, body.take(SNIPPET_CHARS)) }
 
         if (note != null && ConversePrompt.isCut(body)) {
-            emit(AnswerStep.Cut(listOf(note.file.path.nameWithoutExtension)))
+            emit(AnswerStep.ReadInPart(listOf(note.file.path.nameWithoutExtension)))
         }
 
         val again = history.lastOrNull()?.reply?.let { llmEngine.countTokens(it) } ?: 0

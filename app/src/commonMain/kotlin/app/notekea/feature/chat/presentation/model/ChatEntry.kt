@@ -62,7 +62,7 @@ data class ChatEntry(
     val unbacked: List<String> = emptyList(),
     val assumed: List<String> = emptyList(),
     val isCut: Boolean = false,
-    val cut: List<String> = emptyList(),
+    val readInPart: List<String> = emptyList(),
     val guideCut: List<String> = emptyList(),
     val pages: List<ReadPage> = emptyList(),
     val foundSources: List<FoundSource> = emptyList(),
@@ -103,7 +103,7 @@ data class ChatEntry(
         val proposal = action?.let { proposalOf(it) } ?: this.proposal
 
         val said = ChatTurn.saidOf(
-            TurnItem.Text(answer, sources, pages, unbacked, webProblem, isAnswered, assumed, isCut)
+            TurnItem.Text(answer, sources, pages, unbacked, webProblem, isAnswered, assumed, isCut, readInPart)
         )
 
         return ChatTurn(
@@ -148,6 +148,7 @@ data class ChatEntry(
             unbacked = turn.unbacked,
             assumed = turn.assumed,
             isCut = turn.isCut,
+            readInPart = turn.readInPart,
             webProblem = turn.webProblem,
             feedback = turn.feedback,
             options = turn.asked?.options.orEmpty(),

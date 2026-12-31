@@ -49,6 +49,11 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
                 appendLine(CUT)
             }
 
+            if (entry.readInPart.isNotEmpty()) {
+                appendLine()
+                appendLine(READ_IN_PART + entry.readInPart.joinToString())
+            }
+
             if (entry.outcome == TurnOutcome.NOT_FOUND) {
                 appendLine()
                 appendLine(SHOWN + replyLines.notFound(entry.language))
@@ -166,6 +171,7 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
         const val SHOWN = "Shown: "
         const val REPLACED = "Only on the card replaced: "
         const val CUT = "Cut here: no room left for the rest of the answer."
+        const val READ_IN_PART = "Read only in part: "
         const val UNBACKED = "Figures nothing backs: "
         const val ASSUMED = "Figures read one of two ways: "
     }

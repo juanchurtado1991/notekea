@@ -121,7 +121,7 @@ internal class ChatSiteSearch(
                 step = ChatStep.COMPOSING,
                 sitePages = null,
                 sites = emptyList(),
-                cut = emptyList(),
+                readInPart = emptyList(),
                 feedback = null
             )
         }
@@ -149,7 +149,7 @@ internal class ChatSiteSearch(
                         host.noteFailure(step.error)
                     }
 
-                    if (step is AnswerStep.Cut) host.update(id) { it.after(step) }
+                    if (step is AnswerStep.ReadInPart) host.update(id) { it.after(step) }
 
                     if (step !is AnswerStep.Writing) return@collect
                     answer = step.text

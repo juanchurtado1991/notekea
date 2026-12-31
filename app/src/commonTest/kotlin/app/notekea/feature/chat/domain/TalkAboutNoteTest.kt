@@ -85,7 +85,7 @@ class TalkAboutNoteTest {
                 history = emptyList(),
                 vaultPath = VAULT,
                 note = entry(AREPAS.value)
-            ).toList().filterIsInstance<AnswerStep.Cut>().map { it.names }
+            ).toList().filterIsInstance<AnswerStep.ReadInPart>().map { it.names }
         }
 
         assertEquals(listOf(emptyList(), listOf(listOf("Arepas"))), told)

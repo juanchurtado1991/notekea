@@ -56,7 +56,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         val isSection = section.isNotEmpty() && read.text.length > NOTE_CHARS
 
         if (isSection) {
-            return sectionOf(read.text, section, shown)
+            return sectionOf(read.text, section, shown) { context.reads.give(note.file.path, it) }
         }
 
         val properties = NoteProperties.linesOf(note)
@@ -65,7 +65,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         val with = attachedOf(read)
         val start = CalloutText.plain(read.text.take(NOTE_CHARS))
-        val more = moreOf(read.text, context.task.text)
+        val more = moreOf(read.text, context.task.text) { context.reads.give(note.file.path, it) }
         val also = topicOf(note, read.text, context)
         val apart = TicksApart.of(note, context)
 
@@ -83,12 +83,16 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         ?.let { ", with its attached ${it.joinToString { path -> path.name }}" }
         .orEmpty()
 
-    private fun moreOf(text: String, task: String): String {
+    private fun moreOf(text: String, task: String, onGiven: (IntRange) -> Unit): String {
+        onGiven(0 until NOTE_CHARS)
         if (text.length <= NOTE_CHARS) return ""
+
+        val rest = LongNote.restOf(text, task, NOTE_CHARS)
+        rest.given.forEach(onGiven)
 
         return "\n(Its first $NOTE_CHARS of ${text.length} characters. A write_note step that names " +
             "this note reads all of it.)" +
-            LongNote.restOf(text, task, NOTE_CHARS)
+            rest.said
     }
 
     private suspend fun topicOf(note: NoteEntry, text: String, context: ToolContext): String {
@@ -106,7 +110,12 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         ?.let { " It attaches ${it.joinToString()}, which holds no text that can be read." }
         .orEmpty()
 
-    private fun sectionOf(text: String, section: String, shown: String): ToolResult {
+    private fun sectionOf(
+        text: String,
+        section: String,
+        shown: String,
+        onGiven: (IntRange) -> Unit
+    ): ToolResult {
         val parts = TextOutline.of(text)
 
         val part = TextOutline.find(parts, section)
@@ -124,6 +133,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         }
 
         val whole = part.textIn(text)
+        onGiven(part.start until part.start + minOf(whole.length, SECTION_CHARS))
 
         val more = if (whole.length > SECTION_CHARS) {
             "\n(Its first $SECTION_CHARS of ${whole.length} characters: read one of its subsections for the rest.)"

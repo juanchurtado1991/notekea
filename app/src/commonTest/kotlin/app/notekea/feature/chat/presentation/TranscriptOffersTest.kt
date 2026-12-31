@@ -45,6 +45,24 @@ class TranscriptOffersTest {
     }
 
     @Test
+    fun `the transcript says which notes an answer read only in part`() = runTest {
+        val entry = ChatEntry(
+            1,
+            "what did we decide?",
+            ChatScope.VAULT,
+            ChatStep.WRITING,
+            "The dates.",
+            emptyList(),
+            null,
+            TurnOutcome.ANSWERED,
+            null,
+            readInPart = listOf("Meeting", "Lease")
+        )
+
+        assertTrue("\nRead only in part: Meeting, Lease\n" in transcript.of(ChatState(listOf(entry))))
+    }
+
+    @Test
     fun `the transcript writes a change of the card replaced as it writes those of a card`() = runTest {
         val step = ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Dune.md")), tag = "scifi")
 

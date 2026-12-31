@@ -47,7 +47,8 @@ sealed interface AgentStep {
         val webProblem: WebSearchProblem? = null,
         val beside: String = "",
         val assumed: List<String> = emptyList(),
-        val isCut: Boolean = false
+        val isCut: Boolean = false,
+        val readInPart: List<String> = emptyList()
     ) : AgentStep
 
     data class Asked(
