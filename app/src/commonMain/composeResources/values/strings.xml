@@ -1095,6 +1095,7 @@
         <item quantity="other">Conflict in %1$d notes</item>
     </plurals>
     <string name="sync_status_failed">Sync failed</string>
+    <string name="sync_status_unknown">Could not check what is pending</string>
     <string name="sync_status_interrupted">Sync was cut short</string>
     <string name="sync_repair_banner">The last sync was cut short and left this vault half merged. Nothing syncs until it is repaired.</string>
     <string name="sync_repair_open">Repair…</string>
@@ -1181,6 +1182,7 @@
     <string name="sync_error_branch_taken">This vault’s Git repository is on the branch “%1$s” and also has another one called “%2$s”, the one your other devices use. In your Git program, switch to “%2$s” or give it another name, then connect again.</string>
     <string name="error_details">Technical details</string>
     <string name="sync_error_failed">Sync could not finish. Your notes are still on this computer. Try again in a while; if it keeps failing, use Report a problem in Settings → About.</string>
+    <string name="sync_error_unknown">Notekea could not check whether all your notes are synced. They are still on this computer. Click Sync now; if it keeps failing, use Report a problem in Settings → About.</string>
     <string name="sync_error_interrupted">This vault was left half merged by a sync cut short. Repair it before connecting.</string>
     <string name="sync_error_left_by_git">Git has this vault half way through something, in a way Notekea does not handle. It changed nothing: finish or undo it with the program that began it, then sync again.</string>
     <string name="sync_error_linked_copy">This vault is part of another Git repository (a worktree or a submodule), and Notekea does not sync those. It changed nothing. To sync these notes, copy them to a new folder, open it as a vault and connect it.</string>

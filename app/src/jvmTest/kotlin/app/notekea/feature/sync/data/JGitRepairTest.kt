@@ -172,7 +172,7 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
                 desktop.read("Ideas.md"),
                 kept["Ideas.md"],
                 "Plan.md" in kept,
-                git.pendingChanges(desktop.path)
+                git.pendingChanges(desktop.path).valueOrNull()
             )
         )
     }

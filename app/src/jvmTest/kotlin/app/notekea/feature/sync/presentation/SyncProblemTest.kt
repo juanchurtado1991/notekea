@@ -55,6 +55,24 @@ class SyncProblemTest {
         assertEquals(listOf(SyncError.Busy, SyncError.AuthFailed, null, null), problems)
     }
 
+    @Test
+    fun `not knowing whether all is synced is explained, and is not said to be a sync that failed`() =
+        runComposeUiTest {
+            val state = SyncSettingsState(status = SyncStatus.Unknown(SyncError.Failed(GIT_WORDS)))
+
+            setContent {
+                NotekeaTheme(false) {
+                    Column {
+                        SyncStatusItem(state.status, {})
+                        state.problem?.let { SyncProblem(it, state.isUnknown) }
+                    }
+                }
+            }
+
+            val texts = listOf("Could not check what is pending", "could not check whether", "Sync could not finish")
+            assertEquals(listOf(1, 1, 0), texts.map { countOf(it) })
+        }
+
     private companion object {
         const val GIT_WORDS = "Missing unknown 4b825dc642cb6eb9a060e54bf8d69288fbee4904"
     }

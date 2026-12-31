@@ -383,7 +383,7 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
         git.connect(vault.path, to, null)
     }
 
-    private fun pending(): Int = runBlocking { git.pendingChanges(laptop.path) }
+    private fun pending(): Int? = runBlocking { git.pendingChanges(laptop.path).valueOrNull() }
 
     private fun sync(vault: File = laptop): Outcome<Unit, SyncError> = runBlocking {
         git.commitAll(vault.path, "change")

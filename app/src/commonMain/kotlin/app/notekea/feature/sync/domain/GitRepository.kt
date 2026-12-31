@@ -38,7 +38,7 @@ interface GitRepository {
     /** Files the last commit could not read: it holds them as they last were. */
     suspend fun unread(vaultPath: String): List<RelativePath>
 
-    suspend fun pendingChanges(vaultPath: String): Int
+    suspend fun pendingChanges(vaultPath: String): Outcome<Int, SyncError>
 
     suspend fun unfinished(vaultPath: String): UnfinishedSync?
 

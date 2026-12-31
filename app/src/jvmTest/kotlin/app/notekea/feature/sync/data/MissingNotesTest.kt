@@ -243,7 +243,7 @@ class MissingNotesTest : TwoComputers("notekea-missing") {
 
     private fun answer(choice: GoneChoice) = runBlocking { git.settleGone(laptop.path, LOST_NOTES, choice) }
 
-    private fun pending(): Int = runBlocking { git.pendingChanges(laptop.path) }
+    private fun pending(): Int? = runBlocking { git.pendingChanges(laptop.path).valueOrNull() }
 
     private fun sync(): Outcome<Unit, SyncError> = runBlocking {
         val committed = git.commitAll(laptop.path, "change")

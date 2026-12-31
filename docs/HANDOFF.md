@@ -315,10 +315,12 @@ changes. To know to go on:
 of the app. The cause: `docs/history.md`, "Git settings half read 2026-12-30". To know to go on:
 
 - **JGit reads the settings from threads of its own** (its clean-up after each fetch, `JGit-WorkQueue`), through the
-  same object as the sync. What `JGitSettings` gives it changes at once (`fromText`), and `load` and `isOutdated` share
-  a lock, as the sources look up to date before the copy is.
-- **Left open:** `JGitRepository.pendingChanges` answers 0 when it cannot read the vault, so the status then says up to
-  date (`SyncEngine.settled`). Seen in the code, not in a run, and not part of this failure.
+  same object as the sync. What `JGitSettings` gives it changes at once (`fromText`) and is outdated until first loaded.
+  It has no lock on purpose: JGit asks for the settings while it holds the one of its own file, so waiting is for good.
+- **What could not be read is its own answer** (`GitRepository.pendingChanges` is an `Outcome`, `SyncStatus.Unknown`),
+  never zero changes. It is told only when a second look, `commitAfter` later, fails too, so the status before it stays
+  meanwhile. A vault that syncs by hand is looked at again at each interval while it is unknown.
+- **Left open:** nothing.
 
 **2026-12-29, `chore/ghost-1.3.6` (one pull request into `main`):** Ghost, plugin and runtime together. A member's
 text is `RawJson.asStringOrNull` or `asDisplayString`; the ways round 1.3.5's accents are gone. Nothing left open.

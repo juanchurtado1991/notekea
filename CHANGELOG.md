@@ -217,6 +217,8 @@ Everything done so far, in detail.
   too. If it dies, Notekea knows at once and no longer waits for its answer.
 - A sync no longer fails now and then, or signs a commit as "Notekea" instead of you, when your Git settings
   (`~/.gitconfig`) had just been changed. For an instant they could be read empty.
+- The status bar no longer says Up to date when the vault's Git files cannot be read, with notes that may still be to
+  sync. It says so, looks again by itself, and Settings → Sync says why.
 - An automated case of Notekea QA no longer fails now and then with "Index 5, size 5" while it clicks or drags. The fault
   was in how the case moved the mouse, not in Notekea.
 - Reading a page on Windows no longer leaves the temporary files of its browser on the disk until you close Notekea.

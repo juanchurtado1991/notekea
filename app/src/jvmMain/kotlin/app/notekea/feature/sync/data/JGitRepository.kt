@@ -184,8 +184,8 @@ class JGitRepository(
         }
     }
 
-    override suspend fun pendingChanges(vaultPath: String): Int =
-        git(vaultPath) { JGitPending.of(it) }.valueOrNull() ?: 0
+    override suspend fun pendingChanges(vaultPath: String): Outcome<Int, SyncError> =
+        git(vaultPath) { JGitPending.of(it) }
 
     override suspend fun unfinished(vaultPath: String): UnfinishedSync? = (
         git(vaultPath) { JGitRepair(it).unfinished() }

@@ -24,8 +24,12 @@ data class SyncSettingsState(
         get() = error ?: when (status) {
             SyncStatus.AuthFailed -> SyncError.AuthFailed
             is SyncStatus.Failed -> status.error
+            is SyncStatus.Unknown -> status.error
             else -> null
         }
+
+    val isUnknown: Boolean
+        get() = error == null && status is SyncStatus.Unknown
 
     val canConnect: Boolean get() = url.isNotBlank() && !isBusy
 
