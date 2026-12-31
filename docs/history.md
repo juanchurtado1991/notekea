@@ -1432,7 +1432,7 @@ the screen reads from another thread.
 
 ### The chat over the note of a long meeting 2026-12-30
 
-Sixteen conversations over the invented note of an hour gave 5 right answers, 8 in part, 2 refused and one made up.
+Sixteen conversations over the invented note of an hour gave 6 right answers, 7 in part, 2 refused and one made up.
 These causes were mended (`fix/chat-long-notes`):
 
 - **"Resúmela" was read as a wish for a short answer,** so a good summary already written was thrown away for two
@@ -1455,13 +1455,9 @@ These causes were mended (`fix/chat-long-notes`):
   offered the notes of the templates' folder as what it means, unless something points at one: a word that names the
   folder, the note open or chosen, the last answer, the memory (`TurnSetup.askedAmong`). It was first so for every
   task, and "borra la agenda de la plantilla Reunión" could then only end on the wrong note.
-- **Of a long note, the best paragraph could be left out.** The five with the rarest words are chosen, but they were
-  taken in the order of the note until 2,000 characters were full, so the last ones went, however rare their words.
-  They are now taken from the rarest on (`LongNote`). Found with the change below, and it stands without it: where all
-  tie, what is given is the same as before.
 
-What was tried for another fault and taken out, the paragraphs of a long note that tie taken from all over it, is in
-`docs/HANDOFF.md` with what it measured.
+What was tried and taken out, two other ways to choose the paragraphs given of a long note, is in `docs/HANDOFF.md`
+with what it measured.
 
 ### What keeps the person's data 2026-12-30
 
