@@ -287,7 +287,7 @@ private fun ToldUnder(entry: ChatEntry) {
 @Composable
 internal fun ReadInPart(entry: ChatEntry) {
     if (entry.readInPart.isNotEmpty()) {
-        ChatWarningLine(replyString(Res.string.chat_read_in_part, entry.readInPart.joinToString()))
+        NotekeaMutedText(replyString(Res.string.chat_read_in_part, entry.readInPart.joinToString()))
     }
 }
 
