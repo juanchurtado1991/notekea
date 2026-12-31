@@ -269,7 +269,11 @@ class SyncEngine(
         while (scope.isActive) {
             val settings = settingsStore.read(vaultPath) ?: return
             delay(settings.intervalMinutes.minutes)
-            if (settings.isAuto) sync() else if (isUnread(mutableStatus.value)) readStatus()
+            if (settings.isAuto) {
+                sync()
+            } else if (isUnread(mutableStatus.value)) {
+                readStatus()
+            }
         }
     }
 
