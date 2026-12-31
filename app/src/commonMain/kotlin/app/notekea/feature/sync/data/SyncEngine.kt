@@ -265,12 +265,16 @@ class SyncEngine(
         while (scope.isActive) {
             val settings = settingsStore.read(vaultPath) ?: return
             delay(settings.intervalMinutes.minutes)
-            if (settings.isAuto) sync()
+            if (settings.isAuto) sync() else lookAgain()
         }
     }
 
     private suspend fun syncIfAuto() {
         if (settingsStore.read(vaultPath)?.isAuto == true) sync() else readStatus()
+    }
+
+    private suspend fun lookAgain() {
+        if (mutableStatus.value is SyncStatus.Unknown) readStatus()
     }
 
     private suspend fun readStatus() = cycle.withLock {
@@ -298,9 +302,24 @@ class SyncEngine(
         val unread = repository.unread(vaultPath)
         if (unread.isNotEmpty()) return SyncStatus.FilesUnread(unread)
 
-        val pending = repository.pendingChanges(vaultPath)
+        return when (val pending = pendingChanges()) {
+            is Outcome.Success -> if (pending.value > 0) SyncStatus.Pending(pending.value) else SyncStatus.UpToDate
+            is Outcome.Failure -> unknownBy(pending.error)
+        }
+    }
 
-        return if (pending > 0) SyncStatus.Pending(pending) else SyncStatus.UpToDate
+    // A file being saved or a lock of another program is gone by the time an edit is committed: only what lasts is told.
+    private suspend fun pendingChanges(): Outcome<Int, SyncError> {
+        val first = repository.pendingChanges(vaultPath)
+        if (first is Outcome.Success) return first
+
+        delay(commitAfter)
+        return repository.pendingChanges(vaultPath)
+    }
+
+    private suspend fun unknownBy(error: SyncError): SyncStatus {
+        val status = statusOf(error)
+        return if (status is SyncStatus.Failed) SyncStatus.Unknown(error) else status
     }
 
     private suspend fun statusOf(error: SyncError): SyncStatus = when (error) {

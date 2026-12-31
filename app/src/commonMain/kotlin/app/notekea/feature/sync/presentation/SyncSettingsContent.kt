@@ -81,7 +81,7 @@ private fun Form(
     onIntent: (SyncSettingsIntent) -> Unit,
     spotlight: SettingsSpotlight?
 ) {
-    state.problem?.let { SyncProblem(it) }
+    state.problem?.let { SyncProblem(it, state.isUnknown) }
 
     if (state.isTooLargeForGitHub) TooLarge(state.vaultBytes ?: 0L)
 

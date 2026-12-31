@@ -357,7 +357,9 @@ Built in #142:
   2026-12-29".
 - **Git settings read whole (2026-12-30, `fix/sync-second-commit`), revises 4.2:** a sync and the threads JGit starts
   share one copy of the person's Git settings, and it was emptied and filled again each time it was loaded.
-  `JGitSettings` now changes it at once. Causes: `docs/history.md`, "Git settings half read 2026-12-30".
+  `JGitSettings` now changes it at once. A vault that cannot be read is `SyncStatus.Unknown`, never up to date; it is
+  looked at twice before it is told, and again at each interval (4.2-13). Causes: `docs/history.md`, "Git settings half
+  read 2026-12-30".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in

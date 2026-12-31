@@ -42,7 +42,7 @@ class PersonsGitConfigTest : TwoComputers("notekea-config") {
         val connected = runBlocking { git.connect(laptop.path, url, null) }.errorOrNull()
         laptop.write("Later.md", "# Later")
         val synced = runBlocking { SyncCycle.run(git, laptop.path, null) }
-        val pending = runBlocking { git.pendingChanges(laptop.path) }
+        val pending = runBlocking { git.pendingChanges(laptop.path).valueOrNull() }
 
         val config = Git.open(laptop).use { it.repository.config }
         assertEquals(

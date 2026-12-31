@@ -1096,9 +1096,15 @@ vaults and a remote that failed.
   the copy, 2 of 161. In 1500 with nothing but load, none: it needs a thread stopped at that point.
 - **The first loading had it too,** with no change to the settings: the files looked up to date before the copy was
   filled, so a second thread took it empty.
+- **A lock was tried first, and could stop a sync for good:** JGit saves what it measures of the disk in the background,
+  holding its own file's lock, and asks for the settings meanwhile, while the sync, loading them, waits for that file.
+  So nobody waits: a thread that finds nothing loaded yet loads it too, and a copy is kept only if it is still what the
+  files' settings are. With no Git installed the copy was never loaded, and what JGit measured was lost at each start.
 - **What it could do to a person.** A step that fails is told and tried again, and the note stays committed. The wrong
   name was not told. A file only `core.excludesFile` keeps out was not shared in 600 commits, as two readings decide it.
 - **The test threw away what the sync returned.** It now checks each step.
+- **Found on the way:** a vault whose repository could not be read counted as one with no changes pending, so the status
+  said "Up to date" with a note uncommitted, above all in a vault that syncs by hand, where no commit fails first.
 
 ### Text kept right 2026-12-29
 

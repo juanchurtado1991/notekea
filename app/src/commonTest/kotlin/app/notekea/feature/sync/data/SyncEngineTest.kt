@@ -170,6 +170,57 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a vault that could not be read for an instant is looked at again, with nothing told`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, false)
+        repository.pending = 2
+        repository.pendingErrors += SyncError.Busy
+        val told = mutableListOf<SyncStatus>()
+        val engine = engine()
+        backgroundScope.launch { engine.status.collect { told += it } }
+
+        engine.start()
+        advanceTimeBy(11.seconds)
+        settle()
+
+        assertEquals(listOf(SyncStatus.NotConfigured, SyncStatus.Pending(changes = 2)), told)
+    }
+
+    @Test
+    fun `a vault that cannot be read is said to be unknown, and known again once it can be read`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, false, intervalMinutes = 1)
+        repository.pending = 2
+        repository.pendingErrors += List(2) { SyncError.Failed(LOCKED) }
+        val engine = engine()
+
+        engine.start()
+        advanceTimeBy(11.seconds)
+        settle()
+        val unread = engine.status.value
+        advanceTimeBy(1.minutes)
+        settle()
+
+        assertEquals(
+            listOf(SyncStatus.Unknown(SyncError.Failed(LOCKED)), SyncStatus.Pending(changes = 2)),
+            listOf(unread, engine.status.value)
+        )
+    }
+
+    @Test
+    fun `a sync that ended well does not say up to date when the vault cannot be read after it`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL)
+        val folder = SyncError.FolderUnreadable(RelativePath("Trips"))
+        val engine = engine()
+
+        val told = listOf(SyncError.Busy, folder).map { error ->
+            repository.pendingErrors += List(2) { error }
+            engine.syncNow()
+            engine.status.value
+        }
+
+        assertEquals(listOf(SyncStatus.Unknown(SyncError.Busy), SyncStatus.FolderUnreadable(folder.folder)), told)
+    }
+
+    @Test
     fun `with auto-sync off, settling a conflict or repairing the vault sends nothing`() = runTest {
         settings.settings[VAULT] = SyncSettings(URL, false)
         repository.pending = 1

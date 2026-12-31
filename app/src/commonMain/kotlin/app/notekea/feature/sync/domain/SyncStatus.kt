@@ -29,5 +29,8 @@ sealed interface SyncStatus {
     /** The rest is synced; on the other devices these are as they last were. */
     data class FilesUnread(val files: List<RelativePath>) : SyncStatus
 
+    /** Whether every note is synced could not be read, so it is never said to be. */
+    data class Unknown(val error: SyncError) : SyncStatus
+
     data class Failed(val error: SyncError) : SyncStatus
 }

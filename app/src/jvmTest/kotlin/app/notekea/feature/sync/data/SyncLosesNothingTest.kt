@@ -54,7 +54,7 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
                 laptop.read("Later.md"),
                 desktop.read("Film.mp4"),
                 shared().read("Film.mp4"),
-                runBlocking { git.pendingChanges(laptop.path) }
+                runBlocking { git.pendingChanges(laptop.path).valueOrNull() }
             )
         )
     }
@@ -343,7 +343,7 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
 
         assertEquals(
             0 to mapOf("Home.md" to "# Home"),
-            runBlocking { git.pendingChanges(laptop.path) } to desktop.notes()
+            runBlocking { git.pendingChanges(laptop.path).valueOrNull() } to desktop.notes()
         )
     }
 

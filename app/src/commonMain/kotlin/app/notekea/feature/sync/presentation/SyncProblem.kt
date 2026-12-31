@@ -22,13 +22,16 @@ import app.notekea.resources.sync_error_not_secure
 import app.notekea.resources.sync_error_offline
 import app.notekea.resources.sync_error_refused
 import app.notekea.resources.sync_error_same_names
+import app.notekea.resources.sync_error_unknown
 import app.notekea.resources.sync_gone_connecting
 import app.notekea.resources.sync_unreadable_banner
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SyncProblem(error: SyncError) {
-    ErrorBanner(messageOf(error))
+internal fun SyncProblem(error: SyncError, isUnknown: Boolean = false) {
+    // Git gave no cause with words of its own, and the sync itself may have ended well.
+    val isOnlyUnknown = isUnknown && error is SyncError.Failed
+    ErrorBanner(if (isOnlyUnknown) stringResource(Res.string.sync_error_unknown) else messageOf(error))
 
     detailsOf(error)?.let { ErrorDetails(it) }
 }

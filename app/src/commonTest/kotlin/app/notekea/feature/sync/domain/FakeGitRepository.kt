@@ -16,6 +16,7 @@ class FakeGitRepository : GitRepository {
     val pushErrors = ArrayDeque<SyncError>()
     var conflictsAfterPull: List<RelativePath> = emptyList()
     var pending = 0
+    val pendingErrors = ArrayDeque<SyncError>()
     var waiting: List<RelativePath> = emptyList()
     private var conflicts: List<RelativePath> = emptyList()
 
@@ -138,7 +139,10 @@ class FakeGitRepository : GitRepository {
         left += vaultPath
     }
 
-    override suspend fun pendingChanges(vaultPath: String): Int = pending
+    override suspend fun pendingChanges(vaultPath: String): Outcome<Int, SyncError> {
+        delay(1)
+        return pendingErrors.removeFirstOrNull()?.let { Outcome.Failure(it) } ?: Outcome.Success(pending)
+    }
 
     override suspend fun conflicts(vaultPath: String): List<RelativePath> = conflicts
 

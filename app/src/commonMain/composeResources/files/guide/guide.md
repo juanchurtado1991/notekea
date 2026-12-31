@@ -277,7 +277,8 @@ Sync: paste the HTTPS address of a Git repository (for example on GitHub) and an
 then Connect. Under Automatic sync, Sync by itself sends your changes 10 seconds after you stop typing and brings the
 ones made on your other computers, looking for them as often as Look for changes every says; turned off, nothing moves
 until Sync now; the status bar says Up to date, Syncing… or how many changes are pending, and a click on it opens
-Settings → Sync. Sync now sends everything at once, and Stop syncing forgets the repository and the token. When a sync
+Settings → Sync. When Notekea cannot read the vault's Git files it says Could not check what is pending, and looks again
+by itself. Sync now sends everything at once, and Stop syncing forgets the repository and the token. When a sync
 fails, Settings → Sync says why; with no connection, the status bar says Offline. The token is kept in your system's
 password store when it accepts it; if it does not, Notekea says so and you type it again next time.
 

@@ -17,6 +17,7 @@ import app.notekea.resources.sync_status_offline
 import app.notekea.resources.sync_status_pending
 import app.notekea.resources.sync_status_syncing
 import app.notekea.resources.sync_status_tooltip
+import app.notekea.resources.sync_status_unknown
 import app.notekea.resources.sync_status_unread
 import app.notekea.resources.sync_status_unreadable
 import app.notekea.resources.sync_status_up_to_date
@@ -61,6 +62,10 @@ private fun textOf(status: SyncStatus): String = when (status) {
 
     is SyncStatus.Failed -> {
         stringResource(Res.string.sync_status_failed)
+    }
+
+    is SyncStatus.Unknown -> {
+        stringResource(Res.string.sync_status_unknown)
     }
 
     is SyncStatus.Interrupted -> {
@@ -115,6 +120,7 @@ private fun lookOf(status: SyncStatus): Pair<ImageVector, Boolean> = when (statu
 
     SyncStatus.AuthFailed,
     is SyncStatus.Failed,
+    is SyncStatus.Unknown,
     is SyncStatus.Interrupted,
     is SyncStatus.FolderUnreadable,
     is SyncStatus.FilesUnread,

@@ -79,7 +79,7 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
 
         assertEquals(
             listOf<Any?>(Outcome.Success(Unit), 0, mapOf("Home.md" to "# Home", "Plan.md" to null)),
-            listOf<Any?>(connected, git.pendingChanges(laptop.path), imported(from = other))
+            listOf<Any?>(connected, git.pendingChanges(laptop.path).valueOrNull(), imported(from = other))
         )
     }
 
@@ -135,7 +135,7 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
                 connected is Outcome.Success,
                 imported.read("Recipes/Arepas.md"),
                 imported.read("Home.md"),
-                git.pendingChanges(imported.path)
+                git.pendingChanges(imported.path).valueOrNull()
             )
         )
     }
@@ -250,11 +250,11 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
 
         laptop.write("New.md", "new\n")
 
-        val before = runBlocking { git.pendingChanges(laptop.path) }
+        val before = runBlocking { git.pendingChanges(laptop.path).valueOrNull() }
 
         runBlocking { git.commitAll(laptop.path, "edit") }
 
-        val committed = runBlocking { git.pendingChanges(laptop.path) }
+        val committed = runBlocking { git.pendingChanges(laptop.path).valueOrNull() }
         sync(laptop)
 
         assertEquals(
@@ -262,7 +262,7 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
             listOf(
                 before,
                 committed,
-                runBlocking { git.pendingChanges(laptop.path) }
+                runBlocking { git.pendingChanges(laptop.path).valueOrNull() }
             )
         )
     }
