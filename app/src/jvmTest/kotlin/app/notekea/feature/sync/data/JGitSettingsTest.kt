@@ -2,6 +2,8 @@ package app.notekea.feature.sync.data
 
 import java.io.File
 import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -17,7 +19,8 @@ class JGitSettingsTest {
     private val computer = SystemReader.getInstance()
     private val folder: File = Files.createTempDirectory("notekea-jgit-settings").toFile()
     private val settings = File(folder, "gitconfig")
-    private var whileCopied: () -> Unit = {}
+    private val measured = File(folder, "jgit")
+    private var whileCopied: (section: String) -> Unit = {}
 
     @BeforeTest
     fun setUp() {
@@ -25,13 +28,19 @@ class JGitSettingsTest {
             object : SystemReader.Delegate(computer) {
                 override fun openUserConfig(parent: Config?, fs: FS) = object : FileBasedConfig(parent, settings, fs) {
                     override fun getSubsections(section: String): Set<String> {
-                        whileCopied()
+                        whileCopied(section)
                         return super.getSubsections(section)
                     }
                 }
 
-                override fun openSystemConfig(parent: Config?, fs: FS?) =
-                    FileBasedConfig(parent, File(folder, "system"), fs)
+                override fun openJGitConfig(parent: Config?, fs: FS) = FileBasedConfig(parent, measured, fs)
+
+                // As JGit gives it with no Git installed.
+                override fun openSystemConfig(parent: Config?, fs: FS) = object : FileBasedConfig(parent, null, fs) {
+                    override fun load() = Unit
+
+                    override fun isOutdated() = false
+                }
             }
         )
 
@@ -45,7 +54,7 @@ class JGitSettingsTest {
     }
 
     @Test
-    fun `whoever reads the settings while they are loaded again finds them as they were, never empty`() {
+    fun `whoever reads the settings while they are loaded again finds them whole, never empty`() {
         settings.writeText("[user]\n\tname = Ana\n")
         val shared = SystemReader.getInstance().userConfig
         val found = mutableSetOf(nameIn(shared))
@@ -54,30 +63,48 @@ class JGitSettingsTest {
         whileCopied = { found += nameIn(shared) }
         SystemReader.getInstance().userConfig
 
-        assertEquals<Any>(setOf("Ana") to "Ana at work", found to nameIn(shared))
+        assertEquals<Any>(setOf("Ana", "Ana at work") to "Ana at work", found to nameIn(shared))
     }
 
+    // Whoever asks may hold a lock of JGit's that the loading needs, so waiting for it could be for good.
     @Test
-    fun `whoever asks for the settings while they are first loaded waits for them`() {
+    fun `whoever asks for the settings while they are first loaded has them whole, and waits for nobody`() {
         settings.writeText("[user]\n\tname = Ana\n")
         // Read soon after a change, JGit would load them again for whoever asks.
         settings.setLastModified(0)
-        var found: String? = null
-        var asking: Thread? = null
+        val found = mutableListOf<Pair<Boolean, String?>>()
+        whileCopied = onceIn("user") { found += askedMeanwhile() }
 
-        whileCopied = {
-            if (asking == null) {
-                val other = thread(start = false) { found = nameIn(SystemReader.getInstance().userConfig) }
-                asking = other
-                other.start()
-                while (other.state !in SETTLED) Thread.onSpinWait()
-            }
+        SystemReader.getInstance().userConfig
+
+        assertEquals(listOf<Pair<Boolean, String?>>(true to "Ana"), found)
+    }
+
+    @Test
+    fun `settings changed while they are copied are the ones that stay`() {
+        settings.writeText("[user]\n\tname = Ana\n")
+        val shared = SystemReader.getInstance().userConfig
+        settings.writeText("[user]\n\tname = Ana at work\n")
+
+        whileCopied = onceIn("filter") {
+            settings.writeText("[user]\n\tname = Ana at home\n")
+            settings.setLastModified(0)
+            askedMeanwhile()
         }
 
         SystemReader.getInstance().userConfig
-        asking?.join()
 
-        assertEquals("Ana", found)
+        assertEquals("Ana at home", nameIn(shared))
+    }
+
+    @Test
+    fun `what JGit measured of the disk is known with no Git installed`() {
+        measured.writeText("[filesystem \"disk\"]\n\ttimestampResolution = 7 nanoseconds\n")
+        measured.setLastModified(0)
+
+        val known = SystemReader.getInstance().userConfig
+
+        assertEquals("7 nanoseconds", known.getString("filesystem", "disk", "timestampResolution"))
     }
 
     @Test
@@ -112,6 +139,19 @@ class JGitSettingsTest {
         )
     }
 
+    private fun onceIn(section: String, action: () -> Unit): (String) -> Unit {
+        val isLeft = AtomicBoolean(true)
+        return { if (it == section && isLeft.compareAndSet(true, false)) action() }
+    }
+
+    /** Whether another thread that asks now has its answer, and the name it found. */
+    private fun askedMeanwhile(): Pair<Boolean, String?> {
+        val found = AtomicReference<String>()
+        val other = thread(isDaemon = true) { found.set(nameIn(SystemReader.getInstance().userConfig)) }
+        other.join(FOR_GOOD_MILLIS)
+        return !other.isAlive to found.get()
+    }
+
     private fun nameIn(config: Config): String? = config.getString("user", null, "name")
 
     private fun valuesOf(config: Config): List<Any?> = listOf(
@@ -125,6 +165,6 @@ class JGitSettingsTest {
 
     private companion object {
         const val FILTER = "a \"b\" ]c"
-        val SETTLED = setOf(Thread.State.BLOCKED, Thread.State.TERMINATED)
+        const val FOR_GOOD_MILLIS = 10_000L
     }
 }

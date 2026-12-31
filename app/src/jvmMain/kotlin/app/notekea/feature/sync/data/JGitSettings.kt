@@ -15,17 +15,39 @@ internal class JGitSettings private constructor(computer: SystemReader) : System
         NeededConfig(listOfNotNull(parent as? FileBasedConfig, super.openSystemConfig(null, fs)), fs)
 
     /**
-     * JGit gives the same one to the sync and to threads of its own, and any of them may load it again. So what it holds
-     * changes at once, and who asks while it is being loaded waits: its sources look up to date before it is.
+     * JGit gives the same one to the sync and to threads of its own, and any of them may load it again. Nobody waits for
+     * it, as whoever asks may hold a lock of JGit's that the loading needs: what it holds changes at once, and it is
+     * outdated until it holds something.
      */
     private class NeededConfig(
         private val sources: List<FileBasedConfig>,
         fs: FS,
         base: Config? = null
     ) : FileBasedConfig(base, sources.last().file, fs) {
-        @Synchronized
+        @Volatile
+        private var isLoaded = false
+
         override fun load() {
             sources.forEach { it.load() }
+
+            // Another thread may load them meanwhile, and what was copied before must not stay over it.
+            do {
+                val text = settledText()
+                fromText(text)
+            } while (text != settledText())
+
+            isLoaded = true
+        }
+
+        override fun isOutdated(): Boolean = !isLoaded || sources.any { it.isOutdated }
+
+        // The same twice, so never half of what a source held and half of what it holds.
+        private fun settledText(): String = generateSequence { copied().toText() }
+            .zipWithNext()
+            .first { (before, now) -> before == now }
+            .second
+
+        private fun copied(): Config {
             val needed = Config()
 
             for (source in sources) {
@@ -36,11 +58,8 @@ internal class JGitSettings private constructor(computer: SystemReader) : System
                 needed.copy(source, CORE, null) { it.lowercase() in NEEDED_OF_CORE }
             }
 
-            fromText(needed.toText())
+            return needed
         }
-
-        @Synchronized
-        override fun isOutdated(): Boolean = sources.any { it.isOutdated }
 
         override fun save() = Unit
 
