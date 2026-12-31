@@ -34,7 +34,14 @@ internal class BrowserProcess private constructor(
         return isSandboxRefused
     }
 
+    fun onEnd(action: () -> Unit) {
+        process.onExit().thenRun(action)
+    }
+
     override fun close() {
+        // Taken while it runs: once it ends, what it started is no longer its own.
+        val started = process.descendants().toList()
+
         // Closed on another thread: a browser that stopped reading blocks the write until it is ended.
         Thread.ofPlatform().daemon().start {
             try {
@@ -45,6 +52,7 @@ internal class BrowserProcess private constructor(
         }
 
         if (!process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)) process.destroyForcibly()
+        started.forEach { it.destroyForcibly() }
         job?.close()
         process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)
 

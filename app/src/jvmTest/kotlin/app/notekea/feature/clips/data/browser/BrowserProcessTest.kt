@@ -163,12 +163,53 @@ class BrowserProcessTest {
         files.forEach { it.delete() }
     }
 
-    private fun deaf(): BrowserProcess =
-        BrowserProcess.start(BrowserProgram("Deaf", deafProgram()), emptyList(), RealBrowser.system, kept)
+    @Test
+    fun `a browser is closed with all it started, and its replies end`() {
+        val before = ProcessHandle.current().descendants().toList()
+        val browser = browserOf(deafProgram("sleep 60 &\ncat <&3"))
+        val hasEnded = CompletableFuture<Unit>()
+        DevTools(browser.orders, browser.replies, {}, { hasEnded.complete(Unit) }).start()
+        val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+        var started = emptyList<ProcessHandle>()
 
-    private fun deafProgram(): Path {
+        while (started.size < 2 && System.nanoTime() < until) {
+            Thread.sleep(50)
+            started = ProcessHandle.current().descendants().toList() - before.toSet()
+        }
+
+        closed(browser)
+        val left = started.filter { runCatching { it.onExit().get(5, TimeUnit.SECONDS) }.isFailure }
+        val isEndKnown = runCatching { hasEnded.get(5, TimeUnit.SECONDS) }.isSuccess
+        val names = left.map { it.info().command().orElse("unknown") }
+        left.forEach { it.destroyForcibly() }
+
+        assertEquals(
+            listOf<Any>(true, emptyList<String>(), true),
+            listOf(started.size > 1, names, isEndKnown)
+        )
+    }
+
+    @Test
+    fun `a browser that ended is known to be gone, though what it started holds its replies open`() {
+        if (RealBrowser.system == OperatingSystem.WINDOWS) return
+        val browser = browserOf(deafProgram("sleep 20 &\nsleep 1\nexit 1"))
+
+        val opened = PageGuard().use { guard ->
+            runBlocking { withTimeoutOrNull(10.seconds) { runCatching { RunningBrowser.open(browser, guard) } } }
+        }
+
+        closed(browser)
+        assertEquals("The browser is gone", opened?.exceptionOrNull()?.message)
+    }
+
+    private fun deaf(): BrowserProcess = browserOf(deafProgram())
+
+    private fun browserOf(program: Path): BrowserProcess =
+        BrowserProcess.start(BrowserProgram("Deaf", program), emptyList(), RealBrowser.system, kept)
+
+    private fun deafProgram(unix: String = "exec sleep 60"): Path {
         val isWindows = RealBrowser.system == OperatingSystem.WINDOWS
-        val script = if (isWindows) "@ping -n 60 127.0.0.1 >nul\r\n" else "#!/bin/sh\nexec sleep 60\n"
+        val script = if (isWindows) "@ping -n 60 127.0.0.1 >nul\r\n" else "#!/bin/sh\n$unix\n"
         val program = Files.writeString(Files.createTempFile("deaf", if (isWindows) ".bat" else ".sh"), script)
         program.toFile().setExecutable(true)
         return program

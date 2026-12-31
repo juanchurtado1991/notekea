@@ -51,11 +51,16 @@ internal class DevTools(
         } catch (_: IOException) {
             // It ended in the middle of something.
         } finally {
-            isOver = true
-            unsent += NO_MORE
-            waiting.values.forEach { it.completeExceptionally(DevToolsFailure(GONE)) }
-            onEnd()
+            end()
         }
+    }
+
+    /** Also for a browser that ended: what it started may hold its replies open. */
+    fun end() {
+        isOver = true
+        unsent += NO_MORE
+        waiting.values.forEach { it.completeExceptionally(DevToolsFailure(GONE)) }
+        onEnd()
     }
 
     private fun messages(onMessage: (DevToolsData) -> Unit) {
