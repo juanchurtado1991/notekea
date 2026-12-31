@@ -220,4 +220,21 @@ private fun SuiteBuilder.placed() {
                 "this one replaces: Add text · Shopping · milk. La nota Shopping queda solo con whole milk."
         )
     }
+
+    manual("4.7-22", ManualReason.COSTLY) {
+        prepare(PLAYGROUND)
+        title("El chat dice que solo leyó partes de una nota larga")
+
+        steps(
+            "1. Con el modelo Mediano, abre la Playground Vault, crea una nota Long talk y pega en ella un texto de " +
+                "diez páginas o más, con títulos.\n2. Pregunta en el chat qué dice la nota Long talk de algo que " +
+                "está cerca de su final, y mira los pasos de la respuesta.\n3. Pregunta algo de una nota corta."
+        )
+
+        expected(
+            "Si los pasos muestran que el chat solo leyó Long talk o algunas de sus partes, debajo de la respuesta " +
+                "una línea dice: Solo leí partes de Long talk. Lo que no leí puede cambiar esto. Si un paso la " +
+                "resumió entera, esa línea no sale. Debajo de la respuesta de la nota corta tampoco sale."
+        )
+    }
 }
