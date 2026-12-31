@@ -275,6 +275,8 @@ Everything done so far, in detail.
   shown broken in the middle of a word.
 - A word such as "meeting" in a question is no longer taken for the template of that name: a right answer was refused
   for not being from that empty note. A template is meant when you say it is one, have it open or choose it.
+- Of a long note, the chat is given what it says about your question from all over it, not only the first times: what a
+  meeting changed later was never read.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.

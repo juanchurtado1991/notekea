@@ -11,6 +11,8 @@ of a long meeting". **Not measured yet.** To know:
   (`AnswerFromPagesUseCase`) and a talk do not look at it.
 - **A template is known by its folder's name,** so "la plantilla Reunión" in a vault whose folder is `Templates` does
   not settle that note; the chat can still search and read it, and a new note from a template goes by its own question.
+- **`LongNote` gives the same as before where up to five paragraphs write the words and fit in 2,000 characters,** and
+  it is only for the notes that a read does not show whole.
 
 **2026-12-30, recording meetings (`feature/meeting-recording-2`, `ROADMAP.md` 5.6, asked for before 1.0.0):** built, not
 merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". To know:

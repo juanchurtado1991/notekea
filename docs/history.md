@@ -1444,6 +1444,10 @@ Four causes were mended (`fix/chat-long-notes`):
 - **"The library meeting" was `Templates/Meeting`,** a note with nothing in it, so a true answer was refused as not from
   it and an invented one came out. The notes of the templates' folder are no longer offered as what a task means, unless
   a word of it names that folder, it is asked over one, or one was chosen (`TurnSetup.meantAmong`).
+- **Of a long note, only the first paragraphs that write the task's words were given.** Many tie in an hour of talk, the
+  earliest won, and the limit of characters dropped the last of those chosen. Those that tie and do not fit are now
+  taken from equal parts of the note, and when the chosen ones are too long together, fewer are given whole
+  (`LongNote`).
 
 ### What keeps the person's data 2026-12-30
 
