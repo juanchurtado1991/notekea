@@ -50,7 +50,8 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
             offered.topic,
             AnswerFigures.madeUpIn(text, state),
             state.turn.web.problem,
-            assumed = state.found.flatMap { it.result.assumed }.distinct()
+            assumed = state.found.flatMap { it.result.assumed }.distinct(),
+            isCut = written.isCut
         )
     }
 

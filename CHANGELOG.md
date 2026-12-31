@@ -271,6 +271,8 @@ Everything done so far, in detail.
   picked the vault itself.
 - Asked only to "Summarize it", the chat gives the whole summary. It took those words for a wish for a short answer, and
   gave two sentences.
+- An answer of the chat with no room for all of it ends at its last whole line, and says that there was more. It was
+  shown broken in the middle of a word.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.

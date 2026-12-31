@@ -6,6 +6,9 @@ of a long meeting". **Not measured yet.** To know:
 - **`TurnState.short` is not the reader's word as it is:** the reader still calls "Resúmela" short, and the router still
   uses that to know that no note is asked for. **Left:** where the reader copies only a part ("Resume" of "Resume esta
   nota"), the answer is still a short one.
+- **`ReplyEnd` tells that a reply had no more room.** Only the chat's answer from the notes and the web asks for it: an
+  answer beside a card ends at a whole line too, but does not say it was cut; one from the pages of a saved site
+  (`AnswerFromPagesUseCase`) and a talk do not look at it.
 
 **2026-12-30, recording meetings (`feature/meeting-recording-2`, `ROADMAP.md` 5.6, asked for before 1.0.0):** built, not
 merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". To know:

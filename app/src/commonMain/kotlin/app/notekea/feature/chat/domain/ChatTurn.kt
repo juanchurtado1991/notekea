@@ -42,6 +42,8 @@ data class ChatTurn(
 
     val assumed: List<String> get() = said.flatMap { it.assumed }
 
+    val isCut: Boolean get() = said.any { it.isCut }
+
     val webProblem: WebSearchProblem? get() = said.firstNotNullOfOrNull { it.webProblem }
 
     val isAnswered: Boolean get() = said.any { it.isBeside }

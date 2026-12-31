@@ -117,6 +117,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         webProblem = step.webProblem,
         unbacked = step.unbacked,
         assumed = step.assumed,
+        isCut = step.isCut,
         action = found,
         isSaveOffered = step.pages.isNotEmpty()
     )

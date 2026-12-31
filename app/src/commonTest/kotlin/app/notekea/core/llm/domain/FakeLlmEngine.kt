@@ -1,6 +1,7 @@
 package app.notekea.core.llm.domain
 
 import app.notekea.core.common.Outcome
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -34,6 +35,7 @@ class FakeLlmEngine : LlmEngine {
 
         val written = reply(messages)
         val text = if (cutsReplies) cut(written, options.maxTokens) else written
+        if (text.length < written.length) currentCoroutineContext()[ReplyEnd]?.cut()
         val size = (text.length / pieces).coerceAtLeast(1)
 
         text.chunked(size = size).forEach { emit(it) }

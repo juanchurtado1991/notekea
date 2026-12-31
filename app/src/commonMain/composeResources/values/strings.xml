@@ -769,6 +769,7 @@
     <string name="chat_web_nothing">The web search found nothing.</string>
     <string name="chat_read_cut">Too long to read whole: %1$s. I answered from the start alone.</string>
     <string name="chat_guide_cut">Too long, or too many, for me to follow whole: %1$s. I read the start of each and the first skills by name.</string>
+    <string name="chat_answer_cut">This answer was too long and ends here. Ask about one part to get the rest.</string>
     <string name="chat_figures_assumed">Nothing in the note tells thousands from decimals, so I read: %1$s. Check it.</string>
     <string name="chat_figures_unbacked">I could not trace these figures to anything I read or worked out: %1$s. Check them.</string>
     <string name="chat_which_one">Which one do you mean?</string>
