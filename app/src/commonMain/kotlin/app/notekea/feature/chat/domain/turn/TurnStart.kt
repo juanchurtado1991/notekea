@@ -58,7 +58,12 @@ internal class TurnStart(
     ): TaskFrame? = TurnSetup.frameOf(
         task,
         vaultPath,
-        TurnSetup.lookedOf(TurnSetup.ownOf(notes), scope),
+        TurnSetup.meantAmong(
+            TurnSetup.lookedOf(TurnSetup.ownOf(notes), scope),
+            task,
+            templatesOf(vaultPath).takeIf { scope == null },
+            openNote
+        ),
         remembered,
         route.kind,
         context,
@@ -66,6 +71,9 @@ internal class TurnStart(
         scope != null,
         openNote
     )
+
+    private suspend fun templatesOf(vaultPath: String): String =
+        vaultSettings?.templates(vaultPath)?.folder ?: TemplateSettings.DEFAULT_FOLDER
 
     suspend fun FlowCollector<AgentStep>.started(
         task: TurnTask,
@@ -105,7 +113,7 @@ internal class TurnStart(
             waiting = context.waiting,
             reading = route.asked?.after(context.done, context.waiting),
             words = words,
-            templates = vaultSettings?.templates(vaultPath)?.folder ?: TemplateSettings.DEFAULT_FOLDER
+            templates = templatesOf(vaultPath)
         )
 
         val tools = TurnSetup.toolsOf(toolsets, route, turn, stepMemory)
