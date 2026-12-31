@@ -1443,8 +1443,10 @@ These causes were mended (`fix/chat-long-notes`):
   it now says so in the context of the reply (`ReplyEnd`), and `AnswerStream` ends the text at its last whole line.
   Going on writing was left out: it can be cut again, so the person would have to be told all the same.
 - **"The library meeting" was `Templates/Meeting`,** a note with nothing in it, so a true answer was refused as not from
-  it and an invented one came out. The notes of the templates' folder are no longer offered as what a task means, unless
-  a word of it names that folder, it is asked over one, or one was chosen (`TurnSetup.meantAmong`).
+  it and an invented one came out. What a template holds answers nothing, so a question that changes nothing is not
+  offered the notes of the templates' folder as what it means, unless something points at one: a word that names the
+  folder, the note open or chosen, the last answer, the memory (`TurnSetup.askedAmong`). It was first so for every
+  task, and "borra la agenda de la plantilla Reunión" could then only end on the wrong note.
 
 What was tried for a fifth fault and taken out, the paragraphs of a long note that tie taken from all over it, is in
 `docs/HANDOFF.md` with what it measured.

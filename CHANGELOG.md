@@ -274,7 +274,8 @@ Everything done so far, in detail.
 - An answer of the chat with no room for all of it ends at its last whole line, and says that there was more. It was
   shown broken in the middle of a word.
 - A word such as "meeting" in a question is no longer taken for the template of that name: a right answer was refused
-  for not being from that empty note. A template is meant when you say it is one, have it open or choose it.
+  for not being from that empty note. A template may still be meant where you ask for a change, say it is one, have it open, choose it, were just told
+  about it, or the chat remembers it by a name.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.

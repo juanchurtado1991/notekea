@@ -13,4 +13,6 @@ data class TurnRoute(
     val topics: List<HelpTopic>? = null
 ) {
     val isPrivate: Boolean get() = aboutPerson == true
+
+    val isOnlyAsked: Boolean get() = kind == WorkKind.ASK && asked?.changes.isNullOrEmpty()
 }

@@ -40,20 +40,26 @@ internal object TurnSetup {
         return if (setsTheme) context else context.copy(themes = emptyList())
     }
 
-    /** Without the notes of the [templates] folder, unless the task names it, is asked over one or chose one. */
-    fun meantAmong(
+    /** What a template holds answers nothing, so a question is about one only where something points at it. */
+    fun askedAmong(
         notes: Collection<NoteEntry>,
         task: TurnTask,
-        templates: String?,
-        openNote: RelativePath?
+        templates: String,
+        near: List<RelativePath>,
+        remembered: List<MemoryLine>
     ): Collection<NoteEntry> {
-        val folder = templates ?: return notes
         val said = FrameWords.of(task.own)
-        val isNamed = FrameWords.of(folder.substringAfterLast('/')).any { FrameWords.holds(said, it) }
+        val isNamed = FrameWords.of(templates.substringAfterLast('/')).any { FrameWords.holds(said, it) }
         if (isNamed) return notes
 
-        val pointed = task.choices.mapNotNull { it.chosen?.note } + listOfNotNull(openNote)
-        return notes.filter { it.file.path in pointed || !Templates().isTemplate(it.file.path, folder) }
+        val pointed = near + task.choices.mapNotNull { it.chosen?.note }
+        val named = remembered.flatMap { it.names }
+
+        return notes.filter { (file) ->
+            !Templates().isTemplate(file.path, templates) ||
+                file.path in pointed ||
+                named.any { MemoryLines.isLinkTo(it.note, file.path.value) }
+        }
     }
 
     suspend fun toolsOf(

@@ -9,8 +9,9 @@ of a long meeting". **Not measured yet.** To know:
 - **`ReplyEnd` tells that a reply had no more room.** Only the chat's answer from the notes and the web asks for it: an
   answer beside a card ends at a whole line too, but does not say it was cut; one from the pages of a saved site
   (`AnswerFromPagesUseCase`) and a talk do not look at it.
-- **A template is known by its folder's name,** so "la plantilla Reunión" in a vault whose folder is `Templates` does
-  not settle that note; the chat can still search and read it, and a new note from a template goes by its own question.
+- **Only a question leaves the templates out** (`TurnRoute.isOnlyAsked`). **Left:** one on "la plantilla Reunión" in a
+  vault whose folder is `Templates` does not settle that note, as a template is known by its folder's name; the chat can
+  still search and read it.
 - **Tried, measured and taken out (`f01d6aff9`):** of the paragraphs of a long note that tie on the task's words
   (`LongNote`), taking some from all over it instead of the first ones. With the real model over the note of the
   meeting, the price of the insurance was found at once (2 steps, not 10), but a question that followed another was led
