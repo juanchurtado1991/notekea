@@ -1361,8 +1361,9 @@ the screen reads from another thread.
 `fix/review-chat-measured`: the second part, one commit for each point, so that one that measures worse is left out:
 
 - **Changes lost between cards.** Only some kinds of change were compared with the card that waited, each by one field.
-  Every kind that asks for a yes is now compared, by note and by all it says. A change alike in nothing passed for the
-  old one corrected, and a step the person had unticked was asked back: both mended.
+  Every kind that asks for a yes is now compared, by note and by all it says. Another change of
+  the same kind passed for the old one corrected, for sharing its day or its folder at times, so what names a change
+  now decides it; and a step the person had unticked was asked back.
 - **Names of notes in a web search.** Short names of one word were skipped by their length.
 - **What is the person's, left out.** Only the first paragraph of a message is read as typed. A mark for each paste,
   made as it went in, was written and taken out: it compared the field before and after, so a paragraph that shares its

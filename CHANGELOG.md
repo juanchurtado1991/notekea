@@ -255,9 +255,10 @@ Everything done so far, in detail.
 - A change of the chat that breaks half way says so on its card, instead of "doing it" for ever with no button: that
   nothing was changed, or why it stopped and which notes stayed changed or in the trash when it could not all be taken
   back.
-- A new card of the chat that takes the place of one waiting no longer drops a move, a new name, a link, a line, a new
-  note or anything else of that card without a word: it adds it too, unless you took it back or unticked it. Before,
-  only properties, tags, tasks and added text were looked at. A new note keeps the folder you picked for it on the card.
+- Before the chat puts a new card in the place of one waiting, it is reminded once of what the new one lacks, but for
+  what you unticked: a move, a new name, a link, a line or a new note too. Before, only properties, tags, tasks and
+  added text were looked at. A new note of the same title keeps the folder it had on the card, also when you picked the
+  vault itself.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.
@@ -268,7 +269,8 @@ Everything done so far, in detail.
 - The web search that would look for a person's phone or address, or for a note of yours, is stopped when it writes the
   note's name as it is, whatever the name: a short one, one word, or one in Chinese or Japanese too.
 - When an Undo of the chat could not take everything back, its next answer no longer says that nothing was changed.
-- A note the chat could not move, rename or save says so. It said that the note or its folder did not exist.
+- When the chat could not move, rename, save or make a note, it says so. It said that the note or its folder did not
+  exist.
 - An AI model whose search part is missing says so and downloads that part alone. It said "In use" while the chat could
   not start. Stopping that download keeps the model.
 - A computer with two memory modules of different sizes (40 GB, 20 GB) is told its real memory, not the next usual size,
