@@ -31,7 +31,8 @@ class TurnItemMappersTest {
             webProblem = WebSearchProblem.OFFLINE,
             isBeside = true,
             assumed = listOf("1.250 = 1250"),
-            isCut = true
+            isCut = true,
+            readInPart = listOf("Umbau")
         )
 
         assertEquals(said, TurnItemMappers.toDomain(TurnItemMappers.toStored(said)))

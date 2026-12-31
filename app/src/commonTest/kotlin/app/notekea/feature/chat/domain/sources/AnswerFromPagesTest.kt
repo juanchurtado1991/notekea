@@ -40,7 +40,7 @@ class AnswerFromPagesTest {
         }
 
         val steps = AnswerFromPagesUseCase(engine)("when does it open?", pages).toList()
-        assertEquals(listOf(listOf("Page 1")), steps.filterIsInstance<AnswerStep.Cut>().map { it.names })
+        assertEquals(listOf(listOf("Page 1")), steps.filterIsInstance<AnswerStep.ReadInPart>().map { it.names })
     }
 
     @Test

@@ -1,12 +1,14 @@
 package app.notekea.feature.chat.domain.tools.lookup
 
-import app.notekea.core.common.StringPatterns
 import app.notekea.core.notes.domain.files.TextFolder
 import app.notekea.feature.chat.domain.tools.CutList
+import app.notekea.feature.chat.domain.tools.GivenText
 import app.notekea.feature.chat.domain.tools.reading.TextOutline
 
 internal object LongNote {
-    fun restOf(text: String, task: String, shown: Int): String {
+    class Rest(val said: String, val given: List<IntRange>)
+
+    fun restOf(text: String, task: String, shown: Int): Rest {
         val named = TextOutline.of(text = text).filter { it.level > 0 }
 
         val cut = named.lastOrNull {
@@ -21,20 +23,20 @@ internal object LongNote {
             ?.let { "\nThe rest is under these headings: $it. Read one whole with section." }
             .orEmpty()
 
-        val written = writingOf(text.drop(shown), task)
+        val given = writingOf(text, task, shown)
 
-        val found = written
+        val found = given
             .takeIf { it.isNotEmpty() }
             ?.joinToString(
                 separator = "\n",
                 prefix = "\nFrom the rest, the paragraphs that write the task's words:\n"
-            ) { "- $it" }
+            ) { "- ${text.substring(it)}" }
             .orEmpty()
 
-        return "$headings$found\nWhat the note says is in all of it, not only in its first part."
+        return Rest("$headings$found\nWhat the note says is in all of it, not only in its first part.", given)
     }
 
-    private fun writingOf(rest: String, task: String): List<String> {
+    private fun writingOf(text: String, task: String, shown: Int): List<IntRange> {
         val words = TextFolder.WORD
             .findAll(task.lowercase())
             .map { it.value }
@@ -43,12 +45,10 @@ internal object LongNote {
             .distinct()
             .toList()
 
-        val paragraphs = rest
-            .split(StringPatterns.PARAGRAPH_BREAK)
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
+        val places = GivenText.placesOf(text, listOf(text.drop(shown)), shown).flatten()
 
-        val written = paragraphs.map { paragraph ->
+        val written = places.map { place ->
+            val paragraph = text.substring(place)
             val lowered = paragraph.lowercase()
             val folded = TextFolder.fold(paragraph)
 
@@ -65,9 +65,10 @@ internal object LongNote {
         var left = CHARS
 
         return best.mapNotNull { index ->
-            val paragraph = paragraphs[index].take(PARAGRAPH_CHARS)
-            left -= paragraph.length
-            paragraph.takeIf { left >= 0 }
+            val place = places[index]
+            val given = place.first..minOf(place.last, place.first + PARAGRAPH_CHARS - 1)
+            left -= given.count()
+            given.takeIf { left >= 0 }
         }
     }
 

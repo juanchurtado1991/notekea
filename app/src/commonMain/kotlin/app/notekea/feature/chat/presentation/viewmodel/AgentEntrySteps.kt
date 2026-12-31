@@ -98,6 +98,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
             isAnswered = step.beside.isNotEmpty(),
             unbacked = step.unbacked,
             isCut = step.isCut,
+            readInPart = step.readInPart,
             canSearchWeb = step.isWebOffered,
             webTopic = step.webTopic,
             isPersonWithheld = step.isPersonWithheld,
@@ -121,6 +122,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         unbacked = step.unbacked,
         assumed = step.assumed,
         isCut = step.isCut,
+        readInPart = step.readInPart,
         action = found,
         isSaveOffered = step.pages.isNotEmpty()
     )

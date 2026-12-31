@@ -44,6 +44,8 @@ data class ChatTurn(
 
     val isCut: Boolean get() = said.any { it.isCut }
 
+    val readInPart: List<String> get() = said.flatMap { it.readInPart }
+
     val webProblem: WebSearchProblem? get() = said.firstNotNullOfOrNull { it.webProblem }
 
     val isAnswered: Boolean get() = said.any { it.isBeside }
@@ -59,6 +61,7 @@ data class ChatTurn(
                 said.text.isBlank() &&
                     said.sources.isEmpty() &&
                     said.unbacked.isEmpty() &&
+                    said.readInPart.isEmpty() &&
                     said.webProblem == null
 
             return if (isSilent) emptyList() else listOf(said)

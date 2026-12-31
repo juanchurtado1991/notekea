@@ -43,7 +43,8 @@ internal object TurnItemMappers {
                 webProblem = item.webProblem?.name,
                 isBeside = item.isBeside,
                 assumed = item.assumed,
-                isCut = item.isCut
+                isCut = item.isCut,
+                readInPart = item.readInPart
             )
         }
 
@@ -82,7 +83,8 @@ internal object TurnItemMappers {
                 WebSearchProblem.entries.firstOrNull { it.name == stored.webProblem },
                 stored.isBeside,
                 stored.assumed,
-                stored.isCut
+                stored.isCut,
+                stored.readInPart
             )
         }
 

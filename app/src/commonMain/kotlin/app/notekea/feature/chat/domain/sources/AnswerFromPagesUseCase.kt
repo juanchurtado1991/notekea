@@ -19,7 +19,7 @@ class AnswerFromPagesUseCase(private val llmEngine: LlmEngine) {
         val found = pages.zip(texts) { page, text -> shown(page, text) }
 
         val cut = pages.zip(texts).filter { (page, text) -> text != page.text }
-        if (cut.isNotEmpty()) emit(AnswerStep.Cut(cut.map { (page, _) -> page.path.nameWithoutExtension }))
+        if (cut.isNotEmpty()) emit(AnswerStep.ReadInPart(cut.map { (page, _) -> page.path.nameWithoutExtension }))
 
         emitAll(
             streamedReply(

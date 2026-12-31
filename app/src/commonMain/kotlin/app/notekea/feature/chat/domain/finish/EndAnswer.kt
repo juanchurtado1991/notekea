@@ -1,5 +1,6 @@
 package app.notekea.feature.chat.domain.finish
 
+import app.notekea.feature.chat.domain.answer.AnswerSource
 import app.notekea.feature.chat.domain.frame.FrameCount
 import app.notekea.feature.chat.domain.guards.AnswerFigures
 import app.notekea.feature.chat.domain.prompt.AnswerPrompt
@@ -51,8 +52,18 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
             AnswerFigures.madeUpIn(text, state),
             state.turn.web.problem,
             assumed = state.found.flatMap { it.result.assumed }.distinct(),
-            isCut = written.isCut
+            isCut = written.isCut,
+            readInPart = readInPart(sources, isLacking, state)
         )
+    }
+
+    // A "not said" that names no note rests on all that was read.
+    private fun readInPart(sources: List<AnswerSource>, isLacking: Boolean, state: TurnState): List<String> {
+        val inPart = state.turn.reads.inPart
+        val isOfAll = isLacking && sources.isEmpty()
+        val restsOn = if (isOfAll) inPart else sources.map { it.note }.filter { it in inPart }
+
+        return restsOn.map { it.nameWithoutExtension }.distinct()
     }
 
     suspend fun written(

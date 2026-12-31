@@ -60,7 +60,7 @@ import app.notekea.resources.chat_figures_unbacked
 import app.notekea.resources.chat_guide_cut
 import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_page_offline
-import app.notekea.resources.chat_read_cut
+import app.notekea.resources.chat_read_in_part
 import app.notekea.resources.chat_retry
 import app.notekea.resources.chat_stopped
 
@@ -285,6 +285,13 @@ private fun ToldUnder(entry: ChatEntry) {
 }
 
 @Composable
+internal fun ReadInPart(entry: ChatEntry) {
+    if (entry.readInPart.isNotEmpty()) {
+        ChatWarningLine(replyString(Res.string.chat_read_in_part, entry.readInPart.joinToString()))
+    }
+}
+
+@Composable
 private fun Written(
     entry: ChatEntry,
     isWriting: Boolean,
@@ -309,6 +316,7 @@ private fun Written(
         )
 
         ToldUnder(entry)
+        ReadInPart(entry)
 
         if (!entry.isAnswering) {
             entry.action?.let { ChatActionView(entry.id, it, onIntent) }
@@ -345,10 +353,6 @@ private fun Written(
         }
 
         ChatWebLines(entry)
-
-        if (entry.cut.isNotEmpty()) {
-            ChatWarningLine(replyString(Res.string.chat_read_cut, entry.cut.joinToString()))
-        }
 
         if (entry.guideCut.isNotEmpty()) {
             ChatWarningLine(replyString(Res.string.chat_guide_cut, entry.guideCut.joinToString()))

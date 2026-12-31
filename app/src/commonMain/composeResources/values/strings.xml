@@ -767,7 +767,7 @@
     <string name="chat_web_offline">I couldn't reach the web. Check the connection and ask me again.</string>
     <string name="chat_web_blocked">The search engine refused the search. Ask me again in a few minutes.</string>
     <string name="chat_web_nothing">The web search found nothing.</string>
-    <string name="chat_read_cut">Too long to read whole: %1$s. I answered from the start alone.</string>
+    <string name="chat_read_in_part">I read only parts of %1$s. What I did not read may change this.</string>
     <string name="chat_guide_cut">Too long, or too many, for me to follow whole: %1$s. I read the start of each and the first skills by name.</string>
     <string name="chat_answer_cut">This answer was too long and ends here. Ask about one part to get the rest.</string>
     <string name="chat_figures_assumed">Nothing in the note tells thousands from decimals, so I read: %1$s. Check it.</string>

@@ -45,7 +45,7 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         NotekeaMutedText(replyString(Res.string.chat_not_found))
-
+        ReadInPart(entry)
         ChatWebLines(entry)
 
         entry.siteProblem?.takeUnless { isBrowserOffered }?.let { NotekeaMutedText(pageProblemText(it)) }

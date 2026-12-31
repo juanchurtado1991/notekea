@@ -54,8 +54,8 @@ class LongNoteTest {
         assertEquals(
             listOf(true, false),
             listOf(
-                "- La garantía cubre dos años.\n" in LongNote.restOf(rest, "que dice la garantia?", 0),
-                "- En cuanto llegue se avisa." in LongNote.restOf(rest, "¿cuánto cubre la garantía?", 0)
+                "- La garantía cubre dos años.\n" in LongNote.restOf(rest, "que dice la garantia?", 0).said,
+                "- En cuanto llegue se avisa." in LongNote.restOf(rest, "¿cuánto cubre la garantía?", 0).said
             )
         )
     }
