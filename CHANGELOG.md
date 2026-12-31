@@ -257,8 +257,9 @@ Everything done so far, in detail.
   back.
 - When a new card of the chat takes the place of one waiting, it says under it each change the old one had that it does
   not hold as it was, but for what you unticked. Such a change went away without a word. One you had corrected is said
-  too, as it was before. A new note of the same title keeps the folder it had on the card, also when you picked the vault
-  itself.
+  too, as it was before. The text the chat writes itself (of a new note, a note written again or study cards) is not
+  compared, as it is other each time. A new note of the same title keeps the folder it had on the card, also when you
+  picked the vault itself.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.
