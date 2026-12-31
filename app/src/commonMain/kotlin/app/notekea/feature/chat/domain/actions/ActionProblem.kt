@@ -75,6 +75,8 @@ sealed interface ActionProblem {
 
     data class NotWritten(val name: String) : ActionProblem
 
+    data class NotMade(val name: String) : ActionProblem
+
     data class TagsUnreadable(val name: String) : ActionProblem
 
     data object CannotUndo : ActionProblem
