@@ -95,8 +95,11 @@ internal class ChatAgent(
 
             val isKept = step is AgentStep.Proposed && isKeptAtOnce(step)
 
+            val put = DoneAgain.of(step, request.done)
+
             val shown = shownOf(
-                DoneAgain.of(step, request.done),
+                // One kept at once leaves the card before it waiting.
+                if (isKept) put else ReplacedCard.of(put, request.waiting),
                 isRemembering,
                 turnContext.language
             )
