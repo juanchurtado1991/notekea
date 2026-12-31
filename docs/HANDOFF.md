@@ -16,6 +16,8 @@ of a long meeting". **Not measured yet.** To know:
 - **Only a question leaves the templates out** (`TurnRoute.isOnlyAsked`). **Left:** one on "la plantilla Reunión" in a
   vault whose folder is `Templates` does not settle that note, as a template is known by its folder's name; the chat can
   still search and read it.
+- **The marks of a digest still take up the room of the answer:** `ToolTraces` takes them out of what is shown and kept,
+  after the model has written them. Only what the model reads (the head of the result, or the prompt) could mend that.
 - **Tried, measured and taken out (`f01d6aff9`):** of the paragraphs of a long note that tie on the task's words
   (`LongNote`), taking some from all over it instead of the first ones. With the real model over the note of the
   meeting, the price of the insurance was found at once (2 steps, not 10), but a question that followed another was led

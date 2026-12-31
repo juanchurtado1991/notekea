@@ -29,6 +29,24 @@ class ToolTracesTest {
     }
 
     @Test
+    fun `a digest cited is its note's name, said once where every line cites the same one`() {
+        val answers = listOf(
+            "It is in June (Digest \"Plan\").\n* Ana brings chairs (Digest \"Plan\"). Luis cooks (`digest \"Plan\"`).",
+            "Ana cooks (digest \"Plan\" (10 parts read)). Luis sings (outline \"Songs\"). Eva rests (digest \"Plan\").",
+            "The magazine is the digest \"Plan\" (in print)."
+        )
+
+        assertEquals(
+            listOf(
+                "It is in June (Plan).\n* Ana brings chairs. Luis cooks.",
+                "Ana cooks (Plan). Luis sings (Songs). Eva rests (Plan).",
+                answers[2]
+            ),
+            answers.map { ToolTraces.without(it) }
+        )
+    }
+
+    @Test
     fun `a listing cited in another language than the app's is left out too`() {
         val answers = listOf(
             "1. **Dune** (Notiz: `find \"books rated 5\"`)",
