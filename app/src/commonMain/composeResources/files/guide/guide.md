@@ -435,6 +435,6 @@ looked at the tasks); there are no modes to choose. The model in use shows at th
 A question about the open note or its folder (the scope above the chat) looks only there. An answer lists the notes it
 comes from; the notes or tasks it found show as a table, each row opening its note. A change ends on the usual card:
 nothing changes until you press Do it. If you ask for more while a card waits, a new card takes its place and says under
-it what the old one had that it does not have as it was. Help, what the notes
-are about and talk are answered as usual. It reads a web page only when your request writes its address, and stops
-after 30 steps or 10 minutes.
+it what the old one had that it does not have as it was, but not that the text the chat wrote itself is another. Help,
+what the notes are about and talk are answered as usual. It reads a web page only when your request writes its address,
+and stops after 30 steps or 10 minutes.
