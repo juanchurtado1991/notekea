@@ -700,10 +700,11 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       changes in the marks of a line. A property changed meanwhile is left as it is. A change
       that breaks (with what stayed), a memory not written, a site not reached and notes too many to check or to read
       are said. Case 3.9-10.
-      **Revised 2026-12-30** (`fix/review-chat-measured`), what may change what the chat reads: a new card is told of
-      every change it drops from the one it replaces; a web search that names a note is looked at whatever the name;
-      weekdays and months are read in the app's languages and the turn's; a change
-      not done, or not all undone, is told to the next answer in words; and the model's JSON has one reader.
+      **Revised 2026-12-30** (`fix/review-chat-measured`), what may change what the chat reads: the model is
+      told once of what its new card lacks from the one it replaces, whatever the kind of change; a web search that
+      writes a note's name as it is is looked at, however short the name; a date written alone is read in the turn's
+      language too, not only in the app's; a change not done, or not all undone, is told to the next answer in words;
+      and the model's JSON has one reader.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.
