@@ -1231,6 +1231,10 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   the next turn of the wheel, went on in the timer's thread while the test drew in the window's. Every scene is made by
   `headlessScene` now, which keeps them in one. It may explain other unstable screen tests. The app was never so: its
   windows run in one thread. A failed test also prints its whole trace, in every module.
+- **`NotekeaRootLinksTest` on Linux** (31 December, once): its folder could not be deleted. The start screen asks
+  whether the graphics card can be used, which unpacks the AI's library in the app's folder, and stopping the app does
+  not stop that. In a JVM where nothing had unpacked it yet, it still wrote there after the end in 6 of 36 runs, and
+  the delete failed in one. The test waits for its background work now, and in 36 runs nothing was written after it.
 - **Two palettes at once.** Since an open palette holds the keyboard, one opened over another left it in the one below,
   which nobody saw. `Palettes` opens them all, and closes the others first.
 - **The testers' answers** had no version, so a second candidate would have opened at the last case and reported the

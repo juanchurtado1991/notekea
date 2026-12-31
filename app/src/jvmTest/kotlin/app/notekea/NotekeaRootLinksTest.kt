@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import app.notekea.core.common.AppDispatchers
 import app.notekea.core.common.Outcome
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.platform.domain.LinkOpener
@@ -26,6 +27,7 @@ import app.notekea.db.NotekeaDatabase
 import app.notekea.di.desktopModules
 import com.russhwolf.settings.MapSettings
 import com.russhwolf.settings.Settings
+import java.util.concurrent.Executors
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.deleteRecursively
@@ -35,6 +37,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.koin.compose.KoinIsolatedContext
@@ -46,6 +49,15 @@ import org.koin.dsl.module
 class NotekeaRootLinksTest {
     private val folder = createTempDirectory("notekea-root")
     private val store = ViewModelStore()
+
+    // Its own, to be waited for: unpacking the AI's library in the folder goes on after the app is closed.
+    private val background = Executors.newCachedThreadPool()
+
+    private val dispatchers = object : AppDispatchers {
+        override val default = background.asCoroutineDispatcher()
+        override val io = default
+        override val main get() = Dispatchers.Main
+    }
 
     private val refusing = object : LinkOpener {
         override suspend fun open(address: String) = Outcome.Failure(LinkProblem.FAILED)
@@ -62,6 +74,7 @@ class NotekeaRootLinksTest {
                     get<ResolvePlatformConventionsUseCase>()().copy(appDataDirectory = folder.toString())
                 }
 
+                single<AppDispatchers> { dispatchers }
                 single<Settings> { MapSettings() }
                 viewModel { links }
 
@@ -81,6 +94,7 @@ class NotekeaRootLinksTest {
     fun tearDown() {
         store.clear()
         koinApplication.close()
+        background.close()
         Dispatchers.resetMain()
         folder.deleteRecursively()
     }
