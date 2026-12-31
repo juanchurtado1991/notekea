@@ -15,6 +15,9 @@ internal object PlanPaths {
         return originOf(there, before.dropLast(1))
     }
 
+    /** Of [step], each path as it was before the steps of its card that come first. */
+    fun atStart(step: ActionStep, before: List<ActionStep>): ActionStep = step.at { originOf(it, before).path }
+
     fun endOf(path: RelativePath, steps: List<ActionStep>): RelativePath = steps.fold(path) { at, step ->
         val moved = step.moves.firstOrNull { (from, _) -> at.isWithin(from) }
         moved?.let { (from, to) -> at.rebased(from, to) } ?: at

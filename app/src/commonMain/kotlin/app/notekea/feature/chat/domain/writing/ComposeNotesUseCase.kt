@@ -217,7 +217,7 @@ class ComposeNotesUseCase(
             .mapNotNull { it.text }
 
         val whole = (listOf(body) + added).joinToString("\n")
-        return step.copy(text = ListedLine.of(text, whole))
+        return step.copy(text = ListedLine.of(text, whole), unmarked = text)
     }
 
     private fun problem(problem: ActionProblem): Outcome<ActionStep, ActionProblem> = Outcome.Failure(problem)

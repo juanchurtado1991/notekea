@@ -150,6 +150,28 @@ class ReplacedCardLinesTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `a line is the one asked before, with the mark the app gives it to go on a list or without`() =
+        runTest(testDispatcher) {
+            val list = listOf(append("- bread"), append("- eggs"))
+
+            val said = listOf(
+                listOf(append("milk"), PROPOSE) + list + listOf(append("milk"), PROPOSE),
+                list + listOf(append("milk"), PROPOSE, append("- milk"), PROPOSE, PROPOSE)
+            ).map { script ->
+                calls.clear()
+                val viewModel = started(*script.toTypedArray())
+                ask(viewModel, "add bread, eggs and milk to Dune")
+                ask(viewModel, "add bread, eggs and milk to Dune, each on its line")
+                linesOf(viewModel)
+            }
+
+            assertEquals(
+                listOf(emptyList<String?>(), listOf("- bread", "- eggs")).map { ActionStatus.PROPOSED to it },
+                said
+            )
+        }
+
     private fun tag(name: String) = """{"tool":"add_tag","notes":["Dune"],"tag":"$name"}"""
 
     private fun append(text: String) = """{"tool":"append","note":"Dune","text":"$text"}"""
