@@ -43,6 +43,7 @@ import app.notekea.resources.chat_action_cancelled
 import app.notekea.resources.chat_action_cards_count
 import app.notekea.resources.chat_action_confirm
 import app.notekea.resources.chat_action_confirm_some
+import app.notekea.resources.chat_action_cut
 import app.notekea.resources.chat_action_done_title
 import app.notekea.resources.chat_action_dropped
 import app.notekea.resources.chat_action_fewer_lines
@@ -291,6 +292,8 @@ private fun StepLine(
         if (step.unsaid.isNotEmpty()) {
             ChatWarningLine(replyString(Res.string.chat_action_unsaid, warned(step.unsaid)))
         }
+
+        if (step.isCut) ChatWarningLine(replyString(Res.string.chat_action_cut))
 
         if (step.unbacked.isNotEmpty()) {
             ChatWarningLine(replyString(Res.string.chat_action_unbacked, warned(step.unbacked)))

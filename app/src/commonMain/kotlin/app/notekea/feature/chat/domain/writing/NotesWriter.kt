@@ -83,15 +83,15 @@ internal class NotesWriter(
         val linksTokens = step.pages.size * LINKS_TOKENS
         val maxTokens = (words * TOKENS_PER_WORD + linksTokens).coerceAtMost(room)
 
-        val first = known.kept(WrittenReply.of(llmEngine, messages, maxTokens))
+        val first = keptOf(messages, maxTokens, known)
 
-        if (isNotInNotes(first, request.text, given)) {
+        if (isNotInNotes(first.text, request.text, given)) {
             throw ComposeProblem(ActionProblem.NotInNotes)
         }
 
-        val wrong = problemsOf(first, sources, request.text)
+        val wrong = problemsOf(first.text, sources, request.text)
 
-        val text = if (wrong == null) {
+        val written = if (wrong == null) {
             first
         } else {
             writtenAgain(
@@ -103,14 +103,19 @@ internal class NotesWriter(
         }
 
         val body = finished(
-            text,
+            written.text,
             sources,
             step.pages,
             request.text,
             isGeneral
         )
 
-        return WrittenBody(body, figuresMade(text, sources, request.text))
+        return written.copy(body, figuresMade(written.text, sources, request.text))
+    }
+
+    private suspend fun keptOf(messages: List<ChatMessage>, maxTokens: Int, links: WebLinks): WrittenBody {
+        val written = WrittenReply.bodyOf(llmEngine, messages, maxTokens)
+        return written.copy(links.kept(written.text))
     }
 
     private suspend fun writtenAgain(
@@ -118,12 +123,12 @@ internal class NotesWriter(
         maxTokens: Int,
         links: WebLinks,
         sources: List<Pair<String, String>>
-    ): String {
-        val again = links.kept(WrittenReply.of(llmEngine, messages, maxTokens))
+    ): WrittenBody {
+        val again = keptOf(messages, maxTokens, links)
 
-        if (AnswerPrompt.opensNotFound(again)) throw ComposeProblem(ActionProblem.NotInNotes)
+        if (AnswerPrompt.opensNotFound(again.text)) throw ComposeProblem(ActionProblem.NotInNotes)
 
-        val isFilled = hasPlaceholders(again, sources)
+        val isFilled = hasPlaceholders(again.text, sources)
         if (isFilled) throw ComposeProblem(ActionProblem.NotBacked)
         return again
     }

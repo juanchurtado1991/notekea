@@ -153,6 +153,28 @@ class GroundedWorkTest {
     }
 
     @Test
+    fun `a note with no room for all of it ends where it is whole and says it was cut, one that ended does not`() =
+        runTest {
+            store.texts[note] = TERMS
+            engine.cutsReplies = true
+            val fromNote = ActionStep(ActionKind.WRITE_FROM_NOTES, listOf(note), title = "Lease", text = "all of it")
+            val fromRequest = ActionStep(ActionKind.CREATE_NOTE, title = "Lease", text = "what a lease is")
+
+            val told = listOf(LONG, SUMMARY).flatMap { written ->
+                engine.reply = { written }
+
+                listOf(fromNote, fromRequest).map { step ->
+                    val made = compose(step, TurnTask("write about the lease"), VAULT, notes).valueOrNull()
+
+                    val text = made?.content?.single()?.text
+                    made?.isCut to text?.trim()?.endsWith("as its notes tell it.")
+                }
+            }
+
+            assertEquals(listOf(true to true, true to true, false to true, false to true), told)
+        }
+
+    @Test
     fun `many long notes and a long source are written within the model's context`() = runTest {
         val many = (1..30).map { RelativePath("Folder/Note $it.md") }
         many.forEach { store.texts[it] = "A fact about the lease. ".repeat(40) }
@@ -293,6 +315,7 @@ class GroundedWorkTest {
 
     private companion object {
         val SUMMARY = "A summary of the lease, as its notes tell it. ".repeat(8).trim()
+        val LONG = "A summary of the lease, as its notes tell it. ".repeat(200)
         const val TERMS = "The lease lasts 12 months. Rent is 950 dollars a month, paid on day 5."
         const val TABLE = "| Pros | Cons |\n| --- | --- |\n| A lease of 12 months | Rent of 950 dollars |"
         const val LAUNCH = "| Milestone | Date |\n| --- | --- |\n| Launch | (TBD) |"
