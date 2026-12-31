@@ -25,8 +25,8 @@ of a long meeting". Measured with the real model. To know:
 - **Tried and taken out too:** giving room first to the paragraphs with the rarest words, where the five chosen do not all
   fit in 2,000 characters. It gained nothing over that note, and the question on its dates went from "not said" to the
   dates the meeting later changed.
-- **What the chat still gets wrong over a long meeting:** 6 of 16 questions right, as before. It tells as final what was
-  decided first and changed later, gives up after a few parts, and refuses a figure the note says in words.
+- **What the chat still gets wrong over a long meeting:** 7 of 16 questions right, 7 in part and 2 refused though the note
+  answers them (`main` had 6, 7 and 2, and one made up). It tells as final what was decided first and changed later, gives up after a few parts, and refuses a figure the note says in words.
 
 **2026-12-30, recording meetings (`feature/meeting-recording-2`, `ROADMAP.md` 5.6, asked for before 1.0.0):** built, not
 merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". To know:
