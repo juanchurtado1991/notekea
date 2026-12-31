@@ -4,7 +4,7 @@ import app.notekea.core.common.figures.FigureValues
 import app.notekea.core.notes.domain.files.TextFolder
 
 internal object GoneLines {
-    private val SENTENCE_END = Regex("(?<=[.!?؟।])\\s+|(?<=[。！？])")
+    val SENTENCE_END = Regex("(?<=[.!?؟।])\\s+|(?<=[。！？])")
 
     fun of(written: String, body: String): List<String> {
         if (KeptSentences.isInOtherWords(written, body)) return emptyList()

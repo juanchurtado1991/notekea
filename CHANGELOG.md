@@ -271,8 +271,8 @@ Everything done so far, in detail.
   picked the vault itself.
 - Asked only to "Summarize it", the chat gives the whole summary. It took those words for a wish for a short answer, and
   gave two sentences.
-- An answer of the chat with no room for all of it ends at its last whole line, and says that there was more, beside a card
-  too. It was shown broken in the middle of a word.
+- An answer of the chat with no room for all of it ends at its last whole sentence or line, and says that there was more,
+  beside a card too. It was shown broken in the middle of a word.
 - A word such as "meeting" in a question is no longer taken for the template of that name: a right answer was refused
   for not being from that empty note. A template may still be meant where you ask for a change, say it is one, have it open, choose it, were just told
   about it, or the chat remembers it by a name.

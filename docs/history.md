@@ -1440,7 +1440,8 @@ These causes were mended (`fix/chat-long-notes`):
   are what it asks for (`TurnState.short`). A message on an earlier one may still ask only that ("in one line").
   The person's answer to "which one?" is no part of the request: counted as one, it made the summary short again.
 - **An answer cut by its limit was shown broken** ("16. **Tú"). The engine knows why it stopped and nobody asked it:
-  it now says so in the context of the reply (`ReplyEnd`), and `AnswerStream` ends the text at its last whole line.
+  it now says so in the context of the reply (`ReplyEnd`), and `AnswerStream` ends the text at its last whole
+  sentence or line (`WholeText`): by lines alone, an answer of one paragraph still ended in the middle of a word.
   Going on writing was left out: it can be cut again, so the person would have to be told all the same. An answer
   beside a card, or beside a question back, says it too.
 - **"The library meeting" was `Templates/Meeting`,** a note with nothing in it, so a true answer was refused as not from
