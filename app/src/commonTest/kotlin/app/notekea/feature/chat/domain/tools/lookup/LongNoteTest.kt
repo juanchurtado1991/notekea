@@ -48,6 +48,18 @@ class LongNoteTest {
     }
 
     @Test
+    fun `where the paragraphs chosen do not all fit, the one with the rarest words is given, however late it is`() {
+        val prices = (1..4).map { "The price, talk $it. ${"So. ".repeat(150)}".trim() }
+        val rest = (prices + "The price of the tent, talk 5.").joinToString("\n\n")
+        val said = LongNote.restOf(rest, "what is the price of the tent?", 0)
+
+        assertEquals(
+            listOf(1, 2, 3, 5),
+            Regex("talk (\\d+)").findAll(said).map { it.groupValues[1].toInt() }.toList()
+        )
+    }
+
+    @Test
     fun `an accent the task leaves out is no matter, and one it writes tells words apart`() {
         val rest = "La garantía cubre dos años.\n\nEn cuanto llegue se avisa.\n\nEl envío es gratis."
 

@@ -57,18 +57,17 @@ internal object LongNote {
             }
         }
 
-        val best = RarestWords
-            .rankedOf(written)
-            .take(n = PARAGRAPHS)
-            .sorted()
-
+        val shown = paragraphs.map { it.take(PARAGRAPH_CHARS) }
         var left = CHARS
 
-        return best.mapNotNull { index ->
-            val paragraph = paragraphs[index].take(PARAGRAPH_CHARS)
-            left -= paragraph.length
-            paragraph.takeIf { left >= 0 }
-        }
+        return RarestWords
+            .rankedOf(written)
+            .take(n = PARAGRAPHS)
+            .takeWhile { index ->
+                left -= shown[index].length
+                left >= 0
+            }.sorted()
+            .map { shown[it] }
     }
 
     private const val HEADINGS = 40

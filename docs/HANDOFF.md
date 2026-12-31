@@ -1,7 +1,8 @@
 # Handoff — where Notekea stands
 
 **2026-12-30, the chat over long notes (`fix/chat-long-notes`):** causes in `docs/history.md`, "The chat over the note
-of a long meeting". **Not measured yet.** To know:
+of a long meeting". What was mended first was measured with the real
+model over that note; the commits after `f01d6aff9` were not. To know:
 
 - **`TurnState.short` is not the reader's word as it is:** the reader still calls "Resúmela" short, and the router still
   uses that to know that no note is asked for. **Left:** where the reader copies only a part ("Resume" of "Resume esta
