@@ -1106,6 +1106,8 @@ vaults and a remote that failed.
 - **Found on the way:** a vault whose repository could not be read counted as one with no changes pending, so the status
   said "Up to date" with a note uncommitted, above all in a vault that syncs by hand, where no commit fails first. Its
   second look first waited inside the cycle's lock, and held a click on Sync now and the next commit for 10 seconds.
+  Case 4.2-13 failed on a Mac by it, 3 times in 48: the edit's own look came as the first ended, waited too, and held
+  the click for 9.8 seconds of the 10 the case allows. With the wait outside the lock, 48 of 48 passed.
 
 ### Text kept right 2026-12-29
 

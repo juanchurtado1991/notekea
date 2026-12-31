@@ -244,6 +244,28 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `an edit in a vault already said to be unread does not hold Sync now`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, false)
+        repeat(3) { repository.pendingErrors += SyncError.Busy }
+        val engine = engine()
+        engine.start()
+        advanceTimeBy(11.seconds)
+        settle()
+        val told = engine.status.value
+        edits.emit(Unit)
+        advanceTimeBy(11.seconds)
+        settle()
+
+        backgroundScope.launch { engine.syncNow() }
+        settle()
+
+        assertEquals(
+            listOf<Any>(SyncStatus.Unknown(SyncError.Busy), listOf("commit", "pull null", "push"), UP_TO_DATE),
+            listOf(told, repository.calls, engine.status.value)
+        )
+    }
+
+    @Test
     fun `an edit is committed on time while the vault waits to be looked at again`() = runTest {
         settings.settings[VAULT] = SyncSettings(URL)
         val engine = engine()
