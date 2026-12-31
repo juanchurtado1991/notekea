@@ -55,22 +55,28 @@ internal class TurnStart(
         remembered: List<MemoryLine>,
         openNote: RelativePath?,
         scope: Set<RelativePath>?
-    ): TaskFrame? = TurnSetup.frameOf(
-        task,
-        vaultPath,
-        TurnSetup.meantAmong(
-            TurnSetup.lookedOf(TurnSetup.ownOf(notes), scope),
+    ): TaskFrame? {
+        val looked = TurnSetup.lookedOf(TurnSetup.ownOf(notes), scope)
+
+        val meant = if (route.isOnlyAsked && scope == null) {
+            val near = TurnSetup.nearOf(context, looked, openNote)
+            TurnSetup.askedAmong(looked, task, templatesOf(vaultPath), near, remembered)
+        } else {
+            looked
+        }
+
+        return TurnSetup.frameOf(
             task,
-            templatesOf(vaultPath).takeIf { scope == null },
+            vaultPath,
+            meant,
+            remembered,
+            route.kind,
+            context,
+            frames,
+            scope != null,
             openNote
-        ),
-        remembered,
-        route.kind,
-        context,
-        frames,
-        scope != null,
-        openNote
-    )
+        )
+    }
 
     private suspend fun templatesOf(vaultPath: String): String =
         vaultSettings?.templates(vaultPath)?.folder ?: TemplateSettings.DEFAULT_FOLDER
