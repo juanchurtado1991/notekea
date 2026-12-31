@@ -1226,6 +1226,7 @@
     <string name="document_loading">Reading the document…</string>
     <string name="document_missing">This document is no longer in the vault.</string>
     <string name="chat_action_clip_url">Clip web page</string>
+    <string name="chat_left_of_replaced">Only on the card this one replaces: %1$s</string>
     <string name="chat_left_out">Not on the card: %1$s</string>
     <string name="chat_page_failed_at">I could not keep %1$s. %2$s</string>
     <string name="chat_page_address">That is not a web address I can open. Write it in full, starting with https://.</string>

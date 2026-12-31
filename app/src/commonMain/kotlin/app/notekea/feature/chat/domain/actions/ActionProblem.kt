@@ -75,6 +75,9 @@ sealed interface ActionProblem {
 
     data class NotWritten(val name: String) : ActionProblem
 
+    /** A change of the card that a new one took the place of, which the new one does not hold as it was. */
+    data class NotCarried(val step: ActionStep) : ActionProblem
+
     data class NotMade(val name: String) : ActionProblem
 
     data class TagsUnreadable(val name: String) : ActionProblem

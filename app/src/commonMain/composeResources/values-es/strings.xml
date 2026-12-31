@@ -1226,6 +1226,7 @@
     <string name="document_loading">Leyendo el documento…</string>
     <string name="document_missing">Este documento ya no está en la bóveda.</string>
     <string name="chat_action_clip_url">Recortar página web</string>
+    <string name="chat_left_of_replaced">Solo estaba en la tarjeta que esta reemplaza: %1$s</string>
     <string name="chat_left_out">Quedó fuera de la tarjeta: %1$s</string>
     <string name="chat_page_failed_at">No pude guardar %1$s. %2$s</string>
     <string name="chat_page_address">Esa no es una dirección web que pueda abrir. Escríbela completa, empezando por https://.</string>

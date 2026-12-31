@@ -301,7 +301,7 @@ private fun StepLine(
 private fun warned(items: List<String>): String = items.joinToString(limit = WARNED_SHOWN)
 
 @Composable
-private fun targetOf(step: ActionStep): String {
+internal fun targetOf(step: ActionStep): String {
     val sources = step.notes.map { it.bare() } + step.pages.map { it.address }
     val notes = sources.joinToString()
     val today = replyString(Res.string.chat_action_today)

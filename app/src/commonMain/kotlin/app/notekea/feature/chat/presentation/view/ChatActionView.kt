@@ -116,14 +116,22 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
             val reason = problemText(problem)
             val isLeftOut = action.steps.isNotEmpty() && !isApart(problem)
 
-            if (isLeftOut) {
-                ChatWarningLine(replyString(Res.string.chat_left_out, reason))
-            } else {
-                Text(
-                    reason,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+            when {
+                problem is ActionProblem.NotCarried -> {
+                    ChatWarningLine(reason)
+                }
+
+                isLeftOut -> {
+                    ChatWarningLine(replyString(Res.string.chat_left_out, reason))
+                }
+
+                else -> {
+                    Text(
+                        reason,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
 
@@ -391,6 +399,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     is ActionProblem.NotWritten -> {
         replyString(Res.string.chat_problem_not_written, problem.name)
+    }
+
+    is ActionProblem.NotCarried -> {
+        replacedText(problem.step)
     }
 
     is ActionProblem.NotMade -> {

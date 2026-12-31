@@ -140,6 +140,38 @@ class ChatActionProblemTest {
     }
 
     @Test
+    fun `what the card before it had is said in the language of the question, with where it was and its text`() =
+        runComposeUiTest {
+            val trip = listOf(RelativePath("Trip.md"))
+
+            val left = listOf(
+                ActionStep(ActionKind.ADD_TASK, trip, text = "book the ferry", due = "2027-05-08"),
+                ActionStep(ActionKind.CHANGE_LINE, trip, text = "Call Ben", line = "Call Ana", section = "Home")
+            )
+
+            val action = ChatAction(
+                ActionStatus.PROPOSED,
+                steps = listOf(ActionStep(ActionKind.ADD_TAG, trip, tag = "sea")),
+                leftOut = left.map { ActionProblem.NotCarried(it) }
+            )
+
+            setContent {
+                NotekeaTheme(false) {
+                    CompositionLocalProvider(LocalReplyLanguage provides ReplyLanguage.SPANISH) {
+                        ChatActionView(1, action, {})
+                    }
+                }
+            }
+
+            listOf(
+                "Añadir tarea · Trip · book the ferry · 2027-05-08",
+                "Cambiar una línea · Trip › Home · Call Ana → Call Ben"
+            ).forEach { said ->
+                onNodeWithText("Solo estaba en la tarjeta que esta reemplaza: $said").assertExists()
+            }
+        }
+
+    @Test
     fun `the hour a task does not keep is said, with no alert promised`() = runComposeUiTest {
         val action = ChatAction(
             ActionStatus.PROPOSED,
